@@ -400,6 +400,13 @@ export type MejaTableRank = 'raja' | 'ratu' | 'as';
 
 export type MejaCardRank = MejaTableRank | 'joker';
 
+export type MejaCardDeckId =
+  | 'kartu_remi'
+  | 'jajanan_pasar'
+  | 'jajanan_sd'
+  | 'kota_indonesia'
+  | 'kerjaan_rumah';
+
 export type MejaPembohongMode = 'silinder' | 'cepat';
 
 export type MejaPembohongPhase = 'playing' | 'challenge_reveal' | 'reveal';
@@ -437,11 +444,13 @@ export interface MejaChallengeReveal {
 
 export interface MejaPembohongSettings {
   mode: MejaPembohongMode;
+  deckId?: MejaCardDeckId;
 }
 
 export interface MejaPembohongState {
   phase: MejaPembohongPhase;
   mode: MejaPembohongMode;
+  deckId?: MejaCardDeckId;
   subRoundNumber: number;
   maxSubRounds: number | null;
   tableRank: MejaTableRank;

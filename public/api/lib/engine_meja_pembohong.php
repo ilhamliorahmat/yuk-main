@@ -8,15 +8,68 @@ const YUKMAIN_MEJA_HAND_SIZE = 5;
 const YUKMAIN_MEJA_MAX_PLAY = 3;
 const YUKMAIN_MEJA_CEPAT_MAX_SUBROUNDS = 5;
 
-function yukmain_meja_rank_label(string $rank): string
+function yukmain_meja_decks(): array
 {
-    return match ($rank) {
-        'raja'  => 'Raja',
-        'ratu'  => 'Ratu',
-        'as'    => 'As',
-        'joker' => 'Joker',
-        default => 'Raja',
-    };
+    return [
+        'kartu_remi' => [
+            'id'    => 'kartu_remi',
+            'title' => 'Kartu Remi (Default)',
+            'cards' => [
+                'raja'  => 'Raja',
+                'ratu'  => 'Ratu',
+                'as'    => 'As',
+                'joker' => 'Joker',
+            ],
+        ],
+        'jajanan_pasar' => [
+            'id'    => 'jajanan_pasar',
+            'title' => 'Jajanan Pasar',
+            'cards' => [
+                'raja'  => 'Klepon',
+                'ratu'  => 'Lemper',
+                'as'    => 'Risoles',
+                'joker' => 'Kue Tampah',
+            ],
+        ],
+        'jajanan_sd' => [
+            'id'    => 'jajanan_sd',
+            'title' => 'Jajanan SD',
+            'cards' => [
+                'raja'  => 'Telur Gulung',
+                'ratu'  => 'Cimol',
+                'as'    => 'Es Mambo',
+                'joker' => 'Bonus Abang',
+            ],
+        ],
+        'kota_indonesia' => [
+            'id'    => 'kota_indonesia',
+            'title' => 'Kota di Indonesia',
+            'cards' => [
+                'raja'  => 'Jakarta',
+                'ratu'  => 'Bandung',
+                'as'    => 'Yogyakarta',
+                'joker' => 'Tiket Mudik',
+            ],
+        ],
+        'kerjaan_rumah' => [
+            'id'    => 'kerjaan_rumah',
+            'title' => 'Kerjaan Rumah',
+            'cards' => [
+                'raja'  => 'Nyuci Piring',
+                'ratu'  => 'Ngepel',
+                'as'    => 'Nyapu',
+                'joker' => 'Bebas Piket',
+            ],
+        ],
+    ];
+}
+
+function yukmain_meja_rank_label(string $rank, string $deckId = 'kartu_remi'): string
+{
+    $decks = yukmain_meja_decks();
+    $cleanDeckId = yukmain_sanitize_meja_deck_id($deckId);
+    $cards = $decks[$cleanDeckId]['cards'] ?? $decks['kartu_remi']['cards'];
+    return (string) ($cards[$rank] ?? $cards['raja']);
 }
 
 function yukmain_meja_pick_table_rank(): string
@@ -169,11 +222,14 @@ function yukmain_deal_meja_pembohong_round(string $roundId, int $roundNumber, ar
 
     $firstUid = $turnOrder[0];
     $firstName = $namesByUid[$firstUid] ?? 'Pemain';
-    $rankUpper = mb_strtoupper(yukmain_meja_rank_label($tableRank), 'UTF-8');
+    $deckId = yukmain_sanitize_meja_deck_id($settings['deckId'] ?? null);
+    $tableLabel = yukmain_meja_rank_label($tableRank, $deckId);
+    $rankUpper = mb_strtoupper($tableLabel, 'UTF-8');
 
     $state = [
         'phase'                 => 'playing',
         'mode'                  => $settings['mode'],
+        'deckId'                => $deckId,
         'subRoundNumber'        => 1,
         'maxSubRounds'          => $settings['mode'] === 'cepat' ? YUKMAIN_MEJA_CEPAT_MAX_SUBROUNDS : null,
         'tableRank'             => $tableRank,
@@ -192,14 +248,14 @@ function yukmain_deal_meja_pembohong_round(string $roundId, int $roundNumber, ar
         'winnerUids'            => [],
         'winnerNames'           => [],
         'eventLog'              => [
-            "Meja dibuka! Pangkat meja: {$rankUpper}. Giliran pertama: {$firstName}.",
+            "Meja dibuka! Kartu wajib: {$rankUpper}. Giliran pertama: {$firstName}.",
         ],
     ];
 
     $serverState = [
         'roundId'               => $roundId,
         'roundNumber'           => $roundNumber,
-        'locationName'          => 'Meja ' . yukmain_meja_rank_label($tableRank),
+        'locationName'          => "Meja {$tableLabel}",
         'spyUids'               => [],
         'spyNames'              => [],
         'mejaHandsByUid'        => $handsByUid,
@@ -215,10 +271,21 @@ function yukmain_deal_meja_pembohong_round(string $roundId, int $roundNumber, ar
     ];
 }
 
-function yukmain_play_meja_cards(array $state, array $handsByUid, string $actorUid, array $rawIds, string $claimId): array
-{
+function yukmain_play_meja_cards(
+    array $state,
+    array $handsByUid,
+    string $actorUid,
+    array $rawIds,
+    string $claimId,
+    bool $hasExpectedClaimId = false,
+    ?string $expectedClaimId = null
+): array {
     if (($state['phase'] ?? '') !== 'playing') {
         throw new RuntimeException('Tidak dapat menaruh kartu saat ini.');
+    }
+    $currentClaimId = isset($state['lastClaim']['claimId']) ? (string) $state['lastClaim']['claimId'] : null;
+    if ($hasExpectedClaimId && $currentClaimId !== $expectedClaimId) {
+        throw new RuntimeException('Kondisi meja baru saja berubah karena tuduhan atau aksi pemain lain.');
     }
     if (($state['currentTurnUid'] ?? '') !== $actorUid) {
         throw new RuntimeException('Belum giliranmu untuk mengambil aksi.');
@@ -272,7 +339,8 @@ function yukmain_play_meja_cards(array $state, array $handsByUid, string $actorU
         $actorUid
     );
     $nextTurnName = $state['participantNamesByUid'][$nextTurnUid] ?? 'Pemain';
-    $rankLabel = yukmain_meja_rank_label((string) ($state['tableRank'] ?? 'raja'));
+    $deckId = (string) ($state['deckId'] ?? 'kartu_remi');
+    $rankLabel = yukmain_meja_rank_label((string) ($state['tableRank'] ?? 'raja'), $deckId);
     $playedCount = count($playedCards);
     $logEntry = "{$actorName} menaruh {$playedCount} kartu tertutup & mengklaim \"{$playedCount}x {$rankLabel}\".";
 
@@ -307,17 +375,21 @@ function yukmain_resolve_meja_challenge(
     array $trapSlotByUid,
     array $playerScoresByUid,
     int $roundNumber,
-    int $nowMs
+    int $nowMs,
+    ?string $expectedClaimId = null
 ): array {
     if (($state['phase'] ?? '') !== 'playing') {
         throw new RuntimeException('Tuduhan BOHONG hanya dapat dilakukan saat fase bermain.');
     }
-    if (($state['currentTurnUid'] ?? '') !== $challengerUid) {
-        throw new RuntimeException('Hanya pemain yang sedang mendapat giliran yang dapat berteriak BOHONG.');
+    if (!in_array($challengerUid, $state['livingUids'] ?? [], true)) {
+        throw new RuntimeException('Hanya pemain aktif yang masih bertahan yang dapat berteriak BOHONG.');
     }
     $lastClaim = $state['lastClaim'] ?? null;
     if (!is_array($lastClaim) || empty($pendingClaimCards)) {
         throw new RuntimeException('Belum ada kartu taruhan di meja untuk dituduh.');
+    }
+    if ($expectedClaimId !== null && $expectedClaimId !== (string) ($lastClaim['claimId'] ?? '')) {
+        throw new RuntimeException('Taruhan meja baru saja berubah atau sudah diperiksa oleh pemain lain.');
     }
     if (($lastClaim['byUid'] ?? '') === $challengerUid) {
         throw new RuntimeException('Kamu tidak bisa menuduh taruhanmu sendiri.');
@@ -343,7 +415,8 @@ function yukmain_resolve_meja_challenge(
     $chamberStep = null;
     $hitBullet = false;
     $eliminatedUid = null;
-    $rankLabel = yukmain_meja_rank_label($claimedRank);
+    $deckId = (string) ($state['deckId'] ?? 'kartu_remi');
+    $rankLabel = yukmain_meja_rank_label($claimedRank, $deckId);
     $mode = (string) ($state['mode'] ?? 'silinder');
 
     if ($mode === 'silinder') {
@@ -437,7 +510,7 @@ function yukmain_resolve_meja_challenge(
 
     $roundResult = null;
     if ($matchFinished) {
-        $tableLabel = yukmain_meja_rank_label((string) ($state['tableRank'] ?? 'raja'));
+        $tableLabel = yukmain_meja_rank_label((string) ($state['tableRank'] ?? 'raja'), $deckId);
         if ($mode === 'silinder') {
             $champName = $winnerNames[0] ?? 'Pemain';
             $reason = "{$summary} {$champName} bertahan paling akhir dan menjuarai Meja Pembohong (+4 poin juara)!";
@@ -516,7 +589,8 @@ function yukmain_start_next_meja_sub_round(array $state): array
     $startIdx = $countLiving > 0 ? (($nextSub - 1) % $countLiving) : 0;
     $firstUid = $nextTurnOrder[$startIdx] ?? ($living[0] ?? '');
     $firstName = $state['participantNamesByUid'][$firstUid] ?? 'Pemain';
-    $rankUpper = mb_strtoupper(yukmain_meja_rank_label($tableRank), 'UTF-8');
+    $deckId = (string) ($state['deckId'] ?? 'kartu_remi');
+    $rankUpper = mb_strtoupper(yukmain_meja_rank_label($tableRank, $deckId), 'UTF-8');
 
     $nextState = array_merge($state, [
         'phase'           => 'playing',
@@ -573,7 +647,8 @@ function yukmain_mp_ensure_turn_valid(array &$room, array $players, int $nowMs):
         $champUid = $validLiving[0] ?? ($mp['livingUids'][0] ?? '');
         $champName = $mp['participantNamesByUid'][$champUid] ?? 'Pemain';
         $reason = "Pemain lain keluar/BRB. {$champName} memenangkan Meja Pembohong!";
-        $tableLabel = yukmain_meja_rank_label((string) ($mp['tableRank'] ?? 'raja'));
+        $deckId = (string) ($mp['deckId'] ?? 'kartu_remi');
+        $tableLabel = yukmain_meja_rank_label((string) ($mp['tableRank'] ?? 'raja'), $deckId);
 
         $room['status'] = 'round_end';
         $room['currentMatchRounds'] = ((int) ($room['currentMatchRounds'] ?? 0)) + 1;

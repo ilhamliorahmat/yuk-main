@@ -4592,5 +4592,64 @@
         "packLabel": "Absurd, Plot Twist & Horor Receh"
       }
     ]
+  },
+  "meja_pembohong": {
+    "decks": [
+      {
+        "id": "kartu_remi",
+        "title": "Kartu Remi (Default)",
+        "tagline": "Potret istana klasik Raja, Ratu, As berbingkai emas & Joker beludru gelap.",
+        "cards": {
+          "raja": { "rank": "raja", "label": "Raja", "shortCode": "K", "tone": "crimson" },
+          "ratu": { "rank": "ratu", "label": "Ratu", "shortCode": "Q", "tone": "rose" },
+          "as": { "rank": "as", "label": "As", "shortCode": "A", "tone": "obsidian" },
+          "joker": { "rank": "joker", "label": "Joker", "shortCode": "★", "tone": "joker" }
+        }
+      },
+      {
+        "id": "jajanan_pasar",
+        "title": "Jajanan Pasar",
+        "tagline": "Klepon, Lemper, Risoles gurih & Kue Tampah (Wild) khas subuh Nusantara.",
+        "cards": {
+          "raja": { "rank": "raja", "label": "Klepon", "shortCode": "KL", "tone": "emerald" },
+          "ratu": { "rank": "ratu", "label": "Lemper", "shortCode": "LM", "tone": "amber" },
+          "as": { "rank": "as", "label": "Risoles", "shortCode": "RS", "tone": "copper" },
+          "joker": { "rank": "joker", "label": "Kue Tampah", "shortCode": "★", "tone": "joker" }
+        }
+      },
+      {
+        "id": "jajanan_sd",
+        "title": "Jajanan SD",
+        "tagline": "Telur Gulung, Cimol pedas, Es Mambo & Gerobak Abang (Wild) penuh nostalgia.",
+        "cards": {
+          "raja": { "rank": "raja", "label": "Telur Gulung", "shortCode": "TG", "tone": "saffron" },
+          "ratu": { "rank": "ratu", "label": "Cimol", "shortCode": "CM", "tone": "chili" },
+          "as": { "rank": "as", "label": "Es Mambo", "shortCode": "EM", "tone": "sky" },
+          "joker": { "rank": "joker", "label": "Bonus Abang", "shortCode": "★", "tone": "joker" }
+        }
+      },
+      {
+        "id": "kota_indonesia",
+        "title": "Kota di Indonesia",
+        "tagline": "Jakarta, Bandung, Yogyakarta & Tiket Mudik (Wild) bertema poster perjalanan.",
+        "cards": {
+          "raja": { "rank": "raja", "label": "Jakarta", "shortCode": "JKT", "tone": "amber" },
+          "ratu": { "rank": "ratu", "label": "Bandung", "shortCode": "BDG", "tone": "emerald" },
+          "as": { "rank": "as", "label": "Yogyakarta", "shortCode": "YOG", "tone": "copper" },
+          "joker": { "rank": "joker", "label": "Tiket Mudik", "shortCode": "★", "tone": "indigo" }
+        }
+      },
+      {
+        "id": "kerjaan_rumah",
+        "title": "Kerjaan Rumah",
+        "tagline": "Nyuci Piring, Ngepel, Nyapu & Bebas Piket (Wild) penuh drama bersih-bersih.",
+        "cards": {
+          "raja": { "rank": "raja", "label": "Nyuci Piring", "shortCode": "NP", "tone": "sky" },
+          "ratu": { "rank": "ratu", "label": "Ngepel", "shortCode": "PL", "tone": "slate" },
+          "as": { "rank": "as", "label": "Nyapu", "shortCode": "SP", "tone": "saffron" },
+          "joker": { "rank": "joker", "label": "Bebas Piket", "shortCode": "★", "tone": "joker" }
+        }
+      }
+    ]
   }
 }

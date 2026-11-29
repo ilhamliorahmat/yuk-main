@@ -252,8 +252,18 @@ function yukmain_sanitize_cuma_bercanda_settings($raw): array
 function yukmain_default_meja_pembohong_settings(): array
 {
     return [
-        'mode' => 'silinder',
+        'mode'   => 'silinder',
+        'deckId' => 'kartu_remi',
     ];
+}
+
+function yukmain_sanitize_meja_deck_id($raw): string
+{
+    $allowed = ['kartu_remi', 'jajanan_pasar', 'jajanan_sd', 'kota_indonesia', 'kerjaan_rumah'];
+    if (is_string($raw) && in_array($raw, $allowed, true)) {
+        return $raw;
+    }
+    return 'kartu_remi';
 }
 
 function yukmain_sanitize_meja_pembohong_settings($raw): array
@@ -262,7 +272,8 @@ function yukmain_sanitize_meja_pembohong_settings($raw): array
         return yukmain_default_meja_pembohong_settings();
     }
     return [
-        'mode' => (($raw['mode'] ?? '') === 'cepat') ? 'cepat' : 'silinder',
+        'mode'   => (($raw['mode'] ?? '') === 'cepat') ? 'cepat' : 'silinder',
+        'deckId' => yukmain_sanitize_meja_deck_id($raw['deckId'] ?? null),
     ];
 }
 

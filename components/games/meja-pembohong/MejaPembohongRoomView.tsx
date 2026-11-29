@@ -19,10 +19,14 @@ import {
 } from 'lucide-react';
 import { RoomChatPanel } from '@/components/games/spyfall/RoomChatPanel';
 import {
+  getMejaDeckMeta,
+  getMejaRankLabel,
+  sanitizeMejaDeckId,
+} from '@/lib/games/meja-pembohong/decks';
+import {
   defaultMejaPembohongSettings,
   MEJA_MAX_PLAY_CARDS,
   MEJA_PEMBOHONG_QUICK_PROMPTS_ID,
-  MEJA_RANK_LABELS,
 } from '@/lib/games/meja-pembohong/engine';
 import { filterActivePlayers } from '@/lib/games/session/engine';
 import type {
@@ -79,6 +83,8 @@ export function MejaPembohongRoomView({
   const activePlayers = filterActivePlayers(players);
   const mp = room.mejaPembohongState ?? null;
   const settings = room.mejaPembohongSettings ?? defaultMejaPembohongSettings();
+  const activeDeckId = sanitizeMejaDeckId(mp?.deckId ?? settings.deckId);
+  const activeDeck = getMejaDeckMeta(activeDeckId);
   const hand = useMemo(() => mySecret?.mejaHand ?? [], [mySecret?.mejaHand]);
   const handIdSet = useMemo(() => new Set(hand.map((c) => c.id)), [hand]);
 
@@ -89,9 +95,17 @@ export function MejaPembohongRoomView({
 
   const isParticipant = mp?.participantUids.includes(myUid) ?? false;
   const isEliminated = mp?.eliminatedUids.includes(myUid) ?? false;
+  const isLiving = mp?.livingUids.includes(myUid) ?? false;
   const isMyTurn = Boolean(mp && mp.phase === 'playing' && mp.currentTurnUid === myUid);
+
+  // Free-For-All Accusation: ANY living player (except the one who just placed cards) can shout BOHONG anytime!
   const canChallenge = Boolean(
-    isMyTurn && mp?.lastClaim && mp.lastClaim.byUid !== myUid && !isEliminated,
+    mp &&
+      mp.phase === 'playing' &&
+      mp.lastClaim &&
+      mp.lastClaim.byUid !== myUid &&
+      isLiving &&
+      !isEliminated,
   );
 
   const runAction = async (fn: () => Promise<void>) => {
@@ -131,21 +145,26 @@ export function MejaPembohongRoomView({
 
   const handlePlaySelected = () => {
     if (validSelectedIds.length < 1 || validSelectedIds.length > MEJA_MAX_PLAY_CARDS) return;
+    const expectedClaimId = mp?.lastClaim?.claimId ?? null;
     void runAction(async () => {
       await playMejaPembohongCards({
         roomId: room.id,
         actorUid: myUid,
         cardIds: validSelectedIds,
+        expectedClaimId,
       });
       setSelectedCardIds([]);
     });
   };
 
   const handleCallLiar = () => {
+    const expectedClaimId = mp?.lastClaim?.claimId ?? null;
+    if (!expectedClaimId) return;
     void runAction(async () => {
       await callMejaPembohongLiar({
         roomId: room.id,
         actorUid: myUid,
+        expectedClaimId,
       });
       setSelectedCardIds([]);
     });
@@ -161,7 +180,8 @@ export function MejaPembohongRoomView({
     });
   };
 
-  const tableRankLabel = mp ? MEJA_RANK_LABELS[mp.tableRank] : 'Raja';
+  const tableRankLabel = mp ? getMejaRankLabel(activeDeckId, mp.tableRank) : activeDeck.cards.raja.label;
+  const wildLabel = activeDeck.cards.joker.label;
 
   return (
     <div className="min-h-screen bg-[#0B1018] text-slate-100 pb-10">
@@ -176,14 +196,14 @@ export function MejaPembohongRoomView({
               <h1 className="text-base sm:text-lg font-extrabold text-white truncate">
                 Meja Pembohong
               </h1>
-              <p className="text-xs text-slate-400 tabular-nums">
+              <p className="text-xs text-slate-400 tabular-nums truncate">
                 {room.status === 'lobby'
                   ? `Lobi · ${activePlayers.length} pemain aktif (min. 2) · ${
                       settings.mode === 'cepat' ? 'Skor Cepat' : 'Silinder 1/6'
-                    }`
+                    } · ${activeDeck.title}`
                   : `Ronde #${room.roundNumber} · Tangan #${mp?.subRoundNumber ?? 1}${
                       mp?.maxSubRounds ? `/${mp.maxSubRounds}` : ''
-                    } · Meja ${tableRankLabel}`}
+                    } · ${activeDeck.title} · Meja ${tableRankLabel}`}
               </p>
             </div>
           </div>
@@ -196,7 +216,7 @@ export function MejaPembohongRoomView({
                 onClick={() =>
                   void runAction(() => returnMejaPembohongToLobby({ roomId: room.id }))
                 }
-                className="min-h-[40px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 transition-colors"
+                className="min-h-[40px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Lobi</span>
@@ -205,7 +225,7 @@ export function MejaPembohongRoomView({
             <button
               type="button"
               onClick={() => void handleLeave()}
-              className="min-h-[40px] px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-200 inline-flex items-center gap-1.5 transition-colors"
+              className="min-h-[40px] px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Keluar</span>
@@ -219,7 +239,7 @@ export function MejaPembohongRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('play')}
-          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${
+          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
             mobileTab === 'play'
               ? 'bg-emerald-500 text-slate-950'
               : 'bg-[#131A24] text-slate-300'
@@ -231,7 +251,7 @@ export function MejaPembohongRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('players')}
-          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${
+          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
             mobileTab === 'players'
               ? 'bg-emerald-500 text-slate-950'
               : 'bg-[#131A24] text-slate-300'
@@ -243,7 +263,7 @@ export function MejaPembohongRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('chat')}
-          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${
+          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
             mobileTab === 'chat'
               ? 'bg-emerald-500 text-slate-950'
               : 'bg-[#131A24] text-slate-300'
@@ -282,7 +302,7 @@ export function MejaPembohongRoomView({
                       : 'Butuh minimal 2 pemain aktif'}
                   </p>
                   <p className="text-xs text-slate-400">
-                    Saat ronde dimulai, sistem menentukan Pangkat Meja (Raja, Ratu, atau As) dan membagikan 5 kartu rahasia ke tiap pemain.
+                    Saat ronde dimulai, sistem menetapkan Kartu Wajib dari dek <strong className="text-slate-200">{activeDeck.title}</strong> dan membagikan 5 kartu rahasia ke tiap pemain. Siapa saja di meja bebas langsung teriak BOHONG kapan saja!
                   </p>
                 </div>
                 {isHost ? (
@@ -295,7 +315,7 @@ export function MejaPembohongRoomView({
                         await startMejaPembohongRound({ roomId: room.id });
                       })
                     }
-                    className="min-h-[48px] px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+                    className="min-h-[48px] px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center justify-center gap-2 shrink-0 transition-colors whitespace-nowrap"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     <span>Bagikan Kartu</span>
@@ -344,7 +364,7 @@ export function MejaPembohongRoomView({
                             await startMejaPembohongRound({ roomId: room.id });
                           })
                         }
-                        className="min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors"
+                        className="min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                       >
                         <Play className="w-4 h-4 fill-current" />
                         <span>Ronde Baru</span>
@@ -355,7 +375,7 @@ export function MejaPembohongRoomView({
                         onClick={() =>
                           void runAction(() => returnMejaPembohongToLobby({ roomId: room.id }))
                         }
-                        className="min-h-[44px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm inline-flex items-center gap-2 transition-colors"
+                        className="min-h-[44px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                       >
                         <RotateCcw className="w-4 h-4" />
                         <span>Kembali ke Lobi</span>
@@ -370,10 +390,10 @@ export function MejaPembohongRoomView({
                 {/* Top Strip: Table Rank + Pile + Turn Banner */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-emerald-800/40 pb-4">
                   <div className="flex items-center gap-4">
-                    <MejaCardGraphic rank={mp.tableRank} compact />
+                    <MejaCardGraphic deckId={activeDeckId} rank={mp.tableRank} compact />
                     <div className="space-y-1">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                        Pangkat Meja Saat Ini · Tangan #{mp.subRoundNumber}
+                        {activeDeck.title} · Tangan #{mp.subRoundNumber}
                         {mp.maxSubRounds ? `/${mp.maxSubRounds}` : ''}
                       </p>
                       <h2 className="text-xl sm:text-2xl font-black text-white">
@@ -381,7 +401,7 @@ export function MejaPembohongRoomView({
                       </h2>
                       <p className="text-xs text-slate-300">
                         Klaim sah: <strong className="text-white">{tableRankLabel}</strong> atau{' '}
-                        <strong className="text-violet-300">Joker (Kartu Bebas)</strong>
+                        <strong className="text-amber-300">{wildLabel} (Wild)</strong>
                       </p>
                     </div>
                   </div>
@@ -442,6 +462,7 @@ export function MejaPembohongRoomView({
                         {mp.lastChallenge.revealedCards.map((card) => (
                           <MejaCardGraphic
                             key={card.id}
+                            deckId={activeDeckId}
                             rank={card.rank}
                             matchedTableRank={mp.lastChallenge?.claimedRank}
                             compact
@@ -462,7 +483,7 @@ export function MejaPembohongRoomView({
                             type="button"
                             disabled={busy}
                             onClick={handleNextSubRound}
-                            className="min-h-[44px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm inline-flex items-center gap-2 shrink-0 transition-colors"
+                            className="min-h-[44px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm inline-flex items-center gap-2 shrink-0 transition-colors whitespace-nowrap"
                           >
                             <span>Lanjut Tangan Baru</span>
                             <ArrowRight className="w-4 h-4" />
@@ -477,30 +498,29 @@ export function MejaPembohongRoomView({
                 {mp.phase === 'playing' && (
                   <div className="rounded-2xl bg-[#0B1018]/80 border border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     {mp.lastClaim ? (
-                      <>
-                        <div className="flex items-center gap-3.5">
-                          <div className="flex -space-x-6 shrink-0">
-                            {Array.from({ length: mp.lastClaim.cardCount }, (_, idx) => (
-                              <MejaCardGraphic key={idx} faceDown compact />
-                            ))}
-                          </div>
-                          <div className="space-y-1">
-                            <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                              Taruhan Terakhir di Meja
-                            </p>
-                            <p className="text-sm sm:text-base font-extrabold text-white">
-                              {mp.lastClaim.byName} menaruh{' '}
-                              <span className="text-amber-300 tabular-nums">
-                                {mp.lastClaim.cardCount} kartu
-                              </span>{' '}
-                              &amp; mengklaim{' '}
-                              <span className="text-emerald-300">
-                                {mp.lastClaim.cardCount}x {MEJA_RANK_LABELS[mp.lastClaim.claimedRank]}
-                              </span>
-                            </p>
-                          </div>
+                      <div className="flex items-center gap-3.5">
+                        <div className="flex -space-x-6 shrink-0">
+                          {Array.from({ length: mp.lastClaim.cardCount }, (_, idx) => (
+                            <MejaCardGraphic key={idx} faceDown compact />
+                          ))}
                         </div>
-                      </>
+                        <div className="space-y-1">
+                          <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            Taruhan Terakhir di Meja
+                          </p>
+                          <p className="text-sm sm:text-base font-extrabold text-white">
+                            {mp.lastClaim.byName} menaruh{' '}
+                            <span className="text-amber-300 tabular-nums">
+                              {mp.lastClaim.cardCount} kartu
+                            </span>{' '}
+                            &amp; mengklaim{' '}
+                            <span className="text-emerald-300">
+                              {mp.lastClaim.cardCount}x{' '}
+                              {getMejaRankLabel(activeDeckId, mp.lastClaim.claimedRank)}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
                     ) : (
                       <div className="flex items-center gap-3 text-slate-300">
                         <Layers className="w-5 h-5 text-emerald-400 shrink-0" />
@@ -519,6 +539,29 @@ export function MejaPembohongRoomView({
                     >
                       {isMyTurn ? 'Giliranmu Sekarang!' : `Giliran: ${mp.currentTurnName}`}
                     </div>
+                  </div>
+                )}
+
+                {/* FREE-FOR-ALL "TERIAK BOHONG!" BAR (Available to ANY living participant except lastClaim.byUid) */}
+                {canChallenge && mp.lastClaim && (
+                  <div className="rounded-2xl bg-gradient-to-r from-rose-950/75 via-rose-900/45 to-[#160B12] border border-rose-500/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-black uppercase tracking-wider text-rose-300">
+                        Tuduhan Bebas Meja (Semua Pemain Hidup)
+                      </p>
+                      <p className="text-xs sm:text-sm text-slate-200">
+                        Curiga <strong className="text-white">{mp.lastClaim.byName}</strong> menggertak? Siapa pun selain dirinya bisa langsung buka kartunya sekarang!
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={handleCallLiar}
+                      className="min-h-[48px] px-6 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-black text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-rose-900/45 shrink-0 transition-colors whitespace-nowrap"
+                    >
+                      <AlertTriangle className="w-4 h-4" />
+                      <span>TERIAK &ldquo;BOHONG!&rdquo;</span>
+                    </button>
                   </div>
                 )}
 
@@ -560,9 +603,11 @@ export function MejaPembohongRoomView({
                           <p className="text-xs text-slate-400 mt-0.5">
                             {isMyTurn
                               ? hand.length > 0
-                                ? `Pilih 1–3 kartu untuk ditaruh (jujur maupun gertak!), atau teriak "BOHONG!" ke ${mp.lastClaim?.byName ?? 'lawan'}.`
-                                : 'Kartumu sudah habis! Tuduh taruhan terakhir atau lanjut bagikan kartu baru.'
-                              : `Menunggu ${mp.currentTurnName} mengambil langkah...`}
+                                ? `Pilih 1–3 kartu untuk ditaruh (jujur maupun gertak!), atau tekan TERIAK "BOHONG!" jika curiga ke ${mp.lastClaim?.byName ?? 'lawan'}.`
+                                : 'Kartumu sudah habis! Tekan TERIAK "BOHONG!" atau bagikan tangan baru.'
+                              : mp.lastClaim && mp.lastClaim.byUid !== myUid
+                                ? `Giliran ${mp.currentTurnName}, tapi kamu tetap bebas langsung menekan TERIAK "BOHONG!" ke ${mp.lastClaim.byName}!`
+                                : `Menunggu ${mp.currentTurnName} mengambil langkah...`}
                           </p>
                         </div>
                         {mp.mode === 'silinder' && (
@@ -580,6 +625,7 @@ export function MejaPembohongRoomView({
                             return (
                               <MejaCardGraphic
                                 key={card.id}
+                                deckId={activeDeckId}
                                 rank={card.rank}
                                 selected={isSelected}
                                 disabled={!isMyTurn || busy}
@@ -603,7 +649,7 @@ export function MejaPembohongRoomView({
                               type="button"
                               disabled={busy || validSelectedIds.length === 0}
                               onClick={handlePlaySelected}
-                              className="min-h-[48px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors"
+                              className="min-h-[48px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                             >
                               <span>
                                 Taruh{' '}
@@ -617,22 +663,10 @@ export function MejaPembohongRoomView({
                               type="button"
                               disabled={busy}
                               onClick={handleNextSubRound}
-                              className="min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors"
+                              className="min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                             >
                               <span>Bagikan Tangan Baru</span>
                               <ArrowRight className="w-4 h-4" />
-                            </button>
-                          )}
-
-                          {canChallenge && (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={handleCallLiar}
-                              className="min-h-[48px] px-6 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-black text-sm inline-flex items-center gap-2 shadow-lg shadow-rose-900/40 transition-colors"
-                            >
-                              <AlertTriangle className="w-4 h-4" />
-                              <span>TERIAK &ldquo;BOHONG!&rdquo;</span>
                             </button>
                           )}
                         </div>

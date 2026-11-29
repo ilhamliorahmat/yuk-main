@@ -8,6 +8,7 @@ import {
 import { BUILTIN_FACTS_ID } from '../../games/fakta-hari-ini/facts-id';
 import { BUILTIN_WORD_PAIRS } from '../../games/kata-kata/words-id';
 import { MALAM_SILUMAN_ROLES } from '../../games/malam-siluman/roles-id';
+import { MEJA_DECK_LIST } from '../../games/meja-pembohong/decks';
 import { BUILTIN_DRAWING_PROMPTS_ID } from '../../games/pelukis-gadungan/prompts-id';
 import { BUILTIN_SPECTRUMS_ID } from '../../games/satu-frekuensi/spectrums-id';
 import { INDONESIAN_LOCATIONS } from '../../games/spyfall/locations-id';
@@ -102,6 +103,9 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
         prompts: Array<{ id: string }>;
         words: Array<{ id: string }>;
       };
+      meja_pembohong: {
+        decks: Array<{ id: string }>;
+      };
     };
 
     expect(packs.spyfall.items).toHaveLength(INDONESIAN_LOCATIONS.length);
@@ -117,6 +121,7 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
     expect(Object.keys(packs.ular_tangga.scenarios)).toHaveLength(ULAR_SCENARIO_ORDER.length);
     expect(packs.cuma_bercanda.prompts).toHaveLength(BUILTIN_BERCANDA_PROMPTS_ID.length);
     expect(packs.cuma_bercanda.words).toHaveLength(BUILTIN_BERCANDA_WORDS_ID.length);
+    expect(packs.meja_pembohong.decks.map((d) => d.id)).toEqual(MEJA_DECK_LIST.map((d) => d.id));
   });
 
   it('handles every LanActionName case in PHP dispatcher.php', () => {
@@ -137,6 +142,40 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
     expect(socialPhp).toContain('function yukmain_evaluate_majority_vote_progress');
     expect(socialPhp).toContain('intdiv($totalEligible, 2) + 1');
     expect(dispatcherSrc).toContain('function yukmain_reconcile_active_vote_after_roster_change');
+
+    const mejaPhp = readFileSync(resolve(ROOT, 'public/api/lib/engine_meja_pembohong.php'), 'utf8');
+    expect(mejaPhp).toContain('function yukmain_meja_decks');
+    expect(mejaPhp).toContain('in_array($challengerUid, $state[\'livingUids\'] ?? [], true)');
+    expect(mejaPhp).toContain('$expectedClaimId');
+  });
+
+  it('ships all 21 illustrated card assets for Meja Pembohong', () => {
+    const expectedAssets = [
+      'card_back.jpg',
+      'remi_raja.jpg',
+      'remi_ratu.jpg',
+      'remi_as.jpg',
+      'remi_joker.jpg',
+      'pasar_klepon.jpg',
+      'pasar_lemper.jpg',
+      'pasar_risoles.jpg',
+      'pasar_tampah.jpg',
+      'sd_telur.jpg',
+      'sd_cimol.jpg',
+      'sd_esmambo.jpg',
+      'sd_gerobak.jpg',
+      'kota_jakarta.jpg',
+      'kota_bandung.jpg',
+      'kota_yogya.jpg',
+      'kota_mudik.jpg',
+      'rumah_piring.jpg',
+      'rumah_ngepel.jpg',
+      'rumah_nyapu.jpg',
+      'rumah_libur.jpg',
+    ];
+    for (const file of expectedAssets) {
+      expect(existsSync(resolve(ROOT, 'src/assets/images/meja_cards', file))).toBe(true);
+    }
   });
 
   it('uses 100% Source Available* branding with footer explanation and ships the /about page', () => {

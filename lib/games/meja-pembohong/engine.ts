@@ -1,5 +1,6 @@
 import type {
   MejaCard,
+  MejaCardDeckId,
   MejaCardRank,
   MejaChallengeReveal,
   MejaPembohongSettings,
@@ -10,6 +11,11 @@ import type {
   RoundResult,
   ServerRoundStateDoc,
 } from '../types';
+import {
+  getMejaRankLabel,
+  MEJA_DEFAULT_DECK_ID,
+  sanitizeMejaDeckId,
+} from './decks';
 
 export const MEJA_MIN_PLAYERS = 2;
 export const MEJA_HAND_SIZE = 5;
@@ -19,9 +25,9 @@ export const MEJA_CEPAT_MAX_SUBROUNDS = 5;
 export const MEJA_PEMBOHONG_QUICK_PROMPTS_ID: string[] = [
   'Muka lo keliatan bohong banget barusan!',
   'Serius itu semua sesuai meja? Jangan ngasal!',
-  'Gue jujur 100%, berani coba teriak BOHONG?',
-  'Hati-hati narik pelatuk silinder peluru rahasia!',
-  'Kartu Joker tuh penyelamat meja malam ini.',
+  'Gue jujur 100%, berani ada yang teriak BOHONG?',
+  'Siapa aja di meja boleh teriak BOHONG kapan aja nih!',
+  'Kartu Wild tuh penyelamat meja malam ini.',
 ];
 
 export const MEJA_RANK_LABELS: Record<MejaCardRank, string> = {
@@ -36,6 +42,7 @@ export const MEJA_TABLE_RANKS: MejaTableRank[] = ['raja', 'ratu', 'as'];
 export function defaultMejaPembohongSettings(): MejaPembohongSettings {
   return {
     mode: 'silinder',
+    deckId: MEJA_DEFAULT_DECK_ID,
   };
 }
 
@@ -46,6 +53,7 @@ export function sanitizeMejaPembohongSettings(raw: unknown): MejaPembohongSettin
   const obj = raw as Record<string, unknown>;
   return {
     mode: obj.mode === 'cepat' ? 'cepat' : 'silinder',
+    deckId: sanitizeMejaDeckId(obj.deckId),
   };
 }
 
@@ -186,9 +194,13 @@ export function dealMejaPembohongRound(params: DealMejaRoundParams): DealMejaRou
   const firstUid = turnOrder[0];
   const firstName = participantNamesByUid[firstUid] ?? 'Pemain';
 
+  const deckId: MejaCardDeckId = sanitizeMejaDeckId(settings.deckId);
+  const tableLabel = getMejaRankLabel(deckId, tableRank);
+
   const mejaPembohongState: MejaPembohongState = {
     phase: 'playing',
     mode: settings.mode,
+    deckId,
     subRoundNumber: 1,
     maxSubRounds: settings.mode === 'cepat' ? MEJA_CEPAT_MAX_SUBROUNDS : null,
     tableRank,
@@ -207,14 +219,14 @@ export function dealMejaPembohongRound(params: DealMejaRoundParams): DealMejaRou
     winnerUids: [],
     winnerNames: [],
     eventLog: [
-      `Meja dibuka! Pangkat meja: ${MEJA_RANK_LABELS[tableRank].toUpperCase()}. Giliran pertama: ${firstName}.`,
+      `Meja dibuka! Kartu wajib: ${tableLabel.toUpperCase()}. Giliran pertama: ${firstName}.`,
     ],
   };
 
   const serverState: ServerRoundStateDoc = {
     roundId: params.roundId,
     roundNumber: params.roundNumber,
-    locationName: `Meja ${MEJA_RANK_LABELS[tableRank]}`,
+    locationName: `Meja ${tableLabel}`,
     spyUids: [],
     spyNames: [],
     mejaHandsByUid,
@@ -236,14 +248,21 @@ export function playMejaCards(params: {
   actorUid: string;
   cardIds: string[];
   claimId: string;
+  expectedClaimId?: string | null;
 }): {
   nextState: MejaPembohongState;
   nextHandsByUid: Record<string, MejaCard[]>;
   playedCards: MejaCard[];
 } {
-  const { state, handsByUid, actorUid, cardIds, claimId } = params;
+  const { state, handsByUid, actorUid, cardIds, claimId, expectedClaimId } = params;
   if (state.phase !== 'playing') {
     throw new Error('Tidak dapat menaruh kartu saat ini.');
+  }
+  if (
+    expectedClaimId !== undefined &&
+    (state.lastClaim?.claimId ?? null) !== expectedClaimId
+  ) {
+    throw new Error('Kondisi meja baru saja berubah karena tuduhan atau aksi pemain lain.');
   }
   if (state.currentTurnUid !== actorUid) {
     throw new Error('Belum giliranmu untuk mengambil aksi.');
@@ -287,7 +306,7 @@ export function playMejaCards(params: {
     afterUid: actorUid,
   });
   const nextTurnName = state.participantNamesByUid[nextTurnUid] ?? 'Pemain';
-  const rankLabel = MEJA_RANK_LABELS[state.tableRank];
+  const rankLabel = getMejaRankLabel(state.deckId, state.tableRank);
 
   const logEntry = `${actorName} menaruh ${playedCards.length} kartu tertutup & mengklaim "${playedCards.length}x ${rankLabel}".`;
 
@@ -318,6 +337,7 @@ export function resolveMejaChallenge(params: {
   pendingClaimCards: MejaCard[];
   trapSlotByUid: Record<string, number>;
   playerScoresByUid?: Record<string, number>;
+  expectedClaimId?: string | null;
 }): {
   nextState: MejaPembohongState;
   challengeReveal: MejaChallengeReveal;
@@ -325,15 +345,29 @@ export function resolveMejaChallenge(params: {
   matchFinished: boolean;
   roundResult: RoundResult | null;
 } {
-  const { state, challengerUid, pendingClaimCards, trapSlotByUid, playerScoresByUid } = params;
+  const {
+    state,
+    challengerUid,
+    pendingClaimCards,
+    trapSlotByUid,
+    playerScoresByUid,
+    expectedClaimId,
+  } = params;
   if (state.phase !== 'playing') {
     throw new Error('Tuduhan BOHONG hanya dapat dilakukan saat fase bermain.');
   }
-  if (state.currentTurnUid !== challengerUid) {
-    throw new Error('Hanya pemain yang sedang mendapat giliran yang dapat berteriak BOHONG.');
+  if (!state.livingUids.includes(challengerUid)) {
+    throw new Error('Hanya pemain aktif yang masih bertahan yang dapat berteriak BOHONG.');
   }
   if (!state.lastClaim || pendingClaimCards.length === 0) {
     throw new Error('Belum ada kartu taruhan di meja untuk dituduh.');
+  }
+  if (
+    expectedClaimId !== undefined &&
+    expectedClaimId !== null &&
+    expectedClaimId !== state.lastClaim.claimId
+  ) {
+    throw new Error('Taruhan meja baru saja berubah atau sudah diperiksa oleh pemain lain.');
   }
   if (state.lastClaim.byUid === challengerUid) {
     throw new Error('Kamu tidak bisa menuduh taruhanmu sendiri.');
@@ -360,7 +394,7 @@ export function resolveMejaChallenge(params: {
   let eliminatedUid: string | null = null;
   let summary = '';
 
-  const rankLabel = MEJA_RANK_LABELS[state.lastClaim.claimedRank];
+  const rankLabel = getMejaRankLabel(state.deckId, state.lastClaim.claimedRank);
 
   if (state.mode === 'silinder') {
     const prevShots = nextShots[loserUid] ?? 0;
@@ -453,6 +487,7 @@ export function resolveMejaChallenge(params: {
     eventLog: [summary, ...state.eventLog].slice(0, 12),
   };
 
+  const tableRankLabel = getMejaRankLabel(state.deckId, state.tableRank);
   let roundResult: RoundResult | null = null;
   if (matchFinished && state.mode === 'silinder') {
     const champName = winnerNames[0] ?? 'Pemain';
@@ -460,7 +495,7 @@ export function resolveMejaChallenge(params: {
       roundNumber: 0,
       winnerTeam: 'pembohong',
       reason: `${summary} ${champName} bertahan paling akhir dan menjuarai Meja Pembohong (+4 poin juara)!`,
-      locationName: `Meja ${MEJA_RANK_LABELS[state.tableRank]}`,
+      locationName: `Meja ${tableRankLabel}`,
       guessedLocation: null,
       spyUids: winnerUids,
       spyNames: winnerNames,
@@ -473,7 +508,7 @@ export function resolveMejaChallenge(params: {
       roundNumber: 0,
       winnerTeam: 'pembohong',
       reason: `${summary} 5 Tangan Skor Cepat selesai — Pemenang poin tertinggi: ${label}!`,
-      locationName: `Meja ${MEJA_RANK_LABELS[state.tableRank]}`,
+      locationName: `Meja ${tableRankLabel}`,
       guessedLocation: null,
       spyUids: winnerUids,
       spyNames: winnerNames,
@@ -575,7 +610,7 @@ export function startNextMejaSubRound(params: {
     lastClaim: null,
     lastChallenge: null,
     eventLog: [
-      `Tangan #${nextSubRound} dibuka! Meja: ${MEJA_RANK_LABELS[tableRank].toUpperCase()}. Giliran: ${firstName}.`,
+      `Tangan #${nextSubRound} dibuka! Meja: ${getMejaRankLabel(state.deckId, tableRank).toUpperCase()}. Giliran: ${firstName}.`,
       ...state.eventLog,
     ].slice(0, 12),
   };

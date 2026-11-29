@@ -101,7 +101,7 @@ const GAME_OPTIONS: Array<{
   {
     id: 'meja_pembohong',
     title: 'Meja Pembohong',
-    subtitle: 'Buang kartu tertutup, gertak meja, atau teriak BOHONG! Uji nyali silinder 1/6.',
+    subtitle: '5 dek berilustrasi, gertak meja tertutup & siapa saja bebas teriak BOHONG kapan pun!',
     playersHint: '2–12 pemain',
     icon: Flame,
     accent: 'text-emerald-400',

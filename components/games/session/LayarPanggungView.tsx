@@ -32,7 +32,7 @@ import { FrequencyDial } from '@/components/games/satu-frekuensi/FrequencyDial';
 import { UlarDice3D } from '@/components/games/ular-tangga/UlarDice3D';
 import { UlarTanggaBoard } from '@/components/games/ular-tangga/UlarTanggaBoard';
 import { MALAM_SILUMAN_ROLES } from '@/lib/games/malam-siluman/roles-id';
-import { MEJA_RANK_LABELS } from '@/lib/games/meja-pembohong/engine';
+import { getMejaDeckMeta, getMejaRankLabel } from '@/lib/games/meja-pembohong/decks';
 import { getUlarScenarioPack } from '@/lib/games/ular-tangga/packs';
 import {
   evaluateMajorityVoteProgress,
@@ -965,6 +965,7 @@ export function LayarPanggungView({
               {/* GAME #9: MEJA PEMBOHONG STAGE (Public Table Rank, Face-Down Pile & Challenge Reveal) */}
               {room.gameType === 'meja_pembohong' && room.mejaPembohongState && (() => {
                 const mp = room.mejaPembohongState;
+                const deckMeta = getMejaDeckMeta(mp.deckId);
                 const eliminatedSet = new Set(mp.eliminatedUids);
                 return (
                   <div className="space-y-4">
@@ -972,6 +973,7 @@ export function LayarPanggungView({
                       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/90 pb-4">
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                            {deckMeta.title} ·{' '}
                             {mp.mode === 'cepat'
                               ? `Tangan ${mp.subRoundNumber}/${mp.maxSubRounds ?? 5} · Mode Skor Cepat`
                               : `Tangan #${mp.subRoundNumber} · Silinder 1/6 Eliminasi`}
@@ -989,7 +991,7 @@ export function LayarPanggungView({
                             Meja Wajib
                           </p>
                           <p className="text-xl font-black text-emerald-300">
-                            Kartu {MEJA_RANK_LABELS[mp.tableRank]}
+                            Kartu {getMejaRankLabel(mp.deckId, mp.tableRank)}
                           </p>
                         </div>
                       </div>
@@ -999,7 +1001,7 @@ export function LayarPanggungView({
                           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                             Kartu Meja Ronde Ini
                           </span>
-                          <MejaCardGraphic rank={mp.tableRank} />
+                          <MejaCardGraphic deckId={mp.deckId} rank={mp.tableRank} />
                         </div>
 
                         <div className="md:col-span-8 rounded-xl bg-[#0B1018]/80 border border-slate-800 p-4 space-y-3">
@@ -1024,6 +1026,7 @@ export function LayarPanggungView({
                                 {mp.lastChallenge.revealedCards.map((c) => (
                                   <MejaCardGraphic
                                     key={c.id}
+                                    deckId={mp.deckId}
                                     rank={c.rank}
                                     compact
                                     matchedTableRank={mp.tableRank}
@@ -1050,7 +1053,7 @@ export function LayarPanggungView({
                               <p className="text-sm font-bold text-white">
                                 “Saya menaruh {mp.lastClaim.cardCount} kartu{' '}
                                 <span className="text-emerald-300">
-                                  {MEJA_RANK_LABELS[mp.lastClaim.claimedRank]}
+                                  {getMejaRankLabel(mp.deckId, mp.lastClaim.claimedRank)}
                                 </span>
                                 .”
                               </p>

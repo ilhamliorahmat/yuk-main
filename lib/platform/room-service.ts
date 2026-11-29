@@ -836,19 +836,27 @@ export async function playMejaPembohongCards(params: {
   roomId: string;
   actorUid: string;
   cardIds: string[];
+  expectedClaimId?: string | null;
 }): Promise<void> {
   await dispatchRoomAction(params.roomId, 'playMejaPembohongCards', {
     cardIds: params.cardIds,
     actAsUid: params.actorUid,
+    ...(params.expectedClaimId !== undefined
+      ? { expectedClaimId: params.expectedClaimId }
+      : {}),
   });
 }
 
 export async function callMejaPembohongLiar(params: {
   roomId: string;
   actorUid: string;
+  expectedClaimId?: string | null;
 }): Promise<void> {
   await dispatchRoomAction(params.roomId, 'callMejaPembohongLiar', {
     actAsUid: params.actorUid,
+    ...(params.expectedClaimId !== undefined
+      ? { expectedClaimId: params.expectedClaimId }
+      : {}),
   });
 }
 

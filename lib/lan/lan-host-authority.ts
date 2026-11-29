@@ -75,12 +75,12 @@ import {
   computeMejaScoreLeaders,
   dealMejaPembohongRound,
   defaultMejaPembohongSettings,
-  MEJA_RANK_LABELS,
   playMejaCards,
   resolveMejaChallenge,
   sanitizeMejaPembohongSettings,
   startNextMejaSubRound,
 } from '../games/meja-pembohong/engine';
+import { getMejaRankLabel } from '../games/meja-pembohong/decks';
 import {
   advanceUlarTurn,
   applyUlarBagItem,
@@ -2835,7 +2835,10 @@ export class LanHostAuthority {
           lastRoundResult: null,
           updatedAt: now,
         };
-        const rankLabel = MEJA_RANK_LABELS[deal.mejaPembohongState.tableRank].toUpperCase();
+        const rankLabel = getMejaRankLabel(
+          deal.mejaPembohongState.deckId,
+          deal.mejaPembohongState.tableRank,
+        ).toUpperCase();
         this.pushSystemMessage(
           `Meja Pembohong Ronde #${nextRoundNum} dimulai! Meja: ${rankLabel} · Giliran: ${deal.mejaPembohongState.currentTurnName}.`,
         );
@@ -2848,6 +2851,12 @@ export class LanHostAuthority {
           throw new Error('Tidak ada ronde Meja Pembohong yang aktif.');
         }
         const rawIds = Array.isArray(payload.cardIds) ? payload.cardIds.map((x) => String(x)) : [];
+        const expectedClaimId =
+          payload.expectedClaimId === undefined
+            ? undefined
+            : payload.expectedClaimId === null
+              ? null
+              : String(payload.expectedClaimId);
         const claimId = `cl_${now}_${Math.random().toString(36).slice(2, 6)}`;
         const res = playMejaCards({
           state: this.room.mejaPembohongState,
@@ -2855,6 +2864,7 @@ export class LanHostAuthority {
           actorUid: actor.uid,
           cardIds: rawIds,
           claimId,
+          expectedClaimId,
         });
 
         this.serverState = {
@@ -2893,6 +2903,12 @@ export class LanHostAuthority {
         for (const p of this.getPlayersList()) {
           playerScoresByUid[p.uid] = p.score;
         }
+        const expectedClaimId =
+          payload.expectedClaimId === undefined
+            ? undefined
+            : payload.expectedClaimId === null
+              ? null
+              : String(payload.expectedClaimId);
 
         const res = resolveMejaChallenge({
           state: this.room.mejaPembohongState,
@@ -2900,6 +2916,7 @@ export class LanHostAuthority {
           pendingClaimCards: this.serverState.mejaPendingClaimCards ?? [],
           trapSlotByUid: this.serverState.mejaTrapSlotByUid ?? {},
           playerScoresByUid,
+          expectedClaimId,
         });
 
         this.applyScoreDeltas(res.scoreDeltas);
@@ -2982,7 +2999,7 @@ export class LanHostAuthority {
               roundNumber: this.room.roundNumber,
               winnerTeam: 'pembohong',
               reason,
-              locationName: `Meja ${MEJA_RANK_LABELS[mp.tableRank]}`,
+              locationName: `Meja ${getMejaRankLabel(mp.deckId, mp.tableRank)}`,
               guessedLocation: null,
               spyUids: leaders.winnerUids,
               spyNames: leaders.winnerNames,
@@ -3019,7 +3036,10 @@ export class LanHostAuthority {
           mejaPembohongState: nextSub.nextState,
           updatedAt: now,
         };
-        const rankLabel = MEJA_RANK_LABELS[nextSub.nextState.tableRank].toUpperCase();
+        const rankLabel = getMejaRankLabel(
+          nextSub.nextState.deckId,
+          nextSub.nextState.tableRank,
+        ).toUpperCase();
         this.pushSystemMessage(
           `Tangan #${nextSub.nextState.subRoundNumber} dibuka! Meja: ${rankLabel} · Giliran: ${nextSub.nextState.currentTurnName}.`,
         );
@@ -3358,7 +3378,7 @@ export class LanHostAuthority {
           roundNumber: this.room.roundNumber,
           winnerTeam: 'pembohong',
           reason,
-          locationName: `Meja ${MEJA_RANK_LABELS[mp.tableRank]}`,
+          locationName: `Meja ${getMejaRankLabel(mp.deckId, mp.tableRank)}`,
           guessedLocation: null,
           spyUids: champUid ? [champUid] : [],
           spyNames: champUid ? [champName] : [],

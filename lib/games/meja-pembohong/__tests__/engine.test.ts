@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RoomPlayerDoc } from '../../types';
+import { getMejaRankLabel, MEJA_DECK_LIST, sanitizeMejaDeckId } from '../decks';
 import {
   dealMejaPembohongRound,
   isClaimHonest,
@@ -31,6 +32,7 @@ describe('Meja Pembohong Engine (Game #9)', () => {
       createdAtMs: 1000,
     });
 
+    expect(deal.mejaPembohongState.deckId).toBe('kartu_remi');
     expect(deal.mejaPembohongState.livingUids).toHaveLength(3);
     expect(deal.mejaPembohongState.handCountByUid.u1).toBe(5);
     expect(deal.mejaPembohongState.handCountByUid.u2).toBe(5);
@@ -75,6 +77,36 @@ describe('Meja Pembohong Engine (Game #9)', () => {
         'raja',
       ),
     ).toBe(false);
+  });
+
+  it('supports all 5 illustrated Indonesian decks with kartu_remi default', () => {
+    expect(MEJA_DECK_LIST.map((d) => d.id)).toEqual([
+      'kartu_remi',
+      'jajanan_pasar',
+      'jajanan_sd',
+      'kota_indonesia',
+      'kerjaan_rumah',
+    ]);
+    expect(sanitizeMejaDeckId('unknown_deck')).toBe('kartu_remi');
+    expect(getMejaRankLabel('jajanan_pasar', 'raja')).toBe('Klepon');
+    expect(getMejaRankLabel('jajanan_sd', 'ratu')).toBe('Cimol');
+    expect(getMejaRankLabel('kota_indonesia', 'as')).toBe('Yogyakarta');
+    expect(getMejaRankLabel('kerjaan_rumah', 'joker')).toBe('Bebas Piket');
+
+    const deal = dealMejaPembohongRound({
+      roundId: 'r_sd',
+      roundNumber: 1,
+      players: [makePlayer('u1', 'Andi'), makePlayer('u2', 'Budi')],
+      settings: { mode: 'silinder', deckId: 'jajanan_sd' },
+      rng: () => 0.1,
+    });
+    expect(deal.mejaPembohongState.deckId).toBe('jajanan_sd');
+    expect(deal.mejaPembohongState.eventLog[0]).toContain(
+      getMejaRankLabel('jajanan_sd', deal.mejaPembohongState.tableRank).toUpperCase(),
+    );
+    expect(deal.serverState.locationName).toBe(
+      `Meja ${getMejaRankLabel('jajanan_sd', deal.mejaPembohongState.tableRank)}`,
+    );
   });
 
   it('eliminates the liar on bullet match and crowns last survivor in silinder mode', () => {
@@ -127,6 +159,109 @@ describe('Meja Pembohong Engine (Game #9)', () => {
     expect(challenged.nextState.phase).toBe('reveal');
     expect(challenged.nextState.winnerUids).toEqual([secondUid]);
     expect(challenged.scoreDeltas[secondUid]).toBe(6); // +1 survive +1 duel +4 champion
+  });
+
+  it('allows ANY living out-of-turn player to shout BOHONG (Free-For-All) and enforces expectedClaimId atomicity', () => {
+    const deal = dealMejaPembohongRound({
+      roundId: 'r_ffa',
+      roundNumber: 1,
+      players: [
+        makePlayer('u1', 'Andi'),
+        makePlayer('u2', 'Budi'),
+        makePlayer('u3', 'Citra'),
+        makePlayer('u4', 'Deni'),
+      ],
+      settings: { mode: 'silinder', deckId: 'kota_indonesia' },
+      rng: () => 0.95, // non-lethal shot check unless high step
+    });
+
+    const firstUid = deal.mejaPembohongState.currentTurnUid;
+    const nextTurnUid = deal.mejaPembohongState.turnOrder[1];
+    const thirdOutOfTurnUid = deal.mejaPembohongState.turnOrder[2];
+    const fourthEliminatedUid = deal.mejaPembohongState.turnOrder[3];
+
+    const hands = {
+      ...deal.serverState.mejaHandsByUid!,
+      [firstUid]: [
+        {
+          id: 'bluff_kota',
+          rank: (deal.mejaPembohongState.tableRank === 'raja' ? 'as' : 'raja') as 'as' | 'raja',
+        },
+        ...deal.serverState.mejaHandsByUid![firstUid].slice(1),
+      ],
+    };
+
+    const played = playMejaCards({
+      state: deal.mejaPembohongState,
+      handsByUid: hands,
+      actorUid: firstUid,
+      cardIds: ['bluff_kota'],
+      claimId: 'claim_ffa_1',
+      expectedClaimId: null,
+    });
+
+    // Current turn is nextTurnUid, NOT thirdOutOfTurnUid
+    expect(played.nextState.currentTurnUid).toBe(nextTurnUid);
+
+    // Self-accusation MUST throw
+    expect(() =>
+      resolveMejaChallenge({
+        state: played.nextState,
+        challengerUid: firstUid,
+        pendingClaimCards: played.playedCards,
+        trapSlotByUid: deal.serverState.mejaTrapSlotByUid!,
+      }),
+    ).toThrow(/sendiri/i);
+
+    // Eliminated player MUST throw
+    const stateWithElim = {
+      ...played.nextState,
+      livingUids: played.nextState.livingUids.filter((u) => u !== fourthEliminatedUid),
+      eliminatedUids: [fourthEliminatedUid],
+    };
+    expect(() =>
+      resolveMejaChallenge({
+        state: stateWithElim,
+        challengerUid: fourthEliminatedUid,
+        pendingClaimCards: played.playedCards,
+        trapSlotByUid: deal.serverState.mejaTrapSlotByUid!,
+      }),
+    ).toThrow(/bertahan/i);
+
+    // Stale expectedClaimId race guard MUST throw
+    expect(() =>
+      resolveMejaChallenge({
+        state: played.nextState,
+        challengerUid: thirdOutOfTurnUid,
+        pendingClaimCards: played.playedCards,
+        trapSlotByUid: deal.serverState.mejaTrapSlotByUid!,
+        expectedClaimId: 'stale_claim_id',
+      }),
+    ).toThrow(/berubah/i);
+
+    expect(() =>
+      playMejaCards({
+        state: played.nextState,
+        handsByUid: played.nextHandsByUid,
+        actorUid: nextTurnUid,
+        cardIds: [played.nextHandsByUid[nextTurnUid][0].id],
+        claimId: 'claim_2',
+        expectedClaimId: null, // stale! claim_ffa_1 is on the table
+      }),
+    ).toThrow(/berubah/i);
+
+    // Out-of-turn third player succeeds with matching expectedClaimId!
+    const challenged = resolveMejaChallenge({
+      state: played.nextState,
+      challengerUid: thirdOutOfTurnUid,
+      pendingClaimCards: played.playedCards,
+      trapSlotByUid: deal.serverState.mejaTrapSlotByUid!,
+      expectedClaimId: 'claim_ffa_1',
+    });
+
+    expect(challenged.challengeReveal.challengerUid).toBe(thirdOutOfTurnUid);
+    expect(challenged.challengeReveal.wasLie).toBe(true);
+    expect(challenged.nextState.deckId).toBe('kota_indonesia');
   });
 
   it('awards +2 points cleanly and runs next sub-round in cepat mode', () => {

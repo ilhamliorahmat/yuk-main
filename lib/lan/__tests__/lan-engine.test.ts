@@ -726,23 +726,11 @@ describe('LanHostAuthority — Zero-Leak Isolation & All 5 Games + Session Platf
     ).toHaveLength(8);
   });
 
-  it('runs Meja Pembohong over LAN with zero-leak private hands, card play, and BOHONG challenge resolution', () => {
-    const auth = new LanHostAuthority({
-      hostUid: 'host_1',
-      hostName: 'Host',
-      avatarColor: '#DC2626',
-      gameType: 'meja_pembohong',
-      code: 'MP9999',
-    });
-    auth.registerPeer({
-      uid: 'guest_2',
-      displayName: 'Guest 2',
-      avatarColor: '#2563EB',
-      isStageDisplay: false,
-    });
+  it('runs Meja Pembohong over LAN with 5 decks, zero-leak private hands, Free-For-All BOHONG, and race guard', () => {
+    const auth = setupThreePlayerRoom('meja_pembohong');
 
     auth.handleAction('host_1', 'updateMejaPembohongSettings', {
-      settings: { mode: 'cepat' },
+      settings: { mode: 'cepat', deckId: 'jajanan_pasar' },
     });
     auth.handleAction('host_1', 'startMejaPembohongRound', {});
 
@@ -750,48 +738,65 @@ describe('LanHostAuthority — Zero-Leak Isolation & All 5 Games + Session Platf
     expect(started.status).toBe('playing');
     expect(started.mejaPembohongState?.phase).toBe('playing');
     expect(started.mejaPembohongState?.mode).toBe('cepat');
+    expect(started.mejaPembohongState?.deckId).toBe('jajanan_pasar');
 
     // Stage receives ZERO secret hands
     expect(auth.getSnapshotForPeer('tv_stage', true).secretsByOwnedSeat).toEqual({});
 
     const activeUid = started.mejaPembohongState!.currentTurnUid;
-    const otherUid = activeUid === 'host_1' ? 'guest_2' : 'host_1';
+    const nextTurnUid = started.mejaPembohongState!.turnOrder[1];
+    const thirdOutOfTurnUid = started.mejaPembohongState!.turnOrder[2];
 
     // Each peer ONLY sees their own 5-card mejaHand
     const activeSnap = auth.getSnapshotForPeer(activeUid, false);
-    const otherSnap = auth.getSnapshotForPeer(otherUid, false);
+    const outOfTurnSnap = auth.getSnapshotForPeer(thirdOutOfTurnUid, false);
     expect(Object.keys(activeSnap.secretsByOwnedSeat)).toEqual([activeUid]);
     expect(activeSnap.secretsByOwnedSeat[activeUid]!.mejaHand).toHaveLength(5);
-    expect(otherSnap.secretsByOwnedSeat[otherUid]!.mejaHand).toHaveLength(5);
+    expect(outOfTurnSnap.secretsByOwnedSeat[thirdOutOfTurnUid]!.mejaHand).toHaveLength(5);
 
     const cardToPlay = activeSnap.secretsByOwnedSeat[activeUid]!.mejaHand![0];
     auth.handleAction(activeUid, 'playMejaPembohongCards', {
       cardIds: [cardToPlay.id],
+      expectedClaimId: null,
       actAsUid: activeUid,
     });
 
     const afterPlay = auth.getRoom();
-    expect(afterPlay.mejaPembohongState?.currentTurnUid).toBe(otherUid);
+    expect(afterPlay.mejaPembohongState?.currentTurnUid).toBe(nextTurnUid);
     expect(afterPlay.mejaPembohongState?.pileCardCount).toBe(1);
     expect(afterPlay.mejaPembohongState?.lastClaim?.cardCount).toBe(1);
-    // Public claim does NOT reveal the actual played card rank
+    // Public claim does NOT reveal the actual played card id
     expect(JSON.stringify(afterPlay.mejaPembohongState?.lastClaim)).not.toContain(cardToPlay.id);
 
-    auth.handleAction(otherUid, 'callMejaPembohongLiar', {
-      actAsUid: otherUid,
+    // Stale expectedClaimId fails cleanly
+    expect(() =>
+      auth.handleAction(thirdOutOfTurnUid, 'callMejaPembohongLiar', {
+        expectedClaimId: 'stale_id',
+        actAsUid: thirdOutOfTurnUid,
+      }),
+    ).toThrow(/berubah/i);
+
+    // Out-of-turn 3rd player (Free-For-All!) succeeds with active claimId
+    auth.handleAction(thirdOutOfTurnUid, 'callMejaPembohongLiar', {
+      expectedClaimId: afterPlay.mejaPembohongState?.lastClaim?.claimId,
+      actAsUid: thirdOutOfTurnUid,
     });
 
     const afterChallenge = auth.getRoom();
     expect(afterChallenge.mejaPembohongState?.phase).toBe('challenge_reveal');
+    expect(afterChallenge.mejaPembohongState?.lastChallenge?.challengerUid).toBe(
+      thirdOutOfTurnUid,
+    );
     expect(afterChallenge.mejaPembohongState?.lastChallenge?.revealedCards).toHaveLength(1);
     expect(afterChallenge.mejaPembohongState?.lastChallenge?.revealedCards[0].id).toBe(
       cardToPlay.id,
     );
 
-    // Host advances to sub-round 2
+    // Host advances to sub-round 2 preserving deckId
     auth.handleAction('host_1', 'nextMejaPembohongSubRound', {});
     expect(auth.getRoom().mejaPembohongState?.phase).toBe('playing');
     expect(auth.getRoom().mejaPembohongState?.subRoundNumber).toBe(2);
+    expect(auth.getRoom().mejaPembohongState?.deckId).toBe('jajanan_pasar');
 
     // Return to lobby & switch game resets state
     auth.handleAction('host_1', 'returnMejaPembohongToLobby', {});

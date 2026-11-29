@@ -2264,7 +2264,8 @@ function yukmain_dispatch_room_action(
                 $room['lastRoundResult'] = null;
                 $room['updatedAt'] = $now;
 
-                $rankUpper = mb_strtoupper(yukmain_meja_rank_label($deal['mejaPembohongState']['tableRank']), 'UTF-8');
+                $deckId = (string) ($deal['mejaPembohongState']['deckId'] ?? 'kartu_remi');
+                $rankUpper = mb_strtoupper(yukmain_meja_rank_label($deal['mejaPembohongState']['tableRank'], $deckId), 'UTF-8');
                 $pushSys("Meja Pembohong Ronde #{$nextRoundNum} dimulai! Meja: {$rankUpper} · Giliran: {$deal['mejaPembohongState']['currentTurnName']}.");
                 $result = ['roundId' => $roundId, 'roundNumber' => $nextRoundNum];
                 break;
@@ -2277,13 +2278,19 @@ function yukmain_dispatch_room_action(
                     throw new RuntimeException('Tidak ada ronde Meja Pembohong yang aktif.');
                 }
                 $rawIds = is_array($payload['cardIds'] ?? null) ? $payload['cardIds'] : [];
+                $hasExpected = array_key_exists('expectedClaimId', $payload);
+                $expectedClaimId = $hasExpected
+                    ? ($payload['expectedClaimId'] === null ? null : (string) $payload['expectedClaimId'])
+                    : false;
                 $claimId = 'cl_' . $now . '_' . yukmain_random_hex(2);
                 $res = yukmain_play_meja_cards(
                     $room['mejaPembohongState'],
                     $serverState['mejaHandsByUid'] ?? [],
                     $actorUid,
                     $rawIds,
-                    $claimId
+                    $claimId,
+                    $hasExpected,
+                    $expectedClaimId === false ? null : $expectedClaimId
                 );
 
                 $serverState['mejaHandsByUid'] = $res['nextHandsByUid'];
@@ -2316,6 +2323,9 @@ function yukmain_dispatch_room_action(
                 foreach ($players as $p) {
                     $scoresByUid[$p['uid']] = (int) ($p['score'] ?? 0);
                 }
+                $expectedClaimId = isset($payload['expectedClaimId']) && $payload['expectedClaimId'] !== null
+                    ? (string) $payload['expectedClaimId']
+                    : null;
 
                 $res = yukmain_resolve_meja_challenge(
                     $room['mejaPembohongState'],
@@ -2324,7 +2334,8 @@ function yukmain_dispatch_room_action(
                     $serverState['mejaTrapSlotByUid'] ?? [],
                     $scoresByUid,
                     (int) ($room['roundNumber'] ?? 1),
-                    $now
+                    $now,
+                    $expectedClaimId
                 );
 
                 yukmain_apply_score_deltas($tx, $roomId, $playersByUid, $res['scoreDeltas'], $now);
@@ -2377,7 +2388,10 @@ function yukmain_dispatch_room_action(
                     );
                     $champText = !empty($leaders['winnerNames']) ? implode(' & ', $leaders['winnerNames']) : 'Juara';
                     $reason = "Meja Pembohong selesai! Pemenang: {$champText}.";
-                    $tableLabel = yukmain_meja_rank_label((string) ($mp['tableRank'] ?? 'raja'));
+                    $tableLabel = yukmain_meja_rank_label(
+                        (string) ($mp['tableRank'] ?? 'raja'),
+                        (string) ($mp['deckId'] ?? 'kartu_remi')
+                    );
 
                     $room['status'] = 'round_end';
                     $room['currentMatchRounds'] = ((int) ($room['currentMatchRounds'] ?? 0)) + 1;
@@ -2417,7 +2431,8 @@ function yukmain_dispatch_room_action(
 
                 $room['mejaPembohongState'] = $nextSub['nextState'];
                 $room['updatedAt'] = $now;
-                $rankUpper = mb_strtoupper(yukmain_meja_rank_label($nextSub['nextState']['tableRank']), 'UTF-8');
+                $nextDeckId = (string) ($nextSub['nextState']['deckId'] ?? ($mp['deckId'] ?? 'kartu_remi'));
+                $rankUpper = mb_strtoupper(yukmain_meja_rank_label($nextSub['nextState']['tableRank'], $nextDeckId), 'UTF-8');
                 $pushSys("Tangan #{$nextSub['nextState']['subRoundNumber']} dibuka! Meja: {$rankUpper} · Giliran: {$nextSub['nextState']['currentTurnName']}.");
                 $result = [
                     'subRoundNumber' => $nextSub['nextState']['subRoundNumber'],
