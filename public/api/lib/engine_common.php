@@ -49,6 +49,7 @@ function yukmain_default_packs_for_game(string $gameType): array
         'ular_tangga'      => ['menara_nusantara'],
         'cuma_bercanda'    => ['tongkrongan', 'kantor_kampus'],
         'meja_pembohong'   => ['klasik'],
+        'bos_kaki_lima'    => ['nusantara_kaki_lima'],
         default            => ['nusantara', 'klasik'],
     };
 }
@@ -274,6 +275,60 @@ function yukmain_sanitize_meja_pembohong_settings($raw): array
     return [
         'mode'   => (($raw['mode'] ?? '') === 'cepat') ? 'cepat' : 'silinder',
         'deckId' => yukmain_sanitize_meja_deck_id($raw['deckId'] ?? null),
+    ];
+}
+
+function yukmain_default_bos_kaki_lima_settings(): array
+{
+    return [
+        'diceVariant'         => 'pasa_1346',
+        'diceCount'           => 2,
+        'enableSpecialDice'   => true,
+        'saktiTaxMode'        => 'progressive',
+        'saktiBaseTaxPercent' => 45,
+        'winCondition'        => 'last_standing',
+        'yearCapLimit'        => 15,
+        'targetWealthAmount'  => 25000000,
+    ];
+}
+
+function yukmain_sanitize_bos_kaki_lima_settings($raw): array
+{
+    $def = yukmain_default_bos_kaki_lima_settings();
+    if (!is_array($raw)) {
+        return $def;
+    }
+
+    $rawVariant = (string) ($raw['diceVariant'] ?? $def['diceVariant']);
+    $diceVariant = in_array($rawVariant, ['pasa_1346', 'batang_1234', 'batang_d6'], true)
+        ? $rawVariant
+        : 'pasa_1346';
+
+    $diceCount = ((int) ($raw['diceCount'] ?? 2)) === 1 ? 1 : 2;
+    $enableSpecialDice = isset($raw['enableSpecialDice']) && is_bool($raw['enableSpecialDice'])
+        ? $raw['enableSpecialDice']
+        : $def['enableSpecialDice'];
+
+    $saktiTaxMode = (($raw['saktiTaxMode'] ?? '') === 'fixed') ? 'fixed' : 'progressive';
+    $saktiBaseTaxPercent = max(0, min(95, (int) round((float) ($raw['saktiBaseTaxPercent'] ?? 45))));
+
+    $rawWin = (string) ($raw['winCondition'] ?? $def['winCondition']);
+    $winCondition = in_array($rawWin, ['last_standing', 'year_cap', 'target_wealth'], true)
+        ? $rawWin
+        : 'last_standing';
+
+    $yearCapLimit = max(5, min(50, (int) round((float) ($raw['yearCapLimit'] ?? 15))));
+    $targetWealthAmount = max(15000000, min(100000000, (int) round((float) ($raw['targetWealthAmount'] ?? 25000000))));
+
+    return [
+        'diceVariant'         => $diceVariant,
+        'diceCount'           => $diceCount,
+        'enableSpecialDice'   => $enableSpecialDice,
+        'saktiTaxMode'        => $saktiTaxMode,
+        'saktiBaseTaxPercent' => $saktiBaseTaxPercent,
+        'winCondition'        => $winCondition,
+        'yearCapLimit'        => $yearCapLimit,
+        'targetWealthAmount'  => $targetWealthAmount,
     ];
 }
 

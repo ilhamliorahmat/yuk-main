@@ -15,11 +15,14 @@ import {
   Smartphone,
   SmilePlus,
   Sparkles,
+  Store,
   Timer,
   Trophy,
   Users,
 } from 'lucide-react';
 import QRCode from 'qrcode';
+import { BosDiceTray } from '@/components/games/bos-kaki-lima/BosDiceTray';
+import { BosFullBoardViewport } from '@/components/games/bos-kaki-lima/BosFullBoardViewport';
 import {
   BercandaCompletedSentenceCard,
   BercandaPromptCardView,
@@ -30,6 +33,7 @@ import { PelukisCanvas } from '@/components/games/pelukis-gadungan/PelukisCanvas
 import { FrequencyDial } from '@/components/games/satu-frekuensi/FrequencyDial';
 import { UlarDice3D } from '@/components/games/ular-tangga/UlarDice3D';
 import { UlarTanggaBoard } from '@/components/games/ular-tangga/UlarTanggaBoard';
+import { formatRupiahShort } from '@/lib/games/bos-kaki-lima/board';
 import { MALAM_SILUMAN_ROLES } from '@/lib/games/malam-siluman/roles-id';
 import { getMejaDeckMeta, getMejaRankLabel } from '@/lib/games/meja-pembohong/decks';
 import { getUlarScenarioPack } from '@/lib/games/ular-tangga/packs';
@@ -67,6 +71,7 @@ const GAME_META: Record<
   ular_tangga: { title: 'Ular Tangga RP', icon: Dices, accent: 'text-amber-400' },
   cuma_bercanda: { title: 'Cuma Bercanda', icon: SmilePlus, accent: 'text-amber-300' },
   meja_pembohong: { title: 'Meja Pembohong', icon: Flame, accent: 'text-emerald-400' },
+  bos_kaki_lima: { title: 'Bos Kaki Lima', icon: Store, accent: 'text-amber-400' },
 };
 
 function formatClock(sec: number): string {
@@ -158,6 +163,12 @@ export function LayarPanggungView({
       return winners.length > 0
         ? `${winners.join(' & ')} Menaklukkan Meja!`
         : 'Meja Pembohong Selesai!';
+    }
+    if (room.gameType === 'bos_kaki_lima') {
+      const winners = room.bosKakiLimaState?.winnerNames ?? [];
+      return winners.length > 0
+        ? `${winners.join(' & ')} Dinobatkan Bos Kaki Lima!`
+        : 'Bos Kaki Lima Selesai!';
     }
     return `Hasil Ronde #${res.roundNumber}`;
   }, [room]);
@@ -1086,6 +1097,50 @@ export function LayarPanggungView({
                         })}
                       </div>
                     </div>
+                  </div>
+                );
+              })()}
+
+              {/* GAME #10: BOS KAKI LIMA STAGE */}
+              {room.gameType === 'bos_kaki_lima' && room.bosKakiLimaState && (() => {
+                const bos = room.bosKakiLimaState;
+                return (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                          Tahun Ke-{bos.currentYear} · Pot Dana Patungan:{' '}
+                          <span className="font-mono-tabular text-white">
+                            {formatRupiahShort(bos.potDanaPatungan)}
+                          </span>
+                        </p>
+                        <h2 className="text-xl sm:text-2xl font-black text-white">
+                          {bos.phase === 'GAME_OVER'
+                            ? `Pemenang: ${bos.winnerNames.join(' & ')}`
+                            : `Giliran: ${bos.currentTurnName}`}
+                        </h2>
+                        {bos.lastRoll && (
+                          <p className="text-xs sm:text-sm text-slate-300 leading-snug">
+                            {bos.lastRoll.summary}
+                          </p>
+                        )}
+                      </div>
+                      <div className="shrink-0">
+                        <BosDiceTray
+                          diceVariant={bos.settings.diceVariant}
+                          diceCount={bos.settings.diceCount}
+                          enableSpecialDice={bos.settings.enableSpecialDice}
+                          lastRoll={bos.lastRoll}
+                          compact
+                        />
+                      </div>
+                    </div>
+
+                    <BosFullBoardViewport
+                      state={bos}
+                      selectedTileIndex={null}
+                      stageMode
+                    />
                   </div>
                 );
               })()}

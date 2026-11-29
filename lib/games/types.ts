@@ -7,7 +7,8 @@ export type GameType =
   | 'malam_siluman'
   | 'ular_tangga'
   | 'cuma_bercanda'
-  | 'meja_pembohong';
+  | 'meja_pembohong'
+  | 'bos_kaki_lima';
 
 export type RoomStatus = 'lobby' | 'playing' | 'voting' | 'spy_guess' | 'round_end';
 
@@ -471,6 +472,234 @@ export interface MejaPembohongState {
   eventLog: string[];
 }
 
+// --- Game #10: Bos Kaki Lima (bos_kaki_lima) ---
+
+export type BosDiceVariant = 'pasa_1346' | 'batang_1234' | 'batang_d6';
+
+export type BosSpecialDiceFace =
+  | 'RETHROW'
+  | 'NEXT_PLOT'
+  | 'STOP_MOVE'
+  | 'MULTIPLIER'
+  | 'PLUS_3'
+  | 'MINUS_3';
+
+export type BosSaktiCardType = 'cucu_presiden' | 'tahanan_rumah';
+
+export type BosWinCondition = 'last_standing' | 'year_cap' | 'target_wealth';
+
+export type BosSaktiTaxMode = 'progressive' | 'fixed';
+
+export type BosDistrictColor =
+  | 'brown'
+  | 'light_blue'
+  | 'magenta'
+  | 'orange'
+  | 'red'
+  | 'yellow'
+  | 'green'
+  | 'navy';
+
+export type BosTileKind =
+  | 'cfd'
+  | 'stall'
+  | 'transport'
+  | 'nasib'
+  | 'rejeki'
+  | 'kena_palak'
+  | 'pajak_penghasilan'
+  | 'lapas'
+  | 'parkir_gratis'
+  | 'satpol_pp';
+
+export interface BosKakiLimaSettings {
+  diceVariant: BosDiceVariant;
+  diceCount: 1 | 2;
+  enableSpecialDice: boolean;
+  saktiTaxMode: BosSaktiTaxMode;
+  saktiBaseTaxPercent: number;
+  winCondition: BosWinCondition;
+  yearCapLimit: number;
+  targetWealthAmount: number;
+}
+
+export interface BosTileDef {
+  index: number; // 0..39
+  number: number; // 1..40
+  name: string;
+  city: string;
+  kind: BosTileKind;
+  district?: BosDistrictColor;
+  districtLabel?: string;
+  price?: number;
+  baseRent?: number;
+  upgradeCost?: number;
+  rentsByLevel?: number[]; // [base, lv1, lv2, lv3, lv4]
+  taxAmount?: number;
+}
+
+export interface BosSceneCardDef {
+  id: string;
+  deck: 'nasib' | 'rejeki';
+  title: string;
+  description: string;
+  effect:
+    | 'ketangkep_satpol'
+    | 'masuk_lapas'
+    | 'cucu_presiden'
+    | 'tahanan_rumah'
+    | 'cash_gain'
+    | 'cash_pay_pot'
+    | 'step_delta'
+    | 'warp_cfd'
+    | 'collect_all_players';
+  amount?: number;
+  steps?: number;
+}
+
+export interface BosSaktiCard {
+  id: string;
+  type: BosSaktiCardType;
+  sourceDeck: 'nasib' | 'rejeki';
+  title: string;
+}
+
+export interface BosDetentionState {
+  type: 'satpol' | 'lapas';
+  tileIndex: 10 | 30;
+  yearsRemaining: number;
+  enteredThisYear: boolean;
+}
+
+export interface BosPropertyOwnership {
+  ownerUid: string;
+  level: number; // 0 = Tenda, 1 = Gerobak Lampu, 2 = Warung Tenda, 3 = Ruko, 4 = Pusat Kuliner
+  mortgaged: boolean;
+}
+
+export interface BosPlayerState {
+  uid: string;
+  displayName: string;
+  avatarColor: string;
+  cash: number;
+  position: number; // 0..39
+  yearlyEarnings: number;
+  satpolCount: number; // 0..3
+  doubleStreak: number;
+  detention: BosDetentionState | null;
+  tahananRumahYears: number;
+  kartuSakti: BosSaktiCard | null;
+  isBankrupt: boolean;
+  yearsTaken: number;
+}
+
+export interface BosRollSnapshot {
+  rollId: string;
+  actorUid: string;
+  actorName: string;
+  diceVariant: BosDiceVariant;
+  diceCount: 1 | 2;
+  d1: number;
+  d2: number | null;
+  specialFace: BosSpecialDiceFace | null;
+  tahananRumahPenalty: number;
+  netSteps: number;
+  fromPos: number;
+  toPos: number;
+  pathTiles: number[];
+  crossedCfd: boolean;
+  cfdPaid: number;
+  isTwinRaw: boolean;
+  twinValid: boolean;
+  grantsRethrow: boolean;
+  triggersNextPlot: boolean;
+  summary: string;
+}
+
+export interface BosActiveAuction {
+  tileIndex: number;
+  tileName: string;
+  minNextBid: number;
+  highestBid: number;
+  highestBidderUid: string | null;
+  highestBidderName: string | null;
+  passedUids: string[];
+  eligibleUids: string[];
+}
+
+export interface BosSaktiChoice {
+  actorUid: string;
+  existingCard: BosSaktiCard;
+  drawnCard: BosSaktiCard;
+}
+
+export interface BosSaktiAuction {
+  sellerUid: string;
+  sellerName: string;
+  card: BosSaktiCard;
+  taxRatePercent: number;
+  highestBid: number;
+  highestBidderUid: string | null;
+  highestBidderName: string | null;
+  passedUids: string[];
+  eligibleBuyerUids: string[];
+}
+
+export interface BosPendingDebt {
+  debtorUid: string;
+  amount: number;
+  reason: string;
+  creditorUid: string | null; // null => Bank / Dana Patungan
+  goesToPatungan: boolean;
+  postAction: 'end_turn' | 'next_plot' | 'rethrow' | 'exit_detention';
+}
+
+export interface BosPendingTilePrompt {
+  tileIndex: number;
+  kind: 'buy_or_auction';
+  price: number;
+}
+
+export type BosPhase =
+  | 'ROLL'
+  | 'LANDED_DECISION'
+  | 'PROPERTY_AUCTION'
+  | 'DETENTION_CHOICE'
+  | 'SAKTI_CHOICE'
+  | 'SAKTI_AUCTION'
+  | 'BANKRUPTCY_RECOVERY'
+  | 'GAME_OVER';
+
+export interface BosKakiLimaState {
+  phase: BosPhase;
+  settings: BosKakiLimaSettings;
+  currentYear: number;
+  turnOrder: string[];
+  currentTurnIndex: number;
+  currentTurnUid: string;
+  currentTurnName: string;
+  potDanaPatungan: number;
+  saktiAuctionCount: number;
+  pendingRethrow: boolean;
+  pendingNextPlotAfterResolve: boolean;
+  canEndTurnAfterActions: boolean;
+  playersByUid: Record<string, BosPlayerState>;
+  ownersByTile: Record<string, BosPropertyOwnership>;
+  nasibDeckIds: string[];
+  rejekiDeckIds: string[];
+  lastRoll: BosRollSnapshot | null;
+  lastDrawnCard: BosSceneCardDef | null;
+  pendingTilePrompt: BosPendingTilePrompt | null;
+  activeAuction: BosActiveAuction | null;
+  pendingSaktiChoice: BosSaktiChoice | null;
+  activeSaktiAuction: BosSaktiAuction | null;
+  pendingDebt: BosPendingDebt | null;
+  winnerUids: string[];
+  winnerNames: string[];
+  winReason: string | null;
+  eventLog: string[];
+}
+
 export interface EliminationEntry {
   uid: string;
   displayName: string;
@@ -508,7 +737,8 @@ export interface RoundResult {
     | 'tumbal'
     | 'petualang'
     | 'komikus'
-    | 'pembohong';
+    | 'pembohong'
+    | 'bos_kaki_lima';
   reason: string;
   locationName: string;
   guessedLocation: string | null;
@@ -643,6 +873,7 @@ export interface RoomDoc {
   ularTanggaSettings?: UlarTanggaSettings | null;
   cumaBercandaSettings?: CumaBercandaSettings | null;
   mejaPembohongSettings?: MejaPembohongSettings | null;
+  bosKakiLimaSettings?: BosKakiLimaSettings | null;
   eliminatedUids?: string[];
   eliminationLog?: EliminationEntry[];
   frequencyState?: FrequencyState | null;
@@ -652,6 +883,7 @@ export interface RoomDoc {
   ularTanggaState?: UlarTanggaState | null;
   cumaBercandaState?: CumaBercandaState | null;
   mejaPembohongState?: MejaPembohongState | null;
+  bosKakiLimaState?: BosKakiLimaState | null;
   activeVote: VoteState | null;
   pendingSpyGuess: PendingSpyGuess | null;
   lastRoundResult: RoundResult | null;
@@ -855,6 +1087,16 @@ export type RoomActionName =
   | 'callMejaPembohongLiar'
   | 'nextMejaPembohongSubRound'
   | 'returnMejaPembohongToLobby'
+  | 'updateBosKakiLimaSettings'
+  | 'startBosKakiLimaRound'
+  | 'rollBosKakiLimaDice'
+  | 'decideBosKakiLimaTile'
+  | 'submitBosKakiLimaAuctionBid'
+  | 'resolveBosKakiLimaDetention'
+  | 'chooseBosKakiLimaSakti'
+  | 'submitBosKakiLimaSaktiBid'
+  | 'manageBosKakiLimaProperty'
+  | 'returnBosKakiLimaToLobby'
   | 'switchRoomGameType'
   | 'openSessionRecap'
   | 'closeSessionRecap'

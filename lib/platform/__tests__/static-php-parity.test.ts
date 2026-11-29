@@ -13,6 +13,11 @@ import { BUILTIN_DRAWING_PROMPTS_ID } from '../../games/pelukis-gadungan/prompts
 import { BUILTIN_SPECTRUMS_ID } from '../../games/satu-frekuensi/spectrums-id';
 import { INDONESIAN_LOCATIONS } from '../../games/spyfall/locations-id';
 import {
+  BOS_BOARD_TILES,
+  BOS_NASIB_DECK,
+  BOS_REJEKI_DECK,
+} from '../../games/bos-kaki-lima/board';
+import {
   ULAR_HERO_CLASS_ORDER,
   ULAR_ITEM_IDS,
   ULAR_SCENARIO_ORDER,
@@ -49,6 +54,7 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
       'public/api/lib/engine_ular_tangga.php',
       'public/api/lib/engine_cuma_bercanda.php',
       'public/api/lib/engine_meja_pembohong.php',
+      'public/api/lib/engine_bos_kaki_lima.php',
       'public/api/lib/rooms.php',
       'public/api/lib/dispatcher.php',
       'public/api/lib/game-packs.json',
@@ -106,6 +112,11 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
       meja_pembohong: {
         decks: Array<{ id: string }>;
       };
+      bos_kaki_lima: {
+        tiles: Array<{ index: number; name: string; kind: string }>;
+        nasibDeck: Array<{ id: string; effect: string }>;
+        rejekiDeck: Array<{ id: string; effect: string }>;
+      };
     };
 
     expect(packs.spyfall.items).toHaveLength(INDONESIAN_LOCATIONS.length);
@@ -122,6 +133,9 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
     expect(packs.cuma_bercanda.prompts).toHaveLength(BUILTIN_BERCANDA_PROMPTS_ID.length);
     expect(packs.cuma_bercanda.words).toHaveLength(BUILTIN_BERCANDA_WORDS_ID.length);
     expect(packs.meja_pembohong.decks.map((d) => d.id)).toEqual(MEJA_DECK_LIST.map((d) => d.id));
+    expect(packs.bos_kaki_lima.tiles).toHaveLength(BOS_BOARD_TILES.length);
+    expect(packs.bos_kaki_lima.nasibDeck.map((c) => c.id)).toEqual(BOS_NASIB_DECK.map((c) => c.id));
+    expect(packs.bos_kaki_lima.rejekiDeck.map((c) => c.id)).toEqual(BOS_REJEKI_DECK.map((c) => c.id));
   });
 
   it('handles every RoomActionName case in PHP dispatcher.php', () => {

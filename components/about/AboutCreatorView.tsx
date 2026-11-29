@@ -14,6 +14,7 @@ import spyfallCover from '@/src/assets/images/yukmain_spyfall_cover_179500142385
 import bercandaCover from '@/src/assets/images/yukmain_bercanda_cover_1795948258837.jpg';
 import ularCover from '@/src/assets/images/yukmain_ular_cover_1795263812261.jpg';
 import mejaCover from '@/src/assets/images/yukmain_meja_cover_1795790293388.jpg';
+import bosCover from '@/src/assets/images/yukmain_bos_cover_1795959097954.jpg';
 import { PARTY_GAMES } from '@/lib/games/registry';
 
 const CREATOR_GITHUB_URL = 'https://github.com/ilhamliorahmat/';
@@ -30,6 +31,7 @@ const GAME_SHOWCASE = [
   { id: 'ular_tangga', title: 'Ular Tangga RP', cover: ularCover },
   { id: 'cuma_bercanda', title: 'Cuma Bercanda', cover: bercandaCover },
   { id: 'meja_pembohong', title: 'Meja Pembohong', cover: mejaCover },
+  { id: 'bos_kaki_lima', title: 'Bos Kaki Lima', cover: bosCover },
 ];
 
 const DESIGN_PRINCIPLES = [

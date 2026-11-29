@@ -181,6 +181,25 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
       'Di mode Silinder 1/6, pihak yang kalah menarik pelatuk revolver rahasia hingga tersisa 1 juara (+4 poin). Di mode Skor Cepat, main 5 tangan tanpa eliminasi.',
     ],
   },
+  {
+    id: 'bos_kaki_lima',
+    number: 10,
+    title: 'Bos Kaki Lima',
+    subtitle: 'Monopoli Kuliner Nusantara, Dadu Batang & Kartu Sakti',
+    description:
+      'Kuasai 22 lapak kuliner Nusantara dari Pasar Baru hingga Senayan! Lempar Dadu Batang & Dadu Spesial, hindari Satpol-PP (#31) dan Lapas (#11), kelola Dana Patungan, serta menangkan Perang Bid Kartu Sakti.',
+    minPlayers: 2,
+    maxPlayers: 8,
+    durationLabel: '15–30 Menit · Kamera Papan Penuh',
+    available: true,
+    rulesSummary: [
+      'Minimal 2 pemain berkumpul (maks 8 pemain). Setiap siklus giliran pemain dihitung sebagai 1 Tahun; Host memilih Dadu Batang (Pasa 1-3-4-6 / Batang D4 / Batang D6), 1 atau 2 dadu, Dadu Spesial 6-sisi, pajak lelang, dan kondisi menang.',
+      'Jika Dadu Spesial AKTIF, seluruh aturan Kembar (Twin) batal—termasuk mengunci opsi "Cari Kembar" di tahanan. Aksi Dadu Spesial: Lempar Ulang (Rethrow), Lompat ke Lapak Kosong Berikutnya (Next Plot), Berhenti (Stop Move), Pengali (Multiplier), +3, dan -3.',
+      'Mendarat di #11 (Lapas) biasa tidak terjadi apa-apa. Kamu hanya masuk Lapas (3 Tahun, atau 2 Tahun bila punya Cucu Presiden) lewat Kartu Nasib/Rejeki atau pelanggaran ke-4 Ketangkep Satpol-PP (#31).',
+      'Kartu Sakti (Cucu Presiden & Tahanan Rumah) hanya bisa dipakai di Lapas; pasif Cucu Presiden otomatis membebaskan dari Satpol-PP & mereset hitungan pelanggaran. Batas maksimal 1 Kartu Sakti—dapat ke-2 memicu Lelang Bid War berpajak 45%–95% masuk ke Dana Patungan.',
+      'Dana Patungan di Parkir Gratis Monas (#21) terisi dari Kena Palak, Pajak Penghasilan 5% per Tahun (#13 & #29), tebusan, 50% sewa Tahanan Rumah, dan pajak bid—dan HANYA bisa diklaim saat ke-22 lapak dagangan sudah habis terjual.',
+    ],
+  },
 ];
 
 export function getPartyGame(gameType: GameType): PartyGameDefinition {

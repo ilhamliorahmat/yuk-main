@@ -13,6 +13,7 @@ import {
   Search,
   SmilePlus,
   Sparkles,
+  Store,
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -105,6 +106,14 @@ const GAME_OPTIONS: Array<{
     playersHint: '2–12 pemain',
     icon: Flame,
     accent: 'text-emerald-400',
+  },
+  {
+    id: 'bos_kaki_lima',
+    title: 'Bos Kaki Lima',
+    subtitle: '40 petak kota Nusantara, Dadu Batang + Dadu Spesial, Kartu Sakti & Dana Patungan.',
+    playersHint: '2–8 pemain',
+    icon: Store,
+    accent: 'text-amber-400',
   },
 ];
 

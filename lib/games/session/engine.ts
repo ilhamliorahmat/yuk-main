@@ -40,6 +40,8 @@ export function getDefaultPacksForGame(gameType: GameType): string[] {
       return ['tongkrongan', 'kantor_kampus'];
     case 'meja_pembohong':
       return ['klasik'];
+    case 'bos_kaki_lima':
+      return ['nusantara_kaki_lima'];
     case 'spyfall':
     default:
       return ['nusantara', 'klasik'];

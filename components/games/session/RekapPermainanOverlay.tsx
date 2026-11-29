@@ -50,6 +50,7 @@ const GAME_LABELS: Record<GameType, string> = {
   ular_tangga: 'Ular Tangga RP',
   cuma_bercanda: 'Cuma Bercanda',
   meja_pembohong: 'Meja Pembohong',
+  bos_kaki_lima: 'Bos Kaki Lima',
 };
 
 const SUIT_OPTIONS: Array<{

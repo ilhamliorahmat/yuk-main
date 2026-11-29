@@ -67,6 +67,10 @@ const MejaPembohongRoomView = dynamic(
   () => import('./meja-pembohong/MejaPembohongRoomView').then((m) => m.MejaPembohongRoomView),
   { ssr: false, loading: RoomLoadingFallback },
 );
+const BosKakiLimaRoomView = dynamic(
+  () => import('./bos-kaki-lima/BosKakiLimaRoomView').then((m) => m.BosKakiLimaRoomView),
+  { ssr: false, loading: RoomLoadingFallback },
+);
 
 interface ActiveRoomContainerProps {
   roomId: string;
@@ -323,6 +327,23 @@ export function ActiveRoomContainer({
           room={room}
           players={players}
           mySecret={mySecret}
+          messages={messages}
+          presence={presence}
+          myUid={effectiveSeatUid}
+          myName={effectiveSeatName}
+          deviceUid={myUid}
+          deviceName={myName}
+          onBeforeLeave={() => setIsLeaving(true)}
+          onExitToHub={onExitToHub}
+        />
+      );
+    }
+
+    if (room.gameType === 'bos_kaki_lima') {
+      return (
+        <BosKakiLimaRoomView
+          room={room}
+          players={players}
           messages={messages}
           presence={presence}
           myUid={effectiveSeatUid}

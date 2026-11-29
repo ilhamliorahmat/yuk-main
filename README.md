@@ -1,6 +1,6 @@
 # Yuk Main — Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `6.3.0` (`Version.Iteration.build`)  
+> **Current Release:** `6.4.0` (`Version.Iteration.build`)  
 > **License:** PolyForm Noncommercial License 1.0.0 — Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -13,10 +13,10 @@
 
 **Yuk Main** is an Indonesian-localized, mobile-first multiplayer party game hub built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, and **PHP 8 + PDO MySQL** (designed for InfinityFree / shared LAMP hosting).
 
-It brings together **9 Indonesian party games** under one modular hub — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, and **Game #9: Meja Pembohong** — with automated static export + PHP API deployment to **InfinityFree** and strict server-side secret isolation.
+It brings together **10 Indonesian party games** under one modular hub — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, **Game #9: Meja Pembohong**, and **Game #10: Bos Kaki Lima** — with automated static export + PHP API deployment to **InfinityFree** and strict server-side secret isolation.
 
 ### Key Features
-- **Modular 9-Game Party Registry:** Extensible game catalog (`lib/games/registry.ts`), 2-column hub showcase (`YukMainHub.tsx`), and single-subscription `ActiveRoomContainer` routing rooms cleanly by `gameType`.
+- **Modular 10-Game Party Registry:** Extensible game catalog (`lib/games/registry.ts`), 2-column hub showcase (`YukMainHub.tsx`), and single-subscription `ActiveRoomContainer` routing rooms cleanly by `gameType`.
 - **Game #1 — Yang Bener Yang Mana** *(internal ID: `spyfall` · 3–12 players)*:
   - 26 curated Indonesian locations across 3 packs (*Nusantara & Kota*, *Klasik & Profesi*, *Seru & Fantasi*) plus a Host custom location & role builder.
   - **Privacy Shield Role Card** (tap to peek/hide on mobile) and interactive location deduction checklist.
@@ -50,6 +50,10 @@ It brings together **9 Indonesian party games** under one modular hub — **Game
   - **5 Illustrated Custom Decks & Luxury Playing Card Art:** Choose between **Kartu Remi (Default)**, **Jajanan Pasar**, **Jajanan SD**, **Kota di Indonesia**, and **Kerjaan Rumah**—each featuring ornate double-filigree frames, mirrored corner indices, custom-generated per-card illustrations (`20` card faces + `1` gilded batik-baroque card back), and wild card variants (*Joker / Kue Tampah / Bonus Abang / Tiket Mudik / Bebas Piket*).
   - **Free-For-All `"TERIAK BOHONG!"` & Zero-Leak Private Hands:** Every sub-round sets a public `tableRank` and deals 5 private cards (`PlayerSecretDoc.mejaHand`, zero leakage on `RoomDoc` or *Layar Panggung*). Players play 1–3 cards face-down claiming `tableRank`, while **any living participant** at the table (except the last card dropper) can challenge anytime—protected against simultaneous-tap races via `expectedClaimId` in both LAN Host and PHP MySQL transactions.
   - **Dual Game Modes:** **Silinder 1/6 (Klasik)** assigns each player a secret server/Host-side trap slot (`1..6`) where lying losers pull the trigger (`+1` courage survival, `+1` duel win, `+4` Last Survivor Champion bonus) and **Skor Cepat (5 Tangan)** plays 5 fast hands without elimination (`+2` duel win).
+- **Game #10 — Bos Kaki Lima** *(internal ID: `bos_kaki_lima` · 2–8 players)*:
+  - **40-Tile Indonesian Street Economy Board (`#1..#40`):** Features 8 Indonesian city culinary districts (`22` stalls + `4` transport hubs), **#1 CFD Bundaran HI** (`+Rp 2 Jt` yearly stipend), **#21 Parkir Gratis Monas** (*Dana Patungan* communal pot unlocked only once all 22 stalls are owned), **5% Pajak Penghasilan**, **Kena Palak**, **#31 Ketangkep Satpol-PP** (`1 Tahun`, 3-strike limit), and **#11 Lapas Nusakambangan** (`3 Tahun`).
+  - **Long Stick Dice & Optional 6-Face Special Cube:** Choose between traditional *Pasa* (`1/3/4/6`), *Batang D4* (`1–4`), or *Batang D6* (`1–6`), 1 or 2 dice, plus the Special Dice (`RETHROW`, `NEXT_PLOT`, `STOP_MOVE`, `MULTIPLIER`, `+3`, `-3`) which strictly overrules twin-dice (*Kembar*) bonuses and jail double attempts.
+  - **Kartu Sakti & Bid War Auctions:** Features **Cucu Presiden** (passive Satpol immunity + resets Satpol count + reduces Lapas sentence to 2 Tahun) and **Tahanan Rumah** (`-3` step penalty, `50%` rent to *Dana Patungan*, zero CFD stipend), strictly capped at 1 card per player—drawing a 2nd triggers a taxed **Bid War** (`45%` progressive tax + `5%` per auction, capped at `95%`, or fixed rate).
 - **v3.1.0 Nongkrong-Grade Session Platform (Across All 4 Games):**
   - **In-Room Game Switcher & QR Lobby Invite:** Host switches seamlessly between all 4 games inside the same room without changing the 6-letter code or kicking players. Switching with `0` completed rounds records no phantom match, and returning to a game played earlier in the night logs as a separate match starting fresh at `0` points. Includes scannable QR codes for both Player Join (`?room=CODE`) and Layar Panggung (`?room=CODE&stage=1`).
   - **Hybrid Table + Cast View (`Layar Panggung`):** Open the room on a TV or laptop in read-only public stage mode (zero secrets ever read or displayed until `round_end`; marked `isStage: true` in RTDB presence so an unattended TV never blocks the 15-second empty-room auto-reset).
@@ -218,6 +222,9 @@ Yuk Main uses a 3-segment versioning format: **`Version.Iteration.build`**
 
 #### Changelog
 
+- **`6.4.0`** — Game #10 **Bos Kaki Lima** (Indonesian Culinary Street-Trading Board Game):
+  - **Launched Game #10: Bos Kaki Lima (`bos_kaki_lima`, 2–8 players):** Added a full 40-tile Indonesian culinaire monopoly board (`#1 CFD Bundaran HI`, `22` city culinary stalls across 8 upgradeable districts, `4` transport hubs, `5% Pajak Penghasilan`, `Kena Palak`, `#21 Parkir Gratis Monas` Dana Patungan pot unlocked once all 22 stalls are owned, `#31 Ketangkep Satpol-PP`, and `#11 Lapas`).
+  - **Long Stick Dice, Special Cube & Detention Depth:** Implemented *Pasa (1/3/4/6)* / *Batang D4* / *Batang D6* (1 or 2 dice), the 6-face Special Cube (`RETHROW`, `NEXT_PLOT`, `STOP_MOVE`, `MULTIPLIER`, `+3`, `-3`) overruling all twin-dice rules, **Kartu Sakti** (*Cucu Presiden* & *Tahanan Rumah*) with single-card cap and progressive-tax **Bid War** auctions, full TypeScript + PHP 8 parity (`engine_bos_kaki_lima.php`), and comprehensive Vitest unit + parity tests.
 - **`6.3.0`** — Online-Only Platform Streamlining (Removed LAN Mode):
   - **Removed WebRTC LAN Party Mode:** Excised `/lib/lan/`, `/components/lan/`, `public/api/lib/lan_signal.php`, the `/api/lan/*` PHP signaling endpoints, `lan_signal_rooms` / `lan_signal_peers` MySQL schema tables, and the `jsqr` scanner dependency—streamlining Yuk Main into a unified Online-only architecture.
   - **Unified Hub, Room Session & Parity Tests:** Simplified `YukMainHub`, `ActiveRoomContainer`, `useRoomSession`, `room-service`, `chat-presence`, `RoomControlStrip`, `LayarPanggungView`, and `OfflineNoticeBanner` for single-pipeline Online play while keeping **Numpang** and **Layar Panggung** QR/TV support intact, and updated `static-php-parity.test.ts` to validate `RoomActionName` directly against `dispatcher.php`.
@@ -272,10 +279,10 @@ Yuk Main uses a 3-segment versioning format: **`Version.Iteration.build`**
 
 **Yuk Main** adalah platform hub permainan pesta multipemain berbahasa Indonesia (*mobile-first*) yang dibangun dengan **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, serta **PHP 8 + PDO MySQL** (untuk InfinityFree / shared hosting).
 
-Platform ini menyatukan **9 permainan pesta Indonesia** dalam satu hub modular — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, dan **Game #9: Meja Pembohong** — dengan ekspor statis + API PHP otomatis ke **InfinityFree** serta isolasi rahasia ketat di sisi server.
+Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu hub modular — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, **Game #9: Meja Pembohong**, dan **Game #10: Bos Kaki Lima** — dengan ekspor statis + API PHP otomatis ke **InfinityFree** serta isolasi rahasia ketat di sisi server.
 
 ### Fitur Utama
-- **Registri Modular 9 Game:** Katalog game (`lib/games/registry.ts`), etalase grid 2 kolom (`YukMainHub.tsx`), dan `ActiveRoomContainer` berlangganan tunggal yang merutekan ruang permainan berdasarkan `gameType`.
+- **Registri Modular 10 Game:** Katalog game (`lib/games/registry.ts`), etalase grid 2 kolom (`YukMainHub.tsx`), dan `ActiveRoomContainer` berlangganan tunggal yang merutekan ruang permainan berdasarkan `gameType`.
 - **Game #1 — Yang Bener Yang Mana** *(ID internal: `spyfall` · 3–12 pemain)*:
   - 26 lokasi Indonesia pilihan dalam 3 paket (*Nusantara & Kota*, *Klasik & Profesi*, *Seru & Fantasi*) ditambah pembuat lokasi & peran kustom oleh Host.
   - **Kartu Identitas Privasi (*Privacy Shield*)** dan daftar centang deduksi lokasi interaktif.
@@ -309,6 +316,10 @@ Platform ini menyatukan **9 permainan pesta Indonesia** dalam satu hub modular �
   - **5 Dek Kartu Berilustrasi & Desain Kartu Mewah:** Pilih **Kartu Remi (Default)**, **Jajanan Pasar**, **Jajanan SD**, **Kota di Indonesia**, atau **Kerjaan Rumah**—masing-masing tampil dengan bingkai *double-filigree*, indeks sudut cermin, ilustrasi khusus tiap kartu (`20` muka kartu + `1` punggung kartu batik-baroque berlapis emas), serta kartu Wild masing-masing dek (*Joker / Kue Tampah / Bonus Abang / Tiket Mudik / Bebas Piket*).
   - **Tuduhan Bebas `"TERIAK BOHONG!"` & Tangan Rahasia Bebas Bocor:** Tiap sub-ronde menetapkan Kartu Wajib meja dan membagikan 5 kartu rahasia per pemain (`PlayerSecretDoc.mejaHand`, tanpa kebocoran di `RoomDoc` maupun *Layar Panggung*). Pemain membuang 1–3 kartu tertutup, dan **siapa saja pemain hidup** di meja (selain penaruh kartu terakhir) bebas langsung berteriak **"BOHONG!"** kapan pun—dijaga dari bentrok ketuk bersamaan oleh `expectedClaimId`.
   - **Dua Mode Permainan:** **Silinder 1/6 (Klasik)** menyimpan slot peluru rahasia (`1..6`) di sisi server/Host (`+1` nyali selamat, `+1` menang tantangan, `+4` bonus Juara Terakhir Bertahan) dan **Skor Cepat (5 Tangan)** memainkan 5 tangan cepat tanpa eliminasi (`+2` menang tantangan).
+- **Game #10 — Bos Kaki Lima** *(ID internal: `bos_kaki_lima` · 2–8 pemain)*:
+  - **Papan Ekonomi Kaki Lima Nusantara 40 Petak (`#1..#40`):** Terdiri dari 8 distrik kuliner kota Indonesia (`22` lapak + `4` hub transportasi), **#1 CFD Bundaran HI** (`+Rp 2 Jt` tiap lewat maju), **#21 Parkir Gratis Monas** (*Dana Patungan* terbuka setelah seluruh 22 lapak terbeli), **Pajak Penghasilan 5%**, **Kena Palak**, **#31 Ketangkep Satpol-PP** (`1 Tahun`, maks. 3 pelanggaran), dan **#11 Lapas** (`3 Tahun`).
+  - **Dadu Batang Tradisional & Dadu Spesial 6-Sisi:** Pilih *Pasa (1/3/4/6)*, *Batang D4*, atau *Batang D6* (`1` atau `2` dadu) plus **Dadu Spesial** (`RETHROW`, `NEXT_PLOT`, `STOP_MOVE`, `MULTIPLIER`, `+3`, `-3`) yang membatalkan seluruh aturan dadu kembar (*Kembar*) termasuk lempar kembar di tahanan.
+  - **Kartu Sakti & Lelang Bid War:** Tersedia **Cucu Presiden** (kebal pasif Satpol-PP + reset hitungan + diskon Lapas jadi 2 Tahun) dan **Tahanan Rumah** (penalti `-3` langkah, `50%` sewa ke *Dana Patungan*, tanpa CFD), dibatasi maksimal 1 kartu per pemain dengan lelang **Bid War** berpajak progresif (`45%` naik `+5%`, maks. `95%`).
 - **Platform Sesi Tongkrongan v3.1.0 (Berlaku di Seluruh 4 Game):**
   - **Ganti Game Dalam Ruang & QR Undangan Lobi:** Host dapat berpindah antar keempat game di ruang yang sama tanpa mengganti kode 6 huruf atau mengeluarkan pemain. Pengaman salah klik (`0` ronde = tidak dicatat), kunjungan ulang ke game yang sama dicatat sebagai sesi terpisah mulai dari `0` poin, lengkap dengan QR Code untuk Gabung Pemain (`?room=CODE`) dan Layar Panggung (`?room=CODE&stage=1`).
   - **Tampilan Hibrida Meja + TV (`Layar Panggung`):** Buka ruang di TV atau laptop dalam mode panggung publik bebas rahasia (`isStage: true` di RTDB presence agar TV yang tidak dijaga tidak menghalangi reset otomatis 15 detik).

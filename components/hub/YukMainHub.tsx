@@ -35,6 +35,8 @@ import ularCover from '@/src/assets/images/yukmain_ular_cover_1795263812261.jpg'
 import ularEmblem from '@/src/assets/images/yukmain_ular_emblem_1795263811980.jpg';
 import mejaCover from '@/src/assets/images/yukmain_meja_cover_1795790293388.jpg';
 import mejaEmblem from '@/src/assets/images/yukmain_meja_emblem_1795790294641.jpg';
+import bosCover from '@/src/assets/images/yukmain_bos_cover_1795959097954.jpg';
+import bosEmblem from '@/src/assets/images/yukmain_bos_emblem_1795959098027.jpg';
 import { OfflineNoticeBanner } from '@/components/pwa/OfflineNoticeBanner';
 import { useAuth } from '@/hooks/use-auth';
 import { useOnlineStatus } from '@/hooks/use-pwa';
@@ -101,6 +103,11 @@ const GAME_VISUALS: Record<GameType, GameVisualMeta> = {
     cover: mejaCover,
     emblem: mejaEmblem,
     ctaClass: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950',
+  },
+  bos_kaki_lima: {
+    cover: bosCover,
+    emblem: bosEmblem,
+    ctaClass: 'bg-amber-400 hover:bg-amber-300 text-slate-950',
   },
 };
 

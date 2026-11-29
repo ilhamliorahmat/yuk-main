@@ -14,6 +14,7 @@ const YUKMAIN_ALLOWED_GAME_TYPES = [
     'ular_tangga',
     'cuma_bercanda',
     'meja_pembohong',
+    'bos_kaki_lima',
 ];
 
 function yukmain_row_to_player(array $row): array
@@ -194,6 +195,7 @@ function yukmain_build_default_room(string $roomId, string $code, string $gameTy
         'ularTanggaSettings'    => yukmain_default_ular_tangga_settings(),
         'cumaBercandaSettings'  => yukmain_default_cuma_bercanda_settings(),
         'mejaPembohongSettings' => yukmain_default_meja_pembohong_settings(),
+        'bosKakiLimaSettings'   => yukmain_default_bos_kaki_lima_settings(),
         'eliminatedUids'        => [],
         'eliminationLog'        => [],
         'frequencyState'        => null,
@@ -203,6 +205,7 @@ function yukmain_build_default_room(string $roomId, string $code, string $gameTy
         'ularTanggaState'       => null,
         'cumaBercandaState'     => null,
         'mejaPembohongState'    => null,
+        'bosKakiLimaState'      => null,
         'activeVote'            => null,
         'pendingSpyGuess'       => null,
         'lastRoundResult'       => null,
@@ -335,6 +338,7 @@ function yukmain_perform_empty_room_reset_locked(PDO $tx, array $roomRow, int $n
     $room['ularTanggaState'] = null;
     $room['cumaBercandaState'] = null;
     $room['mejaPembohongState'] = null;
+    $room['bosKakiLimaState'] = null;
     $room['activeVote'] = null;
     $room['pendingSpyGuess'] = null;
     $room['lastRoundResult'] = null;
@@ -602,6 +606,14 @@ function yukmain_leave_room(PDO $pdo, array $user, string $roomId): array
             $mpMsg = yukmain_mp_ensure_turn_valid($room, $remaining, $now);
             if ($mpMsg !== null) {
                 yukmain_insert_and_prune_chat($tx, $roomId, 'system', 'Yuk Main', $mpMsg, 'system');
+            }
+        }
+
+        // Bos Kaki Lima failover if a seated participant left mid-match
+        if (($room['status'] ?? 'lobby') === 'playing' && !empty($room['bosKakiLimaState']) && function_exists('yukmain_bos_reconcile_departure')) {
+            $bosMsg = yukmain_bos_reconcile_departure($room, $remaining);
+            if ($bosMsg !== null) {
+                yukmain_insert_and_prune_chat($tx, $roomId, 'system', 'Yuk Main', $bosMsg, 'system');
             }
         }
 

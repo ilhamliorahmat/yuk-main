@@ -7,6 +7,7 @@ require_once __DIR__ . '/engine_malam_siluman.php';
 require_once __DIR__ . '/engine_ular_tangga.php';
 require_once __DIR__ . '/engine_cuma_bercanda.php';
 require_once __DIR__ . '/engine_meja_pembohong.php';
+require_once __DIR__ . '/engine_bos_kaki_lima.php';
 
 function yukmain_owns_seat(string $deviceUid, string $targetUid, array $playersByUid): bool
 {
@@ -374,6 +375,9 @@ function yukmain_dispatch_room_action(
                 $nextUt = yukmain_ut_ensure_turn_valid($room, $remaining);
                 if ($nextUt !== null) {
                     $room['ularTanggaState'] = $nextUt;
+                }
+                if (($room['status'] ?? 'lobby') === 'playing' && !empty($room['bosKakiLimaState'])) {
+                    yukmain_bos_reconcile_departure($room, $remaining);
                 }
                 $room['updatedAt'] = $now;
                 $pushSys("{$playersByUid[$senderUid]['displayName']} keluar dari ruang.");
@@ -2441,6 +2445,158 @@ function yukmain_dispatch_room_action(
                 break;
             }
 
+            // ===================== GAME #10: BOS KAKI LIMA =====================
+            case 'updateBosKakiLimaSettings': {
+                yukmain_require_host($senderUid, $room);
+                $settings = yukmain_sanitize_bos_kaki_lima_settings(
+                    $payload['settings'] ?? ($room['bosKakiLimaSettings'] ?? null)
+                );
+                $room['bosKakiLimaSettings'] = $settings;
+                $room['updatedAt'] = $now;
+                break;
+            }
+
+            case 'startBosKakiLimaRound': {
+                yukmain_require_host($senderUid, $room);
+                if (($room['gameType'] ?? '') !== 'bos_kaki_lima') {
+                    throw new RuntimeException('Ruang tidak disetel untuk Bos Kaki Lima.');
+                }
+                $nextRoundNum = ((int) ($room['roundNumber'] ?? 0)) + 1;
+                $roundId = "r_{$now}_{$nextRoundNum}";
+                $settings = yukmain_sanitize_bos_kaki_lima_settings($room['bosKakiLimaSettings'] ?? null);
+                $bosState = yukmain_bos_create_match($players, $settings);
+
+                yukmain_save_server_state($tx, $roomId, $roundId, [
+                    'roundId'      => $roundId,
+                    'roundNumber'  => $nextRoundNum,
+                    'locationName' => 'Papan Nusantara Bos Kaki Lima',
+                    'spyUids'      => [],
+                    'spyNames'     => [],
+                    'createdAtMs'  => $now,
+                ], $now);
+
+                $room['status'] = 'playing';
+                $room['roundNumber'] = $nextRoundNum;
+                $room['currentRoundId'] = $roundId;
+                $room['roundEndsAtMs'] = 0;
+                $room['firstSpeakerUid'] = $bosState['currentTurnUid'];
+                $room['bosKakiLimaSettings'] = $settings;
+                $room['bosKakiLimaState'] = $bosState;
+                $room['activeVote'] = null;
+                $room['pendingSpyGuess'] = null;
+                $room['lastRoundResult'] = null;
+                $room['updatedAt'] = $now;
+
+                $pushSys("Bos Kaki Lima dimulai! Tahun 1 · Giliran pertama: {$bosState['currentTurnName']}.");
+                $result = ['roundId' => $roundId, 'roundNumber' => $nextRoundNum];
+                break;
+            }
+
+            case 'rollBosKakiLimaDice': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $nextState = yukmain_bos_roll_turn($room['bosKakiLimaState'], $actor['uid']);
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase'], 'currentYear' => $nextState['currentYear']];
+                break;
+            }
+
+            case 'decideBosKakiLimaTile': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $decision = (($payload['decision'] ?? '') === 'buy') ? 'buy' : 'auction';
+                $nextState = yukmain_bos_decide_tile($room['bosKakiLimaState'], $actor['uid'], $decision);
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'submitBosKakiLimaAuctionBid': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $bidAction = (($payload['bidAction'] ?? '') === 'bid') ? 'bid' : 'pass';
+                $amount = isset($payload['amount']) ? (int) round((float) $payload['amount']) : null;
+                $nextState = yukmain_bos_submit_property_auction_bid($room['bosKakiLimaState'], $actor['uid'], $bidAction, $amount);
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'resolveBosKakiLimaDetention': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $allowed = ['skip_year', 'pay_fine', 'use_cucu_presiden', 'use_tahanan_rumah', 'try_double'];
+                $choice = in_array($payload['choice'] ?? '', $allowed, true) ? (string) $payload['choice'] : 'skip_year';
+                $nextState = yukmain_bos_resolve_detention($room['bosKakiLimaState'], $actor['uid'], $choice);
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'chooseBosKakiLimaSakti': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $keep = (($payload['keep'] ?? '') === 'drawn') ? 'drawn' : 'existing';
+                $nextState = yukmain_bos_choose_sakti_card($room['bosKakiLimaState'], $actor['uid'], $keep);
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'submitBosKakiLimaSaktiBid': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $bidAction = (($payload['bidAction'] ?? '') === 'bid') ? 'bid' : 'pass';
+                $amount = isset($payload['amount']) ? (int) round((float) $payload['amount']) : null;
+                $nextState = yukmain_bos_submit_sakti_auction_bid($room['bosKakiLimaState'], $actor['uid'], $bidAction, $amount);
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'manageBosKakiLimaProperty': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $allowedOps = ['upgrade', 'downgrade', 'mortgage', 'unmortgage', 'settle_debt', 'declare_bankrupt'];
+                $op = in_array($payload['op'] ?? '', $allowedOps, true) ? (string) $payload['op'] : '';
+                if ($op === '') {
+                    throw new RuntimeException('Operasi properti tidak valid.');
+                }
+                $tileIndex = isset($payload['tileIndex']) ? (int) $payload['tileIndex'] : null;
+                $nextState = yukmain_bos_manage_property_or_debt($room['bosKakiLimaState'], $actor['uid'], $op, $tileIndex);
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
             // ===================== RETURN TO LOBBY =====================
             case 'returnRoomToLobby':
             case 'returnKataKataToLobby':
@@ -2450,7 +2606,8 @@ function yukmain_dispatch_room_action(
             case 'returnMalamSilumanToLobby':
             case 'returnUlarTanggaToLobby':
             case 'returnCumaBercandaToLobby':
-            case 'returnMejaPembohongToLobby': {
+            case 'returnMejaPembohongToLobby':
+            case 'returnBosKakiLimaToLobby': {
                 yukmain_require_host($senderUid, $room);
                 $room['status'] = 'lobby';
                 $room['activeVote'] = null;
@@ -2464,6 +2621,7 @@ function yukmain_dispatch_room_action(
                 $room['ularTanggaState'] = null;
                 $room['cumaBercandaState'] = null;
                 $room['mejaPembohongState'] = null;
+                $room['bosKakiLimaState'] = null;
                 $room['updatedAt'] = $now;
                 break;
             }
@@ -2512,6 +2670,7 @@ function yukmain_dispatch_room_action(
                 $room['ularTanggaState'] = null;
                 $room['cumaBercandaState'] = null;
                 $room['mejaPembohongState'] = null;
+                $room['bosKakiLimaState'] = null;
                 $room['activeVote'] = null;
                 $room['pendingSpyGuess'] = null;
                 $room['lastRoundResult'] = null;
@@ -3351,4 +3510,35 @@ function yukmain_finalize_cuma_bercanda_reveal_php(
     ];
 }
 
+function yukmain_finalize_bos_if_game_over(
+    PDO $tx,
+    string $roomId,
+    array &$room,
+    array &$playersByUid,
+    array $bosState,
+    int $now,
+    callable $pushSys
+): void {
+    if (($bosState['phase'] ?? '') !== 'GAME_OVER') {
+        return;
+    }
+    $deltas = yukmain_bos_build_score_deltas($bosState);
+    yukmain_apply_score_deltas($tx, $roomId, $playersByUid, $deltas, $now);
+
+    $reason = (string) ($bosState['winReason'] ?? 'Pertandingan Bos Kaki Lima selesai!');
+    $room['status'] = 'round_end';
+    $room['currentMatchRounds'] = ((int) ($room['currentMatchRounds'] ?? 0)) + 1;
+    $room['lastRoundResult'] = [
+        'roundNumber'     => (int) ($room['roundNumber'] ?? 1),
+        'winnerTeam'      => 'bos_kaki_lima',
+        'reason'          => $reason,
+        'locationName'    => 'Papan Nusantara Bos Kaki Lima',
+        'guessedLocation' => null,
+        'spyUids'         => $bosState['winnerUids'] ?? [],
+        'spyNames'        => $bosState['winnerNames'] ?? [],
+        'resolvedAtMs'    => $now,
+        'scoresApplied'   => true,
+    ];
+    $pushSys($reason);
+}
 

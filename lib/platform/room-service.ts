@@ -4,7 +4,9 @@ import { sanitizeMalamSilumanSettings } from '@/lib/games/malam-siluman/engine';
 import { sanitizeCumaBercandaSettings } from '@/lib/games/cuma-bercanda/packs';
 import { sanitizeMejaPembohongSettings } from '@/lib/games/meja-pembohong/engine';
 import { sanitizeUlarTanggaSettings } from '@/lib/games/ular-tangga/packs';
+import { sanitizeBosKakiLimaSettings } from '@/lib/games/bos-kaki-lima/engine';
 import type {
+  BosKakiLimaSettings,
   CumaBercandaSettings,
   CumaBercandaVoteKind,
   CustomBercandaCard,
@@ -857,6 +859,115 @@ export async function returnMejaPembohongToLobby(params: {
   roomId: string;
 }): Promise<void> {
   await dispatchRoomAction(params.roomId, 'returnMejaPembohongToLobby', {});
+}
+
+// --- Settings & Actions: Game #10 (Bos Kaki Lima / bos_kaki_lima) ---
+
+export async function updateBosKakiLimaSettings(params: {
+  roomId: string;
+  settings: Partial<BosKakiLimaSettings>;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'updateBosKakiLimaSettings', {
+    settings: sanitizeBosKakiLimaSettings(params.settings),
+  });
+}
+
+export async function startBosKakiLimaRound(params: {
+  roomId: string;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'startBosKakiLimaRound', {});
+}
+
+export async function rollBosKakiLimaDice(params: {
+  roomId: string;
+  actorUid: string;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'rollBosKakiLimaDice', {
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function decideBosKakiLimaTile(params: {
+  roomId: string;
+  actorUid: string;
+  decision: 'buy' | 'auction';
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'decideBosKakiLimaTile', {
+    decision: params.decision,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function submitBosKakiLimaAuctionBid(params: {
+  roomId: string;
+  actorUid: string;
+  action: 'bid' | 'pass';
+  amount?: number;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'submitBosKakiLimaAuctionBid', {
+    bidAction: params.action,
+    ...(params.amount !== undefined ? { amount: params.amount } : {}),
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function resolveBosKakiLimaDetention(params: {
+  roomId: string;
+  actorUid: string;
+  choice:
+    | 'skip_year'
+    | 'pay_fine'
+    | 'use_cucu_presiden'
+    | 'use_tahanan_rumah'
+    | 'try_double';
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'resolveBosKakiLimaDetention', {
+    choice: params.choice,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function chooseBosKakiLimaSakti(params: {
+  roomId: string;
+  actorUid: string;
+  keep: 'existing' | 'drawn';
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'chooseBosKakiLimaSakti', {
+    keep: params.keep,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function submitBosKakiLimaSaktiBid(params: {
+  roomId: string;
+  actorUid: string;
+  action: 'bid' | 'pass';
+  amount?: number;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'submitBosKakiLimaSaktiBid', {
+    bidAction: params.action,
+    ...(params.amount !== undefined ? { amount: params.amount } : {}),
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function manageBosKakiLimaProperty(params: {
+  roomId: string;
+  actorUid: string;
+  op: 'upgrade' | 'downgrade' | 'mortgage' | 'unmortgage' | 'settle_debt' | 'declare_bankrupt';
+  tileIndex?: number;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'manageBosKakiLimaProperty', {
+    op: params.op,
+    ...(params.tileIndex !== undefined ? { tileIndex: params.tileIndex } : {}),
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function returnBosKakiLimaToLobby(params: {
+  roomId: string;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'returnBosKakiLimaToLobby', {});
 }
 
 // --- Session & Cross-Game Actions (v3.1.0) ---
