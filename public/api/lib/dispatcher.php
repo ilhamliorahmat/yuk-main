@@ -2009,6 +2009,17 @@ function yukmain_dispatch_room_action(
                     $cleanPacks[] = (string) $pk;
                     if (count($cleanPacks) >= 10) break;
                 }
+                $customPrompts = $room['customBercandaPrompts'] ?? [];
+                if (is_array($payload['customPrompts'] ?? null)) {
+                    $customPrompts = [];
+                    foreach ($payload['customPrompts'] as $idx => $rawPrompt) {
+                        $clean = yukmain_sanitize_custom_bercanda_prompt($rawPrompt, (int) $idx);
+                        if ($clean !== null) {
+                            $customPrompts[] = $clean;
+                        }
+                        if (count($customPrompts) >= 30) break;
+                    }
+                }
                 $customCards = [];
                 if (is_array($payload['customCards'] ?? null)) {
                     foreach ($payload['customCards'] as $idx => $rawCard) {
@@ -2023,6 +2034,7 @@ function yukmain_dispatch_room_action(
                     $payload['settings'] ?? ($room['cumaBercandaSettings'] ?? null)
                 );
                 $room['enabledPacks'] = !empty($cleanPacks) ? $cleanPacks : ['tongkrongan'];
+                $room['customBercandaPrompts'] = $customPrompts;
                 $room['customBercandaCards'] = $customCards;
                 $room['cumaBercandaSettings'] = $settings;
                 $room['updatedAt'] = $now;
@@ -2042,10 +2054,12 @@ function yukmain_dispatch_room_action(
                     $players,
                     $nextRoundNum,
                     $room['enabledPacks'] ?? ['tongkrongan', 'kantor_kampus'],
+                    $room['customBercandaPrompts'] ?? [],
                     $room['customBercandaCards'] ?? [],
                     $room['cumaBercandaSettings'] ?? null,
                     $prevCb ? ($serverState['bercandaHandsByUid'] ?? null) : null,
-                    $prevCb ? ($serverState['bercandaDeckIds'] ?? null) : null,
+                    $prevCb ? ($serverState['bercandaPromptDeckIds'] ?? null) : null,
+                    $prevCb ? ($serverState['bercandaWordDeckIds'] ?? null) : null,
                     $prevCb ? ($prevCb['goldenUsedByUid'] ?? []) : [],
                     $roundId,
                     $now
@@ -2063,8 +2077,49 @@ function yukmain_dispatch_room_action(
                 $room['cumaBercandaState'] = $deal['cumaBercandaState'];
                 $room['updatedAt'] = $now;
 
-                $pushSys("Ronde #{$nextRoundNum} Cuma Bercanda dimulai! Sistem melepas 2 panel pembuka — pilih Panel 3 terlucu dari kartu tanganmu.");
+                $pushSys("Ronde #{$nextRoundNum} Cuma Bercanda dimulai! Kartu Soal rumpang terbuka di semua layar—lengkapi dengan kartu kata atau DIY!");
                 $result = ['roundId' => $roundId, 'roundNumber' => $nextRoundNum];
+                break;
+            }
+
+            case 'mulliganCumaBercandaHand': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['cumaBercandaState'])) {
+                    throw new RuntimeException('Tidak ada ronde Cuma Bercanda yang aktif.');
+                }
+                $cb = $room['cumaBercandaState'];
+                $cardIds = is_array($payload['cardIds'] ?? null) ? $payload['cardIds'] : [];
+                $actorSecret = yukmain_load_round_secret($tx, $roomId, $currentRoundId, $actor['uid']) ?? [];
+                $currentHand = is_array($actorSecret['bercandaHand'] ?? null)
+                    ? $actorSecret['bercandaHand']
+                    : (is_array($serverState['bercandaHandsByUid'][$actor['uid']] ?? null)
+                        ? $serverState['bercandaHandsByUid'][$actor['uid']]
+                        : []);
+
+                $res = yukmain_mulligan_bercanda_cards(
+                    $cb,
+                    $actor['uid'],
+                    $cardIds,
+                    $currentHand,
+                    $room['enabledPacks'] ?? ['tongkrongan', 'kantor_kampus'],
+                    $room['customBercandaCards'] ?? [],
+                    is_array($serverState['bercandaWordDeckIds'] ?? null) ? $serverState['bercandaWordDeckIds'] : []
+                );
+
+                if (is_array($serverState)) {
+                    $serverState['bercandaHandsByUid'][$actor['uid']] = $res['nextHand'];
+                    $serverState['bercandaWordDeckIds'] = $res['nextWordDeckIds'];
+                    yukmain_save_server_state($tx, $roomId, $currentRoundId, $serverState, $now);
+                }
+                if (!empty($actorSecret)) {
+                    $actorSecret['bercandaHand'] = $res['nextHand'];
+                    yukmain_save_round_secret_single($tx, $roomId, $currentRoundId, $actor['uid'], $actorSecret, $now);
+                }
+
+                $cb['mulliganUsedUids'] = $res['nextMulliganUsedUids'];
+                $room['cumaBercandaState'] = $cb;
+                $room['updatedAt'] = $now;
+                $result = ['swappedCount' => $res['swappedCount']];
                 break;
             }
 
@@ -2075,6 +2130,7 @@ function yukmain_dispatch_room_action(
                 }
                 $cb = $room['cumaBercandaState'];
                 $cardId = (string) ($payload['cardId'] ?? '');
+                $customText = (string) ($payload['customText'] ?? '');
                 $actorSecret = yukmain_load_round_secret($tx, $roomId, $currentRoundId, $actor['uid']) ?? [];
                 $currentHand = is_array($actorSecret['bercandaHand'] ?? null)
                     ? $actorSecret['bercandaHand']
@@ -2082,7 +2138,7 @@ function yukmain_dispatch_room_action(
                         ? $serverState['bercandaHandsByUid'][$actor['uid']]
                         : []);
 
-                $res = yukmain_submit_bercanda_punchline($cb, $actor['uid'], $cardId, $currentHand);
+                $res = yukmain_submit_bercanda_answer($cb, $actor['uid'], $cardId, $customText, $currentHand);
 
                 if (is_array($serverState)) {
                     $serverState['bercandaHandsByUid'][$actor['uid']] = $res['nextHand'];
@@ -3212,10 +3268,21 @@ function yukmain_enter_cuma_bercanda_voting(
     callable $pushSys
 ): array {
     $submissionsByUid = yukmain_load_submissions($tx, $roomId, 'bercanda_pick', $roundId);
-    $trans = yukmain_transition_bercanda_to_voting($cb, $submissionsByUid);
+    $ghostPool = yukmain_merge_bercanda_word_pool(
+        $room['enabledPacks'] ?? ['tongkrongan', 'kantor_kampus'],
+        $room['customBercandaCards'] ?? []
+    );
+    $ghostDeckIds = is_array($serverState['bercandaWordDeckIds'] ?? null)
+        ? $serverState['bercandaWordDeckIds']
+        : [];
+
+    $trans = yukmain_transition_bercanda_to_voting($cb, $submissionsByUid, $ghostPool, $ghostDeckIds);
 
     if (is_array($serverState)) {
         $serverState['bercandaEntriesMeta'] = $trans['entriesMeta'];
+        if (!empty($trans['nextWordDeckIds'])) {
+            $serverState['bercandaWordDeckIds'] = $trans['nextWordDeckIds'];
+        }
         yukmain_save_server_state($tx, $roomId, $roundId, $serverState, $now);
     }
 
@@ -3230,7 +3297,7 @@ function yukmain_enter_cuma_bercanda_voting(
     $room['cumaBercandaState'] = $trans['nextState'];
     $room['updatedAt'] = $now;
     $count = count($trans['nextState']['entries']);
-    $pushSys("Semua {$count} komik 3-panel siap! Saatnya voting upvote secara anonim.");
+    $pushSys("Semua {$count} kalimat lengkap siap di meja! Saatnya voting upvote secara anonim.");
     return ['phase' => 'voting', 'entryCount' => $count];
 }
 

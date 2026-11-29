@@ -311,32 +311,30 @@ export interface UlarTanggaState {
   winnerName?: string | null;
 }
 
-export type BercandaPanelScene =
-  | 'ngobrol_santai'
-  | 'kaget_melotot'
-  | 'bisik_rahasia'
-  | 'tunjuk_marah'
-  | 'nangis_lebay'
-  | 'cengar_cengir'
-  | 'mikir_keras'
-  | 'panik_keringat'
-  | 'sombong_kacamata'
-  | 'pingsan_tepuk_jidat'
-  | 'pegang_hp'
-  | 'pose_menang';
-
 export type BercandaCardPackId = 'tongkrongan' | 'kantor_kampus' | 'absurd_gelap';
+
+export type CumaBercandaPlayMode = 'standar' | 'cepat' | 'gila';
+
+export interface CustomBercandaPrompt {
+  id: string;
+  prompt: string;
+}
+
+export interface BercandaPromptCard extends CustomBercandaPrompt {
+  packId: BercandaCardPackId | 'custom';
+  packLabel: string;
+}
 
 export interface CustomBercandaCard {
   id: string;
-  scene: BercandaPanelScene;
-  speaker: string;
-  caption: string;
-  subtext?: string;
+  text: string;
 }
 
-export interface BercandaCard extends CustomBercandaCard {
-  packId: BercandaCardPackId | 'custom';
+export interface BercandaAnswerCard {
+  id: string;
+  kind: 'system' | 'diy';
+  text: string;
+  packId: BercandaCardPackId | 'custom' | 'diy';
   packLabel: string;
 }
 
@@ -344,9 +342,20 @@ export type CumaBercandaPhase = 'picking' | 'voting' | 'reveal';
 
 export type CumaBercandaVoteKind = 'standard' | 'golden' | 'skip';
 
-export interface BercandaComicEntry {
+export interface BercandaCompletedSentenceParts {
+  before: string;
+  blank: string;
+  after: string;
+}
+
+export interface BercandaSentenceEntry {
   entryId: string;
-  panel3: BercandaCard;
+  answerText: string;
+  completedParts: BercandaCompletedSentenceParts;
+  /** Strictly null during 'voting' so voters cannot distinguish System vs DIY cards */
+  answerKind: 'system' | 'diy' | null;
+  /** Populated ONLY on 'reveal' when entry belongs to Kartu Acak Sistem */
+  isSystemGhost?: boolean;
   authorUid: string | null;
   authorName: string | null;
   standardVoterUids: string[];
@@ -363,20 +372,24 @@ export interface CumaBercandaVoteRecord {
 }
 
 export interface CumaBercandaSettings {
+  playMode: CumaBercandaPlayMode;
   allowGoldenUpvote: boolean;
+  allowSystemGhost: boolean;
 }
 
 export interface CumaBercandaState {
   phase: CumaBercandaPhase;
+  playMode: CumaBercandaPlayMode;
   allowGoldenUpvote: boolean;
-  panel1: BercandaCard;
-  panel2: BercandaCard;
+  allowSystemGhost: boolean;
+  promptCard: BercandaPromptCard;
   participantUids: string[];
   participantNamesByUid: Record<string, string>;
   submittedUids: string[];
+  mulliganUsedUids: string[];
   votedUids: string[];
   goldenUsedByUid: string[];
-  entries: BercandaComicEntry[];
+  entries: BercandaSentenceEntry[];
   winnerEntryIds: string[];
   votesByUid?: Record<string, CumaBercandaVoteRecord>;
 }
@@ -525,12 +538,13 @@ export interface ServerRoundStateDoc {
   wolfRolesByUid?: Record<string, WerewolfRoleId>;
   wolfNamesByUid?: Record<string, string>;
   lastProtectedByDoctor?: string | null;
-  // Cuma Bercanda authoritative deck, private hands & hidden comic authorship
-  bercandaHandsByUid?: Record<string, BercandaCard[]>;
-  bercandaDeckIds?: string[];
+  // Cuma Bercanda authoritative decks, private hands & hidden sentence authorship
+  bercandaHandsByUid?: Record<string, BercandaAnswerCard[]>;
+  bercandaPromptDeckIds?: string[];
+  bercandaWordDeckIds?: string[];
   bercandaEntriesMeta?: Record<
     string,
-    { entryId: string; authorUid: string; authorName: string; panel3: BercandaCard }
+    { entryId: string; authorUid: string; authorName: string; answerCard: BercandaAnswerCard }
   >;
   // Meja Pembohong authoritative private hands, hidden claim cards & 1/6 chamber bullet slots
   mejaHandsByUid?: Record<string, MejaCard[]>;
@@ -614,6 +628,7 @@ export interface RoomDoc {
   customFacts?: CustomFactItem[];
   customDrawingPrompts?: CustomDrawingPrompt[];
   customBercandaCards?: CustomBercandaCard[];
+  customBercandaPrompts?: CustomBercandaPrompt[];
   pelukisStrokeRounds?: 1 | 2;
   malamSilumanSettings?: MalamSilumanSettings | null;
   ularTanggaSettings?: UlarTanggaSettings | null;
@@ -693,7 +708,7 @@ export interface PlayerSecretDoc {
   lastProtectedUid?: string | null;
   ularHeroClass?: UlarHeroClassId;
   ularBag?: UlarItemId[];
-  bercandaHand?: BercandaCard[];
+  bercandaHand?: BercandaAnswerCard[];
   bercandaOwnedEntryId?: string | null;
   bercandaSubmittedCardId?: string | null;
   mejaHand?: MejaCard[];

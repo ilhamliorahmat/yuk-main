@@ -11,7 +11,7 @@ import kataCover from '@/src/assets/images/yukmain_kata_cover_1795098826342.jpg'
 import pelukisCover from '@/src/assets/images/yukmain_pelukis_cover_1795178136981.jpg';
 import silumanCover from '@/src/assets/images/yukmain_siluman_cover_1795180059853.jpg';
 import spyfallCover from '@/src/assets/images/yukmain_spyfall_cover_1795001423851.jpg';
-import bercandaCover from '@/src/assets/images/yukmain_bercanda_cover_1795786860693.jpg';
+import bercandaCover from '@/src/assets/images/yukmain_bercanda_cover_1795948258837.jpg';
 import ularCover from '@/src/assets/images/yukmain_ular_cover_1795263812261.jpg';
 import mejaCover from '@/src/assets/images/yukmain_meja_cover_1795790293388.jpg';
 import { PARTY_GAMES } from '@/lib/games/registry';

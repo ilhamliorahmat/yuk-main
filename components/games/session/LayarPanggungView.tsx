@@ -21,7 +21,11 @@ import {
   Wifi,
 } from 'lucide-react';
 import QRCode from 'qrcode';
-import { BercandaComicPanel, VoteScoreBadge } from '@/components/games/cuma-bercanda/BercandaComicPanel';
+import {
+  BercandaCompletedSentenceCard,
+  BercandaPromptCardView,
+  VoteScoreBadge,
+} from '@/components/games/cuma-bercanda/BercandaComicPanel';
 import { MejaCardGraphic, MejaChamberIndicator } from '@/components/games/meja-pembohong/MejaCardGraphic';
 import { PelukisCanvas } from '@/components/games/pelukis-gadungan/PelukisCanvas';
 import { FrequencyDial } from '@/components/games/satu-frekuensi/FrequencyDial';
@@ -892,36 +896,33 @@ export function LayarPanggungView({
                 );
               })()}
 
-              {/* GAME #8: CUMA BERCANDA STAGE (Public Setup -> Anonymous Strips -> Author Reveal) */}
+              {/* GAME #8: CUMA BERCANDA STAGE (Single-Blank Prompt -> Anonymous Sentences -> Author & Card-Type Reveal) */}
               {room.gameType === 'cuma_bercanda' && room.cumaBercandaState && (() => {
                 const cb = room.cumaBercandaState;
                 return (
                   <div className="space-y-4">
-                    <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                          {cb.phase === 'picking'
-                            ? `Panel Pembuka Ronde #${room.roundNumber} (${cb.submittedUids.length}/${cb.participantUids.length} kirim)`
-                            : cb.phase === 'voting'
-                              ? `Voting Upvote Anonim (${cb.votedUids.length}/${cb.participantUids.length} vote)`
-                              : `Hasil Voting Ronde #${room.roundNumber}`}
+                    <BercandaPromptCardView
+                      promptCard={cb.promptCard}
+                      roundNumber={room.roundNumber}
+                      subtitle={
+                        cb.phase === 'picking'
+                          ? `${cb.submittedUids.length}/${cb.participantUids.length} kirim`
+                          : cb.phase === 'voting'
+                            ? `${cb.votedUids.length}/${cb.participantUids.length} vote`
+                            : 'Penulis & Jenis Kartu Terbuka'
+                      }
+                    />
+
+                    {cb.phase === 'picking' && (
+                      <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 text-center space-y-1.5">
+                        <p className="text-sm font-bold text-white">
+                          Pemain sedang memilih Kartu Kata atau menulis Kartu DIY di HP masing-masing...
+                        </p>
+                        <p className="text-xs text-slate-400">
+                          Semua jawaban yang terkumpul akan tampil acak dan seragam secara anonim saat voting dibuka.
                         </p>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <BercandaComicPanel card={cb.panel1} panelNumber={1} />
-                        <BercandaComicPanel card={cb.panel2} panelNumber={2} />
-                        <div className="rounded-2xl border-2 border-dashed border-slate-700 bg-[#0B1018] p-4 flex flex-col items-center justify-center text-center min-h-[200px]">
-                          <span className="text-2xl font-black text-amber-300">?</span>
-                          <p className="text-sm font-bold text-white mt-1">
-                            {cb.phase === 'picking'
-                              ? 'Menunggu Panel 3 dari Pemain'
-                              : cb.phase === 'voting'
-                                ? 'Pilih Punchline Terlucu!'
-                                : 'Penulis Terbongkar'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                    )}
 
                     {(cb.phase === 'voting' || cb.phase === 'reveal') && cb.entries.length > 0 && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -930,26 +931,20 @@ export function LayarPanggungView({
                           return (
                             <div
                               key={entry.entryId}
-                              className={`rounded-2xl border p-4 space-y-2.5 ${
+                              className={`rounded-2xl border p-3.5 space-y-3 ${
                                 isWin && cb.phase === 'reveal'
                                   ? 'bg-amber-500/10 border-amber-400/60'
                                   : 'bg-[#131A24] border-slate-800'
                               }`}
                             >
-                              <div className="flex items-center justify-between text-xs font-bold text-slate-300">
-                                <span>Karya #{idx + 1}</span>
-                                <span>
-                                  {cb.phase === 'reveal'
-                                    ? entry.authorName ?? 'Pemain'
-                                    : 'Anonim'}
-                                </span>
-                              </div>
-                              <BercandaComicPanel
-                                card={entry.panel3}
-                                panelNumber={3}
-                                compact
+                              <BercandaCompletedSentenceCard
+                                completedParts={entry.completedParts}
+                                entryNumber={idx + 1}
                                 isWinner={cb.phase === 'reveal' && isWin}
+                                revealed={cb.phase === 'reveal'}
                                 authorLabel={cb.phase === 'reveal' ? entry.authorName : null}
+                                answerKind={cb.phase === 'reveal' ? entry.answerKind : null}
+                                isSystemGhost={cb.phase === 'reveal' && Boolean(entry.isSystemGhost)}
                               />
                               {cb.phase === 'reveal' && (
                                 <VoteScoreBadge

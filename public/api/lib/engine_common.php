@@ -225,7 +225,9 @@ function yukmain_sanitize_ular_tangga_settings($raw): array
 function yukmain_default_cuma_bercanda_settings(): array
 {
     return [
+        'playMode'          => 'standar',
         'allowGoldenUpvote' => true,
+        'allowSystemGhost'  => false,
     ];
 }
 
@@ -234,10 +236,16 @@ function yukmain_sanitize_cuma_bercanda_settings($raw): array
     if (!is_array($raw)) {
         return yukmain_default_cuma_bercanda_settings();
     }
+    $rawMode = (string) ($raw['playMode'] ?? 'standar');
+    $playMode = in_array($rawMode, ['standar', 'cepat', 'gila'], true) ? $rawMode : 'standar';
     return [
+        'playMode'          => $playMode,
         'allowGoldenUpvote' => isset($raw['allowGoldenUpvote']) && is_bool($raw['allowGoldenUpvote'])
             ? $raw['allowGoldenUpvote']
             : true,
+        'allowSystemGhost'  => isset($raw['allowSystemGhost']) && is_bool($raw['allowSystemGhost'])
+            ? $raw['allowSystemGhost']
+            : false,
     ];
 }
 
@@ -258,43 +266,59 @@ function yukmain_sanitize_meja_pembohong_settings($raw): array
     ];
 }
 
+function yukmain_sanitize_bercanda_diy_text(string $raw): string
+{
+    $cleaned = str_replace(['<', '>'], '', $raw);
+    $collapsed = trim((string) preg_replace('/\s+/u', ' ', $cleaned));
+    $len = mb_strlen($collapsed, 'UTF-8');
+    if ($len < 2) {
+        throw new RuntimeException('Isi kartu DIY minimal 2 karakter!');
+    }
+    if ($len > 60) {
+        throw new RuntimeException('Isi kartu DIY maksimal 60 karakter!');
+    }
+    return $collapsed;
+}
+
+function yukmain_sanitize_custom_bercanda_prompt($raw, int $fallbackIndex = 0): ?array
+{
+    if (!is_array($raw)) return null;
+    $cleaned = str_replace(['<', '>'], '', (string) ($raw['prompt'] ?? ''));
+    $collapsed = trim((string) preg_replace('/\s+/u', ' ', $cleaned));
+    if (mb_strlen($collapsed, 'UTF-8') < 8) return null;
+
+    if (strpos($collapsed, '_____') === false) {
+        $collapsed = rtrim($collapsed, '.') . ' _____.';
+    }
+    $firstPos = strpos($collapsed, '_____');
+    $head = substr($collapsed, 0, $firstPos + 5);
+    $tail = (string) preg_replace('/_{3,}/', '___', substr($collapsed, $firstPos + 5));
+    $prompt = mb_substr($head . $tail, 0, 140, 'UTF-8');
+
+    $rawId = (string) preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($raw['id'] ?? ''));
+    $id = mb_substr($rawId, 0, 48, 'UTF-8') ?: ('cbp_custom_' . $fallbackIndex . '_' . yukmain_random_hex(4));
+
+    return [
+        'id'     => $id,
+        'prompt' => $prompt,
+    ];
+}
+
 function yukmain_sanitize_custom_bercanda_card($raw, int $fallbackIndex = 0): ?array
 {
     if (!is_array($raw)) return null;
-    $caption = mb_substr(trim((string) ($raw['caption'] ?? '')), 0, 120, 'UTF-8');
-    if (mb_strlen($caption, 'UTF-8') < 3) return null;
+    $cleaned = str_replace(['<', '>'], '', (string) ($raw['text'] ?? ''));
+    $collapsed = trim((string) preg_replace('/\s+/u', ' ', $cleaned));
+    $text = mb_substr($collapsed, 0, 60, 'UTF-8');
+    if (mb_strlen($text, 'UTF-8') < 2) return null;
 
-    $speaker = mb_substr(trim((string) ($raw['speaker'] ?? '')), 0, 28, 'UTF-8') ?: 'Tokoh';
-    $subtext = mb_substr(trim((string) ($raw['subtext'] ?? '')), 0, 60, 'UTF-8');
-    $allowedScenes = [
-        'ngobrol_santai',
-        'kaget_melotot',
-        'bisik_rahasia',
-        'tunjuk_marah',
-        'nangis_lebay',
-        'cengar_cengir',
-        'mikir_keras',
-        'panik_keringat',
-        'sombong_kacamata',
-        'pingsan_tepuk_jidat',
-        'pegang_hp',
-        'pose_menang',
-    ];
-    $rawScene = (string) ($raw['scene'] ?? 'ngobrol_santai');
-    $scene = in_array($rawScene, $allowedScenes, true) ? $rawScene : 'ngobrol_santai';
-    $id = mb_substr(trim((string) ($raw['id'] ?? '')), 0, 48, 'UTF-8')
-        ?: ('cb_custom_' . $fallbackIndex . '_' . yukmain_random_hex(4));
+    $rawId = (string) preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($raw['id'] ?? ''));
+    $id = mb_substr($rawId, 0, 48, 'UTF-8') ?: ('cbw_custom_' . $fallbackIndex . '_' . yukmain_random_hex(4));
 
-    $card = [
-        'id'      => $id,
-        'scene'   => $scene,
-        'speaker' => $speaker,
-        'caption' => $caption,
+    return [
+        'id'   => $id,
+        'text' => $text,
     ];
-    if ($subtext !== '') {
-        $card['subtext'] = $subtext;
-    }
-    return $card;
 }
 
 function yukmain_finalize_completed_game_record(int $matchIndex, string $gameType, int $roundsPlayed, array $players, int $finishedAtMs): ?array

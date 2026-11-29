@@ -1,6 +1,6 @@
 # Yuk Main — Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `6.0.0` (`Version.Iteration.build`)  
+> **Current Release:** `6.1.0` (`Version.Iteration.build`)  
 > **License:** PolyForm Noncommercial License 1.0.0 — Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -43,9 +43,9 @@ It brings together **9 Indonesian party games** under one modular hub — **Game
 - **Game #7 — Ular Tangga RP** *(internal ID: `ular_tangga` · 2–12 players)*:
   - Tabletop RPG Snakes & Ladders with 4 Hero Classes (*Ksatria*, *Pencuri*, *Penyihir*, *Tabib*), secret bag items, scenario packs (*Menara Nusantara*, *Distrik Neon 2099*, *Pasar Malam Mistis*), monster duels, and an interactive **SVG Sinuous Path RPG Board** (`10×10`).
 - **Game #8 — Cuma Bercanda** *(internal ID: `cuma_bercanda` · 2–12 players)*:
-  - **System + System + Player 3-Panel Comic Flow:** Every round deals public **Panel 1** and **Panel 2** from the system deck while each active player holds a 7-card private hand (replenished between rounds) and secretly submits **Panel 3**.
-  - **Anonymous Upvote Voting:** Submitted 3-panel comics shuffle into opaque anonymous entries (`comic_1`, `comic_2`, ... with zero author leakage). Each participant casts 1 vote per round: **Upvote (+1)**, **Golden Upvote (+3, strictly once per match session)**, or **Lewati (+0)**—with strict self-upvote blocking.
-  - **Uncapped Score Gathering & Custom Deck Builder:** Players can accumulate unlimited upvote points across rounds, backed by 90 illustrated Indonesian comic cards across 3 packs (*Tongkrongan*, *Kantor & Kampus*, *Absurd & Gelap*) plus a Host custom card builder.
+  - **Single-Blank Sentence + Hybrid Word Card Deck:** Every round draws 1 Indonesian fill-in-the-blank Prompt Card (`_____`) displayed on **all screens** (every player's phone + *Layar Panggung*), with **3 selectable playmodes**: **Mode Standar** (`5 System Word Cards + 3 Blank DIY Cards = 8`), **Mode Cepat** (`5 System Word Cards`, zero typing), and **Mode Gila** (`8 Blank DIY Cards`), plus **1× Tukar Kartu Sistem (Mulligan)** per round and unplayed System card carry-over across rounds.
+  - **Anonymous Upvote Voting & 2-Player Ghost Entry:** Submitted completed sentences shuffle into visually uniform, opaque entries (`authorUid: null`, `answerKind: null`, `isSystemGhost` hidden until reveal) and automatically append 1 anonymous **Kartu Acak Sistem** ghost entry when playing 2-player (or toggled on by Host). Each participant casts 1 vote per round: **Upvote (+1)**, **Golden Upvote (+3, once per match session)**, or **Lewati (+0)**—with strict self-upvote blocking.
+  - **210 Built-In Cards + Host Custom Prompts & Words:** Backed by **60 Prompt Cards + 150 System Word Cards** across 3 packs (*Tongkrongan, Warung & Asmara*, *Kantor, Kampus & Dompet Tipis*, *Absurd, Plot Twist & Horor Receh*) plus Host custom Prompt and Word Card builders.
 - **Game #9 — Meja Pembohong** *(internal ID: `meja_pembohong` · 2–12 players)*:
   - **High-Stakes Card Bluffing (*Raja / Ratu / As / Joker*):** Each sub-round sets a public `tableRank` and deals 5 private cards per player (`PlayerSecretDoc.mejaHand`, zero leakage on `RoomDoc` or `Layar Panggung`). Players play 1–3 cards face-down claiming `tableRank` (with **Joker** acting as wild card) or shout **"TERIAK BOHONG!"** to inspect the previous claim.
   - **Dual Game Modes:** **Silinder 1/6 (Klasik)** assigns each player a secret server/Host-side trap slot (`1..6`) where lying losers pull the trigger (`+1` courage survival, `+1` duel win, `+4` Last Survivor Champion bonus) and **Skor Cepat (5 Tangan)** plays 5 fast hands without elimination (`+2` duel win).
@@ -219,6 +219,9 @@ Yuk Main uses a 3-segment versioning format: **`Version.Iteration.build`**
 
 #### Changelog
 
+- **`6.1.0`** — Game #8 **Cuma Bercanda** Rework (Single-Blank Sentence + Hybrid Word/DIY Deck):
+  - **Reworked Game #8 (`cuma_bercanda`):** Replaced 3-panel comics with a fast-paced *Cards Against Humanity*-style fill-in-the-blank sentence party game (`_____`) displayed simultaneously on all player screens and *Layar Panggung*, powered by **210 built-in cards** (**60 Prompt Cards + 150 System Word Cards** across 3 Indonesian packs) plus Host custom Prompt & Word Card builders.
+  - **3 Playmodes, 1× Mulligan & 2-Player System Ghost:** Added **Mode Standar (5 Sistem + 3 DIY)**, **Mode Cepat (5 Sistem)**, and **Mode Gila (8 DIY)** with round-to-round System card carry-over, **1× Tukar Kartu Sistem (Mulligan)** per round, **Kartu Acak Sistem** ghost entry for `<3` players or Host toggle, strict uniform sentence cards during `'voting'` (zero System vs DIY or author leakage), and full TypeScript + LAN WebRTC + PHP 8 + PDO MySQL parity.
 - **`6.0.0`** — Game #9 **Meja Pembohong** (Liar's Table Card Bluffing Party Game):
   - **Launched Game #9: Meja Pembohong (`meja_pembohong`, 2–12 players):** Added Indonesian *Table of Lies / Liar's Deck* card bluffing with `Raja`, `Ratu`, `As`, and wild `Joker` cards (auto-scaling 40/80-card deck), strict zero-leak private hands (`handCountByUid` only on `RoomDoc` and `Layar Panggung`), secret per-player `1/6` revolver cylinder trap slots, two selectable modes (**Silinder 1/6 Klasik** & **Skor Cepat 5 Tangan**), full PHP 8 + PDO MySQL + WebRTC LAN Party parity, and comprehensive unit + LAN + parity Vitest suites.
 - **`5.0.0`** — Game #8 **Cuma Bercanda**, Reusable Upvote Engine & Platform Refinements:
@@ -293,9 +296,9 @@ Platform ini menyatukan **9 permainan pesta Indonesia** dalam satu hub modular �
 - **Game #7 — Ular Tangga RP** *(ID internal: `ular_tangga` · 2–12 pemain)*:
   - Petualangan papan RPG *Ular Tangga* 10×10 jalur SVG berliku dengan 4 Kelas Hero, item rahasia, duel monster, dan 3 Paket Skenario visual.
 - **Game #8 — Cuma Bercanda** *(ID internal: `cuma_bercanda` · 2–12 pemain)*:
-  - **Alur Komik 3-Panel (Sistem + Sistem + Pemain):** Setiap ronde, sistem membuka **Panel 1** dan **Panel 2** secara publik; tiap pemain memegang 7 kartu tangan rahasia (diisi ulang tiap ronde) dan mengirim 1 kartu sebagai **Panel 3**.
-  - **Voting Upvote Anonim:** Semua komik diacak ke ID buram tanpa nama penulis selama fase voting. Tiap pemain hanya boleh memberi 1 suara per ronde: **Upvote (+1)**, **Golden Upvote (+3, maksimal 1× per seluruh sesi game)**, atau **Lewati (+0)**, dengan blokir upvote komik sendiri.
-  - **Skor Upvote Tanpa Batas & Pembuat Kartu Kustom:** Pemain bebas mengumpulkan poin upvote sebanyak mungkin sepanjang sesi, didukung 90 kartu komik ilustrasi dalam 3 paket (*Tongkrongan*, *Kantor & Kampus*, *Absurd & Gelap*) serta pembuat kartu kustom oleh Host.
+  - **Kalimat Rumpang + Dek Kartu Kata Hibrida:** Setiap ronde membuka 1 Kartu Soal kalimat rumpang (`_____`) yang tampil di **semua layar** (HP pemain + *Layar Panggung*), dengan **3 mode main**: **Mode Standar** (`5 Kartu Sistem + 3 Kartu DIY = 8`), **Mode Cepat** (`5 Kartu Sistem` langsung klik), dan **Mode Gila** (`8 Kartu DIY` bebas karang), ditambah **1× Tukar Kartu Sistem (Mulligan)** per ronde serta penyimpanan sisa Kartu Sistem antar ronde.
+  - **Voting Upvote Anonim & Kartu Acak Sistem 2 Pemain:** Semua kalimat lengkap diacak dalam tampilan identik tanpa bocoran penulis maupun jenis kartu (`authorUid: null`, `answerKind: null`, `isSystemGhost` tersembunyi hingga reveal), serta otomatis menambahkan 1 entri **Kartu Acak Sistem** saat pemain `< 3` orang (atau diaktifkan Host). Tiap pemain memberi 1 suara per ronde: **Upvote (+1)**, **Golden Upvote (+3, maks. 1× per sesi)**, atau **Lewati (+0)** dengan blokir upvote diri sendiri.
+  - **210 Kartu Bawaan + Soal & Kata Kustom Host:** Didukung **60 Kartu Soal + 150 Kartu Kata Sistem** dalam 3 paket (*Tongkrongan, Warung & Asmara*, *Kantor, Kampus & Dompet Tipis*, *Absurd, Plot Twist & Horor Receh*) serta pembuat Soal dan Kata kustom oleh Host.
 - **Game #9 — Meja Pembohong** *(ID internal: `meja_pembohong` · 2–12 pemain)*:
   - **Gertakan Kartu Meja (*Raja / Ratu / As / Joker*):** Tiap tangan menetapkan pangkat meja publik dan membagikan 5 kartu rahasia per pemain (`PlayerSecretDoc.mejaHand`, tanpa kebocoran di `RoomDoc` maupun *Layar Panggung*). Pemain membuang 1–3 kartu tertutup dengan klaim pangkat meja (**Joker** berlaku bebas) atau meneriakkan **"TERIAK BOHONG!"** untuk memeriksa klaim sebelumnya.
   - **Dua Mode Permainan:** **Silinder 1/6 (Klasik)** menyimpan slot peluru rahasia (`1..6`) di sisi server/Host (`+1` nyali selamat, `+1` menang tantangan, `+4` bonus Juara Terakhir Bertahan) dan **Skor Cepat (5 Tangan)** memainkan 5 tangan cepat tanpa eliminasi (`+2` menang tantangan).
@@ -449,6 +452,9 @@ Yuk Main menggunakan format penomoran 3 bagian: **`Version.Iteration.build`**
 
 #### Riwayat Pembaruan (Changelog)
 
+- **`6.1.0`** — Perombakan Total Game #8 **Cuma Bercanda** (Kalimat Rumpang + Dek Kartu Kata & DIY):
+  - **Perombakan Game #8 (`cuma_bercanda`):** Mengganti format komik 3-panel menjadi permainan menyambung 1 kalimat rumpang (`_____`) dengan **210 kartu bawaan** (**60 Kartu Soal + 150 Kartu Kata Sistem** dalam 3 paket) plus pembuat Soal dan Kata Kustom Host, tampil serempak di semua layar pemain dan *Layar Panggung*.
+  - **3 Mode Main, 1× Mulligan & Kartu Acak Sistem 2 Pemain:** Hadir dengan **Mode Standar (5 Sistem + 3 DIY)**, **Mode Cepat (5 Sistem)**, dan **Mode Gila (8 DIY)** lengkap dengan simpan-ulang sisa Kartu Sistem antar ronde, fitur **1× Tukar Kartu Sistem (Mulligan)**, entri hantu **Kartu Acak Sistem** otomatis untuk `<3` pemain, tampilan voting anonim seragam tanpa bocoran penulis maupun jenis kartu, serta paritas penuh TypeScript + WebRTC LAN + PHP 8 + PDO MySQL.
 - **`6.0.0`** — Peluncuran Game #9 **Meja Pembohong** (Game Kartu Gertakan *Table of Lies*):
   - **Peluncuran Game #9: Meja Pembohong (`meja_pembohong`, 2–12 pemain):** Permainan kartu gertakan *Raja / Ratu / As / Joker* (dek otomatis 40/80 kartu), kartu tangan pribadi tanpa kebocoran di `RoomDoc` maupun *Layar Panggung*, slot peluru rahasia `1/6` per pemain di sisi server/Host, dua pilihan mode (**Silinder 1/6 Klasik** & **Skor Cepat 5 Tangan**), paritas penuh PHP 8 + PDO MySQL + LAN Party WebRTC, serta rangkaian unit test mesin, LAN, dan paritas statis-PHP.
 - **`5.0.0`** — Peluncuran Game #8 **Cuma Bercanda**, Modul Upvote & Pembaruan Platform:

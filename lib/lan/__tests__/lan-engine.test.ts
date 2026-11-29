@@ -615,7 +615,7 @@ describe('LanHostAuthority — Zero-Leak Isolation & All 5 Games + Session Platf
     expect(auth.getRoom().activeVote).toBeNull();
   });
 
-  it('runs Cuma Bercanda over LAN with min 2 players, strict anonymous voting, and 1x/session Golden Upvote carry-over', () => {
+  it('runs Cuma Bercanda over LAN with Standar 5+3 deck, 1x Mulligan, DIY card, 2-player System Ghost, and strict anonymous voting', () => {
     const auth = new LanHostAuthority({
       hostUid: 'host_1',
       hostName: 'Host',
@@ -632,39 +632,58 @@ describe('LanHostAuthority — Zero-Leak Isolation & All 5 Games + Session Platf
 
     auth.handleAction('host_1', 'updateCumaBercandaSettings', {
       enabledPacks: ['tongkrongan', 'absurd_gelap'],
+      customPrompts: [],
       customCards: [],
-      settings: { allowGoldenUpvote: true },
+      settings: { playMode: 'standar', allowGoldenUpvote: true, allowSystemGhost: false },
     });
 
-    // Round 1 starts with 2 active players
+    // Round 1 starts with 2 active players in Standar mode (5 System + 3 DIY = 8 cards)
     auth.handleAction('host_1', 'startCumaBercandaRound', {});
     const started = auth.getRoom();
     expect(started.status).toBe('playing');
     expect(started.cumaBercandaState?.phase).toBe('picking');
+    expect(started.cumaBercandaState?.playMode).toBe('standar');
+    expect(started.cumaBercandaState?.promptCard.prompt).toContain('_____');
 
-    // Stage display has zero secrets; each player sees ONLY their own 7-card hand
+    // Stage display has zero secrets; each player sees ONLY their own 8-card hand (5 system + 3 DIY)
     expect(auth.getSnapshotForPeer('tv_stage', true).secretsByOwnedSeat).toEqual({});
-    const hostHand = auth.getSnapshotForPeer('host_1', false).secretsByOwnedSeat.host_1!.bercandaHand!;
+    const hostHandInitial = auth.getSnapshotForPeer('host_1', false).secretsByOwnedSeat.host_1!.bercandaHand!;
     const guestHand = auth.getSnapshotForPeer('guest_2', false).secretsByOwnedSeat.guest_2!.bercandaHand!;
-    expect(hostHand).toHaveLength(7);
-    expect(guestHand).toHaveLength(7);
+    expect(hostHandInitial).toHaveLength(8);
+    expect(guestHand).toHaveLength(8);
+    expect(hostHandInitial.filter((c) => c.kind === 'system')).toHaveLength(5);
+    expect(hostHandInitial.filter((c) => c.kind === 'diy')).toHaveLength(3);
 
-    // Both submit Panel 3 -> auto-advances to anonymous voting
+    // host_1 uses 1x Mulligan on first System card
+    const swapTargetId = hostHandInitial.find((c) => c.kind === 'system')!.id;
+    auth.handleAction('host_1', 'mulliganCumaBercandaHand', {
+      cardIds: [swapTargetId],
+      actAsUid: 'host_1',
+    });
+    const hostHandAfterMulligan = auth.getSnapshotForPeer('host_1', false).secretsByOwnedSeat.host_1!.bercandaHand!;
+    expect(hostHandAfterMulligan.map((c) => c.id)).not.toContain(swapTargetId);
+
+    // host_1 submits DIY card with custom text; guest_2 submits System card -> auto-advances with 2-player System Ghost (3 entries)
+    const hostDiyCard = hostHandAfterMulligan.find((c) => c.kind === 'diy')!;
+    const guestSysCard = guestHand.find((c) => c.kind === 'system')!;
     auth.handleAction('host_1', 'submitCumaBercandaCard', {
-      cardId: hostHand[0].id,
+      cardId: hostDiyCard.id,
+      customText: 'pasang alarm jam 5 tapi snooze sampai jam 9',
       actAsUid: 'host_1',
     });
     auth.handleAction('guest_2', 'submitCumaBercandaCard', {
-      cardId: guestHand[0].id,
+      cardId: guestSysCard.id,
       actAsUid: 'guest_2',
     });
 
     const votingRoom = auth.getRoom();
     expect(votingRoom.cumaBercandaState?.phase).toBe('voting');
-    expect(votingRoom.cumaBercandaState?.entries).toHaveLength(2);
+    expect(votingRoom.cumaBercandaState?.entries).toHaveLength(3);
     for (const entry of votingRoom.cumaBercandaState!.entries) {
       expect(entry.authorUid).toBeNull();
       expect(entry.authorName).toBeNull();
+      expect(entry.answerKind).toBeNull();
+      expect(entry.isSystemGhost).toBeUndefined();
     }
 
     const hostOwned = auth.getSnapshotForPeer('host_1', false).secretsByOwnedSeat.host_1!
@@ -699,12 +718,12 @@ describe('LanHostAuthority — Zero-Leak Isolation & All 5 Games + Session Platf
     expect(auth.getPlayersList().find((p) => p.uid === 'guest_2')?.score).toBe(3);
     expect(auth.getPlayersList().find((p) => p.uid === 'host_1')?.score).toBe(1);
 
-    // Round 2 carries host_1's spent Golden Upvote & replenishes hands back to 7
+    // Round 2 carries host_1's spent Golden Upvote & replenishes hands back to 8 (5+3)
     auth.handleAction('host_1', 'startCumaBercandaRound', {});
     expect(auth.getRoom().cumaBercandaState?.goldenUsedByUid).toEqual(['host_1']);
     expect(
       auth.getSnapshotForPeer('host_1', false).secretsByOwnedSeat.host_1!.bercandaHand,
-    ).toHaveLength(7);
+    ).toHaveLength(8);
   });
 
   it('runs Meja Pembohong over LAN with zero-leak private hands, card play, and BOHONG challenge resolution', () => {

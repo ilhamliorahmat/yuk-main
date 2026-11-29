@@ -60,13 +60,16 @@ import {
   castCumaBercandaUpvote,
   createCumaBercandaRound,
   finalizeCumaBercandaReveal,
-  submitCumaBercandaPunchline,
+  mulliganCumaBercandaSystemCards,
+  submitCumaBercandaAnswer,
   transitionCumaBercandaToVoting,
 } from '../games/cuma-bercanda/engine';
 import {
   defaultCumaBercandaSettings,
+  mergeBercandaWordPool,
   sanitizeCumaBercandaSettings,
   sanitizeCustomBercandaCard,
+  sanitizeCustomBercandaPrompt,
 } from '../games/cuma-bercanda/packs';
 import {
   computeMejaScoreLeaders,
@@ -95,10 +98,12 @@ import {
 } from '../games/ular-tangga/packs';
 import { getEligibleMajorityVoterUids } from '../games/voting/engine';
 import type {
-  BercandaCard,
+  BercandaAnswerCard,
   ChatMessage,
+  CumaBercandaSettings,
   CumaBercandaVoteKind,
   CustomBercandaCard,
+  CustomBercandaPrompt,
   CustomDrawingPrompt,
   CustomFactItem,
   CustomLocation,
@@ -146,7 +151,7 @@ export interface HydratedAuthorityState {
   pelukisVotes?: Record<string, Record<string, string>>;
   malamSilumanNightActions?: Record<string, Record<string, string>>;
   malamSilumanVotes?: Record<string, Record<string, string>>;
-  bercandaSubmissions?: Record<string, Record<string, BercandaCard>>;
+  bercandaSubmissions?: Record<string, Record<string, BercandaAnswerCard>>;
   suitPicks?: Record<string, Record<string, SuitPick>>;
   messages?: ChatMessage[];
   presence?: Record<string, PresenceEntry>;
@@ -161,7 +166,7 @@ export class LanHostAuthority {
   private pelukisVotesByRound: Map<string, Map<string, string>> = new Map();
   private malamSilumanNightActionsByRound: Map<string, Map<string, string>> = new Map();
   private malamSilumanVotesByRound: Map<string, Map<string, string>> = new Map();
-  private bercandaSubmissionsByRound: Map<string, Map<string, BercandaCard>> = new Map();
+  private bercandaSubmissionsByRound: Map<string, Map<string, BercandaAnswerCard>> = new Map();
   private suitPicksByClash: Map<string, Map<string, SuitPick>> = new Map();
   private messages: ChatMessage[] = [];
   private pendingSystemMessages: string[] = [];
@@ -250,6 +255,7 @@ export class LanHostAuthority {
       customFacts: [],
       customDrawingPrompts: [],
       customBercandaCards: [],
+      customBercandaPrompts: [],
       pelukisStrokeRounds: 2,
       malamSilumanSettings: DEFAULT_MALAM_SILUMAN_SETTINGS,
       ularTanggaSettings: getDefaultUlarTanggaSettings(),
@@ -2527,6 +2533,13 @@ export class LanHostAuthority {
         const rawPacks = Array.isArray(payload.enabledPacks)
           ? (payload.enabledPacks as string[])
           : ['tongkrongan', 'kantor_kampus'];
+        const customPrompts = (Array.isArray(payload.customPrompts)
+          ? (payload.customPrompts as CustomBercandaPrompt[])
+          : (this.room.customBercandaPrompts ?? [])
+        )
+          .map((p, idx) => sanitizeCustomBercandaPrompt(p, idx))
+          .filter((p): p is CustomBercandaPrompt => p !== null)
+          .slice(0, 30);
         const customCards = (Array.isArray(payload.customCards)
           ? (payload.customCards as CustomBercandaCard[])
           : []
@@ -2535,12 +2548,13 @@ export class LanHostAuthority {
           .filter((c): c is CustomBercandaCard => c !== null)
           .slice(0, 30);
         const settings = sanitizeCumaBercandaSettings(
-          (payload.settings as Partial<{ allowGoldenUpvote: boolean }> | undefined) ??
+          (payload.settings as Partial<CumaBercandaSettings> | undefined) ??
             this.room.cumaBercandaSettings,
         );
         this.room = {
           ...this.room,
           enabledPacks: rawPacks.length > 0 ? rawPacks.slice(0, 10) : ['tongkrongan'],
+          customBercandaPrompts: customPrompts,
           customBercandaCards: customCards,
           cumaBercandaSettings: settings,
           updatedAt: now,
@@ -2561,10 +2575,16 @@ export class LanHostAuthority {
           players: this.getPlayersList(),
           roundNumber: nextRoundNum,
           enabledPacks: this.room.enabledPacks ?? ['tongkrongan', 'kantor_kampus'],
+          customPrompts: this.room.customBercandaPrompts ?? [],
           customCards: this.room.customBercandaCards ?? [],
           settings: this.room.cumaBercandaSettings,
           previousHandsByUid: prevBercanda ? this.serverState?.bercandaHandsByUid : undefined,
-          previousDeckIds: prevBercanda ? this.serverState?.bercandaDeckIds : undefined,
+          previousPromptDeckIds: prevBercanda
+            ? this.serverState?.bercandaPromptDeckIds
+            : undefined,
+          previousWordDeckIds: prevBercanda
+            ? this.serverState?.bercandaWordDeckIds
+            : undefined,
           previousGoldenUsedByUid: prevBercanda ? prevBercanda.goldenUsedByUid : [],
           roundId,
         });
@@ -2588,9 +2608,64 @@ export class LanHostAuthority {
           updatedAt: now,
         };
         this.pushSystemMessage(
-          `Ronde #${nextRoundNum} Cuma Bercanda dimulai! Sistem melepas 2 panel pembuka — pilih Panel 3 terlucu dari kartu tanganmu.`,
+          `Ronde #${nextRoundNum} Cuma Bercanda dimulai! Kartu Soal rumpang terbuka di semua layar—lengkapi dengan kartu kata atau DIY!`,
         );
         return { roundId, roundNumber: nextRoundNum };
+      }
+
+      case 'mulliganCumaBercandaHand': {
+        const actor = this.resolveActor(senderDeviceUid, payload);
+        const actorUid = actor.uid;
+        if (this.room.status !== 'playing' || !this.room.cumaBercandaState) {
+          throw new Error('Tidak ada ronde Cuma Bercanda yang aktif.');
+        }
+        const cb = this.room.cumaBercandaState;
+        const cardIds = Array.isArray(payload.cardIds)
+          ? payload.cardIds.map((id) => String(id))
+          : [];
+        const roundSecrets = this.secretsByRound.get(this.room.currentRoundId);
+        const actorSecret = roundSecrets?.get(actorUid);
+        const currentHand =
+          actorSecret?.bercandaHand ??
+          this.serverState?.bercandaHandsByUid?.[actorUid] ??
+          [];
+
+        const res = mulliganCumaBercandaSystemCards({
+          state: cb,
+          uid: actorUid,
+          cardIds,
+          currentHand,
+          enabledPacks: this.room.enabledPacks ?? ['tongkrongan', 'kantor_kampus'],
+          customCards: this.room.customBercandaCards ?? [],
+          wordDeckIds: this.serverState?.bercandaWordDeckIds,
+        });
+
+        if (this.serverState) {
+          this.serverState = {
+            ...this.serverState,
+            bercandaHandsByUid: {
+              ...(this.serverState.bercandaHandsByUid ?? {}),
+              [actorUid]: res.nextHand,
+            },
+            bercandaWordDeckIds: res.nextWordDeckIds,
+          };
+        }
+        if (roundSecrets && actorSecret) {
+          roundSecrets.set(actorUid, {
+            ...actorSecret,
+            bercandaHand: res.nextHand,
+          });
+        }
+
+        this.room = {
+          ...this.room,
+          cumaBercandaState: {
+            ...cb,
+            mulliganUsedUids: res.nextMulliganUsedUids,
+          },
+          updatedAt: now,
+        };
+        return { swappedCount: res.swappedCount };
       }
 
       case 'submitCumaBercandaCard': {
@@ -2604,6 +2679,8 @@ export class LanHostAuthority {
           throw new Error('Fase pemilihan kartu sudah berakhir.');
         }
         const cardId = String(payload.cardId ?? '');
+        const customText =
+          typeof payload.customText === 'string' ? payload.customText : undefined;
         const roundSecrets = this.secretsByRound.get(this.room.currentRoundId);
         const actorSecret = roundSecrets?.get(actorUid);
         const currentHand =
@@ -2611,10 +2688,11 @@ export class LanHostAuthority {
           this.serverState?.bercandaHandsByUid?.[actorUid] ??
           [];
 
-        const res = submitCumaBercandaPunchline({
+        const res = submitCumaBercandaAnswer({
           state: cb,
           uid: actorUid,
           cardId,
+          customText,
           currentHand,
         });
 
@@ -2637,7 +2715,7 @@ export class LanHostAuthority {
 
         const subMap =
           this.bercandaSubmissionsByRound.get(this.room.currentRoundId) ??
-          new Map<string, BercandaCard>();
+          new Map<string, BercandaAnswerCard>();
         subMap.set(actorUid, res.chosenCard);
         this.bercandaSubmissionsByRound.set(this.room.currentRoundId, subMap);
 
@@ -3976,21 +4054,29 @@ export class LanHostAuthority {
   ): Record<string, unknown> {
     const subMap =
       this.bercandaSubmissionsByRound.get(this.room.currentRoundId) ??
-      new Map<string, BercandaCard>();
-    const submissionsByUid: Record<string, BercandaCard> = {};
+      new Map<string, BercandaAnswerCard>();
+    const submissionsByUid: Record<string, BercandaAnswerCard> = {};
     for (const [uid, card] of subMap.entries()) {
       submissionsByUid[uid] = card;
     }
 
+    const ghostPool = mergeBercandaWordPool(
+      this.room.enabledPacks ?? ['tongkrongan', 'kantor_kampus'],
+      this.room.customBercandaCards ?? [],
+    );
+
     const trans = transitionCumaBercandaToVoting({
       state: cb,
       submissionsByUid,
+      ghostPool,
+      ghostDeckIds: this.serverState?.bercandaWordDeckIds,
     });
 
     if (this.serverState) {
       this.serverState = {
         ...this.serverState,
         bercandaEntriesMeta: trans.entriesMeta,
+        ...(trans.nextWordDeckIds ? { bercandaWordDeckIds: trans.nextWordDeckIds } : {}),
       };
     }
 
@@ -4013,7 +4099,7 @@ export class LanHostAuthority {
       updatedAt: now,
     };
     this.pushSystemMessage(
-      `Semua ${trans.nextState.entries.length} komik 3-panel siap! Saatnya voting upvote secara anonim.`,
+      `Semua ${trans.nextState.entries.length} kalimat lengkap siap di meja! Saatnya voting upvote secara anonim.`,
     );
     return { phase: 'voting', entryCount: trans.nextState.entries.length };
   }

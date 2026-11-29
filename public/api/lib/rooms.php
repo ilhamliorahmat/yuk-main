@@ -188,6 +188,7 @@ function yukmain_build_default_room(string $roomId, string $code, string $gameTy
         'customFacts'           => [],
         'customDrawingPrompts'  => [],
         'customBercandaCards'   => [],
+        'customBercandaPrompts' => [],
         'pelukisStrokeRounds'   => 2,
         'malamSilumanSettings'  => yukmain_default_malam_siluman_settings(),
         'ularTanggaSettings'    => yukmain_default_ular_tangga_settings(),

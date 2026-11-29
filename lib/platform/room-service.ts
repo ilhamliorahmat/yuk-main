@@ -8,6 +8,7 @@ import type {
   CumaBercandaSettings,
   CumaBercandaVoteKind,
   CustomBercandaCard,
+  CustomBercandaPrompt,
   CustomDrawingPrompt,
   CustomFactItem,
   CustomLocation,
@@ -741,11 +742,13 @@ export async function returnUlarTanggaToLobby(params: {
 export async function updateCumaBercandaSettings(params: {
   roomId: string;
   enabledPacks: string[];
+  customPrompts?: CustomBercandaPrompt[];
   customCards: CustomBercandaCard[];
   settings: Partial<CumaBercandaSettings>;
 }): Promise<void> {
   await dispatchRoomAction(params.roomId, 'updateCumaBercandaSettings', {
     enabledPacks: params.enabledPacks,
+    customPrompts: params.customPrompts ?? [],
     customCards: params.customCards,
     settings: sanitizeCumaBercandaSettings(params.settings),
   });
@@ -757,13 +760,26 @@ export async function startCumaBercandaRound(params: {
   await dispatchRoomAction(params.roomId, 'startCumaBercandaRound', {});
 }
 
+export async function mulliganCumaBercandaHand(params: {
+  roomId: string;
+  actorUid: string;
+  cardIds: string[];
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'mulliganCumaBercandaHand', {
+    cardIds: params.cardIds,
+    actAsUid: params.actorUid,
+  });
+}
+
 export async function submitCumaBercandaCard(params: {
   roomId: string;
   actorUid: string;
   cardId: string;
+  customText?: string;
 }): Promise<void> {
   await dispatchRoomAction(params.roomId, 'submitCumaBercandaCard', {
     cardId: params.cardId,
+    ...(params.customText !== undefined ? { customText: params.customText } : {}),
     actAsUid: params.actorUid,
   });
 }

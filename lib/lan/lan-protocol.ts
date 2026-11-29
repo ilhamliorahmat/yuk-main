@@ -191,6 +191,7 @@ export type LanActionName =
   | 'returnUlarTanggaToLobby'
   | 'updateCumaBercandaSettings'
   | 'startCumaBercandaRound'
+  | 'mulliganCumaBercandaHand'
   | 'submitCumaBercandaCard'
   | 'advanceCumaBercandaToVoting'
   | 'castCumaBercandaUpvote'

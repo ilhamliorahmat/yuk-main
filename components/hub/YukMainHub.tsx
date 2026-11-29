@@ -32,8 +32,8 @@ import silumanCover from '@/src/assets/images/yukmain_siluman_cover_179518005985
 import silumanEmblem from '@/src/assets/images/yukmain_siluman_emblem_1795180059939.jpg';
 import spyEmblem from '@/src/assets/images/yukmain_spy_emblem_1795001425384.jpg';
 import spyfallCover from '@/src/assets/images/yukmain_spyfall_cover_1795001423851.jpg';
-import bercandaCover from '@/src/assets/images/yukmain_bercanda_cover_1795786860693.jpg';
-import bercandaEmblem from '@/src/assets/images/yukmain_bercanda_emblem_1795786860651.jpg';
+import bercandaCover from '@/src/assets/images/yukmain_bercanda_cover_1795948258837.jpg';
+import bercandaEmblem from '@/src/assets/images/yukmain_bercanda_emblem_1795948258258.jpg';
 import ularCover from '@/src/assets/images/yukmain_ular_cover_1795263812261.jpg';
 import ularEmblem from '@/src/assets/images/yukmain_ular_emblem_1795263811980.jpg';
 import mejaCover from '@/src/assets/images/yukmain_meja_cover_1795790293388.jpg';

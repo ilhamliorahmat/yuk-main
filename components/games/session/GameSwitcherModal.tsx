@@ -93,7 +93,7 @@ const GAME_OPTIONS: Array<{
   {
     id: 'cuma_bercanda',
     title: 'Cuma Bercanda',
-    subtitle: 'Komik 3-panel (Sistem + Sistem + Kamu) lalu upvote terlucu secara anonim.',
+    subtitle: 'Lengkapi 1 kalimat rumpang pakai Kartu Sistem atau DIY, lalu upvote terlucu secara anonim.',
     playersHint: '2–12 pemain',
     icon: SmilePlus,
     accent: 'text-amber-300',

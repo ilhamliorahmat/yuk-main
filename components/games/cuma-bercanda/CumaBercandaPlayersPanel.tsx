@@ -1,6 +1,7 @@
 'use client';
 
-import { CheckCircle2, Clock, Coffee, Crown, Sparkles, Users } from 'lucide-react';
+import { CheckCircle2, Clock, Coffee, Crown, RefreshCw, Sparkles, Users } from 'lucide-react';
+import { BERCANDA_PLAY_MODES } from '@/lib/games/cuma-bercanda/packs';
 import type { PresenceEntry, RoomDoc, RoomPlayerDoc } from '@/lib/games/types';
 
 interface CumaBercandaPlayersPanelProps {
@@ -20,16 +21,23 @@ export function CumaBercandaPlayersPanel({
   const sorted = [...players].sort((a, b) => b.score - a.score);
   const goldenUsedSet = new Set(cb?.goldenUsedByUid ?? []);
   const submittedSet = new Set(cb?.submittedUids ?? []);
+  const mulliganSet = new Set(cb?.mulliganUsedUids ?? []);
   const votedSet = new Set(cb?.votedUids ?? []);
+  const activeMode = cb?.playMode ?? room.cumaBercandaSettings?.playMode ?? 'standar';
 
   return (
     <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-3">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <h3 className="text-sm font-bold text-white flex items-center gap-2">
-          <Users className="w-4 h-4 text-amber-400" />
-          Pemain & Skor Upvote
-        </h3>
-        <span className="text-xs text-slate-400 tabular-nums">
+      <div className="flex items-center justify-between border-b border-slate-800 pb-2.5 gap-2">
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <Users className="w-4 h-4 text-amber-400 shrink-0" />
+            Pemain &amp; Skor Upvote
+          </h3>
+          <p className="text-[11px] text-slate-400 truncate mt-0.5">
+            {BERCANDA_PLAY_MODES[activeMode].label}
+          </p>
+        </div>
+        <span className="text-xs text-slate-400 tabular-nums shrink-0">
           {players.length} kursi
         </span>
       </div>
@@ -39,6 +47,7 @@ export function CumaBercandaPlayersPanel({
           const isOnline = presence[p.uid]?.online ?? true;
           const isParticipant = cb?.participantUids.includes(p.uid) ?? false;
           const hasSubmitted = submittedSet.has(p.uid);
+          const usedMulligan = mulliganSet.has(p.uid);
           const hasVoted = votedSet.has(p.uid);
           const spentGolden = goldenUsedSet.has(p.uid);
 
@@ -86,9 +95,14 @@ export function CumaBercandaPlayersPanel({
                         </>
                       ) : (
                         <>
-                          <Clock className="w-3 h-3" /> Memilih Kartu
+                          <Clock className="w-3 h-3" /> Pilih Kata
                         </>
                       )}
+                    </span>
+                  )}
+                  {cb && isParticipant && cb.phase === 'picking' && usedMulligan && (
+                    <span className="inline-flex items-center gap-1 text-slate-500">
+                      <RefreshCw className="w-3 h-3" /> Tukar 1x
                     </span>
                   )}
                   {cb && isParticipant && cb.phase === 'voting' && (
@@ -103,7 +117,7 @@ export function CumaBercandaPlayersPanel({
                         </>
                       ) : (
                         <>
-                          <Clock className="w-3 h-3" /> Menilai Komik
+                          <Clock className="w-3 h-3" /> Menilai Kalimat
                         </>
                       )}
                     </span>

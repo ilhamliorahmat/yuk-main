@@ -3178,729 +3178,1418 @@
     }
   },
   "cuma_bercanda": {
-    "items": [
+    "prompts": [
       {
-        "id": "cb_t1",
+        "id": "cbp_t1",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "pegang_hp",
-        "speaker": "Teman",
-        "caption": "Gue udah di jalan nih, lima menit lagi nyampe!",
-        "subtext": "Padahal baru selesai mandi."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Alasan terbesarku bilang \"OTW nih\" padahal baru bangun tidur adalah _____."
       },
       {
-        "id": "cb_t2",
+        "id": "cbp_t2",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "cengar_cengir",
-        "speaker": "Si Irit",
-        "caption": "Eh bayarin dulu ya, saldo gue lagi nyangkut di aplikasi.",
-        "subtext": "Klasik akhir bulan."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Pas disuruh bayar patungan kafe, teman kita yang paling pelit mendadak mengeluarkan _____."
       },
       {
-        "id": "cb_t3",
+        "id": "cbp_t3",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "kaget_melotot",
-        "speaker": "Kasir",
-        "caption": "Total pesanannya empat ratus delapan puluh ribu ya kak."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Menu rahasia yang cuma keluar di warkop jam 2 pagi adalah _____."
       },
       {
-        "id": "cb_t4",
+        "id": "cbp_t4",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "bisik_rahasia",
-        "speaker": "Sahabat",
-        "caption": "Jangan bilang siapa-siapa, sebenarnya aku yang ngabisin gorengan."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Hal paling memalukan yang ketahuan pas lagi pinjam HP gebetan ternyata _____."
       },
       {
-        "id": "cb_t5",
+        "id": "cbp_t5",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "tunjuk_marah",
-        "speaker": "Ketua Geng",
-        "caption": "Yang ngide nongkrong jam sebelas malam kan elu!"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Grup WhatsApp tongkrongan mendadak hening seharian gara-gara ada yang membahas _____."
       },
       {
-        "id": "cb_t6",
+        "id": "cbp_t6",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "nangis_lebay",
-        "speaker": "Sobat Galau",
-        "caption": "Mantan udah nikah, masa gue masih debat soal sambal dipisah?"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Rahasia kenapa gorengan di meja langsung habis dalam 5 detik padahal nggak ada yang ngaku: _____."
       },
       {
-        "id": "cb_t7",
+        "id": "cbp_t7",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "sombong_kacamata",
-        "speaker": "Sultan Dadakan",
-        "caption": "Tenang, malam ini gue traktir... air putih gelas masing-masing."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Pas pertama kali ketemu calon mertua, mulutku malah keceplosan soal _____."
       },
       {
-        "id": "cb_t8",
+        "id": "cbp_t8",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "panik_keringat",
-        "speaker": "Tukang Parkir",
-        "caption": "Lho, motornya barusan dipindahin mas-mas helm ojol ke sana!"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Bukti paling sahih kalau seseorang sudah resmi memasuki fase \"jomblo karatan\" adalah _____."
       },
       {
-        "id": "cb_t9",
+        "id": "cbp_t9",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "pingsan_tepuk_jidat",
-        "speaker": "Bendahara",
-        "caption": "Pantes duit kas kurang, struk kembaliannya ikut kegoreng!"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Pacarku langsung minta putus begitu tahu koleksi rahasiaku di lemari isinya _____."
       },
       {
-        "id": "cb_t10",
+        "id": "cbp_t10",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "mikir_keras",
-        "speaker": "Filsuf Warkop",
-        "caption": "Kalau mie instan rebus dikasih es batu, jatuhnya soto atau es cendol?"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Kalimat pembuka paling ampuh buat mencairkan suasana canggung di kencan pertama adalah _____."
       },
       {
-        "id": "cb_t11",
+        "id": "cbp_t11",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "ngobrol_santai",
-        "speaker": "Kang Kopi",
-        "caption": "Mau kopi susu gula aren atau kopi pahit kenyataan?"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Kalau nongkrong sampai subuh tanpa pesan apa pun selain air putih, abang kafenya bakal menyuguhkan _____."
       },
       {
-        "id": "cb_t12",
+        "id": "cbp_t12",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "pose_menang",
-        "speaker": "Juara Mabar",
-        "caption": "Tuh kan, gue bilang juga tim musuh itu bot semua!"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Driver ojol sampai bingung gara-gara catatan pesananku tertulis: \"Tolong sekalian bawa _____\"."
       },
       {
-        "id": "cb_t13",
+        "id": "cbp_t13",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "pegang_hp",
-        "speaker": "Grup WA",
-        "caption": "Siapa yang tadi bilang \"yuk cabut jam 7 teng\"? Ini udah jam 9."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Penyebab utama acara liburan geng yang sudah direncanakan setahun tetap wacana selamanya: _____."
       },
       {
-        "id": "cb_t14",
+        "id": "cbp_t14",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "cengar_cengir",
-        "speaker": "Penumpang",
-        "caption": "Gue cuma numpang nyicip satu suap, eh mangkoknya udah licin."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Barang paling absurd yang pernah tertinggal di jok motor abis boncengan adalah _____."
       },
       {
-        "id": "cb_t15",
+        "id": "cbp_t15",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "kaget_melotot",
-        "speaker": "Tetangga Meja",
-        "caption": "Lah, bukannya tadi kamu izin ke nyokap bilang lagi kerja kelompok?"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Red flag paling terang benderang di bio aplikasi kencan zaman sekarang adalah _____."
       },
       {
-        "id": "cb_t16",
+        "id": "cbp_t16",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "bisik_rahasia",
-        "speaker": "Mak Comblang",
-        "caption": "Ssst, gebetan lo baru aja masuk kafe bareng orang lain."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Hal yang bikin abang tukang parkir mendadak muncul dari semak-semak padahal parkiran kosong melompong adalah _____."
       },
       {
-        "id": "cb_t17",
+        "id": "cbp_t17",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "tunjuk_marah",
-        "speaker": "Supir",
-        "caption": "Katanya patungan bensin, kok malah nawarin doa keselamatan?"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Satu-satunya cara biar teman yang susah ditagih hutang langsung transfer hari ini juga: _____."
       },
       {
-        "id": "cb_t18",
+        "id": "cbp_t18",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "nangis_lebay",
-        "speaker": "Pemain Baru",
-        "caption": "Katanya nongkrong sehat, kok pulangnya jam tiga subuh lagi?!"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Story Instagram \"Close Friend\" yang salah pencet ke publik isinya ternyata video _____."
       },
       {
-        "id": "cb_t19",
+        "id": "cbp_t19",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "sombong_kacamata",
-        "speaker": "Kritikus",
-        "caption": "Kafe ini estetik sih, sayang rasa kopinya mirip obat batuk."
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Hadiah tukar kado natal atau lebaran paling nggak tahu diri dengan budget Rp20 ribu adalah _____."
       },
       {
-        "id": "cb_t20",
+        "id": "cbp_t20",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "panik_keringat",
-        "speaker": "Peminjam",
-        "caption": "Sebentar, password mobile banking gue kepencet blokir tiga kali!"
+        "packLabel": "Tongkrongan, Warung & Asmara",
+        "prompt": "Momen paling bikin malu seumur hidup pas lagi mabar ternyata mic-nya masih nyala pas aku teriak soal _____."
       },
       {
-        "id": "cb_t21",
+        "id": "cbp_k1",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Alasan paling nekat yang pernah kukirim ke bos biar diizinin WFH mendadak adalah _____."
+      },
+      {
+        "id": "cbp_k2",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Saat saldo rekening sisa Rp8.000 di tanggal tua, menu makan malam paling mewah adalah _____."
+      },
+      {
+        "id": "cbp_k3",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Dosen penguji sampai melepas kacamata pas melihat judul skripsiku tentang _____."
+      },
+      {
+        "id": "cbp_k4",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Yang sebenarnya terjadi di balik rapat 3 jam yang kesimpulannya cuma \"lanjut di grup WA\": _____."
+      },
+      {
+        "id": "cbp_k5",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Tunjangan rahasia perusahaan yang nggak pernah ditulis di poster lowongan kerja ternyata berupa _____."
+      },
+      {
+        "id": "cbp_k6",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Mimpi buruk anak magang di hari pertama kerja adalah nggak sengaja mengklik _____."
+      },
+      {
+        "id": "cbp_k7",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Cara terbaik pura-pura sibuk saat bos lewat di belakang meja kerja kita adalah _____."
+      },
+      {
+        "id": "cbp_k8",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Klien minta revisi ke-19 jam 23.45 dengan catatan singkat: \"Tolong tambahkan unsur _____.\""
+      },
+      {
+        "id": "cbp_k9",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Teman sekelompok yang tugasnya cuma bikin halaman sampul makalah ternyata sibuk mengerjakan _____."
+      },
+      {
+        "id": "cbp_k10",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Penyelamat hidup mahasiswa akhir ketika dosen pembimbing chat \"Bisa ketemu sekarang?\" adalah _____."
+      },
+      {
+        "id": "cbp_k11",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Kesalahan terfatal pas lagi share screen di Zoom adalah ketahuan sedang membuka _____."
+      },
+      {
+        "id": "cbp_k12",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Bonus akhir tahun dari kantor yang bikin karyawan langsung memperbarui CV adalah _____."
+      },
+      {
+        "id": "cbp_k13",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Syarat lowongan kerja entry-level zaman sekarang makin nggak masuk akal: wajib menguasai _____."
+      },
+      {
+        "id": "cbp_k14",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Benda misterius yang sudah tinggal di kulkas kantor sejak zaman Presiden sebelumnya: _____."
+      },
+      {
+        "id": "cbp_k15",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Isi tas seminar kampus yang bikin mahasiswa rela antre dari jam 6 pagi adalah _____."
+      },
+      {
+        "id": "cbp_k16",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Kalau gaji bulan ini cuma numpang lewat bayar cicilan, langkah pertahanan terakhirku adalah _____."
+      },
+      {
+        "id": "cbp_k17",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Pengakuan paling jujur saat ditanya HRD \"Kenapa kamu melamar di perusahaan kami?\": _____."
+      },
+      {
+        "id": "cbp_k18",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Hal yang diam-diam dilakukan oleh staf IT saat bilang \"Coba tunggu 5 menit lagi, lagi kami cek\": _____."
+      },
+      {
+        "id": "cbp_k19",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Satu-satunya alasan semua karyawan rela lembur di hari Jumat adalah janji _____."
+      },
+      {
+        "id": "cbp_k20",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis",
+        "prompt": "Di surat resign impianku, baris terakhirnya cuma mau kutulis: \"Terima kasih atas _____.\""
+      },
+      {
+        "id": "cbp_a1",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Setan penunggu gudang sampai ikut geleng-geleng kepala pas melihat aku _____."
+      },
+      {
+        "id": "cbp_a2",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Hasil rontgen dokter menunjukkan bahwa di dalam perutku ternyata bersarang _____."
+      },
+      {
+        "id": "cbp_a3",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Alien batal menginvasi Bumi setelah melihat kebiasaan manusia Indonesia melakukan _____."
+      },
+      {
+        "id": "cbp_a4",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Judul sinetron azab terbaru di TV sore ini: \"Azab Orang Suka Menipu Berujung _____\"."
+      },
+      {
+        "id": "cbp_a5",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Jin lampu ajaib mengabulkan satu permintaan terkahirku, eh yang muncul malah _____."
+      },
+      {
+        "id": "cbp_a6",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Pengakuan terlarang yang baru kubongkar kalau sudah nggak punya urat malu adalah _____."
+      },
+      {
+        "id": "cbp_a7",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Jika hidup ini adalah game RPG, skill pasif yang paling nggak berguna bagiku adalah _____."
+      },
+      {
+        "id": "cbp_a8",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Pocong di pos ronda kabur terbirit-birit setelah kutawari _____."
+      },
+      {
+        "id": "cbp_a9",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Bukti ilmiah bahwa kucing liar di komplek sebenarnya sedang merencanakan _____."
+      },
+      {
+        "id": "cbp_a10",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Hal pertama yang dilakukan diriku dari masa depan pas datang pakai mesin waktu adalah _____."
+      },
+      {
+        "id": "cbp_a11",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Polisi lalu lintas bingung mau tilang apa enggak pas kubilang aku ngebut demi _____."
+      },
+      {
+        "id": "cbp_a12",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Warisan paling nggak jelas dari leluhur keluarga besar kita ternyata selembar sertifikat _____."
+      },
+      {
+        "id": "cbp_a13",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Hal paling absurd yang bisa membuatmu langsung viral dan diundang ke podcast malam ini: _____."
+      },
+      {
+        "id": "cbp_a14",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Di buku sejarah tahun 2099, peradaban dekade ini dikenang cuma gara-gara _____."
+      },
+      {
+        "id": "cbp_a15",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Tersangka utama pembobolan kulkas jam 3 subuh akhirnya ketangkap basah membawa _____."
+      },
+      {
+        "id": "cbp_a16",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Kata dukun sakti kampung sebelah, aura jodohku terhalang oleh kutukan _____."
+      },
+      {
+        "id": "cbp_a17",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Pesan rahasia yang tersembunyi kalau lagu wajib diputar terbalik ternyata berbunyi: \"_____\"."
+      },
+      {
+        "id": "cbp_a18",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Maling insaf membobol rumahku, lalu malah meninggalkan _____ di atas meja karena kasihan."
+      },
+      {
+        "id": "cbp_a19",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Hal paling mencurigakan yang pernah dibawa ke dalam bioskop secara diam-diam: _____."
+      },
+      {
+        "id": "cbp_a20",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh",
+        "prompt": "Plot twist paling nggak masuk akal saat bangun pagi ternyata dunia sudah dikuasai oleh _____."
+      }
+    ],
+    "words": [
+      {
+        "id": "cbw_t1",
+        "kind": "system",
+        "text": "Saldo e-wallet Rp2.300",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "pingsan_tepuk_jidat",
-        "speaker": "Koordinator",
-        "caption": "Dari dua belas orang yang vote setuju, yang datang cuma bertiga."
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t22",
+        "id": "cbw_t2",
+        "kind": "system",
+        "text": "Alasan klasik \"macet di kamar mandi\"",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "mikir_keras",
-        "speaker": "Pelanggan",
-        "caption": "Kenapa wi-fi warkop selalu kencang pas kita lagi nggak butuh?"
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t23",
+        "id": "cbw_t3",
+        "kind": "system",
+        "text": "Es teh manis plastik sekilo",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "ngobrol_santai",
-        "speaker": "Barista",
-        "caption": "Mohon maaf kak, menu yang kakak pilih habis semua kecuali teh tawar."
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t24",
+        "id": "cbw_t4",
+        "kind": "system",
+        "text": "Gorengan bakwan sisa satu di piring",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "pose_menang",
-        "speaker": "Si Paling Hemat",
-        "caption": "Voucher gratis ongkir seribu perak berhasil kuamankan!"
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t25",
+        "id": "cbw_t5",
+        "kind": "system",
+        "text": "Stiker WhatsApp bapak-bapak",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "pegang_hp",
-        "speaker": "Akun IG",
-        "caption": "Gawat! Story close friend barusan keposting ke publik semua orang!"
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t26",
+        "id": "cbw_t6",
+        "kind": "system",
+        "text": "Janji bayar utang tanggal 31 Februari",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "cengar_cengir",
-        "speaker": "Pemesan",
-        "caption": "Gue cuma pesen es teh manis, tapi numpang ngecas tiga HP sekaligus."
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t27",
+        "id": "cbw_t7",
+        "kind": "system",
+        "text": "Teman yang pesan termahal lalu kabur duluan",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "tunjuk_marah",
-        "speaker": "Penjaga Kos",
-        "caption": "Gerbang udah digembok jam sepuluh, siapa suruh beli nasi goreng?!"
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t28",
+        "id": "cbw_t8",
+        "kind": "system",
+        "text": "Tukang parkir tak kasatmata berseragam oranye",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "panik_keringat",
-        "speaker": "Driver",
-        "caption": "Waduh, titik jemputnya ternyata nyasar ke pemakaman umum!"
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t29",
+        "id": "cbw_t9",
+        "kind": "system",
+        "text": "Foto aib zaman SMP yang disimpan mantan",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "bisik_rahasia",
-        "speaker": "Anak Kos",
-        "caption": "Kalau ibu kos nanya, bilang aja gue udah pindah sejak semalam."
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_t30",
+        "id": "cbw_t10",
+        "kind": "system",
+        "text": "Mie instan rebus pakai es batu",
         "packId": "tongkrongan",
-        "packLabel": "Tongkrongan & Warung",
-        "scene": "pose_menang",
-        "speaker": "Pemilik Meja",
-        "caption": "Akhirnya kursi colokan di pojok berhasil direbut tanpa pertumpahan darah!"
+        "packLabel": "Tongkrongan, Warung & Asmara"
       },
       {
-        "id": "cb_k1",
+        "id": "cbw_t11",
+        "kind": "system",
+        "text": "Voucher gratis ongkir potongan Rp500",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t12",
+        "kind": "system",
+        "text": "Numpang ngecas tiga HP sekaligus",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t13",
+        "kind": "system",
+        "text": "Kopi saset tanpa gelas langsung seduh di mulut",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t14",
+        "kind": "system",
+        "text": "Curhatan tengah malam tentang mantan yang udah tunangan",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t15",
+        "kind": "system",
+        "text": "Sandal jepit putus sebelah di depan masjid",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t16",
+        "kind": "system",
+        "text": "Suara notif Shopee di tengah acara hening",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t17",
+        "kind": "system",
+        "text": "Chat grup WA berisi 400 pesan \"Oke siap\"",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t18",
+        "kind": "system",
+        "text": "Sambal geprek level 50 buat menguji iman",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t19",
+        "kind": "system",
+        "text": "Motor matic bunyi klotok-klotok kayak helikopter",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t20",
+        "kind": "system",
+        "text": "Kunci motor nyangkut di jok saat gerimis",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t21",
+        "kind": "system",
+        "text": "Alibi \"lagi kerja kelompok\" padahal main PS",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t22",
+        "kind": "system",
+        "text": "Dompet tipis berisi struk parkir doang",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t23",
+        "kind": "system",
+        "text": "Penyakit mendadak lupa PIN m-banking pas gantian bayar",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t24",
+        "kind": "system",
+        "text": "Gebetan yang cuma bales \"hehe\" sejak 2021",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t25",
+        "kind": "system",
+        "text": "Tukang siomay lewat pas dompet kosong",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t26",
+        "kind": "system",
+        "text": "Numpang Wi-Fi warkop modal beli permen dua biji",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t27",
+        "kind": "system",
+        "text": "Kursi pojokan dekat colokan yang jadi rebutan",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t28",
+        "kind": "system",
+        "text": "Story close friend isinya nyindir satu angkatan",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t29",
+        "kind": "system",
+        "text": "Sumpah palsu \"gue cicip satu suap doang kok\"",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t30",
+        "kind": "system",
+        "text": "Celana training bolong yang paling nyaman sedunia",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t31",
+        "kind": "system",
+        "text": "Kado nikahan berupa gantungan kunci promosi bank",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t32",
+        "kind": "system",
+        "text": "Tawa renyah menutupi luka batin",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t33",
+        "kind": "system",
+        "text": "Bensin sekarat tapi tetap gas keliling kota",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t34",
+        "kind": "system",
+        "text": "Pura-pura tidur di angkot biar nggak dimintain tolong",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t35",
+        "kind": "system",
+        "text": "Kaos partai bekas tahun 2014 buat lap motor",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t36",
+        "kind": "system",
+        "text": "Mantan yang mendadak chat \"Apa kabar?\" pas butuh pinjaman",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t37",
+        "kind": "system",
+        "text": "Es batu di gelas yang lebih banyak daripada kopinya",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t38",
+        "kind": "system",
+        "text": "Rencana liburan ke Bali yang berakhir di angkringan",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t39",
+        "kind": "system",
+        "text": "Lagu galau tahun 2000-an diputar maksimal",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t40",
+        "kind": "system",
+        "text": "Komentar julid ibu-ibu komplek pas lagi nyapu",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t41",
+        "kind": "system",
+        "text": "Tupperware emak yang hilang di kosan teman",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t42",
+        "kind": "system",
+        "text": "Balasan chat singkat \"Y.\" tanpa titik koma",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t43",
+        "kind": "system",
+        "text": "Bukti transfer hasil editan aplikasi Paint",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t44",
+        "kind": "system",
+        "text": "Suara perut keroncongan saat semua diam",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t45",
+        "kind": "system",
+        "text": "Sepatu KW super yang solnya copot pas jalan",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t46",
+        "kind": "system",
+        "text": "Kebiasaan foto makanan 15 menit sebelum dimakan",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t47",
+        "kind": "system",
+        "text": "Sumpit kayu patah sebelah pas lagi makan mi",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t48",
+        "kind": "system",
+        "text": "Helm bau apek bekas hujan minggu lalu",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t49",
+        "kind": "system",
+        "text": "Status \"Sibuk\" padahal rebahan sambil scroll TikTok",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_t50",
+        "kind": "system",
+        "text": "Cinta bertepuk sebelah sandal jepit",
+        "packId": "tongkrongan",
+        "packLabel": "Tongkrongan, Warung & Asmara"
+      },
+      {
+        "id": "cbw_k1",
+        "kind": "system",
+        "text": "File Skripsi_Final_Revisi_Fix_Banget_V9.docx",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "ngobrol_santai",
-        "speaker": "Manajer",
-        "caption": "Revisi kecil aja kok, cuma ubah seluruh konsep dari awal."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k2",
+        "id": "cbw_k2",
+        "kind": "system",
+        "text": "Tombol \"Delete Production Database\"",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "panik_keringat",
-        "speaker": "Mahasiswa",
-        "caption": "Dosen pembimbing baru aja kirim pesan: \"Bisa ketemu sekarang?\""
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k3",
+        "id": "cbw_k3",
+        "kind": "system",
+        "text": "Ucapan terima kasih sebagai pengganti uang lembur",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "kaget_melotot",
-        "speaker": "Anak Magang",
-        "caption": "Loh, bukannya tombol \"Delete Production DB\" ini buat bersihin cache?"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k4",
+        "id": "cbw_k4",
+        "kind": "system",
+        "text": "Pudding mangga punya bos di kulkas kantor",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "nangis_lebay",
-        "speaker": "Karyawan",
-        "caption": "Tanggal gajian masih lima hari lagi, isi rekening udah sisa Rp4.200."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k5",
+        "id": "cbw_k5",
+        "kind": "system",
+        "text": "Rapat 4 jam tanpa kesimpulan apa-apa",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "cengar_cengir",
-        "speaker": "Rekan Kerja",
-        "caption": "Kerjaanmu rapi banget, boleh minta template-nya buat presentasi bos?"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k6",
+        "id": "cbw_k6",
+        "kind": "system",
+        "text": "Alarm subuh di-snooze delapan belas kali",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "tunjuk_marah",
-        "speaker": "Ketua Kelompok",
-        "caption": "Tugas dikumpul sepuluh menit lagi dan kamu baru nanya judulnya apa?!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k7",
+        "id": "cbw_k7",
+        "kind": "system",
+        "text": "Titip absen dari dalam selimut kasur",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "sombong_kacamata",
-        "speaker": "Senior",
-        "caption": "Jam terbang enggak bisa bohong—walau tidur siang dua jam di musala."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k8",
+        "id": "cbw_k8",
+        "kind": "system",
+        "text": "Revisi total jam 17.59 hari Jumat",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "bisik_rahasia",
-        "speaker": "HRD",
-        "caption": "Jangan bilang yang lain, rapat evaluasi jam tiga bakal ada snack kotak."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k9",
+        "id": "cbw_k9",
+        "kind": "system",
+        "text": "Gaji numpang lewat bayar paylater dalam 3 menit",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "pingsan_tepuk_jidat",
-        "speaker": "Presenter",
-        "caption": "Layar udah share screen dua puluh menit dan chat curhat masih kebuka!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k10",
+        "id": "cbw_k10",
+        "kind": "system",
+        "text": "Lowongan junior wajib pengalaman 10 tahun",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "mikir_keras",
-        "speaker": "Peserta Rapat",
-        "caption": "Rapat dua jam ini sebenarnya cukup dibalas \"Oke siap\" di chat."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k11",
+        "id": "cbw_k11",
+        "kind": "system",
+        "text": "Share screen Zoom lupa nutup tab belanja online",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "pegang_hp",
-        "speaker": "Bos",
-        "caption": "Maaf ganggu di hari Minggu, cuma mau tanya ide brilian buat Senin pagi."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k12",
+        "id": "cbw_k12",
+        "kind": "system",
+        "text": "Mic rapat kebuka pas lagi ngomel soal atasan",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "pose_menang",
-        "speaker": "Pegawai Teladan",
-        "caption": "Meeting dibatalkan! Saatnya pura-pura ngetik keras sampai jam lima!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k13",
+        "id": "cbw_k13",
+        "kind": "system",
+        "text": "Nasi kotak isi telur balado plus kerupuk lempem",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "ngobrol_santai",
-        "speaker": "Klien",
-        "caption": "Budget kami tipis, tapi proyek ini bakal bagus banget buat portofolio!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k14",
+        "id": "cbw_k14",
+        "kind": "system",
+        "text": "Pura-pura ngetik kencang pakai font Wingdings",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "kaget_melotot",
-        "speaker": "Penjaga Ujian",
-        "caption": "Waktu tinggal tiga menit, silakan langsung isi nama di lembar soal!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k15",
+        "id": "cbw_k15",
+        "kind": "system",
+        "text": "Proposal copy-paste Wikipedia tahun 2012",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "panik_keringat",
-        "speaker": "Mahasiswa Akhir",
-        "caption": "File Skripsi_Final_Fix_Banget_V9.docx barusan hilang nggak kesave!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k16",
+        "id": "cbw_k16",
+        "kind": "system",
+        "text": "Chat bos jam 23.47 diawali kata \"Punten...\"",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "cengar_cengir",
-        "speaker": "Teman Sekelas",
-        "caption": "Titip absen dong, gue kejebak macet di atas kasur nih."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k17",
+        "id": "cbw_k17",
+        "kind": "system",
+        "text": "Sertifikat webinar buat syarat kelulusan",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "tunjuk_marah",
-        "speaker": "Dosen",
-        "caption": "Paragraf ketiga ini persis sama dengan artikel Wikipedia tahun 2014!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k18",
+        "id": "cbw_k18",
+        "kind": "system",
+        "text": "Trik andalan IT: matiin router terus nyalain lagi",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "nangis_lebay",
-        "speaker": "Fresh Graduate",
-        "caption": "Lowongan entry level tapi wajib pengalaman minimal tujuh tahun!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k19",
+        "id": "cbw_k19",
+        "kind": "system",
+        "text": "Selisih laporan keuangan seratus perak dicari seharian",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "sombong_kacamata",
-        "speaker": "Mentor",
-        "caption": "Di perusahaan ini kita bukan cuma rekan kerja—kita keluarga besar!",
-        "subtext": "Tapi lembur dibayar ucapan terima kasih."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k20",
+        "id": "cbw_k20",
+        "kind": "system",
+        "text": "Cuti dua hari diapit tanggal merah jadi libur seminggu",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "bisik_rahasia",
-        "speaker": "Staff IT",
-        "caption": "Sebenarnya trik terampuh kami cuma matiin router terus nyalain lagi."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k21",
+        "id": "cbw_k21",
+        "kind": "system",
+        "text": "Laptop bunyi kipas kayak pesawat mau lepas landas",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "pingsan_tepuk_jidat",
-        "speaker": "Mikrofon Zoom",
-        "caption": "Lupa mute pas lagi ngomongin gaji atasan di depan tiga puluh orang."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k22",
+        "id": "cbw_k22",
+        "kind": "system",
+        "text": "Kopi sachet tiga bungkus demi menunda ngantuk",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "mikir_keras",
-        "speaker": "Desainer",
-        "caption": "Klien minta logo dibuat lebih \"berani, minimalis, tapi rame dan bersinar\"."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k23",
+        "id": "cbw_k23",
+        "kind": "system",
+        "text": "Presentasi PowerPoint isi 90 slide tanpa gambar",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "pegang_hp",
-        "speaker": "Notifikasi Slack",
-        "caption": "Bos mengetik pesan panjang pukul 23:47 WIB..."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k24",
+        "id": "cbw_k24",
+        "kind": "system",
+        "text": "Klien minta desain \"minimalis tapi meriah dan mewah\"",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "pose_menang",
-        "speaker": "Pemburu Cuti",
-        "caption": "Cuti dua hari diapit tanggal merah langsung berubah jadi liburan sembilan hari!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k25",
+        "id": "cbw_k25",
+        "kind": "system",
+        "text": "Surat izin sakit padahal lagi wawancara di tempat lain",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "ngobrol_santai",
-        "speaker": "Dosen Penguji",
-        "caption": "Menarik sekali... sekarang coba jelaskan tanpa baca slide PowerPoint!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k26",
+        "id": "cbw_k26",
+        "kind": "system",
+        "text": "Dosen pembimbing yang membalas chat dua bulan sekali",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "panik_keringat",
-        "speaker": "Akuntan",
-        "caption": "Selisih laporan keuangan bulan ini cuma Rp1, tapi bos minta dicari sampai ketemu!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k27",
+        "id": "cbw_k27",
+        "kind": "system",
+        "text": "Kalender penuh warna merah bikin harapan palsu",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "tunjuk_marah",
-        "speaker": "Pemilik Kulkas Kantor",
-        "caption": "Siapa yang nyicip puding mangga gue tinggal wadah kosongnya aja?!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k28",
+        "id": "cbw_k28",
+        "kind": "system",
+        "text": "Meja kerja berantakan biar kelihatan berjasa besar",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "cengar_cengir",
-        "speaker": "Anak Kos",
-        "caption": "Datang seminar kampus cuma demi sertifikat plus nasi kotak dua biji."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k29",
+        "id": "cbw_k29",
+        "kind": "system",
+        "text": "Anggaran proyek seharga bakso tapi minta kualitas hotel",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "sombong_kacamata",
-        "speaker": "Founder Startup",
-        "caption": "Kita lagi pivot ke AI blockchain berbasis empati kemanusiaan!"
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_k30",
+        "id": "cbw_k30",
+        "kind": "system",
+        "text": "Anak magang yang lebih tahu gosip direksi daripada HRD",
         "packId": "kantor_kampus",
-        "packLabel": "Kantor & Kampus",
-        "scene": "nangis_lebay",
-        "speaker": "Mahasiswa",
-        "caption": "Udah begadang seminggu bikin makalah, eh kelasnya diganti kuis dadakan."
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a1",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "bisik_rahasia",
-        "speaker": "Pengakuan",
-        "caption": "Sebenarnya sejak SMP aku nggak pernah bisa bedain kanan dan kiri."
+        "id": "cbw_k31",
+        "kind": "system",
+        "text": "Sisa uang kertas lecek Rp2.000 di saku jaket lama",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a2",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "kaget_melotot",
-        "speaker": "Dokter",
-        "caption": "Pak, hasil rontgennya bagus, tapi kok di perut bapak ada tutup galon?"
+        "id": "cbw_k32",
+        "kind": "system",
+        "text": "Printer kantor mendadak macet tepat 2 menit sebelum sidang",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a3",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "cengar_cengir",
-        "speaker": "Jin Lampu",
-        "caption": "Permintaanmu terkabul—tapi seluruh mantanmu sekarang jadi tetanggamu."
+        "id": "cbw_k33",
+        "kind": "system",
+        "text": "Kemeja batik andalan yang dipakai ke semua acara resmi",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a4",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "tunjuk_marah",
-        "speaker": "Polisi",
-        "caption": "Jadi bapak ngaku ngebut karena kebelet boker?!"
+        "id": "cbw_k34",
+        "kind": "system",
+        "text": "Email berakhiran \"Mohon arahannya Bapak/Ibu\"",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a5",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "ngobrol_santai",
-        "speaker": "Orang Asing",
-        "caption": "Jangan panik, aku dirimu dari masa depan—dan kita masih jomblo."
+        "id": "cbw_k35",
+        "kind": "system",
+        "text": "Jam makan siang yang molor sampai jam tiga sore",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a6",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "panik_keringat",
-        "speaker": "Tamu Undangan",
-        "caption": "Baru sadar salah masuk gedung resepsi setelah nambah rendang tiga piring!"
+        "id": "cbw_k36",
+        "kind": "system",
+        "text": "Password Wi-Fi kantor yang isinya nama mantan manajer",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a7",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "pingsan_tepuk_jidat",
-        "speaker": "Detektif",
-        "caption": "Setelah menyelidiki selama tiga jam, pelakunya ternyata kucing liar."
+        "id": "cbw_k37",
+        "kind": "system",
+        "text": "Penghapus papan tulis yang lebih berdebu dari jalanan",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a8",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "nangis_lebay",
-        "speaker": "Hantu Lembur",
-        "caption": "Aku niatnya mau nakutin kamu, tapi lihat kerjaanmu kok aku ikut sedih."
+        "id": "cbw_k38",
+        "kind": "system",
+        "text": "Rekan kerja yang rajin cuma pas bos lagi di ruangan",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a9",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "sombong_kacamata",
-        "speaker": "Kakek Sakti",
-        "caption": "Uang tidak bisa membeli kebahagiaan... makanya transfer aja ke rekeningku."
+        "id": "cbw_k39",
+        "kind": "system",
+        "text": "Kursi kantor bunyi \"kriek\" tiap kali digeser dikit",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a10",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "mikir_keras",
-        "speaker": "Alien",
-        "caption": "Planet ini penuh makhluk aneh yang memotret makanannya sebelum dimakan."
+        "id": "cbw_k40",
+        "kind": "system",
+        "text": "Snack rapat isi risoles dingin sama air gelas",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a11",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "pegang_hp",
-        "speaker": "Kurir Paket",
-        "caption": "Paket COD lima juta rupiah dari akun bernama \"Saya Khilaf\" udah di depan ya kak."
+        "id": "cbw_k41",
+        "kind": "system",
+        "text": "Catatan belanja bulanan yang isinya mi instan semua",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a12",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "pose_menang",
-        "speaker": "Orang Tua",
-        "caption": "Dapet nilai seratus sih bagus, tapi anak tetangga barusan beli rumah."
+        "id": "cbw_k42",
+        "kind": "system",
+        "text": "Jatah cuti hangus gara-gara takut ditanyain tim",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a13",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "bisik_rahasia",
-        "speaker": "Saksi Mata",
-        "caption": "Aku pura-pura tidur di angkot biar nggak ditanyain ongkos dua kali."
+        "id": "cbw_k43",
+        "kind": "system",
+        "text": "Link meeting palsu biar bisa tidur siang sebentar",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a14",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "kaget_melotot",
-        "speaker": "Guru TK",
-        "caption": "Bapak kok ikut baris di antrean pembagian susu kotak anak-anak?"
+        "id": "cbw_k44",
+        "kind": "system",
+        "text": "Kartu akses kantor ketinggalan di dalam kamar mandi",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a15",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "cengar_cengir",
-        "speaker": "Teman Polos",
-        "caption": "Aku kira \"RSVP\" itu nama merek bumbu mi instan impor."
+        "id": "cbw_k45",
+        "kind": "system",
+        "text": "Judul presentasi \"Sinergi AI Blockchain Berbasis Empati\"",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a16",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "tunjuk_marah",
-        "speaker": "Ibu",
-        "caption": "Katanya mau merantau cari jati diri, kok koper kotornya dikirim lewat kargo?"
+        "id": "cbw_k46",
+        "kind": "system",
+        "text": "Pesan otomatis \"Lagi di jalan\" padahal lagi ngopi",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a17",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "ngobrol_santai",
-        "speaker": "Peramal",
-        "caption": "Garis tanganmu menunjukkan kamu akan segera... minum es teh manis."
+        "id": "cbw_k47",
+        "kind": "system",
+        "text": "Bonus tahunan berupa tumbler plastik berlogo kantor",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a18",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "panik_keringat",
-        "speaker": "Pengantin",
-        "caption": "Penghulunya udah siap, tapi cincinnya masih di laci meja kantor!"
+        "id": "cbw_k48",
+        "kind": "system",
+        "text": "Kerjaan numpuk setinggi harapan orang tua",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a19",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "pingsan_tepuk_jidat",
-        "speaker": "Tetangga",
-        "caption": "Pantes Wi-Fi rumahku lemot, ternyata satu RT pakai password \"12345678\"."
+        "id": "cbw_k49",
+        "kind": "system",
+        "text": "Dosen yang kasih kuis dadakan pas hujan deras",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a20",
-        "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "nangis_lebay",
-        "speaker": "Dompet",
-        "caption": "Tolong hentikan checkout jam dua belas malam, aku sudah lelah."
+        "id": "cbw_k50",
+        "kind": "system",
+        "text": "Muka datar penuh kepasrahan di Senin pagi",
+        "packId": "kantor_kampus",
+        "packLabel": "Kantor, Kampus & Dompet Tipis"
       },
       {
-        "id": "cb_a21",
+        "id": "cbw_a1",
+        "kind": "system",
+        "text": "Tutup galon nyangkut di hasil rontgen",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "sombong_kacamata",
-        "speaker": "Influencer",
-        "caption": "Jangan lupa subscribe ya guys, walaupun konten ini nggak ada faedahnya."
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a22",
+        "id": "cbw_a2",
+        "kind": "system",
+        "text": "Pocong nyasar minta tolong bukain ikatan tali pocong",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "mikir_keras",
-        "speaker": "Pemikir",
-        "caption": "Kenapa kita ngomong \"permisi\" pas lewat depan kucing yang lagi nongkrong?"
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a23",
+        "id": "cbw_a3",
+        "kind": "system",
+        "text": "Kucing oranye penguasa pasar yang punya tujuh cabang",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "pegang_hp",
-        "speaker": "Alarm Subuh",
-        "caption": "Sudah kuduga tombol \"Snooze 5 Menit\" bakal kamu pencet delapan belas kali."
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a24",
+        "id": "cbw_a4",
+        "kind": "system",
+        "text": "Hantu lembur yang ikutan nangis lihat kerjaanku",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "pose_menang",
-        "speaker": "Maling Insaf",
-        "caption": "Brankasnya kosong mas, malah saya yang jadi transfer Rp50 ribu karena iba."
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a25",
+        "id": "cbw_a5",
+        "kind": "system",
+        "text": "Dukun modern yang terima pembayaran lewat QRIS",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "bisik_rahasia",
-        "speaker": "Teman Dekat",
-        "caption": "Sebenarnya aku nggak ngerti topik obrolan ini sejak setengah jam lalu."
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a26",
+        "id": "cbw_a6",
+        "kind": "system",
+        "text": "Nasi goreng tanpa nasi alias cuma bumbu sama acar",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "kaget_melotot",
-        "speaker": "Mertua",
-        "caption": "Oh, jadi kamu yang kemarin komentar \"ngarang bebas\" di grup keluarga?"
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a27",
+        "id": "cbw_a7",
+        "kind": "system",
+        "text": "Paket COD Rp5 juta atas nama \"Saya Khilaf\"",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "cengar_cengir",
-        "speaker": "Pembohong Ulung",
-        "caption": "Seriusan sumpah, barusan itu cuma latihan refleks wajah!"
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a28",
+        "id": "cbw_a8",
+        "kind": "system",
+        "text": "Password Wi-Fi satu RT sama semua: 12345678",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "tunjuk_marah",
-        "speaker": "Sahabat Lama",
-        "caption": "Jadi selama lima tahun ini kamu kira nama panggilanku itu \"Mas Bro\"?!"
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a29",
+        "id": "cbw_a9",
+        "kind": "system",
+        "text": "Kakek sakti naik motor matic tanpa pegang stang",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "panik_keringat",
-        "speaker": "Pejalan Kaki",
-        "caption": "Aduh, salah melambai balik—ternyata dia lagi dadah ke orang di belakangku!"
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       },
       {
-        "id": "cb_a30",
+        "id": "cbw_a10",
+        "kind": "system",
+        "text": "Kecoa terbang yang langsung bikin seisi rumah tobat",
         "packId": "absurd_gelap",
-        "packLabel": "Absurd & Plot Twist",
-        "scene": "pose_menang",
-        "speaker": "Pemenang Undian",
-        "caption": "Selamat! Hadiah utama Anda adalah... ucapan terima kasih dari panitia!"
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a11",
+        "kind": "system",
+        "text": "Salah melambai balik ke orang asing di pinggir jalan",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a12",
+        "kind": "system",
+        "text": "Masuk gedung nikahan yang salah setelah nambah rendang",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a13",
+        "kind": "system",
+        "text": "Cicak jatuh tepat di atas piring makan siang",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a14",
+        "kind": "system",
+        "text": "Jasa sewa teman pura-pura sukses buat reuni SMA",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a15",
+        "kind": "system",
+        "text": "Pohon pisang di belakang rumah yang sering ngasih wejangan",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a16",
+        "kind": "system",
+        "text": "Ayam tetangga yang berkokok jam 2 siang tiap hari",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a17",
+        "kind": "system",
+        "text": "Maling insaf malah transfer Rp50 ribu karena iba",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a18",
+        "kind": "system",
+        "text": "Sound horeg keliling kampung pas jam tidur bayi",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a19",
+        "kind": "system",
+        "text": "Anak tetangga yang selalu lebih hebat dalam segala hal",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a20",
+        "kind": "system",
+        "text": "Penjual tahu bulat yang muncul di dimensi paralel",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a21",
+        "kind": "system",
+        "text": "Kursi plastik kondangan yang kakinya meleyot pelan",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a22",
+        "kind": "system",
+        "text": "Ramalan zodiak yang nyalahin posisi planet buat dompet kosong",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a23",
+        "kind": "system",
+        "text": "Bantal guling bersejarah yang nggak pernah dicuci sarungnya",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a24",
+        "kind": "system",
+        "text": "Kuntilanak ketawa ngakak gara-gara denger lawakan garingku",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a25",
+        "kind": "system",
+        "text": "Tutup panci yang bunyinya nyaring banget pas jatuh malam hari",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a26",
+        "kind": "system",
+        "text": "Korek api yang selalu hilang secara misterius dari tongkrongan",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a27",
+        "kind": "system",
+        "text": "Ikan cupang peliharaan yang tatapannya lebih menghakimi dari mertua",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a28",
+        "kind": "system",
+        "text": "Sinetron azab dengan efek CGI naga dari aplikasi HP",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a29",
+        "kind": "system",
+        "text": "Tukang bakso bawa handy talky di balik gerobaknya",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a30",
+        "kind": "system",
+        "text": "Orang dewasa ikut antre pembagian susu kotak anak TK",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a31",
+        "kind": "system",
+        "text": "Suara knalpot brong lewat pas lagi telepon penting",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a32",
+        "kind": "system",
+        "text": "Kerupuk putih kaleng yang ternyata isinya benang jahit",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a33",
+        "kind": "system",
+        "text": "Mantra pemanggil hujan setiap kali selesai cuci motor",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a34",
+        "kind": "system",
+        "text": "Lampu jalan kedip-kedip kayak diskotek murahan",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a35",
+        "kind": "system",
+        "text": "Grup keluarga penuh stiker mawar bertuliskan \"Selamat Pagi\"",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a36",
+        "kind": "system",
+        "text": "Kacamata yang dicari setengah jam padahal nempel di jidat",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a37",
+        "kind": "system",
+        "text": "Kardus mi instan yang isinya kenangan masa kecil",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a38",
+        "kind": "system",
+        "text": "Sepeda ontel dengan klakson bunyi klakson bus telolet",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a39",
+        "kind": "system",
+        "text": "Orang yang bilang \"permisi\" saat lewat di depan kucing",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a40",
+        "kind": "system",
+        "text": "Keputusan checkout barang nggak penting jam 01.30 WIB",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a41",
+        "kind": "system",
+        "text": "Sandal hotel tipis dipakai buat kondangan mewah",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a42",
+        "kind": "system",
+        "text": "Setan penunggu toilet umum yang ikutan kehabisan tisu",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a43",
+        "kind": "system",
+        "text": "Cermin kamar mandi yang tiba-tiba jujur soal nasib",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a44",
+        "kind": "system",
+        "text": "Penghapus karet wangi buah yang bikin pengin digigit",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a45",
+        "kind": "system",
+        "text": "Batu baterai remote TV yang digigit biar hidup lagi",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a46",
+        "kind": "system",
+        "text": "Mitos ketiban cicak pertanda bakal ditolak lagi",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a47",
+        "kind": "system",
+        "text": "Topi wisuda dipakai pas lagi belanja sayur di pasar",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a48",
+        "kind": "system",
+        "text": "Uang receh seratus perak yang lebih kuat daripada niat diet",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a49",
+        "kind": "system",
+        "text": "Kipas angin duduk berbunyi \"nguuuung\" penuh dendam",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
+      },
+      {
+        "id": "cbw_a50",
+        "kind": "system",
+        "text": "Keheningan mendadak setelah salah kirim stiker ke grup keluarga",
+        "packId": "absurd_gelap",
+        "packLabel": "Absurd, Plot Twist & Horor Receh"
       }
     ]
   }

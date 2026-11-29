@@ -9,7 +9,9 @@ import {
   Hand,
   LogOut,
   MessageSquare,
+  PencilLine,
   Play,
+  RefreshCw,
   RotateCcw,
   Send,
   SkipForward,
@@ -17,9 +19,15 @@ import {
   ThumbsUp,
   Trophy,
   Users,
+  X,
 } from 'lucide-react';
 import { RoomChatPanel } from '@/components/games/spyfall/RoomChatPanel';
-import { CUMA_BERCANDA_QUICK_PROMPTS_ID } from '@/lib/games/cuma-bercanda/packs';
+import {
+  BERCANDA_PLAY_MODES,
+  CUMA_BERCANDA_QUICK_PROMPTS_ID,
+  defaultCumaBercandaSettings,
+  sanitizeCumaBercandaSettings,
+} from '@/lib/games/cuma-bercanda/packs';
 import { filterActivePlayers } from '@/lib/games/session/engine';
 import type {
   ChatMessage,
@@ -32,12 +40,18 @@ import {
   advanceCumaBercandaToVoting,
   castCumaBercandaUpvoteAction,
   leaveRoom,
+  mulliganCumaBercandaHand,
   revealCumaBercandaRound,
   returnCumaBercandaToLobby,
   startCumaBercandaRound,
   submitCumaBercandaCard,
 } from '@/lib/platform/room-service';
-import { BercandaComicPanel, VoteScoreBadge } from './BercandaComicPanel';
+import {
+  BercandaCompletedSentenceCard,
+  BercandaHandCard,
+  BercandaPromptCardView,
+  VoteScoreBadge,
+} from './BercandaComicPanel';
 import { CumaBercandaLobbySettings } from './CumaBercandaLobbySettings';
 import { CumaBercandaPlayersPanel } from './CumaBercandaPlayersPanel';
 
@@ -69,6 +83,9 @@ export function CumaBercandaRoomView({
 }: CumaBercandaRoomViewProps) {
   const [mobileTab, setMobileTab] = useState<'play' | 'players' | 'chat'>('play');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [diyDraftsByCardId, setDiyDraftsByCardId] = useState<Record<string, string>>({});
+  const [mulliganMode, setMulliganMode] = useState(false);
+  const [mulliganSwapIds, setMulliganSwapIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -78,11 +95,42 @@ export function CumaBercandaRoomView({
   const hand = mySecret?.bercandaHand ?? [];
   const selectedCard = hand.find((c) => c.id === selectedCardId) ?? null;
 
+  const lobbySettings = sanitizeCumaBercandaSettings(
+    room.cumaBercandaSettings ?? defaultCumaBercandaSettings(),
+  );
+  const activeModeMeta = BERCANDA_PLAY_MODES[cb?.playMode ?? lobbySettings.playMode];
+
   const isParticipant = cb?.participantUids.includes(myUid) ?? false;
   const hasSubmitted = cb?.submittedUids.includes(myUid) ?? false;
+  const hasUsedMulligan = cb?.mulliganUsedUids.includes(myUid) ?? false;
+  const canUseMulligan =
+    Boolean(cb) &&
+    cb?.phase === 'picking' &&
+    cb?.playMode !== 'gila' &&
+    isParticipant &&
+    !hasSubmitted &&
+    !hasUsedMulligan &&
+    hand.some((c) => c.kind === 'system');
   const hasVoted = cb?.votedUids.includes(myUid) ?? false;
   const myUsedGolden = cb?.goldenUsedByUid.includes(myUid) ?? false;
   const myOwnedEntryId = mySecret?.bercandaOwnedEntryId ?? null;
+
+  const currentDiyDraft =
+    selectedCard && selectedCard.kind === 'diy'
+      ? (diyDraftsByCardId[selectedCard.id] ?? '')
+      : '';
+  const cleanDiyLength = currentDiyDraft.replace(/\s+/g, ' ').trim().length;
+  const canSubmitSelected =
+    Boolean(selectedCard) &&
+    (selectedCard?.kind === 'system' ||
+      (cleanDiyLength >= 2 && cleanDiyLength <= 60));
+
+  const livePreviewAnswer =
+    !hasSubmitted && selectedCard && !mulliganMode
+      ? selectedCard.kind === 'diy'
+        ? currentDiyDraft.trim() || null
+        : selectedCard.text
+      : null;
 
   const runAction = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -108,19 +156,52 @@ export function CumaBercandaRoomView({
   const handleStartRound = () =>
     runAction(async () => {
       setSelectedCardId(null);
+      setDiyDraftsByCardId({});
+      setMulliganMode(false);
+      setMulliganSwapIds([]);
       await startCumaBercandaRound({ roomId: room.id });
     });
 
   const handleSubmitCard = () => {
-    if (!selectedCard) return;
+    if (!selectedCard || !canSubmitSelected) return;
     void runAction(async () => {
       await submitCumaBercandaCard({
         roomId: room.id,
         actorUid: myUid,
         cardId: selectedCard.id,
+        ...(selectedCard.kind === 'diy'
+          ? { customText: currentDiyDraft }
+          : {}),
       });
       setSelectedCardId(null);
+      setMulliganMode(false);
+      setMulliganSwapIds([]);
     });
+  };
+
+  const handleConfirmMulligan = () => {
+    if (mulliganSwapIds.length === 0) return;
+    void runAction(async () => {
+      await mulliganCumaBercandaHand({
+        roomId: room.id,
+        actorUid: myUid,
+        cardIds: mulliganSwapIds,
+      });
+      setMulliganMode(false);
+      setMulliganSwapIds([]);
+      setSelectedCardId(null);
+    });
+  };
+
+  const handleCardClick = (cardId: string, kind: 'system' | 'diy') => {
+    if (mulliganMode) {
+      if (kind !== 'system') return;
+      setMulliganSwapIds((prev) =>
+        prev.includes(cardId) ? prev.filter((id) => id !== cardId) : [...prev, cardId],
+      );
+      return;
+    }
+    setSelectedCardId((prev) => (prev === cardId ? null : cardId));
   };
 
   const handleUpvote = (kind: 'standard' | 'golden' | 'skip', targetEntryId: string | null) =>
@@ -148,10 +229,10 @@ export function CumaBercandaRoomView({
               </h1>
               <p className="text-xs text-slate-400 tabular-nums">
                 {room.status === 'lobby'
-                  ? `Lobi · ${activePlayers.length} pemain aktif (min. 2)`
-                  : `Ronde #${room.roundNumber} · ${
+                  ? `Lobi · ${activeModeMeta.label} · ${activePlayers.length} pemain aktif`
+                  : `Ronde #${room.roundNumber} · ${activeModeMeta.label} · ${
                       cb?.phase === 'picking'
-                        ? 'Pilih Panel 3'
+                        ? 'Isi Kalimat Rumpang'
                         : cb?.phase === 'voting'
                           ? 'Voting Upvote Anonim'
                           : 'Hasil & Poin'
@@ -164,7 +245,7 @@ export function CumaBercandaRoomView({
             type="button"
             onClick={handleLeave}
             disabled={busy}
-            className="min-h-[44px] px-3.5 rounded-xl bg-[#151D2B] hover:bg-rose-500/15 border border-slate-700 hover:border-rose-500/40 text-xs font-bold text-slate-300 hover:text-rose-200 inline-flex items-center gap-2 transition-colors"
+            className="min-h-[44px] px-3.5 rounded-xl bg-[#151D2B] hover:bg-rose-500/15 border border-slate-700 hover:border-rose-500/40 text-xs font-bold text-slate-300 hover:text-rose-200 inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
           >
             <LogOut className="w-4 h-4" />
             Keluar
@@ -231,11 +312,11 @@ export function CumaBercandaRoomView({
               <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-4">
                 <div className="space-y-1.5">
                   <h2 className="text-lg font-extrabold text-white">
-                    Komik 3-Panel + Sistem Upvote Bebas Batas
+                    Kartu Kalimat Rumpang + Kartu DIY + Upvote Anonim
                   </h2>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    Sistem langsung melempar <strong className="text-amber-300">Panel 1 &amp; Panel 2</strong> di meja.
-                    Setiap pemain memilih <strong className="text-emerald-300">Panel 3 penutup</strong> dari 7 kartu rahasia di tangan—lalu semua komik tampil <strong className="text-sky-300">anonim</strong> untuk di-upvote tongkrongan!
+                    Semua layar langsung melihat 1 <strong className="text-amber-300">Kartu Soal berlubang (_____)</strong>.
+                    Pilih kartu kata sistem dari dek atau tulis bebas di <strong className="text-emerald-300">Kartu DIY</strong>—lalu semua kalimat diacak dan tampil <strong className="text-sky-300">seragam tanpa nama</strong> untuk di-upvote!
                   </p>
                 </div>
 
@@ -249,7 +330,7 @@ export function CumaBercandaRoomView({
                     <Play className="w-4 h-4 fill-current" />
                     {activePlayers.length < 2
                       ? 'Butuh Minimal 2 Pemain Aktif'
-                      : 'Mulai Ronde Cuma Bercanda'}
+                      : `Mulai Ronde (${activeModeMeta.label})`}
                   </button>
                 ) : (
                   <div className="rounded-xl bg-[#0B1018] border border-slate-800 px-4 py-3 text-xs font-semibold text-slate-400">
@@ -262,80 +343,91 @@ export function CumaBercandaRoomView({
             </div>
           )}
 
-          {/* PHASE 1: PICKING PANEL 3 */}
+          {/* PHASE 1: PICKING WORD CARD / DIY ANSWER */}
           {room.status === 'playing' && cb && cb.phase === 'picking' && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className="space-y-5"
             >
-              {/* Public Setup Strip (Panel 1 + Panel 2 + Slot 3 Preview) */}
-              <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 sm:p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-amber-300">
-                    Strip Komik Ronde #{room.roundNumber} (Sistem + Sistem + Kamu)
-                  </h2>
-                  <span className="text-xs font-bold text-slate-400 tabular-nums">
-                    {cb.submittedUids.length} / {cb.participantUids.length} pemain kirim kartu
-                  </span>
-                </div>
+              {/* Public Sentence Prompt Card (visible on ALL screens) */}
+              <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 sm:p-5 space-y-4">
+                <BercandaPromptCardView
+                  promptCard={cb.promptCard}
+                  roundNumber={room.roundNumber}
+                  previewAnswer={livePreviewAnswer}
+                  isPreviewActive={Boolean(livePreviewAnswer)}
+                  subtitle={`${cb.submittedUids.length} / ${cb.participantUids.length} kirim`}
+                />
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <BercandaComicPanel card={cb.panel1} panelNumber={1} />
-                  <BercandaComicPanel card={cb.panel2} panelNumber={2} />
-
-                  {selectedCard && !hasSubmitted ? (
-                    <BercandaComicPanel
-                      card={selectedCard}
-                      panelNumber={3}
-                      selected
-                    />
-                  ) : (
-                    <div className="rounded-2xl border-2 border-dashed border-slate-700 bg-[#0B1018] p-4 flex flex-col items-center justify-center text-center min-h-[210px]">
-                      {hasSubmitted ? (
-                        <>
-                          <CheckCircle2 className="w-8 h-8 text-emerald-400 mb-2" />
-                          <p className="text-sm font-bold text-emerald-300">
-                            Panel 3 Terkirim!
-                          </p>
-                          <p className="text-xs text-slate-400 mt-1">
-                            Menunggu teman lain mengirim punchline...
-                          </p>
-                        </>
-                      ) : !isParticipant ? (
-                        <p className="text-xs font-semibold text-amber-300">
-                          Kamu sedang mode BRB untuk ronde ini.
-                        </p>
-                      ) : (
-                        <>
-                          <span className="text-2xl font-black text-slate-600 mb-1">
-                            ?
-                          </span>
-                          <p className="text-xs font-bold text-slate-300">
-                            Slot Panel 3 Milikmu
-                          </p>
-                          <p className="text-[11px] text-slate-500 mt-1">
-                            Pilih 1 kartu dari 7 kartu tangan di bawah.
-                          </p>
-                        </>
-                      )}
+                {hasSubmitted && (
+                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/35 px-4 py-3 flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <div>
+                      <p className="text-sm font-bold text-emerald-200">
+                        Jawaban kamu sudah terkirim!
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        Menunggu pemain lain selesai memilih kata atau menulis Kartu DIY...
+                      </p>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
-                {/* Action Row for Selected Card / Host Advance */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  {isParticipant && !hasSubmitted && (
+                {!isParticipant && (
+                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 text-xs font-semibold text-amber-200">
+                    Kamu sedang mode BRB untuk ronde ini dan hanya menyaksikan jalannya permainan.
+                  </div>
+                )}
+
+                {/* DIY Inline Composer when a DIY Blank Card is selected */}
+                {isParticipant && !hasSubmitted && !mulliganMode && selectedCard?.kind === 'diy' && (
+                  <div className="rounded-xl bg-[#0B1018] border border-amber-400/50 p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                      <span className="text-amber-300 inline-flex items-center gap-1.5">
+                        <PencilLine className="w-4 h-4" /> Isi Kartu Kosong (DIY)
+                      </span>
+                      <span className="font-mono text-slate-400 tabular-nums">
+                        {cleanDiyLength}/60
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      value={currentDiyDraft}
+                      onChange={(e) =>
+                        setDiyDraftsByCardId((prev) => ({
+                          ...prev,
+                          [selectedCard.id]: e.target.value,
+                        }))
+                      }
+                      maxLength={60}
+                      autoFocus
+                      placeholder="Tulis kata atau frasa terlucumu (2–60 karakter)..."
+                      className="w-full min-h-[46px] rounded-xl bg-[#131A24] border border-slate-700 px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                    />
+                    <p className="text-[11px] text-slate-400">
+                      Saat voting nanti, tampilan tulisan DIY kamu akan dibuat persis sama dengan Kartu Sistem agar tidak ketahuan!
+                    </p>
+                  </div>
+                )}
+
+                {/* Action Row */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  {isParticipant && !hasSubmitted && !mulliganMode && (
                     <button
                       type="button"
-                      disabled={busy || !selectedCard}
+                      disabled={busy || !canSubmitSelected}
                       onClick={handleSubmitCard}
-                      className="min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 text-slate-950 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+                      className="min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 text-slate-950 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                     >
                       <Send className="w-4 h-4" />
-                      {selectedCard
-                        ? 'Kirim Kartu Ini Jadi Panel 3'
-                        : 'Pilih 1 Kartu Di Bawah'}
+                      {selectedCard?.kind === 'diy'
+                        ? cleanDiyLength >= 2
+                          ? 'Kirim Jawaban DIY Ini'
+                          : 'Tulis Minimal 2 Karakter DIY'
+                        : selectedCard
+                          ? 'Kirim Kartu Kata Ini'
+                          : 'Pilih 1 Kartu Di Bawah'}
                     </button>
                   )}
 
@@ -346,7 +438,7 @@ export function CumaBercandaRoomView({
                       onClick={() =>
                         runAction(() => advanceCumaBercandaToVoting({ roomId: room.id }))
                       }
-                      className="ml-auto min-h-[44px] px-4 rounded-xl bg-[#0B1018] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-2"
+                      className="ml-auto min-h-[44px] px-4 rounded-xl bg-[#0B1018] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-2 whitespace-nowrap"
                     >
                       <Eye className="w-4 h-4 text-sky-400" />
                       Buka Voting Sekarang ({cb.submittedUids.length})
@@ -355,33 +447,97 @@ export function CumaBercandaRoomView({
                 </div>
               </div>
 
-              {/* Player's 7-Card Private Hand */}
+              {/* Player's Private Deck Hand */}
               {isParticipant && !hasSubmitted && (
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 sm:p-5 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-white">
-                      Kartu Tangan Rahasiamu ({hand.length} Kartu)
-                    </h3>
-                    <span className="text-xs text-slate-400">
-                      Sisa kartu dibawa ke ronde berikutnya
-                    </span>
+                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 sm:p-5 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">
+                        Dek Tanganmu ({hand.length} Kartu)
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        {cb.playMode === 'gila'
+                          ? 'Mode Gila: Semua kartu kosong DIY tulis bebas tiap ronde.'
+                          : cb.playMode === 'cepat'
+                            ? 'Mode Cepat: Kartu sistem tersisa otomatis dibawa ke ronde berikutnya.'
+                            : 'Mode Standar: Sisa kartu sistem dibawa ke ronde berikutnya + 3 slot DIY baru.'}
+                      </p>
+                    </div>
+
+                    {/* 1x Mulligan Bar for 'standar' & 'cepat' */}
+                    {canUseMulligan && !mulliganMode && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setSelectedCardId(null);
+                          setMulliganSwapIds([]);
+                          setMulliganMode(true);
+                        }}
+                        className="min-h-[40px] px-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-xs font-bold text-amber-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Tukar Kartu Sistem (1x)
+                      </button>
+                    )}
+
+                    {hasUsedMulligan && cb.playMode !== 'gila' && (
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        Jatah Tukar 1x Terpakai
+                      </span>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {mulliganMode && (
+                    <div className="rounded-xl bg-amber-500/10 border border-amber-400/50 p-3 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-amber-200">
+                        Klik 1 atau lebih Kartu Sistem di bawah yang ingin diganti baru ({mulliganSwapIds.length} terpilih).
+                      </p>
+                      <div className="flex items-center gap-2 ml-auto">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMulliganMode(false);
+                            setMulliganSwapIds([]);
+                          }}
+                          className="min-h-[38px] px-3 rounded-lg bg-[#0B1018] border border-slate-700 text-xs font-bold text-slate-300 inline-flex items-center gap-1"
+                        >
+                          <X className="w-3.5 h-3.5" /> Batal
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy || mulliganSwapIds.length === 0}
+                          onClick={handleConfirmMulligan}
+                          className="min-h-[38px] px-3.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          Tukar {mulliganSwapIds.length} Kartu
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {hand.map((card) => {
                       const isPicked = selectedCardId === card.id;
+                      const isMarkedSwap = mulliganSwapIds.includes(card.id);
+                      const disabledInMulligan = mulliganMode && card.kind !== 'system';
+
                       return (
                         <button
                           key={card.id}
                           type="button"
-                          onClick={() =>
-                            setSelectedCardId((prev) =>
-                              prev === card.id ? null : card.id,
-                            )
-                          }
-                          className="text-left focus:outline-none rounded-2xl transition-transform active:scale-[0.99]"
+                          disabled={disabledInMulligan}
+                          onClick={() => handleCardClick(card.id, card.kind)}
+                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-2xl transition-transform active:scale-[0.99] h-full"
                         >
-                          <BercandaComicPanel card={card} compact selected={isPicked} />
+                          <BercandaHandCard
+                            card={card}
+                            selected={isPicked}
+                            mulliganMode={mulliganMode}
+                            markedForSwap={isMarkedSwap}
+                            draftText={diyDraftsByCardId[card.id] ?? ''}
+                          />
                         </button>
                       );
                     })}
@@ -398,31 +554,22 @@ export function CumaBercandaRoomView({
               animate={{ opacity: 1, y: 0 }}
               className="space-y-5"
             >
-              {/* Setup Recap */}
-              <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-sky-300">
-                    Pembuka Komik Ronde #{room.roundNumber}
-                  </h2>
-                  <span className="text-xs font-bold text-slate-300 tabular-nums">
-                    {cb.votedUids.length} / {cb.participantUids.length} sudah vote
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <BercandaComicPanel card={cb.panel1} panelNumber={1} compact />
-                  <BercandaComicPanel card={cb.panel2} panelNumber={2} compact />
-                </div>
-              </div>
+              {/* Prompt Card Always Visible */}
+              <BercandaPromptCardView
+                promptCard={cb.promptCard}
+                roundNumber={room.roundNumber}
+                subtitle={`${cb.votedUids.length} / ${cb.participantUids.length} sudah vote`}
+              />
 
-              {/* Anonymous Panel 3 Candidates */}
+              {/* Anonymous Completed Sentence Candidates (100% uniform styling!) */}
               <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-base font-extrabold text-white">
-                      Pilih Punchline Terlucu (Anonim!)
+                      Pilih Kalimat Terlucu (Anonim!)
                     </h3>
                     <p className="text-xs text-slate-400">
-                      1 upvote per ronde · Tidak bisa meng-upvote komik sendiri · Golden Upvote (+3) hanya 1x per sesi.
+                      Kartu Sistem, DIY, dan Sistem Acak tampil seragam · Dilarang upvote karya sendiri · Golden (+3) 1x per sesi.
                     </p>
                   </div>
                   {isHost && (
@@ -432,7 +579,7 @@ export function CumaBercandaRoomView({
                       onClick={() =>
                         runAction(() => revealCumaBercandaRound({ roomId: room.id }))
                       }
-                      className="min-h-[44px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5"
+                      className="min-h-[44px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <Eye className="w-4 h-4" /> Tutup Voting &amp; Buka Hasil
                     </button>
@@ -446,32 +593,13 @@ export function CumaBercandaRoomView({
                     const votedThis = myVote?.targetEntryId === entry.entryId;
 
                     return (
-                      <div
-                        key={entry.entryId}
-                        className={`rounded-2xl border p-3.5 space-y-3 ${
-                          votedThis
-                            ? 'bg-emerald-500/10 border-emerald-400/60'
-                            : isMine
-                              ? 'bg-indigo-500/10 border-indigo-400/50'
-                              : 'bg-[#0B1018] border-slate-800'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-xs font-bold">
-                          <span className="text-slate-300">Karya #{idx + 1}</span>
-                          {isMine ? (
-                            <span className="text-indigo-300">Komikmu Sendiri</span>
-                          ) : votedThis ? (
-                            <span className="text-emerald-300">Pilihanmu</span>
-                          ) : (
-                            <span className="text-slate-500">Anonim</span>
-                          )}
-                        </div>
-
-                        <BercandaComicPanel
-                          card={entry.panel3}
-                          panelNumber={3}
+                      <div key={entry.entryId} className="space-y-2.5 flex flex-col">
+                        <BercandaCompletedSentenceCard
+                          completedParts={entry.completedParts}
+                          entryNumber={idx + 1}
                           owned={isMine}
                           selected={votedThis}
+                          revealed={false}
                         />
 
                         {isParticipant && !hasVoted && !isMine && (
@@ -480,7 +608,7 @@ export function CumaBercandaRoomView({
                               type="button"
                               disabled={busy}
                               onClick={() => handleUpvote('standard', entry.entryId)}
-                              className="flex-1 min-h-[44px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5"
+                              className="flex-1 min-h-[44px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                             >
                               <ThumbsUp className="w-4 h-4" /> Upvote (+1)
                             </button>
@@ -489,7 +617,7 @@ export function CumaBercandaRoomView({
                                 type="button"
                                 disabled={busy}
                                 onClick={() => handleUpvote('golden', entry.entryId)}
-                                className="flex-1 min-h-[44px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5"
+                                className="flex-1 min-h-[44px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                               >
                                 <Sparkles className="w-4 h-4" /> Golden (+3 · 1x)
                               </button>
@@ -507,7 +635,7 @@ export function CumaBercandaRoomView({
                       type="button"
                       disabled={busy}
                       onClick={() => handleUpvote('skip', null)}
-                      className="min-h-[44px] px-4 rounded-xl bg-[#0B1018] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 inline-flex items-center gap-2"
+                      className="min-h-[44px] px-4 rounded-xl bg-[#0B1018] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 inline-flex items-center gap-2 whitespace-nowrap"
                     >
                       <SkipForward className="w-4 h-4" /> Lewati Voting Ronde Ini (+0)
                     </button>
@@ -530,23 +658,23 @@ export function CumaBercandaRoomView({
               animate={{ opacity: 1, y: 0 }}
               className="space-y-5"
             >
-              {/* Winner Banner */}
-              <div className="rounded-2xl bg-gradient-to-br from-amber-500/20 via-[#131A24] to-emerald-500/10 border border-amber-400/50 p-5 space-y-2">
-                <div className="flex items-center gap-2 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
-                  <Trophy className="w-4 h-4" /> Hasil Voting Ronde #{room.roundNumber}
+              {/* Winner Banner + Prompt Card */}
+              <div className="rounded-2xl bg-gradient-to-br from-amber-500/20 via-[#131A24] to-emerald-500/10 border border-amber-400/50 p-5 space-y-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+                    <Trophy className="w-4 h-4" /> Hasil Voting Ronde #{room.roundNumber}
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-black text-white">
+                    {room.lastRoundResult?.reason ?? 'Ronde Selesai!'}
+                  </h2>
                 </div>
-                <h2 className="text-lg sm:text-xl font-black text-white">
-                  {room.lastRoundResult?.reason ?? 'Ronde Selesai!'}
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  <BercandaComicPanel card={cb.panel1} panelNumber={1} compact />
-                  <BercandaComicPanel card={cb.panel2} panelNumber={2} compact />
-                </div>
+
+                <BercandaPromptCardView promptCard={cb.promptCard} />
               </div>
 
-              {/* Ranked Submissions with Revealed Authors & Voters */}
+              {/* Ranked Submissions with Revealed Authors & Card Types */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {cb.entries.map((entry) => {
+                {cb.entries.map((entry, idx) => {
                   const isWin = cb.winnerEntryIds.includes(entry.entryId);
                   const stdNames = entry.standardVoterUids
                     .map((u) => cb.participantNamesByUid[u] ?? 'Pemain')
@@ -564,11 +692,14 @@ export function CumaBercandaRoomView({
                           : 'bg-[#131A24] border-slate-800'
                       }`}
                     >
-                      <BercandaComicPanel
-                        card={entry.panel3}
-                        panelNumber={3}
+                      <BercandaCompletedSentenceCard
+                        completedParts={entry.completedParts}
+                        entryNumber={idx + 1}
                         isWinner={isWin}
+                        revealed
                         authorLabel={entry.authorName}
+                        answerKind={entry.answerKind}
+                        isSystemGhost={entry.isSystemGhost}
                       />
 
                       <VoteScoreBadge
@@ -600,7 +731,7 @@ export function CumaBercandaRoomView({
                     onClick={handleStartRound}
                     className="flex-1 min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center gap-2"
                   >
-                    <RotateCcw className="w-4 h-4" /> Ronde Berikutnya (Isi Ulang 7 Kartu)
+                    <RotateCcw className="w-4 h-4" /> Ronde Berikutnya ({activeModeMeta.label})
                   </button>
                   <button
                     type="button"
