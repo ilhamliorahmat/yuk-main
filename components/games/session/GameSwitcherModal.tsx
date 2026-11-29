@@ -7,7 +7,10 @@ import {
   Brush,
   Check,
   Dices,
+  Eye,
   Flame,
+  Layers,
+  LayoutGrid,
   Moon,
   Radio,
   Search,
@@ -17,7 +20,8 @@ import {
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import type { GameType, RoomDoc } from '@/lib/games/types';
+import { GAME_CATEGORIES, getPartyGame } from '@/lib/games/registry';
+import type { GameCategoryId, GameType, RoomDoc } from '@/lib/games/types';
 import { switchRoomGameType } from '@/lib/platform/room-service';
 
 interface GameSwitcherModalProps {
@@ -27,8 +31,15 @@ interface GameSwitcherModalProps {
   onClose: () => void;
 }
 
+const CATEGORY_ICONS: Record<GameCategoryId, typeof Eye> = {
+  deduksi_sosial: Eye,
+  permainan_papan: Dices,
+  kartu_santai: Layers,
+};
+
 const GAME_OPTIONS: Array<{
   id: GameType;
+  category: GameCategoryId;
   title: string;
   subtitle: string;
   playersHint: string;
@@ -37,6 +48,7 @@ const GAME_OPTIONS: Array<{
 }> = [
   {
     id: 'spyfall',
+    category: getPartyGame('spyfall').category,
     title: 'Yang Bener Yang Mana',
     subtitle: 'Tebak lokasi & bongkar penyusup di tongkrongan.',
     playersHint: '3–12 pemain',
@@ -45,6 +57,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'kata_kata',
+    category: getPartyGame('kata_kata').category,
     title: 'Kata-Kata Hari Ini',
     subtitle: 'Cari siapa yang pegang kata meleset atau kosong.',
     playersHint: '3–12 pemain',
@@ -53,6 +66,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'satu_frekuensi',
+    category: getPartyGame('satu_frekuensi').category,
     title: 'Satu Frekuensi',
     subtitle: 'Satu kode rasa, semua menebak jarum spektrum.',
     playersHint: '2–12 pemain',
@@ -61,6 +75,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'fakta_hari_ini',
+    category: getPartyGame('fakta_hari_ini').category,
     title: 'Fakta Hari Ini',
     subtitle: 'Bongkar siapa yang pegang fakta asli di antara pembual.',
     playersHint: '3–12 pemain',
@@ -69,6 +84,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'pelukis_gadungan',
+    category: getPartyGame('pelukis_gadungan').category,
     title: 'Pelukis Gadungan',
     subtitle: 'Gambar 1 garis & tebak siapa yang cuma meniru tanpa tahu kata.',
     playersHint: '3–12 pemain',
@@ -77,6 +93,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'malam_siluman',
+    category: getPartyGame('malam_siluman').category,
     title: 'Malam Siluman',
     subtitle: 'Siluman berburu malam hari, warga berdebat & voting di siang hari.',
     playersHint: '4–12 pemain',
@@ -85,6 +102,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'ular_tangga',
+    category: getPartyGame('ular_tangga').category,
     title: 'Ular Tangga RP',
     subtitle: 'Ular tangga RPG dengan 4 kelas hero, skenario art pack & tas item rahasia.',
     playersHint: '2–12 pemain',
@@ -93,6 +111,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'cuma_bercanda',
+    category: getPartyGame('cuma_bercanda').category,
     title: 'Cuma Bercanda',
     subtitle: 'Lengkapi 1 kalimat rumpang pakai Kartu Sistem atau DIY, lalu upvote terlucu secara anonim.',
     playersHint: '2–12 pemain',
@@ -101,6 +120,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'meja_pembohong',
+    category: getPartyGame('meja_pembohong').category,
     title: 'Meja Pembohong',
     subtitle: '5 dek berilustrasi, gertak meja tertutup & siapa saja bebas teriak BOHONG kapan pun!',
     playersHint: '2–12 pemain',
@@ -109,6 +129,7 @@ const GAME_OPTIONS: Array<{
   },
   {
     id: 'bos_kaki_lima',
+    category: getPartyGame('bos_kaki_lima').category,
     title: 'Bos Kaki Lima',
     subtitle: '40 petak kota Nusantara, Dadu Batang + Dadu Spesial, Kartu Sakti & Dana Patungan.',
     playersHint: '2–8 pemain',
@@ -124,6 +145,7 @@ export function GameSwitcherModal({
   onClose,
 }: GameSwitcherModalProps) {
   const [selected, setSelected] = useState<GameType>(room.gameType);
+  const [activeCategory, setActiveCategory] = useState<'all' | GameCategoryId>('all');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -183,7 +205,7 @@ export function GameSwitcherModal({
           </button>
         </div>
 
-        <div className="p-5 flex-1 min-h-0 flex flex-col gap-4">
+        <div className="p-5 flex-1 min-h-0 flex flex-col gap-3.5">
           {!canSwitch ? (
             <div className="shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs text-amber-200 leading-relaxed">
               Selesaikan ronde aktif terlebih dahulu sebelum mengganti permainan agar skor ronde ini tidak terpotong.
@@ -202,42 +224,109 @@ export function GameSwitcherModal({
             </div>
           )}
 
-          <div className="flex-1 min-h-0 max-h-[44dvh] sm:max-h-[300px] overflow-y-auto overscroll-contain p-0.5 pr-1.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {GAME_OPTIONS.map((item) => {
-                const Icon = item.icon;
-                const isCurrent = item.id === room.gameType;
-                const isSelected = item.id === selected;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    disabled={!canSwitch || submitting}
-                    onClick={() => setSelected(item.id)}
-                    className={`text-left p-3.5 rounded-xl border transition-all min-h-[84px] ${
-                      isSelected
-                        ? 'bg-slate-800/90 border-cyan-400/70 ring-1 ring-cyan-400/30'
-                        : 'bg-[#0B1018] border-slate-800 hover:border-slate-700'
-                    } disabled:opacity-50`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <Icon className={`w-4 h-4 shrink-0 ${item.accent}`} />
-                        <span className="text-sm font-bold text-white leading-tight">
-                          {item.title}
-                        </span>
-                      </div>
-                      {isSelected && <Check className="w-4 h-4 text-cyan-400 shrink-0" />}
-                    </div>
-                    <p className="text-xs text-slate-400 mt-1.5 leading-snug">{item.subtitle}</p>
-                    <div className="flex items-center justify-between mt-2 text-[11px] text-slate-500">
-                      <span>{item.playersHint}</span>
-                      {isCurrent && <span className="text-amber-400 font-semibold">Aktif</span>}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+          {/* Category Filter Strip */}
+          <div
+            role="tablist"
+            aria-label="Filter kategori permainan"
+            className="shrink-0 flex items-center gap-1 p-1 rounded-xl bg-[#0B1018] border border-slate-800 overflow-x-auto"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === 'all'}
+              onClick={() => setActiveCategory('all')}
+              className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                activeCategory === 'all'
+                  ? 'bg-cyan-500 text-slate-950'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Semua ({GAME_OPTIONS.length})</span>
+            </button>
+
+            {GAME_CATEGORIES.map((category) => {
+              const Icon = CATEGORY_ICONS[category.id];
+              const count = GAME_OPTIONS.filter((item) => item.category === category.id).length;
+              const isActive = activeCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveCategory(category.id)}
+                  className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                    isActive
+                      ? 'bg-cyan-500 text-slate-950'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>
+                    {category.shortLabel} ({count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex-1 min-h-0 max-h-[42dvh] sm:max-h-[300px] overflow-y-auto overscroll-contain p-0.5 pr-1.5 space-y-4">
+            {(activeCategory === 'all'
+              ? GAME_CATEGORIES
+              : GAME_CATEGORIES.filter((cat) => cat.id === activeCategory)
+            ).map((category) => {
+              const CategoryIcon = CATEGORY_ICONS[category.id];
+              const items = GAME_OPTIONS.filter((item) => item.category === category.id);
+
+              return (
+                <div key={category.id} className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 px-0.5">
+                    <span className="inline-flex items-center gap-1.5 text-slate-300">
+                      <CategoryIcon className="w-3.5 h-3.5 text-cyan-400" />
+                      <span>{category.label}</span>
+                    </span>
+                    <span className="text-slate-500 tabular-nums">{items.length} game</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {items.map((item) => {
+                      const Icon = item.icon;
+                      const isCurrent = item.id === room.gameType;
+                      const isSelected = item.id === selected;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={!canSwitch || submitting}
+                          onClick={() => setSelected(item.id)}
+                          className={`text-left p-3.5 rounded-xl border transition-all min-h-[84px] ${
+                            isSelected
+                              ? 'bg-slate-800/90 border-cyan-400/70 ring-1 ring-cyan-400/30'
+                              : 'bg-[#0B1018] border-slate-800 hover:border-slate-700'
+                          } disabled:opacity-50`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <Icon className={`w-4 h-4 shrink-0 ${item.accent}`} />
+                              <span className="text-sm font-bold text-white leading-tight">
+                                {item.title}
+                              </span>
+                            </div>
+                            {isSelected && <Check className="w-4 h-4 text-cyan-400 shrink-0" />}
+                          </div>
+                          <p className="text-xs text-slate-400 mt-1.5 leading-snug">{item.subtitle}</p>
+                          <div className="flex items-center justify-between mt-2 text-[11px] text-slate-500">
+                            <span>{item.playersHint}</span>
+                            {isCurrent && <span className="text-amber-400 font-semibold">Aktif</span>}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {error && (

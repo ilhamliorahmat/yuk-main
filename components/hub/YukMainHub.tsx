@@ -10,8 +10,12 @@ import {
   BookOpen,
   ChevronDown,
   Compass,
+  Dices,
+  Eye,
   Github,
   Globe,
+  Layers,
+  LayoutGrid,
   Monitor,
   UserRound,
   Users,
@@ -40,8 +44,8 @@ import bosEmblem from '@/src/assets/images/yukmain_bos_emblem_1795959098027.jpg'
 import { OfflineNoticeBanner } from '@/components/pwa/OfflineNoticeBanner';
 import { useAuth } from '@/hooks/use-auth';
 import { useOnlineStatus } from '@/hooks/use-pwa';
-import { PARTY_GAMES } from '@/lib/games/registry';
-import type { GameType, PartyGameDefinition } from '@/lib/games/types';
+import { GAME_CATEGORIES, getGameCategory, PARTY_GAMES } from '@/lib/games/registry';
+import type { GameCategoryId, GameType, PartyGameDefinition } from '@/lib/games/types';
 import { AuthDialog } from './AuthDialog';
 
 const CREATOR_GITHUB_URL = 'https://github.com/ilhamliorahmat/';
@@ -111,6 +115,12 @@ const GAME_VISUALS: Record<GameType, GameVisualMeta> = {
   },
 };
 
+const CATEGORY_ICONS: Record<GameCategoryId, typeof Eye> = {
+  deduksi_sosial: Eye,
+  permainan_papan: Dices,
+  kartu_santai: Layers,
+};
+
 export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProps) {
   const { user, profile } = useAuth();
   const isOnline = useOnlineStatus();
@@ -118,6 +128,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<'all' | GameCategoryId>('all');
   const [rulesGame, setRulesGame] = useState<PartyGameDefinition | null>(null);
   const [rulesTab, setRulesTab] = useState<'rules' | 'behind'>('rules');
   const [creatorCardsOpen, setCreatorCardsOpen] = useState(false);
@@ -464,103 +475,186 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
         </section>
 
         {/* Game Catalog Section */}
-        <section id="katalog" className="space-y-5 pt-6 border-t border-slate-800/80 scroll-mt-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <section id="katalog" className="space-y-6 pt-6 border-t border-slate-800/80 scroll-mt-20">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white">
                 Katalog Permainan Yuk Main
               </h2>
               <p className="text-sm text-slate-400 mt-1">
-                Pilih permainan untuk membuat ruang baru, lalu bagikan kode 6 huruf ke temanmu.
+                Pilih kategori atau permainan langsung untuk membuat ruang baru, lalu bagikan kode 6 huruf ke temanmu.
               </p>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Filter kategori permainan"
+              className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0B1018] border border-slate-800 overflow-x-auto max-w-full shrink-0"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === 'all'}
+                onClick={() => setActiveCategory('all')}
+                className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                  activeCategory === 'all'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Semua</span>
+                <span className={activeCategory === 'all' ? 'text-slate-900/80' : 'text-slate-500'}>
+                  ({PARTY_GAMES.length})
+                </span>
+              </button>
+
+              {GAME_CATEGORIES.map((category) => {
+                const Icon = CATEGORY_ICONS[category.id];
+                const count = PARTY_GAMES.filter((g) => g.category === category.id).length;
+                const isActive = activeCategory === category.id;
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(category.id)}
+                    className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                      isActive
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{category.label}</span>
+                    <span className={isActive ? 'text-slate-900/80' : 'text-slate-500'}>
+                      ({count})
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {PARTY_GAMES.map((game) => {
-              const isCreatingThis = busyAction === `create:${game.id}`;
-              const visual = GAME_VISUALS[game.id];
+          <div className="space-y-10">
+            {(activeCategory === 'all'
+              ? GAME_CATEGORIES
+              : GAME_CATEGORIES.filter((cat) => cat.id === activeCategory)
+            ).map((category) => {
+              const CategoryIcon = CATEGORY_ICONS[category.id];
+              const categoryGames = PARTY_GAMES.filter((g) => g.category === category.id);
 
               return (
-                <article
-                  key={game.id}
-                  className="bg-[#131A24] border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    {/* 16:9 Game Cover Banner */}
-                    <div className="relative aspect-video w-full bg-gradient-to-br from-[#131A24] to-[#0B1018] border-b border-slate-800/80 overflow-hidden">
-                      <Image
-                        src={visual.cover}
-                        alt={`Sampul permainan ${game.title}`}
-                        fill
-                        referrerPolicy="no-referrer"
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#131A24] via-[#131A24]/25 to-transparent" />
+                <div key={category.id} className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 pb-2.5 border-b border-slate-800/70">
+                    <div className="flex items-center gap-2.5">
+                      <CategoryIcon className="w-4 h-4 text-amber-400 shrink-0" />
+                      <h3 className="text-base sm:text-lg font-bold text-white">
+                        {category.label}
+                      </h3>
+                      <span className="text-xs font-medium text-amber-300/90 tabular-nums">
+                        · {categoryGames.length} Permainan
+                      </span>
                     </div>
+                    <p className="text-xs text-slate-400">{category.description}</p>
+                  </div>
 
-                    {/* Card Content */}
-                    <div className="p-5 space-y-4">
-                      <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-xl overflow-hidden border border-slate-700/80 bg-[#0B1018] shrink-0 relative">
-                          <Image
-                            src={visual.emblem}
-                            alt={`Ikon permainan ${game.title}`}
-                            fill
-                            referrerPolicy="no-referrer"
-                            sizes="56px"
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-xs text-slate-400">
-                            <span>Game #{game.number}</span>
-                            <span aria-hidden="true"> · </span>
-                            <span>{game.subtitle}</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {categoryGames.map((game) => {
+                      const isCreatingThis = busyAction === `create:${game.id}`;
+                      const visual = GAME_VISUALS[game.id];
+
+                      return (
+                        <article
+                          key={game.id}
+                          className="bg-[#131A24] border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between"
+                        >
+                          <div>
+                            {/* 16:9 Game Cover Banner */}
+                            <div className="relative aspect-video w-full bg-gradient-to-br from-[#131A24] to-[#0B1018] border-b border-slate-800/80 overflow-hidden">
+                              <Image
+                                src={visual.cover}
+                                alt={`Sampul permainan ${game.title}`}
+                                fill
+                                referrerPolicy="no-referrer"
+                                sizes="(max-width: 768px) 100vw, 50vw"
+                                className="object-cover"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#131A24] via-[#131A24]/25 to-transparent" />
+                            </div>
+
+                            {/* Card Content */}
+                            <div className="p-5 space-y-4">
+                              <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 rounded-xl overflow-hidden border border-slate-700/80 bg-[#0B1018] shrink-0 relative">
+                                  <Image
+                                    src={visual.emblem}
+                                    alt={`Ikon permainan ${game.title}`}
+                                    fill
+                                    referrerPolicy="no-referrer"
+                                    sizes="56px"
+                                    className="object-cover"
+                                  />
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-xs text-slate-400 truncate">
+                                    <span>Game #{game.number}</span>
+                                    <span aria-hidden="true"> · </span>
+                                    <span>{category.shortLabel}</span>
+                                    <span aria-hidden="true"> · </span>
+                                    <span>{game.subtitle}</span>
+                                  </div>
+                                  <h4 className="text-lg font-bold text-white truncate">
+                                    {game.title}
+                                  </h4>
+                                </div>
+                              </div>
+
+                              <p className="text-sm text-slate-300 leading-relaxed">
+                                {game.description}
+                              </p>
+
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                                <span className="inline-flex items-center gap-1">
+                                  <Users className="w-3.5 h-3.5" />
+                                  <span>
+                                    {game.minPlayers}–{game.maxPlayers} Pemain
+                                  </span>
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span className="inline-flex items-center gap-1">
+                                  <Compass className="w-3.5 h-3.5" />
+                                  <span>{game.durationLabel}</span>
+                                </span>
+                              </div>
+                            </div>
                           </div>
-                          <h3 className="text-lg font-bold text-white truncate">{game.title}</h3>
-                        </div>
-                      </div>
 
-                      <p className="text-sm text-slate-300 leading-relaxed">{game.description}</p>
-
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5" />
-                          <span>
-                            {game.minPlayers}–{game.maxPlayers} Pemain
-                          </span>
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Compass className="w-3.5 h-3.5" />
-                          <span>{game.durationLabel}</span>
-                        </span>
-                      </div>
-                    </div>
+                          <div className="px-5 pb-5 flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              disabled={busyAction !== null}
+                              onClick={() => void handleCreateGame(game.id)}
+                              className={`flex-1 min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 ${visual.ctaClass}`}
+                            >
+                              {isCreatingThis ? 'Membuat Ruang...' : `Mainkan ${game.title}`}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRulesGame(game)}
+                              aria-label={`Aturan main ${game.title}`}
+                              className="min-h-[44px] px-3.5 rounded-xl bg-[#0B1018] border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                            >
+                              <BookOpen className="w-4 h-4" />
+                              <span>Aturan</span>
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
-
-                  <div className="px-5 pb-5 flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      disabled={busyAction !== null}
-                      onClick={() => void handleCreateGame(game.id)}
-                      className={`flex-1 min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 ${visual.ctaClass}`}
-                    >
-                      {isCreatingThis ? 'Membuat Ruang...' : `Mainkan ${game.title}`}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRulesGame(game)}
-                      aria-label={`Aturan main ${game.title}`}
-                      className="min-h-[44px] px-3.5 rounded-xl bg-[#0B1018] border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-                    >
-                      <BookOpen className="w-4 h-4" />
-                      <span>Aturan</span>
-                    </button>
-                  </div>
-                </article>
+                </div>
               );
             })}
           </div>
@@ -635,7 +729,9 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
           <div className="w-full sm:max-w-lg bg-[#131A24] border border-slate-800 rounded-t-3xl sm:rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs text-slate-400">Game #{rulesGame.number}</p>
+                <p className="text-xs text-slate-400">
+                  Game #{rulesGame.number} · {getGameCategory(rulesGame.category).label}
+                </p>
                 <h2 id="rules-modal-title" className="text-lg font-bold text-white">
                   {rulesGame.title}
                 </h2>

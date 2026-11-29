@@ -1,9 +1,34 @@
-import type { GameType, PartyGameDefinition } from './types';
+import type { GameCategoryId, GameCategoryMeta, GameType, PartyGameDefinition } from './types';
+
+export const GAME_CATEGORIES: GameCategoryMeta[] = [
+  {
+    id: 'deduksi_sosial',
+    label: 'Deduksi Sosial',
+    shortLabel: 'Deduksi Sosial',
+    description:
+      'Bongkar penyamar, tebak pembual, dan uji ketajaman membaca gerak-gerik teman.',
+  },
+  {
+    id: 'permainan_papan',
+    label: 'Permainan Papan',
+    shortLabel: 'Permainan Papan',
+    description:
+      'Lempar dadu, atur strategi petak, dan kuasai papan interaktif bersama di layar.',
+  },
+  {
+    id: 'kartu_santai',
+    label: 'Kartu & Pesta Santai',
+    shortLabel: 'Kartu & Santai',
+    description:
+      'Obrolan santai tanpa timer, kartu kocak, hingga adu gertak meja di segala suasana.',
+  },
+];
 
 export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'spyfall',
     number: 1,
+    category: 'deduksi_sosial',
     title: 'Yang Bener Yang Mana',
     subtitle: 'Deduksi Lokasi & Peran',
     description:
@@ -23,6 +48,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'kata_kata',
     number: 2,
+    category: 'deduksi_sosial',
     title: 'Kata-Kata Hari Ini',
     subtitle: 'Penyusup Kata Buta & Multi-Spy',
     description:
@@ -42,6 +68,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'satu_frekuensi',
     number: 3,
+    category: 'kartu_santai',
     title: 'Satu Frekuensi',
     subtitle: 'Telepati Spektrum & Santai Tanpa Timer',
     description:
@@ -61,6 +88,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'fakta_hari_ini',
     number: 4,
+    category: 'deduksi_sosial',
     title: 'Fakta Hari Ini',
     subtitle: 'Adu Fakta Asli vs Tim Bluffer',
     description:
@@ -80,6 +108,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'pelukis_gadungan',
     number: 5,
+    category: 'deduksi_sosial',
     title: 'Pelukis Gadungan',
     subtitle: 'Gambar 1 Garis & Tebak Peniru',
     description:
@@ -99,6 +128,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'malam_siluman',
     number: 6,
+    category: 'deduksi_sosial',
     title: 'Malam Siluman',
     subtitle: 'Werewolf Desa & Peran Rahasia',
     description:
@@ -118,6 +148,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'ular_tangga',
     number: 7,
+    category: 'permainan_papan',
     title: 'Ular Tangga RP',
     subtitle: 'Papan Petualangan RPG, Kelas Hero & Paket Skenario',
     description:
@@ -146,6 +177,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'cuma_bercanda',
     number: 8,
+    category: 'kartu_santai',
     title: 'Cuma Bercanda',
     subtitle: 'Kartu Kalimat Rumpang, Kartu DIY & Upvote Anonim',
     description:
@@ -165,6 +197,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'meja_pembohong',
     number: 9,
+    category: 'kartu_santai',
     title: 'Meja Pembohong',
     subtitle: 'Gertak Kartu Berilustrasi & Silinder 1/6',
     description:
@@ -184,6 +217,7 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
   {
     id: 'bos_kaki_lima',
     number: 10,
+    category: 'permainan_papan',
     title: 'Bos Kaki Lima',
     subtitle: 'Monopoli Kuliner Nusantara, Dadu Batang & Kartu Sakti',
     description:
@@ -208,4 +242,8 @@ export function getPartyGame(gameType: GameType): PartyGameDefinition {
     return PARTY_GAMES[0];
   }
   return found;
+}
+
+export function getGameCategory(categoryId: GameCategoryId): GameCategoryMeta {
+  return GAME_CATEGORIES.find((cat) => cat.id === categoryId) ?? GAME_CATEGORIES[0];
 }

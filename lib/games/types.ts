@@ -997,9 +997,19 @@ export interface PresenceEntry {
   isStage?: boolean;
 }
 
+export type GameCategoryId = 'deduksi_sosial' | 'permainan_papan' | 'kartu_santai';
+
+export interface GameCategoryMeta {
+  id: GameCategoryId;
+  label: string;
+  shortLabel: string;
+  description: string;
+}
+
 export interface PartyGameDefinition {
   id: GameType;
   number: number;
+  category: GameCategoryId;
   title: string;
   subtitle: string;
   description: string;
