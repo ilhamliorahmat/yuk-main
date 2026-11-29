@@ -92,7 +92,7 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const text = await res.text();
   if (text.trimStart().startsWith('<?php')) {
     throw new ApiRequestError(
-      'Server PHP belum aktif di pratinjau ini. Upload folder out/ ke hosting PHP + MySQL, atau gunakan Mode LAN Wi-Fi.',
+      'Server PHP belum aktif di pratinjau ini. Upload folder out/ ke hosting PHP + MySQL untuk menjalankan mode Online.',
       503,
     );
   }

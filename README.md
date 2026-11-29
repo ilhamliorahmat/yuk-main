@@ -1,6 +1,6 @@
 # Yuk Main — Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `6.2.0` (`Version.Iteration.build`)  
+> **Current Release:** `6.3.0` (`Version.Iteration.build`)  
 > **License:** PolyForm Noncommercial License 1.0.0 — Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -11,9 +11,9 @@
 
 ## English
 
-**Yuk Main** is an Indonesian-localized, mobile-first multiplayer party game hub built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, **PHP 8 + PDO MySQL** (for InfinityFree / shared LAMP hosting), and zero-internet **WebRTC LAN Party** mode.
+**Yuk Main** is an Indonesian-localized, mobile-first multiplayer party game hub built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, and **PHP 8 + PDO MySQL** (designed for InfinityFree / shared LAMP hosting).
 
-It brings together **9 Indonesian party games** under one modular hub — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, and **Game #9: Meja Pembohong** — with automated static export + PHP API deployment to **InfinityFree**, strict server-side secret isolation, and 100% offline LAN Party parity.
+It brings together **9 Indonesian party games** under one modular hub — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, and **Game #9: Meja Pembohong** — with automated static export + PHP API deployment to **InfinityFree** and strict server-side secret isolation.
 
 ### Key Features
 - **Modular 9-Game Party Registry:** Extensible game catalog (`lib/games/registry.ts`), 2-column hub showcase (`YukMainHub.tsx`), and single-subscription `ActiveRoomContainer` routing rooms cleanly by `gameType`.
@@ -56,12 +56,10 @@ It brings together **9 Indonesian party games** under one modular hub — **Game
   - **Selective `Numpang` (Pass-the-Phone Co-Seat Protocol):** Players with a dead battery can join via up to 2 co-seats on a friend's phone (`controllerUid`). Only shared phones show the **Seat Switcher Bar** and mandatory full-screen **Privacy Curtain** when switching seats during secret turns or Suit Duels.
   - **`BRB` Mechanism:** Toggle *Sebentar (BRB)* ↔ *Sudah Balik* anytime; BRB players are excluded from new rounds, voting, and scoring without being kicked or losing session stats.
   - **`Rekap Permainan` (Win-Count MVP + Best-of-3 Suit Duel + PNG Poster + 15s Auto-Reset):** Synchronized on every player's screen and `Layar Panggung`. Crowns **MVP Malam Ini** by **Most Games Won** → **Overall XP Tiebreaker** → live **Best-of-3 Batu–Gunting–Kertas (Suit) Sudden-Death Duel** (first to 2 wins). Displays isolated per-game point breakdowns, exports a `1080×1350` PNG share card purely client-side, and resets room stats automatically **15 seconds after the last real player leaves or disconnects**.
-- **v4.0.0 Offline-First PWA & Dual-Mode (`Online` + Zero-Internet `LAN Party`):**
-  - **Installable Offline-First PWA:** Static-export-safe Service Worker (`public/sw.js`), Web App Manifest (`public/manifest.webmanifest`), adaptive & maskable PNG icons, in-app Install button (Android/Desktop prompt + guided iOS Safari Add-to-Home-Screen modal), and automatic **Offline Notice Banner** that switches the Hub to LAN Party Mode when `!navigator.onLine`.
-  - **True Zero-Internet Wi-Fi / Hotspot LAN Party:** Star-topology **WebRTC `RTCDataChannel`** (`iceServers: []`, zero STUN/TURN/cloud signaling) paired via a **2-step QR Handshake** (`qrcode` + `jsqr` camera scanner + manual copy/paste fallback). All 4 games, *Layar Panggung*, *Numpang*, *BRB*, *Game Switcher*, *Rekap Permainan + Best-of-3 Suit Duel*, and in-room chat run 100% locally on the Host phone with strict per-peer secret isolation and zero Firebase login required.
-- **Pure Client-Side Static Export Architecture:**
-  - **Production (InfinityFree + Firebase Spark Free Plan):** Next.js static export (`STATIC_EXPORT=true` → `output: 'export'` → `./out/`) built with Bun and auto-deployed via FTPS. All Online game rounds, votes, dial locks, guesses, and atomic score updates run purely via Firestore transactions (`client-game-master.ts`) plus RTDB chat & `onDisconnect()` presence; LAN Party runs 100% peer-to-peer over local Wi-Fi.
-  - **Local / Dev Preview:** Standard Next.js mode (`output: 'standalone'`) running the exact same client-side stack with zero backend Node.js API routes.
+- **Installable Online-First PWA & Static PHP/MySQL Architecture:**
+  - **Installable PWA:** Static-export-safe Service Worker (`public/sw.js`), Web App Manifest (`public/manifest.webmanifest`), adaptive & maskable PNG icons, in-app Install button (Android/Desktop prompt + guided iOS Safari Add-to-Home-Screen modal), and clear `OfflineNoticeBanner` when internet connectivity drops.
+  - **Production (InfinityFree Static Export + PHP 8 / PDO MySQL):** Next.js static export (`STATIC_EXPORT=true` → `output: 'export'` → `./out/`) built with Bun and auto-deployed via FTPS. All game rounds, votes, dial locks, secret hands, and atomic score updates run authoritatively via PHP 8 + PDO MySQL transactions (`public/api/`).
+  - **Local / Dev Preview:** Standard Next.js mode (`output: 'standalone'`) with zero backend Node.js API routes.
 
 ---
 
@@ -220,6 +218,9 @@ Yuk Main uses a 3-segment versioning format: **`Version.Iteration.build`**
 
 #### Changelog
 
+- **`6.3.0`** — Online-Only Platform Streamlining (Removed LAN Mode):
+  - **Removed WebRTC LAN Party Mode:** Excised `/lib/lan/`, `/components/lan/`, `public/api/lib/lan_signal.php`, the `/api/lan/*` PHP signaling endpoints, `lan_signal_rooms` / `lan_signal_peers` MySQL schema tables, and the `jsqr` scanner dependency—streamlining Yuk Main into a unified Online-only architecture.
+  - **Unified Hub, Room Session & Parity Tests:** Simplified `YukMainHub`, `ActiveRoomContainer`, `useRoomSession`, `room-service`, `chat-presence`, `RoomControlStrip`, `LayarPanggungView`, and `OfflineNoticeBanner` for single-pipeline Online play while keeping **Numpang** and **Layar Panggung** QR/TV support intact, and updated `static-php-parity.test.ts` to validate `RoomActionName` directly against `dispatcher.php`.
 - **`6.2.0`** — Game #9 **Meja Pembohong** Overhaul (5 Illustrated Card Decks, Ornate Card Design & Free-For-All Accusations):
   - **5 Custom Illustrated Card Decks (`kartu_remi` Default):** Kept **Kartu Remi** as default and added **Jajanan Pasar** (*Klepon / Lemper / Risoles / Kue Tampah*), **Jajanan SD** (*Telur Gulung / Cimol / Es Mambo / Bonus Abang*), **Kota di Indonesia** (*Jakarta / Bandung / Yogyakarta / Tiket Mudik*), and **Kerjaan Rumah** (*Nyuci Piring / Ngepel / Nyapu / Bebas Piket*)—complete with a visual 5-deck Lobby picker.
   - **Ornate Double-Filigree Playing Cards:** Redesigned `MejaCardGraphic` with luxury double-filigree borders, mirrored corner indices, contrast nameplates, custom generated artwork for every single card (`20` card faces + `1` gilded mahogany batik-baroque back), and CSS/Lucide resilience fallbacks.
@@ -269,9 +270,9 @@ Yuk Main uses a 3-segment versioning format: **`Version.Iteration.build`**
 
 ## Bahasa Indonesia
 
-**Yuk Main** adalah platform hub permainan pesta multipemain berbahasa Indonesia (*mobile-first*) yang dibangun dengan **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, **PHP 8 + PDO MySQL** (untuk InfinityFree / shared hosting), serta mode **LAN Party WebRTC** tanpa kuota internet.
+**Yuk Main** adalah platform hub permainan pesta multipemain berbahasa Indonesia (*mobile-first*) yang dibangun dengan **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, serta **PHP 8 + PDO MySQL** (untuk InfinityFree / shared hosting).
 
-Platform ini menyatukan **9 permainan pesta Indonesia** dalam satu hub modular — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, dan **Game #9: Meja Pembohong** — dengan ekspor statis + API PHP otomatis ke **InfinityFree**, isolasi rahasia ketat di sisi server/Host, serta paritas 100% di mode LAN Party offline.
+Platform ini menyatukan **9 permainan pesta Indonesia** dalam satu hub modular — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, dan **Game #9: Meja Pembohong** — dengan ekspor statis + API PHP otomatis ke **InfinityFree** serta isolasi rahasia ketat di sisi server.
 
 ### Fitur Utama
 - **Registri Modular 9 Game:** Katalog game (`lib/games/registry.ts`), etalase grid 2 kolom (`YukMainHub.tsx`), dan `ActiveRoomContainer` berlangganan tunggal yang merutekan ruang permainan berdasarkan `gameType`.
@@ -314,12 +315,10 @@ Platform ini menyatukan **9 permainan pesta Indonesia** dalam satu hub modular �
   - **Mode `Numpang` Selektif (Berbagi HP):** Tambahkan hingga 2 kursi Numpang di HP teman (`controllerUid`). Hanya HP yang berbagi kursi yang memunculkan bilah pindah giliran dan **Tirai Privasi** penuh agar antar pemain tidak saling mengintip.
   - **Mekanisme `BRB`:** Pemain bisa menekan tombol *BRB* ↔ *Sudah Balik* kapan saja untuk dilewati sementara di ronde/voting baru tanpa dikeluarkan dari ruang.
   - **`Rekap Permainan` (MVP Menang Terbanyak + Duel Suit Bo3 + Kartu PNG + Reset Otomatis 15 Detik):** Tampil serentak di semua layar pemain & Layar Panggung. Penentuan **MVP Malam Ini** memakai **Menang Game Terbanyak** → **Total XP** → **Duel Suit (Batu–Gunting–Kertas) Best-of-3** langsung (cari 2 kemenangan), lengkap dengan rincian poin per game, ekspor poster PNG `1080×1350` langsung di browser, dan reset statistik ruang otomatis **15 detik setelah pemain terakhir keluar atau offline**.
-- **PWA Offline-First & Dual-Mode v4.0.0 (`Online` + `LAN Party` Tanpa Internet):**
-  - **PWA Siap Pasang (*Installable*) & Tahan Mode Pesawat:** Dilengkapi Service Worker offline-first (`public/sw.js`), Web App Manifest (`public/manifest.webmanifest`), ikon adaptif & maskable PNG, tombol *Pasang Aplikasi* (termasuk panduan khusus Safari iOS), serta **Offline Notice Banner** otomatis yang langsung mengarahkan ke Mode LAN Party saat perangkat offline.
-  - **LAN Party Tanpa Internet Lewat Wi-Fi / Hotspot:** Koneksi langsung antar-HP berbasis **WebRTC `RTCDataChannel`** (`iceServers: []`, tanpa server internet/STUN/TURN) dengan **Pairing QR 2 Langkah** (`qrcode` + pemindai kamera `jsqr` + opsi salin/tempel manual). Seluruh 4 game, *Layar Panggung*, *Numpang*, *BRB*, *Ganti Game*, *Rekap Permainan + Duel Suit*, dan obrolan ruang berjalan 100% lokal di HP Host dengan isolasi rahasia ketat dan tanpa perlu login Firebase.
-- **Arsitektur Ekspor Statis 100% Sisi Klien:**
-  - **Produksi (InfinityFree + Firebase Spark Gratis):** Ekspor statis Next.js (`STATIC_EXPORT=true` → `output: 'export'` → `./out/`) dibangun dengan Bun dan diunggah otomatis via FTPS. Mode Online berjalan atomik melalui transaksi Firestore (`client-game-master.ts`) + RTDB, sementara Mode LAN Party berjalan 100% peer-to-peer lewat Wi-Fi lokal.
-  - **Pratinjau / Pengembangan Lokal:** Mode Next.js standar (`output: 'standalone'`) yang menjalankan alur sisi klien yang persis sama tanpa rute API Node.js.
+- **PWA Siap Pasang & Arsitektur Statis PHP/MySQL:**
+  - **PWA Siap Pasang (*Installable*):** Dilengkapi Service Worker (`public/sw.js`), Web App Manifest (`public/manifest.webmanifest`), ikon adaptif & maskable PNG, tombol *Pasang Aplikasi* (termasuk panduan khusus Safari iOS), serta **Offline Notice Banner** yang memberi tahu pengguna saat koneksi internet terputus.
+  - **Produksi (Ekspor Statis InfinityFree + PHP 8 / PDO MySQL):** Ekspor statis Next.js (`STATIC_EXPORT=true` → `output: 'export'` → `./out/`) dibangun dengan Bun dan diunggah otomatis via FTPS. Seluruh ronde game, voting, dial, kartu rahasia, dan pembaruan skor berjalan atomik melalui transaksi PHP 8 + PDO MySQL (`public/api/`).
+  - **Pratinjau / Pengembangan Lokal:** Mode Next.js standar (`output: 'standalone'`) tanpa rute API Node.js.
 
 ---
 
@@ -458,6 +457,9 @@ Yuk Main menggunakan format penomoran 3 bagian: **`Version.Iteration.build`**
 
 #### Riwayat Pembaruan (Changelog)
 
+- **`6.3.0`** — Penyederhanaan Platform Menjadi Online-Only (Penghapusan Mode LAN):
+  - **Penghapusan Mode LAN Party WebRTC:** Menghapus direktori `/lib/lan/`, `/components/lan/`, `public/api/lib/lan_signal.php`, seluruh endpoint `/api/lan/*` di PHP, tabel skema `lan_signal_rooms` / `lan_signal_peers`, serta dependensi pemindai kamera `jsqr`—menyederhanakan Yuk Main menjadi arsitektur Online tunggal.
+  - **Penyatuan Hub, Sesi Ruang & Tes Paritas:** Menyederhanakan `YukMainHub`, `ActiveRoomContainer`, `useRoomSession`, `room-service`, `chat-presence`, `RoomControlStrip`, `LayarPanggungView`, dan `OfflineNoticeBanner` untuk alur Online penuh dengan dukungan **Numpang** dan **Layar Panggung** QR/TV tetap aktif, serta memperbarui `static-php-parity.test.ts` agar memvalidasi `RoomActionName` langsung ke `dispatcher.php`.
 - **`6.2.0`** — Pembaruan Besar Game #9 **Meja Pembohong** (5 Dek Kartu Berilustrasi, Desain Kartu Mewah & Tuduhan Bebas):
   - **5 Dek Kartu Kustom Berilustrasi (`kartu_remi` Default):** Mempertahankan **Kartu Remi** sebagai default dan menambahkan **Jajanan Pasar** (*Klepon / Lemper / Risoles / Kue Tampah*), **Jajanan SD** (*Telur Gulung / Cimol / Es Mambo / Bonus Abang*), **Kota di Indonesia** (*Jakarta / Bandung / Yogyakarta / Tiket Mudik*), dan **Kerjaan Rumah** (*Nyuci Piring / Ngepel / Nyapu / Bebas Piket*) beserta pemilih tema visual di Lobi.
   - **Desain Kartu Playing Card Mewah:** Merombak `MejaCardGraphic` dengan bingkai *double-filigree*, indeks sudut cermin, pelat nama kontras, ilustrasi unik untuk seluruh `20` kartu + `1` punggung kartu batik-baroque berlapis emas, serta fallback CSS/Lucide anti-gambar-rusak.

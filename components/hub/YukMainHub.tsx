@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
@@ -14,10 +13,8 @@ import {
   Github,
   Globe,
   Monitor,
-  QrCode,
   UserRound,
   Users,
-  Wifi,
   X,
 } from 'lucide-react';
 import faktaCover from '@/src/assets/images/yukmain_fakta_cover_1795115894333.jpg';
@@ -43,17 +40,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useOnlineStatus } from '@/hooks/use-pwa';
 import { PARTY_GAMES } from '@/lib/games/registry';
 import type { GameType, PartyGameDefinition } from '@/lib/games/types';
-import {
-  getLocalLanProfile,
-  saveLocalLanNickname,
-  type NetworkMode,
-} from '@/lib/lan/lan-protocol';
 import { AuthDialog } from './AuthDialog';
-
-const LanPairingModal = dynamic(
-  () => import('@/components/lan/LanPairingModal').then((mod) => mod.LanPairingModal),
-  { ssr: false },
-);
 
 const CREATOR_GITHUB_URL = 'https://github.com/ilhamliorahmat/';
 const CREATOR_WEBSITE_URL = 'https://liorahmat.xo.je';
@@ -120,25 +107,6 @@ const GAME_VISUALS: Record<GameType, GameVisualMeta> = {
 export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProps) {
   const { user, profile } = useAuth();
   const isOnline = useOnlineStatus();
-  const [networkMode, setNetworkMode] = useState<NetworkMode>(() =>
-    typeof navigator !== 'undefined' && !navigator.onLine ? 'lan' : 'online',
-  );
-  const [lanNickname, setLanNickname] = useState<string>(() => {
-    const local = getLocalLanProfile();
-    return local.displayName === 'Pemain LAN' ? '' : local.displayName;
-  });
-  const [lanGuestModal, setLanGuestModal] = useState<{
-    open: boolean;
-    stage: boolean;
-    method: 'code' | 'qr';
-    code: string;
-  }>({
-    open: false,
-    stage: false,
-    method: 'code',
-    code: '',
-  });
-  const [lanJoinCode, setLanJoinCode] = useState('');
   const [joinCode, setJoinCode] = useState(initialRoomCode.toUpperCase());
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -147,17 +115,6 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
   const [rulesTab, setRulesTab] = useState<'rules' | 'behind'>('rules');
   const [creatorCardsOpen, setCreatorCardsOpen] = useState(false);
   const creatorAnchorRef = useRef<HTMLDivElement | null>(null);
-
-  // Auto-switch to LAN Party Mode when browser drops offline
-  useEffect(() => {
-    const handleOffline = () => {
-      setNetworkMode('lan');
-    };
-    window.addEventListener('offline', handleOffline);
-    return () => {
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
 
   useEffect(() => {
     if (!creatorCardsOpen) return;
@@ -185,29 +142,8 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
   const handleCreateGame = async (gameType: GameType) => {
     setErrorMsg(null);
 
-    if (networkMode === 'lan') {
-      const effectiveName = (lanNickname.trim() || profile?.displayName || 'Host LAN').slice(0, 40);
-      const localProfile = saveLocalLanNickname(effectiveName);
-      setBusyAction(`create:${gameType}`);
-      try {
-        const { lanRuntime } = await import('@/lib/lan/lan-runtime');
-        const { roomId } = lanRuntime.startHostRoom({
-          hostUid: localProfile.uid,
-          hostName: localProfile.displayName,
-          avatarColor: localProfile.avatarColor,
-          gameType,
-        });
-        onEnterRoom(roomId, { isStageDisplay: false });
-      } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Gagal membuat ruang LAN Party.');
-      } finally {
-        setBusyAction(null);
-      }
-      return;
-    }
-
     if (!isOnline) {
-      setErrorMsg('Kamu sedang offline. Pindah ke Mode LAN Party untuk main tanpa internet.');
+      setErrorMsg('Kamu sedang offline. Hubungkan perangkat ke internet untuk membuat ruang Online.');
       return;
     }
     if (!user || !profile) {
@@ -333,10 +269,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
         id="beranda"
         className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-10 pb-12 sm:pt-14 sm:pb-16 space-y-12"
       >
-        <OfflineNoticeBanner
-          isLanModeActive={networkMode === 'lan'}
-          onSwitchToLan={() => setNetworkMode('lan')}
-        />
+        <OfflineNoticeBanner />
 
         {/* Centered Warm Platform Intro Hero (Option 1) */}
         <section className="relative text-center max-w-3xl mx-auto space-y-7">
@@ -471,182 +404,47 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
             </div>
           )}
 
-          {/* Dual-Mode Room Entry Dock (Online vs Zero-Internet LAN Party) */}
+          {/* Online Room Entry Dock */}
           <div id="gabung-ruang" className="max-w-xl mx-auto space-y-3.5 scroll-mt-24">
-            {/* Segmented Mode Switcher */}
-            <div
-              role="tablist"
-              aria-label="Pilih mode koneksi"
-              className="inline-grid grid-cols-2 p-1 rounded-xl bg-[#131A24] border border-slate-800 w-full sm:w-auto"
+            <form
+              onSubmit={handleJoinRoom}
+              className="flex flex-col sm:flex-row items-stretch gap-2.5"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={networkMode === 'online'}
-                onClick={() => {
-                  setErrorMsg(null);
-                  setNetworkMode('online');
-                }}
-                className={`min-h-[40px] px-4 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
-                  networkMode === 'online'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Globe className="w-4 h-4" />
-                <span>Online</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={networkMode === 'lan'}
-                onClick={() => {
-                  setErrorMsg(null);
-                  setNetworkMode('lan');
-                }}
-                className={`min-h-[40px] px-4 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
-                  networkMode === 'lan'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Wifi className="w-4 h-4" />
-                <span>LAN Party (Tanpa Internet)</span>
-              </button>
-            </div>
-
-            {networkMode === 'online' ? (
-              <form
-                onSubmit={handleJoinRoom}
-                className="flex flex-col sm:flex-row items-stretch gap-2.5"
-              >
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={joinCode}
-                  onChange={(e) =>
-                    setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
-                  }
-                  placeholder="KODE 6 HURUF"
-                  aria-label="Kode Ruang"
-                  className="flex-1 min-h-[48px] px-4 rounded-xl bg-[#131A24] border border-slate-800 text-white font-mono-tabular text-sm tracking-widest uppercase text-center sm:text-left placeholder:text-slate-500 placeholder:tracking-normal focus:outline-none focus:border-amber-400/70"
-                />
-                <div className="flex items-stretch gap-2.5">
-                  <button
-                    type="submit"
-                    disabled={busyAction !== null || joinCode.trim().length !== 6}
-                    className="flex-1 sm:flex-none min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
-                  >
-                    <span>{busyAction === 'join' ? 'Masuk...' : 'Gabung'}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyAction !== null || joinCode.trim().length !== 6}
-                    onClick={() => void handleJoinAsStage()}
-                    title="Buka di TV/Laptop tanpa menampilkan rahasia pemain"
-                    className="flex-1 sm:flex-none min-h-[48px] px-4 rounded-xl bg-[#131A24] hover:bg-slate-800/90 border border-slate-700 hover:border-amber-400/50 text-slate-200 hover:text-amber-200 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
-                  >
-                    <Monitor className="w-4 h-4 text-amber-300" />
-                    <span>{busyAction === 'stage' ? 'Membuka...' : 'Layar Panggung'}</span>
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="space-y-2.5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <input
-                    type="text"
-                    maxLength={32}
-                    value={lanNickname}
-                    onChange={(e) => {
-                      setLanNickname(e.target.value);
-                      if (e.target.value.trim()) {
-                        saveLocalLanNickname(e.target.value);
-                      }
-                    }}
-                    placeholder={profile?.displayName || 'Nama panggilanmu (tanpa login)'}
-                    aria-label="Nama Panggilan LAN"
-                    className="min-h-[48px] px-4 rounded-xl bg-[#131A24] border border-slate-800 text-white text-sm text-center sm:text-left placeholder:text-slate-500 focus:outline-none focus:border-amber-400/70"
-                  />
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={lanJoinCode}
-                    onChange={(e) =>
-                      setLanJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
-                    }
-                    placeholder="KODE LAN 6 HURUF (OPSIONAL)"
-                    aria-label="Kode Ruang LAN"
-                    className="min-h-[48px] px-4 rounded-xl bg-[#131A24] border border-slate-800 text-white font-mono-tabular text-sm tracking-widest uppercase text-center placeholder:text-slate-500 placeholder:tracking-normal focus:outline-none focus:border-amber-400/70"
-                  />
-                </div>
-                <div className="flex flex-col sm:flex-row items-stretch gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (lanNickname.trim()) saveLocalLanNickname(lanNickname);
-                      setLanGuestModal({
-                        open: true,
-                        stage: false,
-                        method: lanJoinCode.trim().length > 0 || isOnline ? 'code' : 'qr',
-                        code: lanJoinCode.trim(),
-                      });
-                    }}
-                    className="flex-1 min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                    <span>
-                      {lanJoinCode.trim().length === 6
-                        ? `Gabung LAN (${lanJoinCode.trim()})`
-                        : 'Gabung LAN (Kode / QR)'}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (lanNickname.trim()) saveLocalLanNickname(lanNickname);
-                      setLanGuestModal({
-                        open: true,
-                        stage: false,
-                        method: 'qr',
-                        code: '',
-                      });
-                    }}
-                    className="min-h-[48px] px-4 rounded-xl bg-[#131A24] hover:bg-slate-800/90 border border-slate-700 hover:border-amber-400/50 text-slate-200 hover:text-amber-200 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-                  >
-                    <QrCode className="w-4 h-4 text-amber-300" />
-                    <span>Scan QR (0% Net)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLanGuestModal({
-                        open: true,
-                        stage: true,
-                        method: lanJoinCode.trim().length > 0 || isOnline ? 'code' : 'qr',
-                        code: lanJoinCode.trim(),
-                      })
-                    }
-                    title="Hubungkan TV/Laptop sebagai Layar Panggung via Wi-Fi LAN"
-                    className="min-h-[48px] px-4 rounded-xl bg-[#131A24] hover:bg-slate-800/90 border border-slate-700 hover:border-amber-400/50 text-slate-200 hover:text-amber-200 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-                  >
-                    <Monitor className="w-4 h-4 text-amber-300" />
-                    <span>Layar Panggung</span>
-                  </button>
-                </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
-                  Gameplay 100% langsung antar-HP lewat Wi-Fi lokal (tanpa login). Pakai Kode 6 Huruf di Wi-Fi rumah, atau Scan QR jika benar-benar tanpa internet.
-                </p>
+              <input
+                type="text"
+                maxLength={6}
+                value={joinCode}
+                onChange={(e) =>
+                  setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+                }
+                placeholder="KODE 6 HURUF"
+                aria-label="Kode Ruang"
+                className="flex-1 min-h-[48px] px-4 rounded-xl bg-[#131A24] border border-slate-800 text-white font-mono-tabular text-sm tracking-widest uppercase text-center sm:text-left placeholder:text-slate-500 placeholder:tracking-normal focus:outline-none focus:border-amber-400/70"
+              />
+              <div className="flex items-stretch gap-2.5">
+                <button
+                  type="submit"
+                  disabled={busyAction !== null || joinCode.trim().length !== 6}
+                  className="flex-1 sm:flex-none min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
+                >
+                  <span>{busyAction === 'join' ? 'Masuk...' : 'Gabung'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction !== null || joinCode.trim().length !== 6}
+                  onClick={() => void handleJoinAsStage()}
+                  title="Buka di TV/Laptop tanpa menampilkan rahasia pemain"
+                  className="flex-1 sm:flex-none min-h-[48px] px-4 rounded-xl bg-[#131A24] hover:bg-slate-800/90 border border-slate-700 hover:border-amber-400/50 text-slate-200 hover:text-amber-200 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
+                >
+                  <Monitor className="w-4 h-4 text-amber-300" />
+                  <span>{busyAction === 'stage' ? 'Membuka...' : 'Layar Panggung'}</span>
+                </button>
               </div>
-            )}
+            </form>
 
             <p className="text-xs text-slate-400 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
-              <span>
-                {networkMode === 'lan'
-                  ? 'Mau jadi Host LAN Party?'
-                  : 'Mau bikin ruang baru?'}
-              </span>
+              <span>Mau bikin ruang baru?</span>
               <a
                 href="#katalog"
                 className="inline-flex items-center gap-1 text-slate-200 hover:text-amber-300 font-medium transition-colors"
@@ -658,7 +456,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
           </div>
         </section>
 
-        {/* Game Catalog Section (2x2 Balanced Grid — Preserved As-Is) */}
+        {/* Game Catalog Section */}
         <section id="katalog" className="space-y-5 pt-6 border-t border-slate-800/80 scroll-mt-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
@@ -666,9 +464,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                 Katalog Permainan Yuk Main
               </h2>
               <p className="text-sm text-slate-400 mt-1">
-                {networkMode === 'lan'
-                  ? 'Pilih permainan untuk langsung membuka ruang Host LAN Party (tanpa internet), lalu undang teman lewat QR.'
-                  : 'Pilih permainan untuk membuat ruang baru, lalu bagikan kode 6 huruf ke temanmu.'}
+                Pilih permainan untuk membuat ruang baru, lalu bagikan kode 6 huruf ke temanmu.
               </p>
             </div>
           </div>
@@ -771,7 +567,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
         <div className="max-w-6xl mx-auto space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-400">
             <span className="text-slate-300 font-medium">
-              Yuk Main — Hub Permainan Pesta Indonesia (Online &amp; LAN Party)
+              Yuk Main — Hub Permainan Pesta Indonesia
             </span>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <Link
@@ -820,22 +616,6 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
       </footer>
 
       <AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
-
-      {lanGuestModal.open && (
-        <LanPairingModal
-          mode="guest"
-          initialStageDisplay={lanGuestModal.stage}
-          initialRoomCode={lanGuestModal.code}
-          initialMethod={lanGuestModal.method}
-          onClose={() =>
-            setLanGuestModal({ open: false, stage: false, method: 'code', code: '' })
-          }
-          onConnected={(roomId, stageFlag) => {
-            setLanGuestModal({ open: false, stage: false, method: 'code', code: '' });
-            onEnterRoom(roomId, { isStageDisplay: stageFlag });
-          }}
-        />
-      )}
 
       {/* Rules & Behind-The-Game Modal */}
       {rulesGame && (

@@ -51,21 +51,23 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
       'public/api/lib/engine_meja_pembohong.php',
       'public/api/lib/rooms.php',
       'public/api/lib/dispatcher.php',
-      'public/api/lib/lan_signal.php',
       'public/api/lib/game-packs.json',
     ];
 
     for (const rel of requiredFiles) {
       expect(existsSync(resolve(ROOT, rel))).toBe(true);
     }
+    expect(existsSync(resolve(ROOT, 'public/api/lib/lan_signal.php'))).toBe(false);
+    expect(existsSync(resolve(ROOT, 'lib/lan'))).toBe(false);
+    expect(existsSync(resolve(ROOT, 'components/lan'))).toBe(false);
     expect(existsSync(resolve(ROOT, '.github/workflows/ci.yml'))).toBe(false);
 
     const schema = readFileSync(resolve(ROOT, 'database/mysql_schema.sql'), 'utf8');
     const phpDb = readFileSync(resolve(ROOT, 'public/api/lib/db.php'), 'utf8');
     const phpIndex = readFileSync(resolve(ROOT, 'public/api/index.php'), 'utf8');
     expect(schema).toContain('CREATE TABLE IF NOT EXISTS rooms');
-    expect(schema).toContain('CREATE TABLE IF NOT EXISTS lan_signal_rooms');
-    expect(schema).toContain('CREATE TABLE IF NOT EXISTS lan_signal_peers');
+    expect(schema).not.toContain('lan_signal_rooms');
+    expect(schema).not.toContain('lan_signal_peers');
     expect(schema).toContain('version INT UNSIGNED');
     expect(schema).toContain('room_messages');
     expect(schema).toContain('ENGINE=InnoDB');
@@ -74,11 +76,9 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
     expect(schema).not.toContain('AUTOINCREMENT'); // SQLite keyword forbidden in MySQL
     expect(phpDb).toContain('winner_uids_json LONGTEXT NOT NULL');
     expect(phpDb).toContain('scores_json LONGTEXT NOT NULL');
-    expect(phpDb).toContain('CREATE TABLE IF NOT EXISTS lan_signal_rooms');
-    expect(phpDb).toContain('CREATE TABLE IF NOT EXISTS lan_signal_peers');
-    expect(phpIndex).toContain("route === 'lan/register'");
-    expect(phpIndex).toContain("route === 'lan/request'");
-    expect(phpIndex).toContain("route === 'lan/status'");
+    expect(phpDb).not.toContain('lan_signal_rooms');
+    expect(phpDb).not.toContain('lan_signal_peers');
+    expect(phpIndex).not.toContain("route === 'lan/");
 
     const exampleCfg = readFileSync(resolve(ROOT, 'public/api/config.local.example.php'), 'utf8');
     expect(exampleCfg).toContain("'mysql_pass' => ''");
@@ -124,11 +124,11 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
     expect(packs.meja_pembohong.decks.map((d) => d.id)).toEqual(MEJA_DECK_LIST.map((d) => d.id));
   });
 
-  it('handles every LanActionName case in PHP dispatcher.php', () => {
-    const protoSrc = readFileSync(resolve(ROOT, 'lib/lan/lan-protocol.ts'), 'utf8');
+  it('handles every RoomActionName case in PHP dispatcher.php', () => {
+    const typesSrc = readFileSync(resolve(ROOT, 'lib/games/types.ts'), 'utf8');
     const dispatcherSrc = readFileSync(resolve(ROOT, 'public/api/lib/dispatcher.php'), 'utf8');
 
-    const match = protoSrc.match(/export type LanActionName =([\s\S]*?);/);
+    const match = typesSrc.match(/export type RoomActionName =([\s\S]*?);/);
     expect(match).toBeTruthy();
 
     const actionNames = Array.from(match![1].matchAll(/'([a-zA-Z0-9_]+)'/g)).map((m) => m[1]);

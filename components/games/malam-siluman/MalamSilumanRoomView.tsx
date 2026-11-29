@@ -1329,7 +1329,7 @@ export function MalamSilumanRoomView({
             />
           </div>
 
-          {/* Right Column: RTDB / LAN Chat */}
+          {/* Right Column: Room Chat */}
           <div
             className={`lg:col-span-3 ${
               mobileTab === 'obrolan' ? 'block' : 'hidden lg:block'

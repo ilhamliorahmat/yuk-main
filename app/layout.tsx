@@ -13,18 +13,18 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
   description:
-    'Hidupkan tongkronganmu bareng Yuk Main: permainan grup interaktif berbahasa Indonesia yang 100% Source Available dan siap dimainkan Online maupun LAN Party tanpa internet.',
+    'Hidupkan tongkronganmu bareng Yuk Main: 9 permainan grup interaktif berbahasa Indonesia yang 100% Source Available dan siap dimainkan langsung dari browser.',
   openGraph: {
     title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
     description:
-      'Permainan grup interaktif berbahasa Indonesia untuk mengasah otak dan skill sosial di tongkrongan—100% Source Available, Online & LAN Party tanpa internet.',
+      'Permainan grup interaktif berbahasa Indonesia untuk mengasah otak dan skill sosial di tongkrongan—100% Source Available, langsung main bareng lewat kode ruang Online.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
     description:
-      '9 permainan grup interaktif berbahasa Indonesia—Online maupun LAN Party lewat Wi-Fi tanpa kuota internet.',
+      '9 permainan grup interaktif berbahasa Indonesia langsung dari browser dengan dukungan Layar Panggung & Numpang.',
   },
 };
 

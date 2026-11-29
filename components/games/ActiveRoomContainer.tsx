@@ -4,19 +4,12 @@ import React, { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRoomSession } from '@/hooks/use-room-session';
 import type { RoomPlayerDoc } from '@/lib/games/types';
-import { isLanRoomId } from '@/lib/lan/lan-protocol';
-import { lanRuntime } from '@/lib/lan/lan-runtime';
 import { RoomControlStrip } from './session/RoomControlStrip';
 
 const RoomLoadingFallback = () => (
   <div className="min-h-[60vh] flex items-center justify-center p-6 text-sm text-slate-400">
     Memuat arena permainan...
   </div>
-);
-
-const LanPairingModal = dynamic(
-  () => import('@/components/lan/LanPairingModal').then((m) => m.LanPairingModal),
-  { ssr: false },
 );
 const GameSwitcherModal = dynamic(
   () => import('./session/GameSwitcherModal').then((m) => m.GameSwitcherModal),
@@ -159,12 +152,7 @@ export function ActiveRoomContainer({
     );
   }
 
-  const isLanRoom = isLanRoomId(roomId);
-
   const handleSafeExit = () => {
-    if (isLanRoom) {
-      lanRuntime.teardown();
-    }
     onExitToHub();
   };
 
@@ -172,13 +160,9 @@ export function ActiveRoomContainer({
     return (
       <div className="min-h-screen bg-[#0B1018] text-slate-100 flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-[#131A24] border border-slate-800 rounded-2xl p-6 text-center space-y-4">
-          <h2 className="text-lg font-bold text-white">
-            {isLanRoom ? 'Koneksi LAN Terputus' : 'Ruang Tidak Ditemukan'}
-          </h2>
+          <h2 className="text-lg font-bold text-white">Ruang Tidak Ditemukan</h2>
           <p className="text-sm text-slate-400">
-            {isLanRoom
-              ? 'Host menutup ruang LAN Party atau sinyal Wi-Fi lokal terputus.'
-              : 'Ruang permainan ini telah ditutup atau kode undangan sudah kedaluwarsa.'}
+            Ruang permainan ini telah ditutup atau kode undangan sudah kedaluwarsa.
           </p>
           <button
             type="button"
@@ -387,18 +371,9 @@ export function ActiveRoomContainer({
 
       {renderGameView()}
 
-      {qrModalOpen &&
-        (isLanRoom ? (
-          room.hostUid === myUid ? (
-            <LanPairingModal
-              mode="host"
-              roomCode={room.code}
-              onClose={() => setQrModalOpen(false)}
-            />
-          ) : null
-        ) : (
-          <QrInviteModal roomCode={room.code} onClose={() => setQrModalOpen(false)} />
-        ))}
+      {qrModalOpen && (
+        <QrInviteModal roomCode={room.code} onClose={() => setQrModalOpen(false)} />
+      )}
 
       {numpangModalOpen && (
         <NumpangModal

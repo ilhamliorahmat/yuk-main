@@ -18,6 +18,7 @@ import type {
   MalamSilumanSettings,
   MejaPembohongSettings,
   PlayerSecretDoc,
+  RoomActionName,
   RoomDoc,
   RoomPlayerDoc,
   SpyMode,
@@ -26,8 +27,6 @@ import type {
   UlarItemId,
   UlarTanggaSettings,
 } from '@/lib/games/types';
-import { isLanRoomId, type LanActionName } from '@/lib/lan/lan-protocol';
-import { lanRuntime } from '@/lib/lan/lan-runtime';
 import { apiFetch, buildPhpApiUrl, notifyRoomMutated } from './api-client';
 import { pickAvatarColor } from './user-profile';
 
@@ -41,14 +40,9 @@ interface RoomActionApiResponse {
 
 async function dispatchRoomAction(
   roomId: string,
-  action: LanActionName,
+  action: RoomActionName,
   payload: Record<string, unknown>,
 ): Promise<RoomActionApiResponse> {
-  if (isLanRoomId(roomId)) {
-    const result = await lanRuntime.dispatchAction(roomId, action, payload);
-    return { ok: true, result, systemMessage: null };
-  }
-
   const res = await apiFetch<RoomActionApiResponse>(buildPhpApiUrl('rooms/action'), {
     method: 'POST',
     body: JSON.stringify({ roomId, action, payload }),
@@ -73,9 +67,6 @@ export async function checkAndResetExpiredRoomSession(
   roomId: string,
   _actorUid: string,
 ): Promise<{ resetPerformed: boolean; roomData: RoomDoc | null }> {
-  if (isLanRoomId(roomId)) {
-    return { resetPerformed: false, roomData: null };
-  }
   const res = await apiFetch<{ resetPerformed: boolean; roomData: RoomDoc | null }>(
     buildPhpApiUrl('rooms/check-reset'),
     {
@@ -160,13 +151,6 @@ export async function leaveRoom(params: {
   displayName: string;
   players: RoomPlayerDoc[];
 }): Promise<void> {
-  if (isLanRoomId(params.room.id)) {
-    await lanRuntime.dispatchAction(params.room.id, 'leaveRoom', {
-      uid: params.uid,
-    });
-    return;
-  }
-
   await apiFetch(buildPhpApiUrl('rooms/leave'), {
     method: 'POST',
     body: JSON.stringify({ roomId: params.room.id }),
@@ -929,9 +913,6 @@ export async function fetchAllRoundSecrets(
   _roundId: string,
   _playerUids: string[],
 ): Promise<Record<string, PlayerSecretDoc>> {
-  if (isLanRoomId(roomId)) {
-    return lanRuntime.getSnapshot(roomId)?.revealedSecrets ?? {};
-  }
   const snap = await apiFetch<{ revealedSecrets?: Record<string, PlayerSecretDoc> }>(
     buildPhpApiUrl('rooms/snapshot', { roomId }),
   );

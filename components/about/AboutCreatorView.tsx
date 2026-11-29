@@ -41,9 +41,9 @@ const DESIGN_PRINCIPLES = [
   },
   {
     number: '02.',
-    title: 'Jalan Terus Meski Sinyal Hilang',
+    title: 'Fleksibel di Ruang Tamu maupun Jarak Jauh',
     description:
-      'Selain mode Online dengan 6 huruf kode ruang, Yuk Main menyediakan Mode LAN Party peer-to-peer lewat Wi-Fi/Hotspot tanpa kuota internet, ditambah mode Layar Panggung untuk TV serta Numpang untuk HP berbagi.',
+      'Semua pemain cukup memasukkan kode ruang 6 huruf atau memindai QR untuk langsung bergabung via browser, lengkap dengan mode Layar Panggung untuk TV serta Numpang untuk HP berbagi.',
   },
   {
     number: '03.',
@@ -138,9 +138,9 @@ export function AboutCreatorView() {
                 </p>
 
                 <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                  Dari ruang kos, kafe, sampai vila dengan sinyal pas-pasan, seluruh permainan di
-                  sini dibuat ringan di browser—baik lewat ruang Online maupun Mode LAN Party
-                  berbasis Wi-Fi/Hotspot lokal.
+                  Dari ruang kos, kafe, sampai kumpul keluarga akhir pekan, seluruh permainan di
+                  sini dibuat ringan dan instan di browser—cukup buat ruang Online, bagikan kode 6
+                  huruf atau QR, lalu mulai bermain bersama.
                 </p>
               </div>
 
@@ -223,9 +223,9 @@ export function AboutCreatorView() {
             </div>
             <div className="space-y-1">
               <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">
-                2 Mode
+                TV + HP
               </p>
-              <p className="text-xs text-slate-400">Online &amp; LAN Tanpa Internet</p>
+              <p className="text-xs text-slate-400">Layar Panggung &amp; Numpang</p>
             </div>
             <div className="space-y-1">
               <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">

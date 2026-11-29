@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type {
   ChatMessage,
   PlayerSecretDoc,
@@ -8,8 +8,6 @@ import type {
   RoomDoc,
   RoomPlayerDoc,
 } from '@/lib/games/types';
-import { isLanRoomId, type LanRoomSnapshot } from '@/lib/lan/lan-protocol';
-import { lanRuntime } from '@/lib/lan/lan-runtime';
 import {
   ApiRequestError,
   apiFetch,
@@ -62,36 +60,14 @@ export function useRoomSession(params: {
   isStageDisplay?: boolean;
 }) {
   const { roomId, uid, activeSeatUid, isStageDisplay = false } = params;
-  const isLan = isLanRoomId(roomId);
   const effectiveSecretUid = activeSeatUid || uid;
   const sessionKey = roomId && uid ? `${roomId}:${uid}:${isStageDisplay ? '1' : '0'}` : '';
 
-  const [lanTick, setLanTick] = useState(0);
   const [onlineState, setOnlineState] = useState<OnlineSessionState>(EMPTY_ONLINE_STATE);
 
-  // 0. Subscribe to Zero-Internet WebRTC LAN Runtime when roomId starts with `lan_`
+  // Subscribe to PHP 8 + MySQL Adaptive Polling Session
   useEffect(() => {
-    if (!isLan || !roomId) return;
-    return lanRuntime.subscribe(() => {
-      setLanTick((t) => t + 1);
-    });
-  }, [isLan, roomId]);
-
-  const lanSnapshot: LanRoomSnapshot | null = useMemo(() => {
-    if (!isLan || !roomId) return null;
-    void lanTick;
-    return lanRuntime.getSnapshot(roomId);
-  }, [isLan, roomId, lanTick]);
-
-  const lanMissing = useMemo(() => {
-    if (!isLan || !roomId) return false;
-    void lanTick;
-    return lanRuntime.isRoomMissing(roomId);
-  }, [isLan, roomId, lanTick]);
-
-  // 1. Subscribe to PHP 8 + MySQL Adaptive Polling Session (Online Mode)
-  useEffect(() => {
-    if (isLan || !roomId || !uid) return;
+    if (!roomId || !uid) return;
 
     const currentKey = `${roomId}:${uid}:${isStageDisplay ? '1' : '0'}`;
     let closed = false;
@@ -228,37 +204,23 @@ export function useRoomSession(params: {
       }
       if (pollTimer !== null) window.clearTimeout(pollTimer);
     };
-  }, [isLan, roomId, uid, isStageDisplay]);
+  }, [roomId, uid, isStageDisplay]);
 
   const activeOnline = onlineState.key === sessionKey ? onlineState : EMPTY_ONLINE_STATE;
 
-  const room = isLan ? (lanSnapshot?.room ?? null) : activeOnline.room;
-  const roomMissing = isLan ? lanMissing : activeOnline.missing;
-  const loadingRoom = isLan
-    ? Boolean(roomId) && !lanSnapshot && !lanMissing
-    : Boolean(sessionKey) && !activeOnline.loaded;
+  const room = activeOnline.room;
+  const roomMissing = activeOnline.missing;
+  const loadingRoom = Boolean(sessionKey) && !activeOnline.loaded;
+  const players = activeOnline.players;
 
-  const players = useMemo(() => {
-    if (isLan) return lanSnapshot?.players ?? [];
-    return activeOnline.players;
-  }, [isLan, lanSnapshot, activeOnline.players]);
-
-  const mySecret = isLan
-    ? !isStageDisplay && effectiveSecretUid
-      ? (lanSnapshot?.secretsByOwnedSeat[effectiveSecretUid] ?? null)
-      : null
-    : !isStageDisplay && effectiveSecretUid && room?.status !== 'lobby'
+  const mySecret =
+    !isStageDisplay && effectiveSecretUid && room?.status !== 'lobby'
       ? (activeOnline.mySecretsBySeat[effectiveSecretUid] ?? null)
       : null;
 
-  const revealedSecrets = isLan
-    ? (lanSnapshot?.revealedSecrets ?? {})
-    : room?.status === 'round_end'
-      ? activeOnline.revealedSecrets
-      : {};
-
-  const messages = isLan ? (lanSnapshot?.messages ?? []) : activeOnline.messages;
-  const presence = isLan ? (lanSnapshot?.presence ?? {}) : activeOnline.presence;
+  const revealedSecrets = room?.status === 'round_end' ? activeOnline.revealedSecrets : {};
+  const messages = activeOnline.messages;
+  const presence = activeOnline.presence;
 
   return {
     room,
