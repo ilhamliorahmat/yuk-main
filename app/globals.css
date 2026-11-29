@@ -74,48 +74,95 @@
   }
 }
 
-@keyframes bos-dice-tumble-a {
+@keyframes bos-dice-toss-a {
   0% {
-    transform: translate3d(-12px, -18px, 0) rotate(-18deg) rotateX(110deg) scale(0.84);
-    opacity: 0.7;
+    transform: translate3d(-20px, -30px, 0) rotate(-28deg) scale(0.76);
+    opacity: 0.45;
   }
-  55% {
-    transform: translate3d(3px, 3px, 0) rotate(6deg) rotateX(-16deg) scale(1.05);
+  36% {
+    transform: translate3d(4px, 4px, 0) rotate(9deg) scale(1.08, 0.91);
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(-2px, -11px, 0) rotate(-6deg) scale(0.96, 1.05);
+    opacity: 1;
+  }
+  78% {
+    transform: translate3d(1px, 2px, 0) rotate(3deg) scale(1.03, 0.97);
     opacity: 1;
   }
   100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
     opacity: 1;
   }
 }
 
-@keyframes bos-dice-tumble-b {
+@keyframes bos-dice-toss-b {
   0% {
-    transform: translate3d(12px, -20px, 0) rotate(20deg) rotateX(-110deg) scale(0.84);
-    opacity: 0.7;
+    transform: translate3d(20px, -32px, 0) rotate(28deg) scale(0.76);
+    opacity: 0.45;
   }
-  55% {
-    transform: translate3d(-3px, 3px, 0) rotate(-6deg) rotateX(16deg) scale(1.05);
+  36% {
+    transform: translate3d(-4px, 4px, 0) rotate(-9deg) scale(1.08, 0.91);
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(2px, -12px, 0) rotate(6deg) scale(0.96, 1.05);
+    opacity: 1;
+  }
+  78% {
+    transform: translate3d(-1px, 2px, 0) rotate(-3deg) scale(1.03, 0.97);
     opacity: 1;
   }
   100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
     opacity: 1;
   }
 }
 
-@keyframes bos-dice-cube-tumble {
+@keyframes bos-dice-cube-toss {
   0% {
-    transform: translate3d(0, -22px, 0) rotateZ(-22deg) rotateY(140deg) scale(0.8);
-    opacity: 0.7;
+    transform: translate3d(0, -34px, 0) rotate(-32deg) scale(0.74);
+    opacity: 0.45;
+  }
+  38% {
+    transform: translate3d(0, 4px, 0) rotate(10deg) scale(1.09, 0.9);
+    opacity: 1;
   }
   60% {
-    transform: translate3d(0, 3px, 0) rotateZ(5deg) rotateY(-12deg) scale(1.06);
+    transform: translate3d(0, -13px, 0) rotate(-7deg) scale(0.95, 1.06);
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(0, 2px, 0) rotate(3deg) scale(1.03, 0.97);
     opacity: 1;
   }
   100% {
-    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
     opacity: 1;
+  }
+}
+
+@keyframes bos-dice-shadow-toss {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.2;
+  }
+  36% {
+    transform: scale(1.08);
+    opacity: 0.72;
+  }
+  58% {
+    transform: scale(0.72);
+    opacity: 0.36;
+  }
+  78% {
+    transform: scale(1.02);
+    opacity: 0.68;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
   }
 }
 
@@ -135,16 +182,20 @@
   animation: bos-idle-bob 1.7s ease-in-out infinite;
 }
 
-.bos-dice-tumble-a {
-  animation: bos-dice-tumble-a 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.bos-dice-toss-a {
+  animation: bos-dice-toss-a 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.bos-dice-tumble-b {
-  animation: bos-dice-tumble-b 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.bos-dice-toss-b {
+  animation: bos-dice-toss-b 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.bos-dice-cube-tumble {
-  animation: bos-dice-cube-tumble 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.bos-dice-cube-toss {
+  animation: bos-dice-cube-toss 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bos-dice-shadow-toss {
+  animation: bos-dice-shadow-toss 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

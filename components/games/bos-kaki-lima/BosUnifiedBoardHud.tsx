@@ -1,0 +1,998 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowDownCircle,
+  ArrowUpCircle,
+  Coins,
+  Dices,
+  Eye,
+  Gavel,
+  Landmark,
+  Lock,
+  Maximize2,
+  RotateCcw,
+  ShieldCheck,
+  Trophy,
+  X,
+} from 'lucide-react';
+import {
+  BOS_BOARD_TILES,
+  BOS_DISTRICT_META,
+  BOS_DISTRICT_TILE_INDICES,
+  BOS_LAPAS_BAIL,
+  BOS_SATPOL_FINE,
+  BOS_UPGRADE_LABELS,
+  formatRupiahFull,
+  formatRupiahShort,
+} from '@/lib/games/bos-kaki-lima/board';
+import { computeTileRent, ownsFullDistrict } from '@/lib/games/bos-kaki-lima/engine';
+import type { BosKakiLimaState } from '@/lib/games/types';
+import {
+  chooseBosKakiLimaSakti,
+  decideBosKakiLimaTile,
+  manageBosKakiLimaProperty,
+  resolveBosKakiLimaDetention,
+  returnBosKakiLimaToLobby,
+  submitBosKakiLimaAuctionBid,
+  submitBosKakiLimaSaktiBid,
+} from '@/lib/platform/room-service';
+
+interface BosUnifiedBoardHudProps {
+  roomId?: string;
+  state: BosKakiLimaState;
+  myUid?: string;
+  isHost?: boolean;
+  isMyTurn?: boolean;
+  busy?: boolean;
+  stageMode?: boolean;
+  selectedTileIndex: number | null;
+  onCloseTileInspector?: () => void;
+  onRollDice?: () => void;
+  onRunAction?: (fn: () => Promise<void>) => Promise<void>;
+}
+
+export function BosUnifiedBoardHud({
+  roomId = '',
+  state,
+  myUid = '',
+  isHost = false,
+  isMyTurn = false,
+  busy = false,
+  stageMode = false,
+  selectedTileIndex,
+  onCloseTileInspector,
+  onRollDice,
+  onRunAction,
+}: BosUnifiedBoardHudProps) {
+  const [customBidInput, setCustomBidInput] = useState('');
+  const [minimizedKey, setMinimizedKey] = useState<string | null>(null);
+  const [dismissedCardKey, setDismissedCardKey] = useState<string | null>(null);
+
+  const run = (fn: () => Promise<void>) => {
+    if (onRunAction) {
+      void onRunAction(fn);
+    }
+  };
+
+  const myPlayer = myUid ? (state.playersByUid[myUid] ?? null) : null;
+
+  // Drawn card toast key (auto-resets whenever a new card is drawn without useEffect)
+  const cardKey = state.lastDrawnCard
+    ? `${state.lastRoll?.rollId ?? 'init'}-${state.lastDrawnCard.id}`
+    : null;
+  const showDrawnCard = Boolean(
+    !stageMode &&
+      state.lastDrawnCard &&
+      cardKey &&
+      dismissedCardKey !== cardKey &&
+      state.phase !== 'GAME_OVER' &&
+      selectedTileIndex === null,
+  );
+
+  // Phase overlay key for Intip Papan minimize toggle
+  const currentPhaseKey = `${state.phase}:${state.currentTurnUid}:${state.currentYear}:${
+    state.pendingTilePrompt?.tileIndex ?? ''
+  }:${state.activeAuction?.tileIndex ?? ''}:${state.activeSaktiAuction?.card.id ?? ''}`;
+  const isPhaseModal = !stageMode && state.phase !== 'ROLL';
+  const isMinimized = isPhaseModal && minimizedKey === currentPhaseKey;
+
+  // Tile Inspector data
+  const inspectedTile =
+    selectedTileIndex !== null ? (BOS_BOARD_TILES[selectedTileIndex] ?? null) : null;
+  const inspectedOwnership =
+    inspectedTile ? (state.ownersByTile[String(inspectedTile.index)] ?? null) : null;
+  const inspectedOwner =
+    inspectedOwnership ? (state.playersByUid[inspectedOwnership.ownerUid] ?? null) : null;
+
+  const getMinimizedPhaseLabel = () => {
+    switch (state.phase) {
+      case 'LANDED_DECISION':
+        return `Tawaran Lapak: ${state.pendingTilePrompt ? BOS_BOARD_TILES[state.pendingTilePrompt.tileIndex]?.name : ''}`;
+      case 'PROPERTY_AUCTION':
+        return `Lelang: ${state.activeAuction?.tileName ?? 'Lapak'}`;
+      case 'DETENTION_CHOICE':
+        return `Pilihan Tahanan: ${state.currentTurnName}`;
+      case 'SAKTI_CHOICE':
+        return `Pilih Kartu Sakti: ${state.currentTurnName}`;
+      case 'SAKTI_AUCTION':
+        return `Bid War: ${state.activeSaktiAuction?.card.title ?? 'Kartu Sakti'}`;
+      case 'BANKRUPTCY_RECOVERY':
+        return 'Pemulihan Hutang Aktif';
+      case 'GAME_OVER':
+        return `Juara: ${state.winnerNames.join(' & ')}`;
+      default:
+        return 'Panel Aksi';
+    }
+  };
+
+  return (
+    <div className="absolute inset-0 z-30 pointer-events-none">
+      {/* 1. Dismissible Kartu Nasib / Kartu Rejeki Card inside top of board */}
+      {showDrawnCard && state.lastDrawnCard && cardKey && (
+        <div className="pointer-events-auto absolute top-2 sm:top-4 inset-x-2.5 sm:inset-x-10 rounded-xl bg-[#0B121DF5] border border-violet-400/55 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xl">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-[10px] sm:text-xs font-bold text-violet-300">
+                {state.lastDrawnCard.deck === 'nasib' ? 'Kartu Nasib' : 'Kartu Rejeki'}
+              </p>
+              <p className="text-xs sm:text-sm font-black text-white leading-snug">
+                {state.lastDrawnCard.title}
+              </p>
+              <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                {state.lastDrawnCard.description}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDismissedCardKey(cardKey)}
+              aria-label="Tutup kartu"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Single Interactive Lempar Dadu Button (Flat Layer-2 over Monas Courtyard Slot) */}
+      {!stageMode &&
+        state.phase === 'ROLL' &&
+        isMyTurn &&
+        onRollDice &&
+        selectedTileIndex === null && (
+          <div
+            data-no-pan="true"
+            className="pointer-events-auto absolute left-1/2 top-[57.5%] sm:top-[57%] -translate-x-1/2 -translate-y-1/2 w-[56%] max-w-[260px] flex flex-col items-center gap-1"
+          >
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onRollDice}
+              className="w-full min-h-[34px] sm:min-h-[40px] px-3 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-[0.98] disabled:opacity-45 text-slate-950 font-black text-[10.5px] sm:text-xs inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.45)] transition-all"
+            >
+              <Dices className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="truncate">
+                {state.pendingRethrow ? 'Lempar Ulang!' : 'Lempar Dadu'}
+              </span>
+            </button>
+          </div>
+        )}
+
+      {/* 3. Minimized Phase Bar (when user clicked Intip Papan) */}
+      {isPhaseModal && isMinimized && selectedTileIndex === null && (
+        <div
+          data-no-pan="true"
+          className="pointer-events-auto absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-[380px] rounded-xl bg-[#0B121DF7] border border-amber-400/60 px-3 py-2 shadow-2xl flex items-center justify-between gap-2"
+        >
+          <span className="text-[11px] sm:text-xs font-bold text-amber-200 truncate">
+            {getMinimizedPhaseLabel()}
+          </span>
+          <button
+            type="button"
+            onClick={() => setMinimizedKey(null)}
+            className="min-h-[32px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] inline-flex items-center gap-1 shrink-0 transition-colors"
+          >
+            <Maximize2 className="w-3 h-3" />
+            <span>Buka Aksi</span>
+          </button>
+        </div>
+      )}
+
+      {/* 4. Expanded Active Phase Card inside Board Viewport */}
+      {isPhaseModal && !isMinimized && selectedTileIndex === null && (
+        <div
+          data-no-pan="true"
+          className="pointer-events-auto absolute inset-x-2.5 sm:inset-x-10 top-1/2 -translate-y-1/2 max-h-[84%] overflow-y-auto rounded-2xl bg-[#0B121DF5] border border-slate-700/90 p-3 sm:p-4 shadow-2xl space-y-3"
+        >
+          {/* Header with Intip Papan toggle */}
+          <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              {state.phase === 'GAME_OVER' ? (
+                <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+              ) : state.phase === 'PROPERTY_AUCTION' || state.phase === 'SAKTI_AUCTION' ? (
+                <Gavel className="w-4 h-4 text-amber-400 shrink-0" />
+              ) : state.phase === 'DETENTION_CHOICE' ? (
+                <Lock className="w-4 h-4 text-rose-400 shrink-0" />
+              ) : state.phase === 'BANKRUPTCY_RECOVERY' ? (
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+              ) : state.phase === 'SAKTI_CHOICE' ? (
+                <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+              ) : (
+                <Landmark className="w-4 h-4 text-emerald-400 shrink-0" />
+              )}
+              <span className="text-[11px] sm:text-xs font-bold text-slate-200 truncate">
+                {getMinimizedPhaseLabel()}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMinimizedKey(currentPhaseKey)}
+              className="min-h-[28px] px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 inline-flex items-center gap-1 shrink-0 transition-colors"
+            >
+              <Eye className="w-3 h-3" />
+              <span>Intip Papan</span>
+            </button>
+          </div>
+
+          {/* PHASE: LANDED_DECISION */}
+          {state.phase === 'LANDED_DECISION' && state.pendingTilePrompt && (() => {
+            const prompt = state.pendingTilePrompt;
+            const tile = BOS_BOARD_TILES[prompt.tileIndex];
+            const canAfford = Boolean(myPlayer && myPlayer.cash >= prompt.price);
+            return (
+              <div className="space-y-2.5">
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-emerald-300">
+                    #{tile.number} {tile.name}
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+                    Harga:{' '}
+                    <strong className="text-white font-mono-tabular">
+                      {formatRupiahFull(prompt.price)}
+                    </strong>{' '}
+                    · Dasar sewa {formatRupiahShort(tile.baseRent ?? 0)}
+                  </p>
+                </div>
+                {isMyTurn ? (
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={busy || !canAfford}
+                      onClick={() =>
+                        run(() =>
+                          decideBosKakiLimaTile({
+                            roomId,
+                            actorUid: myUid,
+                            decision: 'buy',
+                          }),
+                        )
+                      }
+                      className="flex-1 min-h-[40px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs transition-colors"
+                    >
+                      Beli Lapak
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        run(() =>
+                          decideBosKakiLimaTile({
+                            roomId,
+                            actorUid: myUid,
+                            decision: 'auction',
+                          }),
+                        )
+                      }
+                      className="min-h-[40px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition-colors"
+                    >
+                      Lelang
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    Menunggu {state.currentTurnName} memutuskan beli atau lelang...
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* PHASE: PROPERTY_AUCTION */}
+          {state.phase === 'PROPERTY_AUCTION' && state.activeAuction && (() => {
+            const auc = state.activeAuction;
+            const isEligible = auc.eligibleUids.includes(myUid);
+            const hasPassed = auc.passedUids.includes(myUid);
+            const isHighest = auc.highestBidderUid === myUid;
+            const customVal = Number(customBidInput.replace(/[^0-9]/g, ''));
+            return (
+              <div className="space-y-2.5">
+                <div className="rounded-xl bg-[#070C14] border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-400">
+                    Min berikutnya:{' '}
+                    <strong className="font-mono-tabular text-amber-300">
+                      {formatRupiahShort(auc.minNextBid)}
+                    </strong>
+                  </span>
+                  <span className="font-mono-tabular font-bold text-emerald-300">
+                    {auc.highestBidderName
+                      ? `${auc.highestBidderName} · ${formatRupiahShort(auc.highestBid)}`
+                      : 'Belum ada penawar'}
+                  </span>
+                </div>
+
+                {isEligible && !hasPassed ? (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+                      {[0, 150_000, 400_000].map((extra) => {
+                        const bidAmt = auc.minNextBid + extra;
+                        const canAfford = Boolean(myPlayer && myPlayer.cash >= bidAmt);
+                        return (
+                          <button
+                            key={extra}
+                            type="button"
+                            disabled={busy || !canAfford}
+                            onClick={() =>
+                              run(() =>
+                                submitBosKakiLimaAuctionBid({
+                                  roomId,
+                                  actorUid: myUid,
+                                  action: 'bid',
+                                  amount: bidAmt,
+                                }),
+                              )
+                            }
+                            className="sm:flex-1 min-h-[38px] px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-black text-[11px] font-mono-tabular transition-colors"
+                          >
+                            Bid {formatRupiahShort(bidAmt)}
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        disabled={busy || isHighest}
+                        onClick={() =>
+                          run(() =>
+                            submitBosKakiLimaAuctionBid({
+                              roomId,
+                              actorUid: myUid,
+                              action: 'pass',
+                            }),
+                          )
+                        }
+                        className="min-h-[38px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-xs transition-colors"
+                      >
+                        Mundur
+                      </button>
+                    </div>
+
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder={`Nominal (min ${auc.minNextBid})`}
+                        value={customBidInput}
+                        onChange={(e) => setCustomBidInput(e.target.value)}
+                        className="flex-1 min-w-0 min-h-[36px] rounded-xl bg-[#070C14] border border-slate-700 px-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                      />
+                      <button
+                        type="button"
+                        disabled={
+                          busy ||
+                          !Number.isFinite(customVal) ||
+                          customVal < auc.minNextBid ||
+                          !myPlayer ||
+                          myPlayer.cash < customVal
+                        }
+                        onClick={() =>
+                          run(async () => {
+                            await submitBosKakiLimaAuctionBid({
+                              roomId,
+                              actorUid: myUid,
+                              action: 'bid',
+                              amount: customVal,
+                            });
+                            setCustomBidInput('');
+                          })
+                        }
+                        className="min-h-[36px] px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs shrink-0"
+                      >
+                        Tawar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    {hasPassed
+                      ? 'Kamu sudah mundur dari lelang ini. Menunggu peserta lain selesai.'
+                      : 'Kamu tidak ikut lelang properti ini.'}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* PHASE: DETENTION_CHOICE */}
+          {state.phase === 'DETENTION_CHOICE' && (() => {
+            const detained = state.playersByUid[state.currentTurnUid];
+            const det = detained?.detention;
+            const fine = det?.type === 'lapas' ? BOS_LAPAS_BAIL : BOS_SATPOL_FINE;
+            const canPay = Boolean(detained && detained.cash >= fine);
+            const doubleAllowed =
+              !state.settings.enableSpecialDice && state.settings.diceCount === 2;
+            return (
+              <div className="space-y-2.5">
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-rose-300">
+                    {det?.type === 'lapas'
+                      ? `Ditahan di Lapas (#11) · Sisa ${det.yearsRemaining} Tahun`
+                      : `Ketangkep Satpol-PP (#31) · Sisa ${det?.yearsRemaining ?? 1} Tahun`}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {det?.type === 'lapas'
+                      ? 'Pilih Lewati Tahun gratis, Bayar Tebusan, atau pakai Kartu Sakti.'
+                      : 'Ketangkep Satpol-PP berlangsung 1 Tahun (Kartu Sakti hanya berlaku di Lapas).'}
+                  </p>
+                </div>
+
+                {isMyTurn ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        run(() =>
+                          resolveBosKakiLimaDetention({
+                            roomId,
+                            actorUid: myUid,
+                            choice: 'skip_year',
+                          }),
+                        )
+                      }
+                      className="min-h-[38px] px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
+                    >
+                      Lewati Tahun (Gratis)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || !canPay}
+                      onClick={() =>
+                        run(() =>
+                          resolveBosKakiLimaDetention({
+                            roomId,
+                            actorUid: myUid,
+                            choice: 'pay_fine',
+                          }),
+                        )
+                      }
+                      className="min-h-[38px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-xs font-black text-slate-950"
+                    >
+                      Bayar {formatRupiahShort(fine)}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || !doubleAllowed}
+                      onClick={() =>
+                        run(() =>
+                          resolveBosKakiLimaDetention({
+                            roomId,
+                            actorUid: myUid,
+                            choice: 'try_double',
+                          }),
+                        )
+                      }
+                      className="sm:col-span-2 min-h-[36px] px-2.5 rounded-lg bg-indigo-500/20 border border-indigo-400/50 hover:bg-indigo-500/30 disabled:opacity-35 text-xs font-semibold text-indigo-200"
+                    >
+                      {doubleAllowed
+                        ? 'Lempar Dadu Cari Kembar'
+                        : 'Cari Kembar Dinonaktifkan (Dadu Spesial Aktif)'}
+                    </button>
+
+                    {det?.type === 'lapas' && detained?.kartuSakti && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          run(() =>
+                            resolveBosKakiLimaDetention({
+                              roomId,
+                              actorUid: myUid,
+                              choice:
+                                detained.kartuSakti?.type === 'cucu_presiden'
+                                  ? 'use_cucu_presiden'
+                                  : 'use_tahanan_rumah',
+                            }),
+                          )
+                        }
+                        className="sm:col-span-2 min-h-[38px] px-3 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs"
+                      >
+                        {detained.kartuSakti.type === 'cucu_presiden'
+                          ? 'Pakai Kartu Sakti: Cucu Presiden (Keluar Gratis)'
+                          : 'Pakai Kartu Sakti: Tahanan Rumah (Keluar Bersyarat)'}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    Menunggu {state.currentTurnName} menentukan pilihan tahanan...
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* PHASE: SAKTI_CHOICE */}
+          {state.phase === 'SAKTI_CHOICE' && state.pendingSaktiChoice && (
+            <div className="space-y-2.5">
+              <p className="text-xs font-bold text-cyan-300">
+                Maksimal 1 Kartu Sakti. Pilih kartu yang dipertahankan:
+              </p>
+              {state.pendingSaktiChoice.actorUid === myUid ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      run(() =>
+                        chooseBosKakiLimaSakti({
+                          roomId,
+                          actorUid: myUid,
+                          keep: 'existing',
+                        }),
+                      )
+                    }
+                    className="p-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/60 hover:bg-cyan-500/30 text-left text-xs"
+                  >
+                    <div className="font-bold text-white">
+                      Simpan: {state.pendingSaktiChoice.existingCard.title}
+                    </div>
+                    <div className="text-[10px] text-slate-300 mt-0.5">Lelang kartu baru</div>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      run(() =>
+                        chooseBosKakiLimaSakti({
+                          roomId,
+                          actorUid: myUid,
+                          keep: 'drawn',
+                        }),
+                      )
+                    }
+                    className="p-2.5 rounded-xl bg-amber-500/20 border border-amber-400/60 hover:bg-amber-500/30 text-left text-xs"
+                  >
+                    <div className="font-bold text-white">
+                      Simpan: {state.pendingSaktiChoice.drawnCard.title}
+                    </div>
+                    <div className="text-[10px] text-slate-300 mt-0.5">Lelang kartu lama</div>
+                  </button>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400">
+                  Menunggu {state.currentTurnName} memilih 1 Kartu Sakti...
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* PHASE: SAKTI_AUCTION */}
+          {state.phase === 'SAKTI_AUCTION' && state.activeSaktiAuction && (() => {
+            const auc = state.activeSaktiAuction;
+            const isEligible = auc.eligibleBuyerUids.includes(myUid);
+            const hasPassed = auc.passedUids.includes(myUid);
+            const isHighest = auc.highestBidderUid === myUid;
+            const minBid = auc.highestBid > 0 ? auc.highestBid + 100_000 : 200_000;
+            const customVal = Number(customBidInput.replace(/[^0-9]/g, ''));
+
+            return (
+              <div className="space-y-2.5">
+                <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                  Penjual: <strong>{auc.sellerName}</strong> · Pajak{' '}
+                  <strong className="text-rose-300">{auc.taxRatePercent}%</strong> masuk Dana Patungan.
+                </p>
+
+                <div className="rounded-xl bg-[#070C14] border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-400">Tawaran Tertinggi</span>
+                  <span className="font-mono-tabular font-bold text-cyan-300">
+                    {auc.highestBidderName
+                      ? `${auc.highestBidderName} · ${formatRupiahShort(auc.highestBid)}`
+                      : `Mulai ${formatRupiahShort(minBid)}`}
+                  </span>
+                </div>
+
+                {isEligible && !hasPassed ? (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {[0, 200_000].map((extra) => {
+                        const bidAmt = minBid + extra;
+                        const canAfford = Boolean(myPlayer && myPlayer.cash >= bidAmt);
+                        return (
+                          <button
+                            key={extra}
+                            type="button"
+                            disabled={busy || !canAfford}
+                            onClick={() =>
+                              run(() =>
+                                submitBosKakiLimaSaktiBid({
+                                  roomId,
+                                  actorUid: myUid,
+                                  action: 'bid',
+                                  amount: bidAmt,
+                                }),
+                              )
+                            }
+                            className="flex-1 min-w-[105px] min-h-[38px] px-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:opacity-40 text-slate-950 font-black text-[11px] font-mono-tabular transition-colors"
+                          >
+                            Bid {formatRupiahShort(bidAmt)}
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        disabled={busy || isHighest}
+                        onClick={() =>
+                          run(() =>
+                            submitBosKakiLimaSaktiBid({
+                              roomId,
+                              actorUid: myUid,
+                              action: 'pass',
+                            }),
+                          )
+                        }
+                        className="min-h-[38px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-xs"
+                      >
+                        Pass
+                      </button>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder={`Nominal (min ${minBid})`}
+                        value={customBidInput}
+                        onChange={(e) => setCustomBidInput(e.target.value)}
+                        className="flex-1 min-w-0 min-h-[36px] rounded-xl bg-[#070C14] border border-slate-700 px-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                      />
+                      <button
+                        type="button"
+                        disabled={
+                          busy ||
+                          !Number.isFinite(customVal) ||
+                          customVal < minBid ||
+                          !myPlayer ||
+                          myPlayer.cash < customVal
+                        }
+                        onClick={() =>
+                          run(async () => {
+                            await submitBosKakiLimaSaktiBid({
+                              roomId,
+                              actorUid: myUid,
+                              action: 'bid',
+                              amount: customVal,
+                            });
+                            setCustomBidInput('');
+                          })
+                        }
+                        className="min-h-[36px] px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs shrink-0"
+                      >
+                        Tawar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    {myUid === auc.sellerUid
+                      ? 'Menunggu penawar dari pemain lain...'
+                      : myPlayer?.kartuSakti
+                        ? 'Kamu sudah memegang 1 Kartu Sakti (batas maksimal 1).'
+                        : hasPassed
+                          ? 'Kamu sudah lewat di Bid War ini.'
+                          : 'Tidak memenuhi syarat menawar.'}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* PHASE: BANKRUPTCY_RECOVERY */}
+          {state.phase === 'BANKRUPTCY_RECOVERY' && state.pendingDebt && (() => {
+            const debt = state.pendingDebt;
+            const debtor = state.playersByUid[debt.debtorUid];
+            const canSettle = Boolean(debtor && debtor.cash >= debt.amount);
+            return (
+              <div className="space-y-2.5">
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-rose-300">
+                    Kekurangan Dana: {formatRupiahFull(debt.amount)}
+                  </p>
+                  <p className="text-[11px] text-slate-300 mt-0.5">
+                    {debt.reason}. Ketuk lapak milikmu langsung di papan untuk jual bangunan atau gadai.
+                  </p>
+                </div>
+                {debt.debtorUid === myUid ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setMinimizedKey(currentPhaseKey)}
+                      className="min-h-[38px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs"
+                    >
+                      Pilih Lapak di Papan
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || !canSettle}
+                      onClick={() =>
+                        run(() =>
+                          manageBosKakiLimaProperty({
+                            roomId,
+                            actorUid: myUid,
+                            op: 'settle_debt',
+                          }),
+                        )
+                      }
+                      className="flex-1 min-h-[38px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs"
+                    >
+                      Lunasi Tagihan
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        run(() =>
+                          manageBosKakiLimaProperty({
+                            roomId,
+                            actorUid: myUid,
+                            op: 'declare_bankrupt',
+                          }),
+                        )
+                      }
+                      className="min-h-[38px] px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs"
+                    >
+                      Bangkrut
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    Menunggu {debtor?.displayName} melunasi hutang...
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* PHASE: GAME_OVER */}
+          {state.phase === 'GAME_OVER' && (
+            <div className="space-y-2.5 text-center sm:text-left">
+              <p className="text-[11px] font-bold text-amber-300">
+                Permainan Selesai · Tahun Ke-{state.currentYear}
+              </p>
+              <h2 className="text-lg sm:text-2xl font-black text-white">
+                Juara: {state.winnerNames.join(' & ')}!
+              </h2>
+              {state.winReason && (
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  {state.winReason}
+                </p>
+              )}
+              {isHost && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => run(() => returnBosKakiLimaToLobby({ roomId }))}
+                  className="min-h-[40px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Kembali ke Lobi</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 5. In-Board Tile Inspector Drawer (Strictly opens when user clicks a tile) */}
+      {inspectedTile && (
+        <div
+          data-no-pan="true"
+          className="pointer-events-auto absolute bottom-2 sm:bottom-4 inset-x-2 sm:inset-x-6 z-40 max-h-[64%] overflow-y-auto rounded-2xl bg-[#0B121DF7] border border-slate-700/95 p-3 sm:p-4 shadow-2xl space-y-2.5"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              {inspectedTile.district && (
+                <span
+                  style={{
+                    backgroundColor: BOS_DISTRICT_META[inspectedTile.district].headerBg,
+                  }}
+                  className="w-3.5 h-3.5 rounded shrink-0"
+                />
+              )}
+              <div className="min-w-0">
+                <h3 className="text-xs sm:text-sm font-bold text-white truncate">
+                  #{inspectedTile.number} {inspectedTile.name}
+                </h3>
+                <p className="text-[10.5px] sm:text-[11px] text-slate-400 truncate">
+                  {inspectedTile.city}
+                  {inspectedTile.districtLabel
+                    ? ` · Kawasan ${inspectedTile.districtLabel}`
+                    : ''}
+                  {inspectedOwner
+                    ? ` · Milik ${inspectedOwner.displayName}${inspectedOwnership?.mortgaged ? ' (Digadai)' : ''}`
+                    : inspectedTile.price
+                      ? ` · Belum Dimiliki`
+                      : ''}
+                </p>
+              </div>
+            </div>
+
+            {onCloseTileInspector && (
+              <button
+                type="button"
+                onClick={onCloseTileInspector}
+                aria-label="Tutup detail petak"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {(inspectedTile.kind === 'stall' || inspectedTile.kind === 'transport') && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
+                <span className="text-slate-400 block text-[9.5px]">Harga Beli</span>
+                <span className="font-mono-tabular font-bold text-white">
+                  {formatRupiahShort(inspectedTile.price ?? 0)}
+                </span>
+              </div>
+              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
+                <span className="text-slate-400 block text-[9.5px]">Sewa Saat Ini</span>
+                <span className="font-mono-tabular font-bold text-amber-300">
+                  {inspectedOwnership
+                    ? formatRupiahShort(
+                        computeTileRent(inspectedTile.index, state.ownersByTile),
+                      )
+                    : formatRupiahShort(inspectedTile.baseRent ?? 0)}
+                </span>
+              </div>
+              {inspectedTile.upgradeCost && (
+                <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
+                  <span className="text-slate-400 block text-[9.5px]">Biaya Upgrade</span>
+                  <span className="font-mono-tabular font-bold text-cyan-300">
+                    {formatRupiahShort(inspectedTile.upgradeCost)}
+                  </span>
+                </div>
+              )}
+              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
+                <span className="text-slate-400 block text-[9.5px]">Tingkat Lapak</span>
+                <span className="font-semibold text-slate-200 truncate block">
+                  {inspectedOwnership
+                    ? inspectedTile.kind === 'transport'
+                      ? 'Hub Transport'
+                      : BOS_UPGRADE_LABELS[inspectedOwnership.level]
+                    : 'Kosong'}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {!stageMode &&
+            inspectedOwnership &&
+            inspectedOwnership.ownerUid === myUid &&
+            myPlayer &&
+            !myPlayer.isBankrupt &&
+            state.phase !== 'GAME_OVER' && (() => {
+              const hasDistrict = Boolean(
+                inspectedTile.district &&
+                  ownsFullDistrict(state.ownersByTile, myUid, inspectedTile.district),
+              );
+              const upgradeCost = inspectedTile.upgradeCost ?? 0;
+              const redeemCost = Math.round(((inspectedTile.price ?? 0) / 2) * 1.1);
+              const canUpgrade =
+                isMyTurn &&
+                inspectedTile.kind === 'stall' &&
+                hasDistrict &&
+                !inspectedOwnership.mortgaged &&
+                inspectedOwnership.level < 4 &&
+                myPlayer.cash >= upgradeCost;
+
+              return (
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {inspectedTile.kind === 'stall' && (
+                    <button
+                      type="button"
+                      disabled={busy || !canUpgrade}
+                      title={
+                        !hasDistrict
+                          ? `Kuasai seluruh ${BOS_DISTRICT_TILE_INDICES[inspectedTile.district!].length} lapak di kawasan ${inspectedTile.districtLabel} dulu`
+                          : undefined
+                      }
+                      onClick={() =>
+                        run(() =>
+                          manageBosKakiLimaProperty({
+                            roomId,
+                            actorUid: myUid,
+                            op: 'upgrade',
+                            tileIndex: inspectedTile.index,
+                          }),
+                        )
+                      }
+                      className="min-h-[36px] px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-[11px] inline-flex items-center gap-1"
+                    >
+                      <ArrowUpCircle className="w-3.5 h-3.5" />
+                      <span>Upgrade ({formatRupiahShort(upgradeCost)})</span>
+                    </button>
+                  )}
+
+                  {inspectedOwnership.level > 0 && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        run(() =>
+                          manageBosKakiLimaProperty({
+                            roomId,
+                            actorUid: myUid,
+                            op: 'downgrade',
+                            tileIndex: inspectedTile.index,
+                          }),
+                        )
+                      }
+                      className="min-h-[36px] px-2.5 rounded-lg bg-amber-500/20 border border-amber-400/50 hover:bg-amber-500/30 text-amber-200 font-semibold text-[11px] inline-flex items-center gap-1"
+                    >
+                      <ArrowDownCircle className="w-3.5 h-3.5" />
+                      <span>Jual Bangunan</span>
+                    </button>
+                  )}
+
+                  {!inspectedOwnership.mortgaged ? (
+                    <button
+                      type="button"
+                      disabled={busy || inspectedOwnership.level > 0}
+                      onClick={() =>
+                        run(() =>
+                          manageBosKakiLimaProperty({
+                            roomId,
+                            actorUid: myUid,
+                            op: 'mortgage',
+                            tileIndex: inspectedTile.index,
+                          }),
+                        )
+                      }
+                      className="min-h-[36px] px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-[11px] inline-flex items-center gap-1"
+                    >
+                      <Landmark className="w-3.5 h-3.5" />
+                      <span>
+                        Gadai (+{formatRupiahShort(Math.floor((inspectedTile.price ?? 0) / 2))})
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy || myPlayer.cash < redeemCost}
+                      onClick={() =>
+                        run(() =>
+                          manageBosKakiLimaProperty({
+                            roomId,
+                            actorUid: myUid,
+                            op: 'unmortgage',
+                            tileIndex: inspectedTile.index,
+                          }),
+                        )
+                      }
+                      className="min-h-[36px] px-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 hover:bg-cyan-500/30 disabled:opacity-40 text-cyan-200 font-semibold text-[11px] inline-flex items-center gap-1"
+                    >
+                      <Coins className="w-3.5 h-3.5" />
+                      <span>Tebus ({formatRupiahShort(redeemCost)})</span>
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
+        </div>
+      )}
+    </div>
+  );
+}

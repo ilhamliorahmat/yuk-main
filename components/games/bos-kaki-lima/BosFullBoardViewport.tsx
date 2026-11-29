@@ -10,6 +10,8 @@ import {
   ShieldAlert,
   Square,
   Unlock,
+  Volume2,
+  VolumeX,
   ZoomIn,
 } from 'lucide-react';
 import {
@@ -26,15 +28,21 @@ import { resolveBosPawnId } from '@/lib/games/bos-kaki-lima/pawns';
 import type { BosKakiLimaState, BosTileDef } from '@/lib/games/types';
 import { BosDiceTray } from './BosDiceTray';
 import { BosHeroPawn } from './BosHeroPawn';
+import { BosUnifiedBoardHud } from './BosUnifiedBoardHud';
 
 interface BosFullBoardViewportProps {
   state: BosKakiLimaState;
   selectedTileIndex: number | null;
   onSelectTile?: (tileIndex: number) => void;
+  onCloseTileInspector?: () => void;
   stageMode?: boolean;
+  roomId?: string;
+  myUid?: string;
+  isHost?: boolean;
   isMyTurn?: boolean;
   rollBusy?: boolean;
   onRollDice?: () => void;
+  onRunAction?: (fn: () => Promise<void>) => Promise<void>;
   myTahananRumahYears?: number;
 }
 
@@ -117,14 +125,20 @@ export function BosFullBoardViewport({
   state,
   selectedTileIndex,
   onSelectTile,
+  onCloseTileInspector,
   stageMode = false,
+  roomId = '',
+  myUid = '',
+  isHost = false,
   isMyTurn = false,
   rollBusy = false,
   onRollDice,
+  onRunAction,
   myTahananRumahYears = 0,
 }: BosFullBoardViewportProps) {
   const [cameraMode, setCameraMode] = useState<'auto' | 'overview'>('overview');
   const [isDragging, setIsDragging] = useState(false);
+  const [sfxOn, setSfxOn] = useState(true);
   const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [animState, setAnimState] = useState<{
     rollId: string;
@@ -196,7 +210,7 @@ export function BosFullBoardViewport({
       timers.push(
         window.setTimeout(() => {
           if (!cancelled) setAnimState(null);
-        }, 420),
+        }, 580),
       );
       return () => {
         cancelled = true;
@@ -204,7 +218,7 @@ export function BosFullBoardViewport({
       };
     }
 
-    const diceSettleMs = 340;
+    const diceSettleMs = 560;
     const stepMs = path.length > 8 ? 145 : 175;
 
     path.forEach((tile, idx) => {
@@ -310,6 +324,8 @@ export function BosFullBoardViewport({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (cameraMode === 'overview') return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, input, a, [data-no-pan="true"]')) return;
     dragRef.current = { dragging: true, lastX: e.clientX, lastY: e.clientY };
     setIsDragging(true);
   };
@@ -348,6 +364,16 @@ export function BosFullBoardViewport({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSfxOn((v) => !v)}
+            aria-pressed={sfxOn}
+            title={sfxOn ? 'Matikan suara dadu' : 'Nyalakan suara dadu'}
+            className="px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center bg-[#121A26] border border-slate-700 text-slate-300 hover:text-white transition-colors"
+          >
+            {sfxOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
+
           <button
             type="button"
             onClick={handleToggle3D}
@@ -408,53 +434,55 @@ export function BosFullBoardViewport({
         </div>
       </div>
 
-      {/* Clipped Spacious Board Stage Viewport */}
+      {/* Dual-Plane Board Viewport: Layer 1 (Board + 3D Slab + Pawns) & Layer 2 (Flat Un-Tilted HUD) */}
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        style={{ perspective: is3D ? '1150px' : undefined }}
         className={`relative w-full aspect-square rounded-2xl bg-[#070B12] border border-slate-800/90 overflow-hidden select-none ${
           cameraMode === 'auto' ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
       >
+        {/* LAYER 1: Camera Pan/Zoom + Isolated Perspective 3D Slab */}
         <div
           style={{
             transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) translate(${cam.txPercent}%, ${cam.tyPercent}%) scale(${cam.scale})`,
             transformOrigin: '50% 50%',
-            transformStyle: is3D ? 'preserve-3d' : undefined,
             transition: isDragging
               ? 'none'
               : 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)',
           }}
-          className={`w-full h-full ${is3D ? 'p-2 sm:p-4 pb-4 sm:pb-6' : 'p-1.5 sm:p-2.5'}`}
+          className={`absolute inset-0 z-10 ${is3D ? 'p-2 sm:p-4 pb-3 sm:pb-5' : 'p-1.5 sm:p-2.5'}`}
         >
-          {/* 3D Tabletop Slab Wrapper */}
           <div
-            style={{
-              transform: is3D
-                ? `rotateX(${tiltDeg}deg) scale(${cameraMode === 'auto' ? 0.96 : 0.94})`
-                : undefined,
-              transformOrigin: '50% 56%',
-              transformStyle: is3D ? 'preserve-3d' : undefined,
-              transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-            className={`relative w-full h-full rounded-xl p-1 sm:p-1.5 bg-[#090E16] border border-amber-900/50 ${
-              is3D
-                ? 'shadow-[0_18px_36px_rgba(0,0,0,0.68),0_10px_0_#3E2716]'
-                : 'shadow-xl'
-            }`}
+            style={{ perspective: is3D ? '1200px' : undefined }}
+            className="w-full h-full"
           >
-            {/* Asymmetric 11x11 Full Board Grid (Corners 1.35fr, Edges 1fr) */}
+            {/* Positive-Z 3D Tabletop Slab (all points strictly z > 0 for clean Brave/Chromium clicks) */}
             <div
               style={{
-                gridTemplateColumns: '1.35fr repeat(9, 1fr) 1.35fr',
-                gridTemplateRows: '1.35fr repeat(9, 1fr) 1.35fr',
+                transform: is3D
+                  ? `translate3d(0, 0, 120px) rotateX(${tiltDeg}deg) scale(${cameraMode === 'auto' ? 0.85 : 0.83})`
+                  : undefined,
+                transformOrigin: '50% 50%',
                 transformStyle: is3D ? 'preserve-3d' : undefined,
+                transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1)',
               }}
-              className="relative w-full h-full grid gap-[2px] sm:gap-[3px] bg-[#090E16]"
+              className={`relative w-full h-full rounded-xl p-1 sm:p-1.5 bg-[#090E16] border border-amber-900/50 ${
+                is3D
+                  ? 'shadow-[0_18px_36px_rgba(0,0,0,0.68),0_10px_0_#3E2716]'
+                  : 'shadow-xl'
+              }`}
             >
+              {/* Asymmetric 11x11 Full Board Grid (Corners 1.35fr, Edges 1fr) */}
+              <div
+                style={{
+                  gridTemplateColumns: '1.35fr repeat(9, 1fr) 1.35fr',
+                  gridTemplateRows: '1.35fr repeat(9, 1fr) 1.35fr',
+                }}
+                className="relative w-full h-full grid gap-[2px] sm:gap-[3px] bg-[#090E16]"
+              >
               {BOS_BOARD_TILES.map((tile) => {
                 const coord = getTileGridCoord(tile.index);
                 const own = state.ownersByTile[String(tile.index)];
@@ -575,12 +603,10 @@ export function BosFullBoardViewport({
                     enableSpecialDice={state.settings.enableSpecialDice}
                     lastRoll={state.lastRoll}
                     inBoard
-                    canRoll={!stageMode && state.phase === 'ROLL' && isMyTurn}
-                    pendingRethrow={state.pendingRethrow}
-                    rollBusy={rollBusy}
-                    onRollDice={onRollDice}
+                    reserveRollSlot={!stageMode && state.phase === 'ROLL' && isMyTurn}
+                    sfxOn={sfxOn}
+                    reducedMotion={reducedMotion}
                     tahananRumahYears={myTahananRumahYears}
-                    compact={stageMode}
                   />
                 </div>
 
@@ -649,9 +675,25 @@ export function BosFullBoardViewport({
                   </div>
                 ))}
               </div>
+              </div>
             </div>
           </div>
         </div>
+
+        {/* LAYER 2: Flat Un-Tilted Interactive In-Board HUD (z-30, 100% clickable in Brave/Chromium) */}
+        <BosUnifiedBoardHud
+          roomId={roomId}
+          state={state}
+          myUid={myUid}
+          isHost={isHost}
+          isMyTurn={isMyTurn}
+          busy={rollBusy}
+          stageMode={stageMode}
+          selectedTileIndex={selectedTileIndex}
+          onCloseTileInspector={onCloseTileInspector}
+          onRollDice={onRollDice}
+          onRunAction={onRunAction}
+        />
       </div>
     </div>
   );
