@@ -7,8 +7,8 @@ import {
   Flame,
   Heart,
   MapPin,
+  ScrollText,
   Shield,
-  Sparkles,
   Swords,
 } from 'lucide-react';
 import {
@@ -213,7 +213,7 @@ export function UlarTanggaLobbySettings({
             </span>
           </div>
           <p className="text-xs text-cyan-300/90 flex items-start gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <ScrollText className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>
               <strong>Momen RP:</strong> {activeScenario.roleplayPrompt}
             </span>

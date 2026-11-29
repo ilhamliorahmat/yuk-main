@@ -1,6 +1,6 @@
 'use client';
 
-import { Bot, Check, FileText, PencilLine, RefreshCw, Sparkles, ThumbsUp, Trophy } from 'lucide-react';
+import { Bot, Check, FileText, PencilLine, RefreshCw, Star, ThumbsUp, Trophy } from 'lucide-react';
 import type {
   BercandaAnswerCard,
   BercandaCompletedSentenceParts,
@@ -35,7 +35,7 @@ export function BercandaPromptCardView({
     <div className="rounded-2xl bg-[#0B1018] border border-slate-700/90 p-5 sm:p-6 shadow-md space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
         <div className="flex items-center gap-2 font-semibold">
-          <span className="text-amber-300 font-extrabold uppercase tracking-wider">
+          <span className="text-amber-300 font-bold">
             Kartu Soal{roundNumber ? ` · Ronde #${roundNumber}` : ''}
           </span>
           <span aria-hidden="true">·</span>
@@ -237,7 +237,7 @@ export function VoteScoreBadge({
         <>
           <span aria-hidden="true" className="text-slate-600">·</span>
           <span className="inline-flex items-center gap-1 text-amber-300">
-            <Sparkles className="w-3.5 h-3.5" /> {goldenCount} Golden
+            <Star className="w-3.5 h-3.5" /> {goldenCount} Golden
           </span>
         </>
       )}

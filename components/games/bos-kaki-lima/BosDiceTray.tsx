@@ -81,7 +81,7 @@ function renderStickPips(val: number) {
       {Array.from({ length: count }).map((_, i) => (
         <span
           key={i}
-          className="w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_4px_rgba(251,191,36,0.6)]"
+          className="w-1.5 h-1.5 rounded-full bg-amber-200"
         />
       ))}
     </div>
@@ -163,7 +163,7 @@ export function BosDiceTray({
           transition={{ duration: 0.18 }}
           className="h-11 min-w-[92px] px-3 rounded-lg bg-gradient-to-r from-[#5C3A21] via-[#7C4D2B] to-[#5C3A21] border border-amber-500/45 shadow-inner flex items-center justify-between gap-2"
         >
-          <span className="text-[10px] font-semibold text-amber-200/80 uppercase">B1</span>
+          <span className="text-[10px] font-semibold text-amber-200/80">B1</span>
           {d1 !== null ? renderStickPips(d1) : <span className="text-xs text-amber-200/50">—</span>}
           <span className="font-mono-tabular text-sm font-bold text-white">
             {d1 !== null ? d1 : '?'}
@@ -179,7 +179,7 @@ export function BosDiceTray({
             transition={{ duration: 0.2 }}
             className="h-11 min-w-[92px] px-3 rounded-lg bg-gradient-to-r from-[#5C3A21] via-[#7C4D2B] to-[#5C3A21] border border-amber-500/45 shadow-inner flex items-center justify-between gap-2"
           >
-            <span className="text-[10px] font-semibold text-amber-200/80 uppercase">B2</span>
+            <span className="text-[10px] font-semibold text-amber-200/80">B2</span>
             {d2 !== null ? renderStickPips(d2) : <span className="text-xs text-amber-200/50">—</span>}
             <span className="font-mono-tabular text-sm font-bold text-white">
               {d2 !== null ? d2 : '?'}

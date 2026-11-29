@@ -353,7 +353,7 @@ export function RekapPermainanOverlay({
               )}
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-400">
+              <p className="text-[11px] font-bold text-amber-400">
                 Ruang {room.code} · {recap.completedGames.length} Game Terekap
               </p>
               <h1 id="rekap-title" className="text-xl sm:text-2xl font-black text-white">
@@ -402,7 +402,7 @@ export function RekapPermainanOverlay({
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                <p className="text-xs font-bold text-amber-400">
                   Skor Menang &amp; Total XP Seri · Best-of-3 (Cari 2 Kemenangan)
                 </p>
                 <h2 className="text-lg sm:text-2xl font-black text-white mt-1">
@@ -574,7 +574,7 @@ export function RekapPermainanOverlay({
                 <Crown className="w-9 h-9 text-amber-400" />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-400">
+                <p className="text-xs font-bold text-amber-400">
                   MVP Malam Ini · {resolutionCaption(recap.resolvedBy)}
                 </p>
                 <h2 className="text-3xl sm:text-5xl font-black text-white mt-2 tracking-tight">
@@ -583,7 +583,7 @@ export function RekapPermainanOverlay({
               </div>
               <div className="inline-grid grid-cols-2 gap-6 pt-2 px-6 py-3 rounded-xl bg-[#0B1018]/80 border border-slate-800">
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] text-slate-400">
                     Menang Game
                   </p>
                   <p className="text-2xl sm:text-3xl font-black text-amber-400 tabular-nums">
@@ -591,7 +591,7 @@ export function RekapPermainanOverlay({
                   </p>
                 </div>
                 <div className="border-l border-slate-800 pl-6">
-                  <p className="text-[11px] uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] text-slate-400">
                     Total XP
                   </p>
                   <p className="text-2xl sm:text-3xl font-black text-cyan-300 tabular-nums">
@@ -660,7 +660,7 @@ export function RekapPermainanOverlay({
 
         {/* Chronological Per-Game Breakdown (Each Visit Isolated) */}
         <section className="space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
+          <h3 className="text-sm font-bold text-slate-400">
             Rincian Poin Per Game ({recap.completedGames.length} Sesi Game)
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -674,7 +674,7 @@ export function RekapPermainanOverlay({
                   <div className="flex items-start justify-between gap-2 border-b border-slate-800/80 pb-2.5">
                     <div>
                       <p className="text-[11px] font-mono text-slate-500">
-                        GAME #{idx + 1} · {game.roundsPlayed} RONDE
+                        Game #{idx + 1} · {game.roundsPlayed} Ronde
                       </p>
                       <h4 className="text-sm font-bold text-white mt-0.5">
                         {GAME_LABELS[game.gameType]}

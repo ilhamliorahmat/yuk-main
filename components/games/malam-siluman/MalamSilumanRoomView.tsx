@@ -631,7 +631,7 @@ export function MalamSilumanRoomView({
                         <div className="flex items-center justify-between gap-2">
                           <div>
                             <span
-                              className={`text-[11px] uppercase tracking-wider font-bold block ${
+                              className={`text-[11px] font-bold block ${
                                 myRoleMeta.team === 'siluman'
                                   ? 'text-rose-300'
                                   : myRoleMeta.team === 'netral'
@@ -901,7 +901,7 @@ export function MalamSilumanRoomView({
                     <div className="flex items-start gap-3">
                       <Sun className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                        <p className="text-xs font-bold text-amber-300">
                           Berita Fajar Hari #{ms.dayNumber}
                         </p>
                         <h3 className="text-lg font-bold text-white mt-0.5">
@@ -955,7 +955,7 @@ export function MalamSilumanRoomView({
                     <div className="flex items-start gap-3">
                       <Sun className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                        <p className="text-xs font-bold text-amber-300">
                           Diskusi Siang #{ms.dayNumber}
                         </p>
                         <h3 className="text-base sm:text-lg font-bold text-white mt-0.5">
@@ -1104,7 +1104,7 @@ export function MalamSilumanRoomView({
                     <div className="flex items-start gap-3">
                       <Crosshair className="w-6 h-6 text-rose-400 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-rose-300">
+                        <p className="text-xs font-bold text-rose-300">
                           Tembakan Terakhir Pemburu
                         </p>
                         <h3 className="text-lg font-bold text-white mt-0.5">
@@ -1224,7 +1224,7 @@ export function MalamSilumanRoomView({
                 {/* All Roles Revealed */}
                 {ms.revealedRolesByUid && (
                   <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-4 space-y-2.5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-xs font-bold text-slate-400">
                       Identitas Seluruh Penduduk
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

@@ -105,7 +105,7 @@ export function MejaPembohongPlayersPanel({
                   {p.score} pt
                 </span>
                 {isTurn && (
-                  <span className="text-[10px] font-bold text-emerald-300 uppercase">
+                  <span className="text-[10px] font-bold text-emerald-300">
                     Giliran
                   </span>
                 )}

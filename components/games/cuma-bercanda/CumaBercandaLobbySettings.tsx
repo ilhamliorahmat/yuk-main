@@ -8,8 +8,8 @@ import {
   Flame,
   Layers,
   Plus,
-  Sparkles,
   Square,
+  Star,
   Trash2,
   Zap,
 } from 'lucide-react';
@@ -191,7 +191,7 @@ export function CumaBercandaLobbySettings({
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-0.5">
             <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400" />
+              <Star className="w-4 h-4 text-amber-400" />
               Golden Upvote (+3 Poin · 1x Per Sesi)
             </h4>
             <p className="text-xs text-slate-400">

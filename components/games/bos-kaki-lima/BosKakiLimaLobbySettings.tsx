@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Dices, Gavel, Percent, Sparkles, Trophy } from 'lucide-react';
+import { Dices, Gavel, Percent, SlidersHorizontal, Trophy } from 'lucide-react';
 import { formatRupiahShort } from '@/lib/games/bos-kaki-lima/board';
 import {
   BOS_DEFAULT_SETTINGS,
@@ -120,7 +120,7 @@ export function BosKakiLimaLobbySettings({
       <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-3.5 flex items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 text-sm font-bold text-white">
-            <Sparkles className="w-4 h-4 text-amber-400" />
+            <SlidersHorizontal className="w-4 h-4 text-amber-400" />
             <span>Dadu Spesial 6-Sisi</span>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">

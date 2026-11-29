@@ -15,7 +15,7 @@ import {
   RotateCcw,
   Send,
   SkipForward,
-  Sparkles,
+  Star,
   ThumbsUp,
   Trophy,
   Users,
@@ -220,7 +220,7 @@ export function CumaBercandaRoomView({
       <header className="border-b border-slate-800/80 bg-[#101722]/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="font-mono text-sm font-black tracking-widest px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300">
+            <span className="font-mono-tabular text-sm font-black tracking-wider text-amber-300">
               {room.code}
             </span>
             <div className="min-w-0">
@@ -619,7 +619,7 @@ export function CumaBercandaRoomView({
                                 onClick={() => handleUpvote('golden', entry.entryId)}
                                 className="flex-1 min-h-[44px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                               >
-                                <Sparkles className="w-4 h-4" /> Golden (+3 · 1x)
+                                <Star className="w-4 h-4" /> Golden (+3 · 1x)
                               </button>
                             )}
                           </div>
@@ -661,7 +661,7 @@ export function CumaBercandaRoomView({
               {/* Winner Banner + Prompt Card */}
               <div className="rounded-2xl bg-gradient-to-br from-amber-500/20 via-[#131A24] to-emerald-500/10 border border-amber-400/50 p-5 space-y-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+                  <div className="flex items-center gap-2 text-amber-300 text-xs font-extrabold">
                     <Trophy className="w-4 h-4" /> Hasil Voting Ronde #{room.roundNumber}
                   </div>
                   <h2 className="text-lg sm:text-xl font-black text-white">

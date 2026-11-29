@@ -4603,7 +4603,7 @@
           "raja": { "rank": "raja", "label": "Raja", "shortCode": "K", "tone": "crimson" },
           "ratu": { "rank": "ratu", "label": "Ratu", "shortCode": "Q", "tone": "rose" },
           "as": { "rank": "as", "label": "As", "shortCode": "A", "tone": "obsidian" },
-          "joker": { "rank": "joker", "label": "Joker", "shortCode": "★", "tone": "joker" }
+          "joker": { "rank": "joker", "label": "Joker", "shortCode": "W", "tone": "joker" }
         }
       },
       {
@@ -4614,7 +4614,7 @@
           "raja": { "rank": "raja", "label": "Klepon", "shortCode": "KL", "tone": "emerald" },
           "ratu": { "rank": "ratu", "label": "Lemper", "shortCode": "LM", "tone": "amber" },
           "as": { "rank": "as", "label": "Risoles", "shortCode": "RS", "tone": "copper" },
-          "joker": { "rank": "joker", "label": "Kue Tampah", "shortCode": "★", "tone": "joker" }
+          "joker": { "rank": "joker", "label": "Kue Tampah", "shortCode": "W", "tone": "joker" }
         }
       },
       {
@@ -4625,7 +4625,7 @@
           "raja": { "rank": "raja", "label": "Telur Gulung", "shortCode": "TG", "tone": "saffron" },
           "ratu": { "rank": "ratu", "label": "Cimol", "shortCode": "CM", "tone": "chili" },
           "as": { "rank": "as", "label": "Es Mambo", "shortCode": "EM", "tone": "sky" },
-          "joker": { "rank": "joker", "label": "Bonus Abang", "shortCode": "★", "tone": "joker" }
+          "joker": { "rank": "joker", "label": "Bonus Abang", "shortCode": "W", "tone": "joker" }
         }
       },
       {
@@ -4636,7 +4636,7 @@
           "raja": { "rank": "raja", "label": "Jakarta", "shortCode": "JKT", "tone": "amber" },
           "ratu": { "rank": "ratu", "label": "Bandung", "shortCode": "BDG", "tone": "emerald" },
           "as": { "rank": "as", "label": "Yogyakarta", "shortCode": "YOG", "tone": "copper" },
-          "joker": { "rank": "joker", "label": "Tiket Mudik", "shortCode": "★", "tone": "indigo" }
+          "joker": { "rank": "joker", "label": "Tiket Mudik", "shortCode": "W", "tone": "indigo" }
         }
       },
       {
@@ -4647,7 +4647,7 @@
           "raja": { "rank": "raja", "label": "Nyuci Piring", "shortCode": "NP", "tone": "sky" },
           "ratu": { "rank": "ratu", "label": "Ngepel", "shortCode": "PL", "tone": "slate" },
           "as": { "rank": "as", "label": "Nyapu", "shortCode": "SP", "tone": "saffron" },
-          "joker": { "rank": "joker", "label": "Bebas Piket", "shortCode": "★", "tone": "joker" }
+          "joker": { "rank": "joker", "label": "Bebas Piket", "shortCode": "W", "tone": "joker" }
         }
       }
     ]

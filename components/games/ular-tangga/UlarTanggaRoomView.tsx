@@ -18,7 +18,6 @@ import {
   RotateCcw,
   ScrollText,
   Shield,
-  Sparkles,
   Store,
   Swords,
   Trophy,
@@ -589,7 +588,7 @@ export function UlarTanggaRoomView({
                       onClick={() => setShowPrologue((v) => !v)}
                       className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 shrink-0"
                     >
-                      <Sparkles className="w-3 h-3" />
+                      <ScrollText className="w-3 h-3" />
                       <span>{showPrologue ? 'Tutup Prolog' : 'Prolog'}</span>
                     </button>
                   </div>
@@ -620,7 +619,7 @@ export function UlarTanggaRoomView({
                 {room.status === 'round_end' && (
                   <section className="rounded-2xl bg-gradient-to-br from-amber-500/15 via-[#131A24] to-[#131A24] border border-amber-400/50 p-4 sm:p-5 space-y-4">
                     <div className="space-y-1">
-                      <p className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                         <Trophy className="w-4 h-4" />
                         <span>Petualangan Selesai</span>
                       </p>
@@ -694,7 +693,7 @@ export function UlarTanggaRoomView({
                         <>
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-orange-400">
+                              <p className="text-[11px] font-bold text-orange-400">
                                 Duel Monster · Petak {uts.activeEncounter.tile}
                               </p>
                               <h3 className="text-lg font-black text-white mt-0.5">
@@ -747,7 +746,7 @@ export function UlarTanggaRoomView({
                         <>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                              <p className="text-[11px] font-bold text-cyan-400 flex items-center gap-1.5">
                                 <Store className="w-3.5 h-3.5" />
                                 <span>{scenarioPack.merchantLabel} · Petak {uts.activeEncounter.tile}</span>
                               </p>
@@ -1019,7 +1018,7 @@ export function UlarTanggaRoomView({
 
                 {desktopRailTab === 'catatan' && (
                   <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-4 space-y-3 max-h-[420px] overflow-y-auto overscroll-contain">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <h3 className="text-xs font-bold text-slate-400">
                       Catatan Petualangan
                     </h3>
                     <ul className="space-y-2 text-xs text-slate-300">
@@ -1047,7 +1046,7 @@ export function UlarTanggaRoomView({
                   />
 
                   <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-4 space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <h3 className="text-xs font-bold text-slate-400">
                       Catatan Petualangan
                     </h3>
                     <ul className="space-y-1.5 text-xs text-slate-300 max-h-60 overflow-y-auto overscroll-contain">

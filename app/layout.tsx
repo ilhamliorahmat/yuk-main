@@ -13,7 +13,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
   description:
-    'Hidupkan tongkronganmu bareng Yuk Main: 9 permainan grup interaktif berbahasa Indonesia yang 100% Source Available dan siap dimainkan langsung dari browser.',
+    'Hidupkan tongkronganmu bareng Yuk Main: 10 permainan grup interaktif berbahasa Indonesia yang 100% Source Available dan siap dimainkan langsung dari browser.',
   openGraph: {
     title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
     description:
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
     description:
-      '9 permainan grup interaktif berbahasa Indonesia langsung dari browser dengan dukungan Layar Panggung & Numpang.',
+      '10 permainan grup interaktif berbahasa Indonesia langsung dari browser dengan dukungan Layar Panggung & Numpang.',
   },
 };
 

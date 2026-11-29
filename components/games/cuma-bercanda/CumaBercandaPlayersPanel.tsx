@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Clock, Coffee, Crown, RefreshCw, Sparkles, Users } from 'lucide-react';
+import { CheckCircle2, Clock, Coffee, Crown, RefreshCw, Star, Users } from 'lucide-react';
 import { BERCANDA_PLAY_MODES } from '@/lib/games/cuma-bercanda/packs';
 import type { PresenceEntry, RoomDoc, RoomPlayerDoc } from '@/lib/games/types';
 
@@ -128,7 +128,7 @@ export function CumaBercandaPlayersPanel({
                         spentGolden ? 'text-slate-500 line-through' : 'text-amber-300'
                       }`}
                     >
-                      <Sparkles className="w-3 h-3" />
+                      <Star className="w-3 h-3" />
                       {spentGolden ? 'Emas Terpakai' : 'Emas 1x'}
                     </span>
                   )}

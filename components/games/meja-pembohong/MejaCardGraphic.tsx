@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Crown, Diamond, MapPin, ShieldCheck, Spade, Sparkles, Utensils, Wrench } from 'lucide-react';
+import { Crown, Diamond, MapPin, ShieldCheck, Spade, Star, Utensils, Wrench } from 'lucide-react';
 import type { MejaCardDeckId, MejaCardRank } from '@/lib/games/types';
 import { getMejaCardFace, sanitizeMejaDeckId, type MejaCardTone } from '@/lib/games/meja-pembohong/decks';
 import { getMejaCardArtwork, MEJA_CARD_BACK_ARTWORK } from './meja-card-artworks';
@@ -165,7 +165,7 @@ function FallbackEmblem({
   rank: MejaCardRank;
   className: string;
 }) {
-  if (rank === 'joker') return <Sparkles className={className} />;
+  if (rank === 'joker') return <Star className={className} />;
   if (deckId === 'jajanan_pasar' || deckId === 'jajanan_sd') {
     return <Utensils className={className} />;
   }
@@ -298,7 +298,7 @@ export function MejaCardGraphic({
           className={`absolute inset-x-0 bottom-0 bg-gradient-to-t ${theme.scrimBg} pt-3.5 pb-1 px-1 text-center`}
         >
           <span
-            className={`block font-black uppercase tracking-tight leading-none truncate ${
+            className={`block font-black tracking-tight leading-none truncate ${
               compact ? 'text-[8.5px]' : 'text-[10px] sm:text-[11px]'
             } ${theme.labelText}`}
           >
@@ -310,7 +310,7 @@ export function MejaCardGraphic({
       {/* Bottom Rotated-180 Mirrored Corner Index */}
       <div className="relative z-10 flex items-center justify-between w-full leading-none px-0.5">
         <span
-          className={`text-[8px] font-extrabold uppercase tracking-wider ${
+          className={`text-[8px] font-bold ${
             isWild
               ? 'text-amber-300'
               : theme.isDarkVelvet
@@ -318,7 +318,7 @@ export function MejaCardGraphic({
                 : 'text-slate-500/80'
           }`}
         >
-          {isWild ? 'WILD' : ''}
+          {isWild ? 'Wild' : ''}
         </span>
         <span
           className={`font-mono font-black tracking-tighter rotate-180 ${

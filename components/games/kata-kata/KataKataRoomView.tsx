@@ -562,7 +562,7 @@ export function KataKataRoomView({
                     <div className="rounded-xl bg-indigo-950/35 border border-indigo-500/50 p-5 space-y-3 text-center">
                       <div className="inline-flex items-center gap-2 text-indigo-300">
                         <MessageSquareQuote className="w-4 h-4 shrink-0" />
-                        <span className="text-xs font-semibold uppercase tracking-wider">
+                        <span className="text-xs font-semibold">
                           Kata Rahasiamu Ronde Ini
                         </span>
                       </div>

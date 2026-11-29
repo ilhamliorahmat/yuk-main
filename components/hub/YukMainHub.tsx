@@ -291,12 +291,6 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
 
         {/* Centered Warm Platform Intro Hero (Option 1) */}
         <section className="relative text-center max-w-3xl mx-auto space-y-7">
-          {/* Subtle warm ambient glow behind headline */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[520px] max-w-full h-56 rounded-full bg-amber-500/[0.07] blur-3xl"
-          />
-
           <div className="relative space-y-4">
             <p className="text-xs sm:text-sm font-medium text-amber-300/90 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
               <a

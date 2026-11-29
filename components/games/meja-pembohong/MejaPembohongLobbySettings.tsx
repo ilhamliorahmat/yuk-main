@@ -108,7 +108,7 @@ export function MejaPembohongLobbySettings({
       {/* 5-Deck Illustrated Theme Picker */}
       <div className="space-y-3 pt-1 border-t border-slate-800/80">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+          <h4 className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
             <Palette className="w-3.5 h-3.5" />
             Dek Kartu Berilustrasi (5 Pilihan)
           </h4>

@@ -8,12 +8,12 @@ import {
   ChevronDown,
   ChevronUp,
   Eye,
+  Flame,
   HeartPulse,
   Info,
   Moon,
   Shield,
   Sliders,
-  Sparkles,
   Swords,
   Users,
 } from 'lucide-react';
@@ -65,7 +65,7 @@ function getRoleIcon(roleId: WerewolfRoleId) {
     case 'pak_rt':
       return Shield;
     case 'tumbal':
-      return Sparkles;
+      return Flame;
     default:
       return Users;
   }
@@ -348,7 +348,7 @@ export function MalamSilumanLobbySettings({
                     {isGuideOpen && (
                       <div className="space-y-2.5 text-xs text-slate-300 leading-relaxed pt-1">
                         <div>
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                          <p className="text-xs font-semibold text-slate-400 mb-1">
                             Cara Kerja Peran
                           </p>
                           <ul className="list-disc pl-4 space-y-1">
@@ -359,14 +359,14 @@ export function MalamSilumanLobbySettings({
                         </div>
 
                         <div className="rounded-lg bg-[#131A24] border border-slate-800 px-3 py-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 block">
+                          <span className="text-xs font-semibold text-amber-300 block">
                             Syarat Menang
                           </span>
                           <span className="text-slate-200">{role.detailedGuide.winCondition}</span>
                         </div>
 
                         <div>
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                          <p className="text-xs font-semibold text-emerald-300 mb-1">
                             Tips Bermain
                           </p>
                           <ul className="list-disc pl-4 space-y-1">
@@ -377,7 +377,7 @@ export function MalamSilumanLobbySettings({
                         </div>
 
                         <div>
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-rose-300 mb-1">
+                          <p className="text-xs font-semibold text-rose-300 mb-1">
                             Cara Menghadapi (Counterplay)
                           </p>
                           <ul className="list-disc pl-4 space-y-1">
@@ -407,22 +407,28 @@ export function MalamSilumanLobbySettings({
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {deckCounts.map(({ roleId, count }) => {
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+          {deckCounts.map(({ roleId, count }, idx) => {
             const meta = MALAM_SILUMAN_ROLES[roleId];
             return (
-              <span
-                key={roleId}
-                className={`px-2.5 py-1 rounded-lg border text-xs font-semibold ${
-                  meta.team === 'siluman'
-                    ? 'bg-rose-950/35 border-rose-500/40 text-rose-200'
-                    : meta.team === 'netral'
-                      ? 'bg-amber-950/35 border-amber-500/40 text-amber-200'
-                      : 'bg-[#131A24] border-slate-700 text-slate-200'
-                }`}
-              >
-                {count}x {meta.name}
-              </span>
+              <React.Fragment key={roleId}>
+                {idx > 0 && (
+                  <span aria-hidden="true" className="text-slate-600">
+                    ·
+                  </span>
+                )}
+                <span
+                  className={`font-semibold ${
+                    meta.team === 'siluman'
+                      ? 'text-rose-300'
+                      : meta.team === 'netral'
+                        ? 'text-amber-300'
+                        : 'text-slate-200'
+                  }`}
+                >
+                  {count}x {meta.name}
+                </span>
+              </React.Fragment>
             );
           })}
         </div>

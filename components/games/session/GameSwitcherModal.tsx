@@ -11,11 +11,11 @@ import {
   Flame,
   Layers,
   LayoutGrid,
+  MessageSquareQuote,
   Moon,
   Radio,
   Search,
   SmilePlus,
-  Sparkles,
   Store,
   X,
 } from 'lucide-react';
@@ -61,7 +61,7 @@ const GAME_OPTIONS: Array<{
     title: 'Kata-Kata Hari Ini',
     subtitle: 'Cari siapa yang pegang kata meleset atau kosong.',
     playersHint: '3–12 pemain',
-    icon: Sparkles,
+    icon: MessageSquareQuote,
     accent: 'text-amber-400',
   },
   {

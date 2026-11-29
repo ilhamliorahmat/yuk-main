@@ -32,8 +32,7 @@ function YukMainAppContent() {
 
   const [activeRoomId, setActiveRoomId] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
-    const saved = window.sessionStorage.getItem('yukmain_room_id');
-    return saved && !saved.startsWith('lan_') ? saved : null;
+    return window.sessionStorage.getItem('yukmain_room_id') || null;
   });
   const [isStageDisplay, setIsStageDisplay] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;

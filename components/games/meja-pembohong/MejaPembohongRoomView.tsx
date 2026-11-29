@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Flame,
+  KeyRound,
   Layers,
   LogOut,
   MessageSquare,
@@ -13,7 +14,6 @@ import {
   RotateCcw,
   ShieldCheck,
   Skull,
-  Sparkles,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -189,7 +189,7 @@ export function MejaPembohongRoomView({
       <header className="border-b border-slate-800/80 bg-[#101722]/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="font-mono text-sm font-black tracking-widest px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
+            <span className="font-mono-tabular text-sm font-black tracking-wider text-emerald-300">
               {room.code}
             </span>
             <div className="min-w-0">
@@ -341,7 +341,7 @@ export function MejaPembohongRoomView({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                         <Trophy className="w-4 h-4" />
                         Ronde #{room.roundNumber} Selesai
                       </p>
@@ -392,12 +392,12 @@ export function MejaPembohongRoomView({
                   <div className="flex items-center gap-4">
                     <MejaCardGraphic deckId={activeDeckId} rank={mp.tableRank} compact />
                     <div className="space-y-1">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                      <p className="text-[11px] font-bold text-emerald-300">
                         {activeDeck.title} · Tangan #{mp.subRoundNumber}
                         {mp.maxSubRounds ? `/${mp.maxSubRounds}` : ''}
                       </p>
                       <h2 className="text-xl sm:text-2xl font-black text-white">
-                        MEJA {tableRankLabel.toUpperCase()}
+                        Meja {tableRankLabel}
                       </h2>
                       <p className="text-xs text-slate-300">
                         Klaim sah: <strong className="text-white">{tableRankLabel}</strong> atau{' '}
@@ -408,7 +408,7 @@ export function MejaPembohongRoomView({
 
                   <div className="flex items-center gap-3">
                     <div className="rounded-xl bg-[#0B1018]/85 border border-slate-700/80 px-3.5 py-2 text-right">
-                      <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                      <p className="text-[10px] text-slate-400">
                         Tumpukan Meja
                       </p>
                       <p className="font-mono text-lg font-black text-white tabular-nums">
@@ -431,10 +431,10 @@ export function MejaPembohongRoomView({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="space-y-1">
-                        <p className="text-xs font-black uppercase tracking-wider text-amber-300">
+                        <p className="text-xs font-black text-amber-300">
                           {mp.lastChallenge.wasLie
-                            ? 'TERBONGKAR BOHONG!'
-                            : 'TERBUKTI JUJUR 100%!'}
+                            ? 'Terbongkar Bohong!'
+                            : 'Terbukti Jujur 100%!'}
                         </p>
                         <p className="text-sm sm:text-base font-bold text-white">
                           {mp.lastChallenge.summary}
@@ -443,7 +443,7 @@ export function MejaPembohongRoomView({
 
                       {mp.mode === 'silinder' && mp.lastChallenge.chamberStep !== null && (
                         <div className="rounded-xl bg-[#0B1018]/85 border border-slate-700 px-3.5 py-2 space-y-1">
-                          <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                          <p className="text-[10px] text-slate-400">
                             Silinder {mp.lastChallenge.loserName}
                           </p>
                           <MejaChamberIndicator
@@ -505,7 +505,7 @@ export function MejaPembohongRoomView({
                           ))}
                         </div>
                         <div className="space-y-1">
-                          <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                          <p className="text-xs font-bold text-amber-300">
                             Taruhan Terakhir di Meja
                           </p>
                           <p className="text-sm sm:text-base font-extrabold text-white">
@@ -546,7 +546,7 @@ export function MejaPembohongRoomView({
                 {canChallenge && mp.lastClaim && (
                   <div className="rounded-2xl bg-gradient-to-r from-rose-950/75 via-rose-900/45 to-[#160B12] border border-rose-500/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-0.5">
-                      <p className="text-xs font-black uppercase tracking-wider text-rose-300">
+                      <p className="text-xs font-black text-rose-300">
                         Tuduhan Bebas Meja (Semua Pemain Hidup)
                       </p>
                       <p className="text-xs sm:text-sm text-slate-200">
@@ -597,7 +597,7 @@ export function MejaPembohongRoomView({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                            <Sparkles className="w-4 h-4 text-amber-300" />
+                            <KeyRound className="w-4 h-4 text-amber-300" />
                             Kartu Rahasiamu ({hand.length})
                           </h3>
                           <p className="text-xs text-slate-400 mt-0.5">

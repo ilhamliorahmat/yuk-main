@@ -510,7 +510,7 @@ export function SpyfallRoomView({
                     <div className="rounded-xl bg-rose-950/40 border border-rose-700/70 p-5 space-y-3">
                       <div className="flex items-center gap-2.5 text-rose-300">
                         <ShieldAlert className="w-5 h-5 shrink-0" />
-                        <span className="text-xs font-semibold uppercase tracking-wider">
+                        <span className="text-xs font-semibold">
                           Peran Rahasia
                         </span>
                       </div>

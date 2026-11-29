@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Crown, Lock, ShieldAlert, Sparkles } from 'lucide-react';
+import { Crown, KeyRound, Lock, ShieldAlert } from 'lucide-react';
 import { BOS_BOARD_TILES, formatRupiahShort } from '@/lib/games/bos-kaki-lima/board';
 import { computePlayerNetWorth } from '@/lib/games/bos-kaki-lima/engine';
 import type { BosKakiLimaState, RoomPlayerDoc } from '@/lib/games/types';
@@ -122,7 +122,7 @@ export function BosKakiLimaPlayersPanel({
 
                 {p.kartuSakti && (
                   <div className="flex items-center gap-1.5 text-cyan-300 font-semibold">
-                    <Sparkles className="w-3 h-3 shrink-0" />
+                    <KeyRound className="w-3 h-3 shrink-0" />
                     <span>
                       Kartu Sakti: {p.kartuSakti.title}
                       {p.kartuSakti.type === 'cucu_presiden' ? ' (Kebal Satpol-PP)' : ''}

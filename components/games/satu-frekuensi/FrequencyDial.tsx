@@ -208,7 +208,7 @@ export function FrequencyDial({
               className="absolute left-1/2 bottom-0 h-[90%] w-1 origin-bottom pointer-events-none"
               style={{ marginLeft: '-2px' }}
             >
-              <div className="w-1 h-full rounded-t-full bg-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.65)]" />
+              <div className="w-1 h-full rounded-t-full bg-cyan-300" />
               <div className="w-3 h-3 rounded-full bg-white border-2 border-cyan-400 -ml-1 absolute top-0" />
             </motion.div>
           )}

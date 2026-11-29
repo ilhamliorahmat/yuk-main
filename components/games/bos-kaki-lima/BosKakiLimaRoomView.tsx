@@ -22,7 +22,6 @@ import {
   RotateCcw,
   ScrollText,
   ShieldAlert,
-  Sparkles,
   Store,
   Trophy,
   Users,
@@ -366,7 +365,7 @@ export function BosKakiLimaRoomView({
         <div className="rounded-2xl bg-[#131A24] border border-cyan-400/50 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-cyan-400" />
+              <Gavel className="w-4 h-4 text-cyan-400" />
               <h3 className="text-sm font-bold text-white">
                 Bid War Kartu Sakti: {auc.card.title}
               </h3>
@@ -689,7 +688,7 @@ export function BosKakiLimaRoomView({
             <aside className="lg:col-span-4 space-y-4">
               <div className={mobileTab !== 'pemain' ? 'hidden lg:block' : ''}>
                 <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <h3 className="text-xs font-bold text-slate-400">
                     Daftar Pemain ({players.length}/8 Aktif)
                   </h3>
                   <div className="space-y-2">
@@ -742,7 +741,7 @@ export function BosKakiLimaRoomView({
               {/* GAME OVER BANNER */}
               {bos.phase === 'GAME_OVER' && (
                 <div className="rounded-2xl bg-gradient-to-br from-amber-500/20 via-[#131A24] to-[#131A24] border border-amber-400/60 p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                  <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
                     <Trophy className="w-4 h-4" />
                     <span>Permainan Selesai · Tahun {bos.currentYear}</span>
                   </div>
@@ -1136,7 +1135,7 @@ export function BosKakiLimaRoomView({
               {/* Last Drawn Scene Card Toast */}
               {bos.lastDrawnCard && (
                 <div className="rounded-2xl bg-[#131A24] border border-violet-500/40 p-4 space-y-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-violet-300">
+                  <p className="text-[11px] font-bold text-violet-300">
                     {bos.lastDrawnCard.deck === 'nasib' ? 'Kartu Nasib' : 'Kartu Rejeki'}
                   </p>
                   <p className="text-sm font-bold text-white">{bos.lastDrawnCard.title}</p>
@@ -1381,7 +1380,7 @@ export function BosKakiLimaRoomView({
               >
                 <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold uppercase tracking-wider text-slate-400">
+                    <span className="font-bold text-slate-400">
                       Klasemen Bos ({bos.turnOrder.length})
                     </span>
                     <span className="font-mono-tabular text-amber-300 font-semibold">
@@ -1403,7 +1402,7 @@ export function BosKakiLimaRoomView({
                 }`}
               >
                 <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
                     <Store className="w-3.5 h-3.5 text-amber-400" />
                     <span>Log Kejadian Nusantara</span>
                   </div>

@@ -107,7 +107,7 @@ export function RoomControlStrip({
           {/* Selective Numpang Seat Switcher — ONLY rendered on phones with co-seat players */}
           {hasSharedPhone ? (
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 mr-1 flex items-center gap-1">
+              <span className="text-[11px] font-semibold text-emerald-400 mr-1 flex items-center gap-1">
                 <Smartphone className="w-3.5 h-3.5" />
                 Giliran HP:
               </span>
@@ -141,7 +141,7 @@ export function RoomControlStrip({
               <span className="font-mono font-bold text-slate-200 tracking-wider">
                 {room.code}
               </span>
-              <span className="text-slate-600">•</span>
+              <span className="text-slate-600" aria-hidden="true">·</span>
               <span className="tabular-nums">
                 {completedCount > 0
                   ? `${completedCount} game terekap`
@@ -235,7 +235,7 @@ export function RoomControlStrip({
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
+                <p className="text-xs font-bold text-emerald-400">
                   Tirai Privasi Numpang
                 </p>
                 <h2 className="text-2xl font-black text-white">

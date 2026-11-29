@@ -178,7 +178,7 @@ export function AboutCreatorView() {
               </div>
             </motion.div>
 
-            {/* Right Visual Showcase: 6 Real Game Artworks */}
+            {/* Right Visual Showcase: 10 Real Game Artworks */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -231,7 +231,7 @@ export function AboutCreatorView() {
             </div>
             <div className="space-y-1">
               <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">
-                373+
+                527+
               </p>
               <p className="text-xs text-slate-400">Lokasi, Kata, Fakta, Komik &amp; Kartu</p>
             </div>

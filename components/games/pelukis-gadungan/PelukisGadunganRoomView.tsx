@@ -14,7 +14,6 @@ import {
   Play,
   RotateCcw,
   SkipForward,
-  Sparkles,
   Trophy,
   Users,
   Vote,
@@ -523,7 +522,7 @@ export function PelukisGadunganRoomView({
                     <div className="rounded-xl bg-emerald-950/30 border border-emerald-500/45 p-4 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <span className="text-[11px] uppercase tracking-wider text-emerald-300 font-bold block">
+                          <span className="text-[11px] text-emerald-300 font-bold block">
                             Kata Rahasia Pelukis Asli
                           </span>
                           <span className="text-xl sm:text-2xl font-black text-white">
@@ -702,9 +701,9 @@ export function PelukisGadunganRoomView({
                 {lukisan.phase === 'gadungan_guess' && (
                   <section className="bg-[#131A24] border border-rose-500/60 rounded-2xl p-5 space-y-4">
                     <div className="flex items-start gap-3">
-                      <Sparkles className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                      <Eye className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold text-rose-300 uppercase tracking-wider">
+                        <p className="text-xs font-bold text-rose-300">
                           Kesempatan Terakhir
                         </p>
                         <h3 className="text-lg font-bold text-white mt-0.5">

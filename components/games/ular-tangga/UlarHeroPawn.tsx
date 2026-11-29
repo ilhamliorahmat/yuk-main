@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useSyncExternalStore } from 'react';
-import { Shield, Sparkles, Swords, Zap } from 'lucide-react';
+import { Shield, Swords, Wand2, Zap } from 'lucide-react';
 import type { UlarHeroClassId } from '@/lib/games/types';
 import type { UlarScenarioPack } from '@/lib/games/ular-tangga/packs';
 import { getUlarPawnArtworkUrl } from '@/lib/games/ular-tangga/pawn-art';
@@ -61,7 +61,7 @@ const PEDESTAL_TRIM: Record<UlarScenarioPack['artStyle'], string> = {
 function FallbackClassIcon({ heroClass }: { heroClass: UlarHeroClassId }) {
   if (heroClass === 'ksatria') return <Shield className="w-4 h-4 text-amber-200" />;
   if (heroClass === 'pencuri') return <Zap className="w-4 h-4 text-emerald-200" />;
-  if (heroClass === 'penyihir') return <Sparkles className="w-4 h-4 text-violet-200" />;
+  if (heroClass === 'penyihir') return <Wand2 className="w-4 h-4 text-violet-200" />;
   return <Swords className="w-4 h-4 text-cyan-200" />;
 }
 
@@ -110,7 +110,7 @@ export function UlarHeroPawn({
       {shielded && (
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-full border-2 border-cyan-300/80 shadow-[0_0_12px_rgba(34,211,238,0.45)] pointer-events-none"
+          className="absolute inset-0 rounded-full border-2 border-cyan-300/80 pointer-events-none"
         />
       )}
 
@@ -118,7 +118,7 @@ export function UlarHeroPawn({
       {isTurn && (
         <span
           aria-hidden="true"
-          className="absolute -bottom-0.5 w-8 h-3 sm:w-10 sm:h-3.5 rounded-full ring-2 ring-amber-300/90 shadow-[0_0_14px_rgba(251,191,36,0.6)] pointer-events-none"
+          className="absolute -bottom-0.5 w-8 h-3 sm:w-10 sm:h-3.5 rounded-full ring-2 ring-amber-300/90 pointer-events-none"
         />
       )}
 

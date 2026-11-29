@@ -461,7 +461,7 @@ export function UlarTanggaBoard({
     <div className={`rounded-2xl border p-2.5 sm:p-3.5 space-y-2.5 ${theme.frame}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-2 min-w-0">
-          <p className={`text-[11px] font-bold uppercase tracking-wider truncate ${theme.legendAccent}`}>
+          <p className={`text-[11px] font-bold truncate ${theme.legendAccent}`}>
             {pack.name}
           </p>
           {!compact && (
@@ -571,7 +571,7 @@ export function UlarTanggaBoard({
                   <div className="flex items-end justify-end">
                     {isFinish && <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />}
                     {isStart && !isFinish && (
-                      <span className="text-[7px] sm:text-[9px] font-bold uppercase text-emerald-300">
+                      <span className="text-[7px] sm:text-[9px] font-bold text-emerald-300">
                         Start
                       </span>
                     )}

@@ -310,7 +310,7 @@ export function BosFullBoardViewport({
                           style={{ backgroundColor: occ.avatarColor }}
                           className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full border-2 ${
                             occ.uid === state.currentTurnUid
-                              ? 'border-white scale-110 shadow-[0_0_8px_rgba(255,255,255,0.8)]'
+                              ? 'border-white scale-110 ring-1 ring-white/80'
                               : 'border-slate-950'
                           }`}
                         />
