@@ -61,9 +61,10 @@ import {
   submitBosKakiLimaAuctionBid,
   submitBosKakiLimaSaktiBid,
 } from '@/lib/platform/room-service';
+import { BOS_PAWNS } from '@/lib/games/bos-kaki-lima/pawns';
 import { RoomChatPanel } from '../spyfall/RoomChatPanel';
-import { BosDiceTray } from './BosDiceTray';
 import { BosFullBoardViewport } from './BosFullBoardViewport';
+import { BosHeroPawn } from './BosHeroPawn';
 import { BosKakiLimaLobbySettings } from './BosKakiLimaLobbySettings';
 import { BosKakiLimaPlayersPanel } from './BosKakiLimaPlayersPanel';
 
@@ -115,6 +116,7 @@ export function BosKakiLimaRoomView({
   const activePlayers = players.filter((p) => !p.isBrb);
   const activeCount = activePlayers.length;
 
+  const myRoomPlayer = players.find((p) => p.uid === myUid) ?? null;
   const myPlayer = bos?.playersByUid[myUid] ?? null;
   const isMyTurn = Boolean(
     room.status === 'playing' && bos && bos.currentTurnUid === myUid && bos.phase !== 'GAME_OVER',
@@ -490,7 +492,7 @@ export function BosKakiLimaRoomView({
     <div className="min-h-screen bg-[#0B1018] text-slate-100 flex flex-col">
       {/* Slim Game Header */}
       <header className="bg-[#0B1018] border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <p className="text-xs sm:text-sm font-bold text-white truncate">
               <span className="text-amber-400">Bos Kaki Lima</span>
@@ -614,7 +616,7 @@ export function BosKakiLimaRoomView({
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-2 sm:px-6 py-3 sm:py-5">
         {error && (
           <div className="mb-3 rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-2.5 text-xs sm:text-sm text-rose-200">
             {error}
@@ -672,6 +674,9 @@ export function BosKakiLimaRoomView({
               <BosKakiLimaLobbySettings
                 roomId={room.id}
                 isHost={isHost}
+                myUid={myUid}
+                myName={myRoomPlayer?.displayName ?? myName}
+                myAvatarColor={myRoomPlayer?.avatarColor ?? '#F59E0B'}
                 settings={room.bosKakiLimaSettings}
               />
 
@@ -692,27 +697,49 @@ export function BosKakiLimaRoomView({
                     Daftar Pemain ({players.length}/8 Aktif)
                   </h3>
                   <div className="space-y-2">
-                    {players.map((p) => (
-                      <div
-                        key={p.uid}
-                        className={`rounded-xl border px-3 py-2 flex items-center justify-between text-xs ${
-                          p.isBrb
-                            ? 'bg-[#0B1018]/60 border-amber-500/30 opacity-65'
-                            : 'bg-[#0B1018] border-slate-800'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span
-                            style={{ backgroundColor: p.avatarColor }}
-                            className="w-3 h-3 rounded-full shrink-0"
-                          />
-                          <span className="font-bold text-white truncate">{p.displayName}</span>
+                    {players.map((p) => {
+                      const picked = lobbySettings.pawnSelectionByUid?.[p.uid] ?? 'acak';
+                      const pawnLabel =
+                        picked === 'acak' ? 'Pion Acak' : BOS_PAWNS[picked]?.name ?? 'Pion Acak';
+                      return (
+                        <div
+                          key={p.uid}
+                          className={`rounded-xl border px-3 py-2 flex items-center justify-between text-xs ${
+                            p.isBrb
+                              ? 'bg-[#0B1018]/60 border-amber-500/30 opacity-65'
+                              : 'bg-[#0B1018] border-slate-800'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {picked !== 'acak' ? (
+                              <BosHeroPawn
+                                pawnId={picked}
+                                displayName={p.displayName}
+                                avatarColor={p.avatarColor}
+                                size="xs"
+                                showInitialBadge={false}
+                              />
+                            ) : (
+                              <span
+                                style={{ backgroundColor: p.avatarColor }}
+                                className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/50"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <span className="font-bold text-white truncate block">
+                                {p.displayName}
+                              </span>
+                              <span className="text-[10px] text-slate-400 truncate block">
+                                {pawnLabel}
+                              </span>
+                            </div>
+                          </div>
+                          <span className="text-slate-400 shrink-0">
+                            {p.isBrb ? 'BRB' : p.isHost ? 'Host' : 'Siap'}
+                          </span>
                         </div>
-                        <span className="text-slate-400">
-                          {p.isBrb ? 'BRB' : p.isHost ? 'Host' : 'Siap'}
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -767,60 +794,57 @@ export function BosKakiLimaRoomView({
                 </div>
               )}
 
-              {/* Full Interactive Zoomable Board */}
+              {/* Full Interactive Spacious 2D/3D Board with In-Board Dice Arena */}
               <BosFullBoardViewport
                 state={bos}
                 selectedTileIndex={effectiveSelectedTile}
                 onSelectTile={(idx) => setSelectedTileIndex(idx)}
+                isMyTurn={isMyTurn}
+                rollBusy={busy}
+                myTahananRumahYears={myPlayer?.tahananRumahYears ?? 0}
+                onRollDice={() =>
+                  void runAction(() =>
+                    rollBosKakiLimaDice({ roomId: room.id, actorUid: myUid }),
+                  )
+                }
               />
 
-              {/* Dice Tray + Primary Turn Action Dock */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div className="md:col-span-6">
-                  <BosDiceTray
-                    diceVariant={bos.settings.diceVariant}
-                    diceCount={bos.settings.diceCount}
-                    enableSpecialDice={bos.settings.enableSpecialDice}
-                    lastRoll={bos.lastRoll}
-                  />
-                </div>
-
-                <div className="md:col-span-6 rounded-xl bg-[#0D141F] border border-slate-800/90 p-3.5 flex flex-col justify-between gap-3">
-                  {bos.phase === 'ROLL' && (
-                    <>
-                      <div className="space-y-1">
-                        <p className="text-xs font-bold text-amber-400">
-                          {bos.pendingRethrow
-                            ? `Lempar Ulang! · ${bos.currentTurnName}`
-                            : `Giliran: ${bos.currentTurnName}`}
-                        </p>
-                        {myPlayer && myPlayer.tahananRumahYears > 0 && isMyTurn && (
-                          <p className="text-[11px] text-amber-300">
-                            Tahanan Rumah aktif ({myPlayer.tahananRumahYears} Thn tersisa): Langkah dikurangi -3.
-                          </p>
-                        )}
-                      </div>
-                      {isMyTurn ? (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            runAction(() =>
-                              rollBosKakiLimaDice({ roomId: room.id, actorUid: myUid }),
-                            )
-                          }
-                          className="w-full min-h-[48px] rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-slate-950 font-black text-sm inline-flex items-center justify-center gap-2 transition-colors"
-                        >
-                          <Dices className="w-5 h-5" />
-                          <span>Lempar Dadu Batang</span>
-                        </button>
-                      ) : (
-                        <p className="text-xs text-slate-400">
-                          Menunggu <strong className="text-white">{bos.currentTurnName}</strong> melempar dadu...
-                        </p>
+              {/* Turn Decision & Prompt Dock (Dice throw renders inside the board center) */}
+              <div className="rounded-xl bg-[#0D141F] border border-slate-800/90 p-3.5 flex flex-col justify-between gap-3">
+                {bos.phase === 'ROLL' && (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5 min-w-0">
+                      <p className="text-xs font-bold text-amber-400">
+                        {bos.pendingRethrow
+                          ? `Lempar Ulang! · ${bos.currentTurnName}`
+                          : `Giliran: ${bos.currentTurnName}`}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        {isMyTurn
+                          ? 'Ketuk tombol di tengah papan Monas (atau di samping) untuk melempar dadu ke meja.'
+                          : `Menunggu ${bos.currentTurnName} melempar dadu di papan...`}
+                      </p>
+                      {bos.lastRoll?.summary && (
+                        <p className="text-[11px] text-slate-300">{bos.lastRoll.summary}</p>
                       )}
-                    </>
-                  )}
+                    </div>
+                    {isMyTurn && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          runAction(() =>
+                            rollBosKakiLimaDice({ roomId: room.id, actorUid: myUid }),
+                          )
+                        }
+                        className="min-h-[42px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+                      >
+                        <Dices className="w-4 h-4" />
+                        <span>{bos.pendingRethrow ? 'Lempar Ulang' : 'Lempar Dadu'}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
 
                   {bos.phase === 'LANDED_DECISION' && bos.pendingTilePrompt && (() => {
                     const prompt = bos.pendingTilePrompt;
@@ -1126,7 +1150,6 @@ export function BosKakiLimaRoomView({
                       Pertandingan selesai! Lihat klasemen pemenang di atas.
                     </p>
                   )}
-                </div>
               </div>
 
               {/* Active Auctions Panel */}

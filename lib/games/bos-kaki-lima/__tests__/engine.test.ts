@@ -9,6 +9,12 @@ import {
   BOS_TRANSPORT_INDICES,
 } from '../board';
 import {
+  buildBoardStepPath,
+  computeZoomCameraTransform,
+  getTileGridCoord,
+  getTrackCenterPercent,
+} from '../choreography';
+import {
   areAll22StallsOwned,
   chooseBosSaktiCard,
   computeMovementRoll,
@@ -18,6 +24,7 @@ import {
   manageBosPropertyOrDebt,
   resolveBosDetention,
   rollBosKakiLimaTurn,
+  sanitizeBosKakiLimaSettings,
   submitBosSaktiAuctionBid,
 } from '../engine';
 
@@ -309,5 +316,45 @@ describe('Bos Kaki Lima Board, Decks & Engine Rules', () => {
     const afterRent = rollBosKakiLimaTurn(paroled, u1, () => 0);
     expect(afterRent.potDanaPatungan).toBe(potBefore + 50_000);
     expect(afterRent.playersByUid[u2].cash).toBe(u2CashBefore + 50_000);
+  });
+
+  it('computes symmetric asymmetric-corner (1.35fr) track centers and backward step paths', () => {
+    // Corners sit symmetrically at 0.675 / 11.7 and 11.025 / 11.7
+    const cfd = getTileGridCoord(0); // col 10, row 10
+    const monas = getTileGridCoord(20); // col 0, row 0
+    expect(cfd.edge).toBe('corner');
+    expect(monas.edge).toBe('corner');
+    expect(cfd.xPercent + monas.xPercent).toBeCloseTo(100, 6);
+    expect(cfd.yPercent + monas.yPercent).toBeCloseTo(100, 6);
+    expect(getTrackCenterPercent(5)).toBeCloseTo(50, 6);
+
+    // Backward steps wrap cleanly around 40 tiles
+    expect(buildBoardStepPath(1, -3)).toEqual([0, 39, 38]);
+    expect(computeZoomCameraTransform(0, 1)).toEqual({
+      txPercent: 0,
+      tyPercent: 0,
+      scale: 1,
+    });
+  });
+
+  it('sanitizes and assigns selectable Indonesian street-hawker character pawns', () => {
+    const clean = sanitizeBosKakiLimaSettings({
+      pawnSelectionByUid: {
+        u1: 'martabak',
+        u2: 'jamu',
+        u3: 'acak',
+        u4: 'invalid_pawn' as never,
+      },
+    });
+    expect(clean.pawnSelectionByUid).toEqual({
+      u1: 'martabak',
+      u2: 'jamu',
+      u3: 'acak',
+    });
+
+    const match = createBosKakiLimaMatch(makePlayers(3), clean, () => 0);
+    expect(match.playersByUid.u1.pawnId).toBe('martabak');
+    expect(match.playersByUid.u2.pawnId).toBe('jamu');
+    expect(match.playersByUid.u3.pawnId).toBe('bakso');
   });
 });

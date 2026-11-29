@@ -1,7 +1,17 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, Lock, Maximize2, Minimize2, ShieldAlert, Unlock, ZoomIn } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  Box,
+  Eye,
+  Lock,
+  Maximize2,
+  Minimize2,
+  ShieldAlert,
+  Square,
+  Unlock,
+  ZoomIn,
+} from 'lucide-react';
 import {
   BOS_BOARD_TILES,
   BOS_DISTRICT_META,
@@ -12,37 +22,95 @@ import {
   getTileGridCoord,
 } from '@/lib/games/bos-kaki-lima/choreography';
 import { areAll22StallsOwned, countOwnedStalls } from '@/lib/games/bos-kaki-lima/engine';
+import { resolveBosPawnId } from '@/lib/games/bos-kaki-lima/pawns';
 import type { BosKakiLimaState, BosTileDef } from '@/lib/games/types';
+import { BosDiceTray } from './BosDiceTray';
+import { BosHeroPawn } from './BosHeroPawn';
 
 interface BosFullBoardViewportProps {
   state: BosKakiLimaState;
   selectedTileIndex: number | null;
   onSelectTile?: (tileIndex: number) => void;
   stageMode?: boolean;
+  isMyTurn?: boolean;
+  rollBusy?: boolean;
+  onRollDice?: () => void;
+  myTahananRumahYears?: number;
 }
+
+const STORAGE_BOARD_3D_KEY = 'yukmain:bos:board3d';
+const BOARD_3D_EVENT = 'yukmain:bos-board3d-change';
+
+function subscribeBoard3D(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('storage', callback);
+  window.addEventListener(BOARD_3D_EVENT, callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener(BOARD_3D_EVENT, callback);
+  };
+}
+
+function getBoard3DSnapshot() {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(STORAGE_BOARD_3D_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+function subscribeReducedMotion(callback: () => void) {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mq.addEventListener('change', callback);
+  return () => mq.removeEventListener('change', callback);
+}
+
+function getReducedMotionSnapshot() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+const getTrueSnapshot = () => true;
+const getFalseSnapshot = () => false;
 
 function getTileSurfaceTone(tile: BosTileDef): string {
   switch (tile.kind) {
     case 'cfd':
-      return 'bg-emerald-950/75 border-emerald-500/40';
+      return 'bg-emerald-950/85 border-emerald-500/45';
     case 'lapas':
-      return 'bg-slate-900/95 border-slate-500/50';
+      return 'bg-slate-900/95 border-slate-500/55';
     case 'parkir_gratis':
-      return 'bg-amber-950/75 border-amber-500/45';
+      return 'bg-amber-950/85 border-amber-500/50';
     case 'satpol_pp':
-      return 'bg-rose-950/80 border-rose-500/50';
+      return 'bg-rose-950/85 border-rose-500/55';
     case 'kena_palak':
     case 'pajak_penghasilan':
-      return 'bg-rose-950/45 border-rose-500/35';
+      return 'bg-rose-950/50 border-rose-500/40';
     case 'nasib':
-      return 'bg-violet-950/55 border-violet-500/35';
+      return 'bg-violet-950/60 border-violet-500/40';
     case 'rejeki':
-      return 'bg-cyan-950/55 border-cyan-500/35';
+      return 'bg-cyan-950/60 border-cyan-500/40';
     case 'transport':
-      return 'bg-slate-900/90 border-amber-400/35';
+      return 'bg-slate-900/95 border-amber-400/40';
     default:
-      return 'bg-[#121A26] border-slate-700/75';
+      return 'bg-[#141E2C] border-slate-700/80';
   }
+}
+
+function getClusterOffset(idx: number, total: number): { dxPct: number; dyPct: number } {
+  if (total <= 1) return { dxPct: 0, dyPct: 0 };
+  if (total === 2) {
+    return idx === 0 ? { dxPct: -1.4, dyPct: 0.4 } : { dxPct: 1.4, dyPct: -0.4 };
+  }
+  const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
+  const rx = total <= 4 ? 1.75 : 2.15;
+  const ry = total <= 4 ? 1.35 : 1.65;
+  return {
+    dxPct: Math.cos(angle) * rx,
+    dyPct: Math.sin(angle) * ry,
+  };
 }
 
 export function BosFullBoardViewport({
@@ -50,17 +118,43 @@ export function BosFullBoardViewport({
   selectedTileIndex,
   onSelectTile,
   stageMode = false,
+  isMyTurn = false,
+  rollBusy = false,
+  onRollDice,
+  myTahananRumahYears = 0,
 }: BosFullBoardViewportProps) {
-  const [cameraMode, setCameraMode] = useState<'auto' | 'overview'>(
-    stageMode ? 'overview' : 'auto',
-  );
+  const [cameraMode, setCameraMode] = useState<'auto' | 'overview'>('overview');
   const [isDragging, setIsDragging] = useState(false);
   const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [animOverride, setAnimOverride] = useState<{
+  const [animState, setAnimState] = useState<{
     rollId: string;
     uid: string;
     pos: number;
+    stepNum: number;
+    diceRolling: boolean;
   } | null>(null);
+
+  const stored3D = useSyncExternalStore(
+    subscribeBoard3D,
+    getBoard3DSnapshot,
+    getTrueSnapshot,
+  );
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getFalseSnapshot,
+  );
+  const is3D = stored3D;
+
+  const handleToggle3D = () => {
+    const next = !stored3D;
+    try {
+      window.localStorage.setItem(STORAGE_BOARD_3D_KEY, next ? '1' : '0');
+      window.dispatchEvent(new Event(BOARD_3D_EVENT));
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const dragRef = useRef<{ dragging: boolean; lastX: number; lastY: number }>({
     dragging: false,
@@ -69,65 +163,150 @@ export function BosFullBoardViewport({
   });
   const lastRollIdRef = useRef<string | null>(null);
 
-  // Step-by-step piece + camera movement choreography whenever a new roll lands
+  // Synchronized in-board dice tumble -> goofy step-by-step pawn hops
   useEffect(() => {
     const roll = state.lastRoll;
     if (!roll || roll.rollId === lastRollIdRef.current) {
       return;
     }
     lastRollIdRef.current = roll.rollId;
-    const path = roll.pathTiles;
-    if (path.length === 0) {
+    if (reducedMotion) {
       return;
     }
 
-    let stepIdx = 0;
-    const timer = window.setInterval(() => {
-      if (stepIdx < path.length) {
-        const tile = path[stepIdx];
-        stepIdx++;
-        setAnimOverride({ rollId: roll.rollId, uid: roll.actorUid, pos: tile });
-      } else {
-        window.clearInterval(timer);
-        setAnimOverride(null);
-      }
-    }, 145);
+    const path = roll.pathTiles;
+    const timers: number[] = [];
+    let cancelled = false;
 
-    return () => window.clearInterval(timer);
-  }, [state.lastRoll]);
+    // 1) Keep pawn at fromPos while dice tumble in the center arena (320ms)
+    timers.push(
+      window.setTimeout(() => {
+        if (cancelled) return;
+        setAnimState({
+          rollId: roll.rollId,
+          uid: roll.actorUid,
+          pos: roll.fromPos,
+          stepNum: 0,
+          diceRolling: true,
+        });
+      }, 0),
+    );
+
+    if (path.length === 0) {
+      timers.push(
+        window.setTimeout(() => {
+          if (!cancelled) setAnimState(null);
+        }, 420),
+      );
+      return () => {
+        cancelled = true;
+        timers.forEach((id) => window.clearTimeout(id));
+      };
+    }
+
+    const diceSettleMs = 340;
+    const stepMs = path.length > 8 ? 145 : 175;
+
+    path.forEach((tile, idx) => {
+      const t = window.setTimeout(() => {
+        if (cancelled) return;
+        setAnimState({
+          rollId: roll.rollId,
+          uid: roll.actorUid,
+          pos: tile,
+          stepNum: idx + 1,
+          diceRolling: false,
+        });
+      }, diceSettleMs + idx * stepMs);
+      timers.push(t);
+    });
+
+    const endTimer = window.setTimeout(() => {
+      if (!cancelled) setAnimState(null);
+    }, diceSettleMs + path.length * stepMs + 220);
+    timers.push(endTimer);
+
+    return () => {
+      cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [state.lastRoll, reducedMotion]);
 
   const currentRollId = state.lastRoll?.rollId ?? null;
+  const activeAnim =
+    animState && animState.rollId === currentRollId ? animState : null;
   const activeFocusUid = state.currentTurnUid;
   const focusTile =
-    animOverride && animOverride.rollId === currentRollId && animOverride.uid === activeFocusUid
-      ? animOverride.pos
+    activeAnim && activeAnim.uid === activeFocusUid
+      ? activeAnim.pos
       : (state.playersByUid[activeFocusUid]?.position ?? 0);
 
   const cam = useMemo(() => {
     if (cameraMode === 'overview') {
       return { txPercent: 0, tyPercent: 0, scale: 1 };
     }
-    return computeZoomCameraTransform(focusTile, 2.05);
-  }, [cameraMode, focusTile]);
+    // Center nicely on Monas arena during dice tumble or idle waiting to roll
+    if (activeAnim?.diceRolling || state.phase === 'ROLL') {
+      return { txPercent: 0, tyPercent: 0, scale: 1.08 };
+    }
+    return computeZoomCameraTransform(focusTile, 1.82);
+  }, [cameraMode, focusTile, activeAnim?.diceRolling, state.phase]);
 
   const ownedStalls = countOwnedStalls(state.ownersByTile);
   const patunganUnlocked = areAll22StallsOwned(state.ownersByTile);
 
   const { turnOrder, playersByUid } = state;
-  const playersByTile = useMemo(() => {
-    const map: Record<number, BosKakiLimaState['playersByUid'][string][]> = {};
-    for (const uid of turnOrder) {
+
+  // Group living pawns per tile for clean cluster offsets on the GPU overlay
+  const pawnOverlays = useMemo(() => {
+    const grouped: Record<number, BosKakiLimaState['playersByUid'][string][]> = {};
+    const orderIndexByUid: Record<string, number> = {};
+
+    turnOrder.forEach((uid, i) => {
+      orderIndexByUid[uid] = i;
       const p = playersByUid[uid];
-      if (!p || p.isBankrupt) continue;
+      if (!p || p.isBankrupt) return;
       const pos =
-        animOverride && animOverride.rollId === currentRollId && animOverride.uid === uid
-          ? animOverride.pos
-          : p.position;
-      if (!map[pos]) map[pos] = [];
-      map[pos].push(p);
+        activeAnim && activeAnim.uid === uid ? activeAnim.pos : p.position;
+      if (!grouped[pos]) grouped[pos] = [];
+      grouped[pos].push(p);
+    });
+
+    const result: Array<{
+      player: BosKakiLimaState['playersByUid'][string];
+      pawnId: ReturnType<typeof resolveBosPawnId>;
+      xPercent: number;
+      yPercent: number;
+      isHopping: boolean;
+      hopStepKey: number;
+      isTurn: boolean;
+      zIndex: number;
+    }> = [];
+
+    for (const [posStr, list] of Object.entries(grouped)) {
+      const pos = Number(posStr);
+      const base = getTileGridCoord(pos);
+      list.forEach((player, idx) => {
+        const offset = getClusterOffset(idx, list.length);
+        const isHopping =
+          Boolean(activeAnim && activeAnim.uid === player.uid && activeAnim.stepNum > 0);
+        const isTurn =
+          player.uid === state.currentTurnUid && state.phase !== 'GAME_OVER';
+        result.push({
+          player,
+          pawnId: player.pawnId ?? resolveBosPawnId(undefined, orderIndexByUid[player.uid] ?? 0),
+          xPercent: base.xPercent + offset.dxPct,
+          yPercent: base.yPercent + offset.dyPct,
+          isHopping,
+          hopStepKey: isHopping && activeAnim ? activeAnim.stepNum : 0,
+          isTurn,
+          zIndex: isHopping ? 45 : isTurn ? 35 : 22 + idx,
+        });
+      });
     }
-    return map;
-  }, [turnOrder, playersByUid, animOverride, currentRollId]);
+
+    return result;
+  }, [turnOrder, playersByUid, activeAnim, state.currentTurnUid, state.phase]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (cameraMode === 'overview') return;
@@ -152,14 +331,15 @@ export function BosFullBoardViewport({
   };
 
   const activeFocusTileDef = BOS_BOARD_TILES[focusTile];
+  const tiltDeg = is3D ? (cameraMode === 'auto' ? 12 : 19) : 0;
 
   return (
-    <div className="space-y-2">
-      {/* Camera Control Bar */}
+    <div className="space-y-2.5">
+      {/* Camera + 2D/3D Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2 text-xs text-slate-300">
-          <Eye className="w-3.5 h-3.5 text-amber-400" />
-          <span>
+        <div className="flex items-center gap-2 text-xs text-slate-300 min-w-0">
+          <Eye className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span className="truncate">
             Fokus:{' '}
             <strong className="text-white">
               #{activeFocusTileDef.number} {activeFocusTileDef.name}
@@ -167,7 +347,22 @@ export function BosFullBoardViewport({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleToggle3D}
+            aria-pressed={is3D}
+            title={is3D ? 'Beralih ke Papan 2D Datar' : 'Beralih ke Papan 3D Ringan'}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap border transition-colors ${
+              is3D
+                ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200'
+                : 'bg-[#121A26] border-slate-700 text-slate-300 hover:text-white'
+            }`}
+          >
+            {is3D ? <Box className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
+            <span>{is3D ? '3D' : '2D'}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -181,8 +376,9 @@ export function BosFullBoardViewport({
             }`}
           >
             <Maximize2 className="w-3.5 h-3.5" />
-            <span>Papan Penuh (1×)</span>
+            <span>Papan Penuh</span>
           </button>
+
           <button
             type="button"
             onClick={() => {
@@ -196,13 +392,15 @@ export function BosFullBoardViewport({
             }`}
           >
             <ZoomIn className="w-3.5 h-3.5" />
-            <span>Kamera Ikuti (2×)</span>
+            <span>Ikuti Pion</span>
           </button>
+
           {cameraMode === 'auto' && (panOffset.x !== 0 || panOffset.y !== 0) && (
             <button
               type="button"
               onClick={() => setPanOffset({ x: 0, y: 0 })}
               className="px-2 py-1.5 rounded-lg bg-[#121A26] border border-slate-700 text-xs text-amber-300 hover:text-white"
+              aria-label="Reset posisi kamera"
             >
               <Minimize2 className="w-3.5 h-3.5" />
             </button>
@@ -210,13 +408,14 @@ export function BosFullBoardViewport({
         </div>
       </div>
 
-      {/* Clipped 1:1 Board Viewport */}
+      {/* Clipped Spacious Board Stage Viewport */}
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className={`relative w-full aspect-square rounded-2xl bg-[#070B12] border border-slate-800 overflow-hidden select-none ${
+        style={{ perspective: is3D ? '1150px' : undefined }}
+        className={`relative w-full aspect-square rounded-2xl bg-[#070B12] border border-slate-800/90 overflow-hidden select-none ${
           cameraMode === 'auto' ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
       >
@@ -224,158 +423,231 @@ export function BosFullBoardViewport({
           style={{
             transform: `translate3d(${panOffset.x}px, ${panOffset.y}px, 0) translate(${cam.txPercent}%, ${cam.tyPercent}%) scale(${cam.scale})`,
             transformOrigin: '50% 50%',
+            transformStyle: is3D ? 'preserve-3d' : undefined,
             transition: isDragging
               ? 'none'
               : 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)',
           }}
-          className="w-full h-full p-1.5"
+          className={`w-full h-full ${is3D ? 'p-2 sm:p-4 pb-4 sm:pb-6' : 'p-1.5 sm:p-2.5'}`}
         >
-          {/* 11x11 Full Board Grid */}
-          <div className="relative w-full h-full grid grid-cols-11 grid-rows-11 gap-[2px] bg-[#090E16]">
-            {BOS_BOARD_TILES.map((tile) => {
-              const coord = getTileGridCoord(tile.index);
-              const own = state.ownersByTile[String(tile.index)];
-              const owner = own ? state.playersByUid[own.ownerUid] : null;
-              const district = tile.district ? BOS_DISTRICT_META[tile.district] : null;
-              const occupants = playersByTile[tile.index] ?? [];
-              const isSelected = selectedTileIndex === tile.index;
-              const isFocus = focusTile === tile.index;
-
-              return (
-                <button
-                  key={tile.index}
-                  type="button"
-                  onClick={() => onSelectTile?.(tile.index)}
-                  style={{
-                    gridColumnStart: coord.col + 1,
-                    gridRowStart: coord.row + 1,
-                  }}
-                  title={`#${tile.number} ${tile.name} (${tile.city})`}
-                  className={`relative flex flex-col justify-between p-[2px] sm:p-1 text-left rounded-[3px] border overflow-hidden transition-opacity ${getTileSurfaceTone(
-                    tile,
-                  )} ${
-                    isSelected
-                      ? 'ring-2 ring-cyan-400 z-10'
-                      : isFocus
-                        ? 'ring-2 ring-amber-400 z-10'
-                        : 'hover:brightness-125'
-                  } ${own?.mortgaged ? 'opacity-55' : ''}`}
-                >
-                  {/* District Color Band */}
-                  {district && (
-                    <div
-                      style={{ backgroundColor: district.headerBg }}
-                      className="h-1 sm:h-1.5 w-full rounded-[1px] shrink-0"
-                    />
-                  )}
-
-                  {/* Tile Number & Name */}
-                  <div className="min-w-0 flex-1 flex flex-col justify-center leading-none mt-0.5">
-                    <span className="text-[6px] sm:text-[7px] font-mono-tabular text-slate-400">
-                      #{tile.number}
-                    </span>
-                    <span className="text-[6px] sm:text-[8px] font-semibold text-slate-100 line-clamp-2 leading-[1.08] mt-[1px]">
-                      {tile.name}
-                    </span>
-                  </div>
-
-                  {/* Price / Upgrade Level / Owner Dot */}
-                  <div className="flex items-center justify-between gap-0.5 mt-0.5">
-                    {tile.price ? (
-                      <span className="text-[5.5px] sm:text-[7px] font-mono-tabular text-amber-300/90 truncate">
-                        {formatRupiahShort(tile.price).replace('Rp ', '')}
-                      </span>
-                    ) : (
-                      <span className="text-[5.5px] sm:text-[7px] text-slate-500 truncate">
-                        {tile.city}
-                      </span>
-                    )}
-
-                    {owner && (
-                      <span
-                        style={{ backgroundColor: owner.avatarColor }}
-                        className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border border-white/80 shrink-0 flex items-center justify-center text-[5px] font-bold text-slate-950"
-                      >
-                        {own && own.level > 0 ? own.level : ''}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Player Pawns on Tile */}
-                  {occupants.length > 0 && (
-                    <div className="absolute inset-x-0.5 bottom-0.5 flex flex-wrap items-center justify-center gap-0.5 pointer-events-none">
-                      {occupants.map((occ) => (
-                        <span
-                          key={occ.uid}
-                          style={{ backgroundColor: occ.avatarColor }}
-                          className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full border-2 ${
-                            occ.uid === state.currentTurnUid
-                              ? 'border-white scale-110 ring-1 ring-white/80'
-                              : 'border-slate-950'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-
-            {/* Monas Center Board Field: Dana Patungan, Tahun & Turn Feed */}
+          {/* 3D Tabletop Slab Wrapper */}
+          <div
+            style={{
+              transform: is3D
+                ? `rotateX(${tiltDeg}deg) scale(${cameraMode === 'auto' ? 0.96 : 0.94})`
+                : undefined,
+              transformOrigin: '50% 56%',
+              transformStyle: is3D ? 'preserve-3d' : undefined,
+              transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+            className={`relative w-full h-full rounded-xl p-1 sm:p-1.5 bg-[#090E16] border border-amber-900/50 ${
+              is3D
+                ? 'shadow-[0_18px_36px_rgba(0,0,0,0.68),0_10px_0_#3E2716]'
+                : 'shadow-xl'
+            }`}
+          >
+            {/* Asymmetric 11x11 Full Board Grid (Corners 1.35fr, Edges 1fr) */}
             <div
               style={{
-                gridColumnStart: 2,
-                gridColumnEnd: 11,
-                gridRowStart: 2,
-                gridRowEnd: 11,
+                gridTemplateColumns: '1.35fr repeat(9, 1fr) 1.35fr',
+                gridTemplateRows: '1.35fr repeat(9, 1fr) 1.35fr',
+                transformStyle: is3D ? 'preserve-3d' : undefined,
               }}
-              className="rounded-xl bg-[#0D1420] border border-slate-800/90 p-3 sm:p-5 flex flex-col items-center justify-between text-center overflow-hidden"
+              className="relative w-full h-full grid gap-[2px] sm:gap-[3px] bg-[#090E16]"
             >
-              <div className="space-y-0.5">
-                <p className="text-[9px] sm:text-xs font-semibold text-amber-400 tracking-wide">
-                  Tahun Ke-{state.currentYear} · Bos Kaki Lima Nusantara
-                </p>
-                <p className="text-[9px] sm:text-xs text-slate-400">
-                  Giliran:{' '}
-                  <strong className="text-white">{state.currentTurnName}</strong>
-                </p>
-              </div>
+              {BOS_BOARD_TILES.map((tile) => {
+                const coord = getTileGridCoord(tile.index);
+                const own = state.ownersByTile[String(tile.index)];
+                const owner = own ? state.playersByUid[own.ownerUid] : null;
+                const district = tile.district ? BOS_DISTRICT_META[tile.district] : null;
+                const isSelected = selectedTileIndex === tile.index;
+                const isFocus = focusTile === tile.index;
+                const isCorner = coord.edge === 'corner';
 
-              {/* Center Pot: Dana Patungan */}
-              <div className="w-full max-w-[260px] rounded-xl bg-[#131C2B] border border-amber-500/35 px-3 py-2.5 sm:py-3.5 space-y-1">
-                <div className="flex items-center justify-center gap-1.5 text-[10px] sm:text-xs font-semibold text-amber-300">
-                  {patunganUnlocked ? (
-                    <Unlock className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Lock className="w-3.5 h-3.5 text-slate-400" />
-                  )}
-                  <span>Pot Dana Patungan (#21)</span>
-                </div>
-                <p className="font-mono-tabular text-sm sm:text-xl font-bold text-white">
-                  {formatRupiahShort(state.potDanaPatungan)}
-                </p>
-                <p className="text-[9px] sm:text-[11px] text-slate-400">
-                  {patunganUnlocked
-                    ? 'Terbuka! Semua 22 lapak terjual'
-                    : `Terkunci (${ownedStalls}/22 lapak terisi)`}
-                </p>
-              </div>
+                return (
+                  <button
+                    key={tile.index}
+                    type="button"
+                    onClick={() => onSelectTile?.(tile.index)}
+                    style={{
+                      gridColumnStart: coord.col + 1,
+                      gridRowStart: coord.row + 1,
+                    }}
+                    title={`#${tile.number} ${tile.name} (${tile.city})`}
+                    className={`relative flex flex-col justify-between p-[2px] sm:p-1 text-left rounded-[4px] border overflow-hidden transition-opacity ${getTileSurfaceTone(
+                      tile,
+                    )} ${
+                      isSelected
+                        ? 'ring-2 ring-cyan-400 z-10'
+                        : isFocus
+                          ? 'ring-2 ring-amber-400 z-10'
+                          : 'hover:brightness-125'
+                    } ${own?.mortgaged ? 'opacity-55' : ''}`}
+                  >
+                    {/* District Color Header */}
+                    {district && (
+                      <div
+                        style={{ backgroundColor: district.headerBg }}
+                        className="h-1.5 sm:h-2 w-full rounded-[2px] shrink-0 flex items-center justify-end px-0.5 gap-[2px]"
+                      >
+                        {own && own.level > 0 && (
+                          Array.from({ length: Math.min(4, own.level) }).map((_, lvlIdx) => (
+                            <span
+                              key={lvlIdx}
+                              className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-[1px] bg-amber-300 border border-slate-950/60"
+                            />
+                          ))
+                        )}
+                      </div>
+                    )}
 
-              {/* Latest Action Ticker & Satpol Note */}
-              <div className="w-full max-w-[300px] space-y-1">
-                {state.eventLog[0] && (
-                  <p className="text-[9px] sm:text-xs text-slate-300 line-clamp-2 leading-snug">
-                    {state.eventLog[0]}
+                    {/* Tile Number & Readable Name */}
+                    <div className="min-w-0 flex-1 flex flex-col justify-center leading-none mt-0.5">
+                      <span
+                        className={`font-mono-tabular text-slate-400 ${
+                          isCorner ? 'text-[7px] sm:text-[9px]' : 'text-[6.5px] sm:text-[8px]'
+                        }`}
+                      >
+                        #{tile.number}
+                      </span>
+                      <span
+                        className={`font-semibold text-slate-100 line-clamp-2 leading-[1.08] mt-[1px] ${
+                          isCorner
+                            ? 'text-[7.5px] sm:text-[10px]'
+                            : 'text-[6.8px] sm:text-[9px]'
+                        }`}
+                      >
+                        {tile.name}
+                      </span>
+                    </div>
+
+                    {/* Bottom Price / City & Owner Marker */}
+                    <div className="flex items-center justify-between gap-0.5 mt-0.5">
+                      {tile.price ? (
+                        <span className="text-[6px] sm:text-[8px] font-mono-tabular font-semibold text-amber-300/95 truncate">
+                          {formatRupiahShort(tile.price).replace('Rp ', '')}
+                        </span>
+                      ) : (
+                        <span className="text-[6px] sm:text-[8px] text-slate-400 truncate">
+                          {tile.city}
+                        </span>
+                      )}
+
+                      {owner && (
+                        <span
+                          style={{ backgroundColor: owner.avatarColor }}
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-white/85 shrink-0 flex items-center justify-center text-[6px] font-black text-slate-950"
+                        >
+                          {own && own.level > 0 ? own.level : ''}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+
+              {/* Monas Center Board Arena: In-Board Dice Throw + Dana Patungan + Turn Status */}
+              <div
+                style={{
+                  gridColumnStart: 2,
+                  gridColumnEnd: 11,
+                  gridRowStart: 2,
+                  gridRowEnd: 11,
+                }}
+                className="rounded-xl bg-gradient-to-b from-[#0F1826] via-[#0C131F] to-[#0A101A] border border-slate-800/95 p-2 sm:p-4 flex flex-col items-center justify-between text-center overflow-hidden"
+              >
+                {/* Header: Year & Active Bos */}
+                <div className="space-y-0.5 w-full">
+                  <p className="text-[9px] sm:text-xs font-bold text-amber-400 tracking-wide">
+                    Tahun Ke-{state.currentYear} · Papan Nusantara
                   </p>
-                )}
-                <div className="flex items-center justify-center gap-2 text-[9px] sm:text-[10px] text-slate-500">
-                  <span className="inline-flex items-center gap-1">
-                    <ShieldAlert className="w-3 h-3 text-rose-400" />
-                    <span>#31 Satpol-PP (1 Thn)</span>
-                  </span>
-                  <span>·</span>
-                  <span>#11 Lapas (3 Thn)</span>
+                  <p className="text-[9px] sm:text-xs text-slate-300 truncate">
+                    Giliran:{' '}
+                    <strong className="text-white">{state.currentTurnName}</strong>
+                  </p>
                 </div>
+
+                {/* IN-BOARD DICE THROW ARENA */}
+                <div className="w-full max-w-[330px] my-auto py-1">
+                  <BosDiceTray
+                    diceVariant={state.settings.diceVariant}
+                    diceCount={state.settings.diceCount}
+                    enableSpecialDice={state.settings.enableSpecialDice}
+                    lastRoll={state.lastRoll}
+                    inBoard
+                    canRoll={!stageMode && state.phase === 'ROLL' && isMyTurn}
+                    pendingRethrow={state.pendingRethrow}
+                    rollBusy={rollBusy}
+                    onRollDice={onRollDice}
+                    tahananRumahYears={myTahananRumahYears}
+                    compact={stageMode}
+                  />
+                </div>
+
+                {/* Bottom Pot Badge + Latest Action Ticker */}
+                <div className="w-full max-w-[330px] space-y-1 sm:space-y-1.5">
+                  <div className="rounded-lg bg-[#131C2B] border border-amber-500/35 px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-[9px] sm:text-[11px] font-semibold text-amber-300 min-w-0">
+                      {patunganUnlocked ? (
+                        <Unlock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400 shrink-0" />
+                      ) : (
+                        <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
+                      )}
+                      <span className="truncate">
+                        Dana Patungan ({patunganUnlocked ? 'Terbuka' : `${ownedStalls}/22`})
+                      </span>
+                    </div>
+                    <span className="font-mono-tabular text-[11px] sm:text-sm font-black text-white shrink-0">
+                      {formatRupiahShort(state.potDanaPatungan)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-[8.5px] sm:text-[10.5px] text-slate-400 px-0.5">
+                    <span className="truncate text-slate-300">
+                      {state.eventLog[0] ?? 'Selamat berjualan di Papan Nusantara!'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-rose-400/90 shrink-0">
+                      <ShieldAlert className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                      <span>#31</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* GPU-Composited Character Standee Pawn Overlay Layer */}
+              <div
+                aria-hidden="true"
+                style={{ transformStyle: is3D ? 'preserve-3d' : undefined }}
+                className="absolute inset-0 pointer-events-none z-20"
+              >
+                {pawnOverlays.map((item) => (
+                  <div
+                    key={item.player.uid}
+                    style={{
+                      left: `${item.xPercent}%`,
+                      top: `${item.yPercent}%`,
+                      zIndex: item.zIndex,
+                      transform: 'translate3d(-50%, -62%, 0)',
+                      transformStyle: is3D ? 'preserve-3d' : undefined,
+                      transition:
+                        'left 155ms cubic-bezier(0.22, 1, 0.36, 1), top 155ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                    className="absolute will-change-transform"
+                  >
+                    <BosHeroPawn
+                      pawnId={item.pawnId}
+                      displayName={item.player.displayName}
+                      avatarColor={item.player.avatarColor}
+                      size="xs"
+                      isTurn={item.isTurn}
+                      tiltedBoard={is3D}
+                      hopping={item.isHopping}
+                      hopStepKey={item.hopStepKey}
+                      detained={Boolean(item.player.detention)}
+                      tahananRumah={item.player.tahananRumahYears > 0}
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           </div>

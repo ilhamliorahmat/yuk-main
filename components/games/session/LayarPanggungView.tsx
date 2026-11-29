@@ -21,7 +21,6 @@ import {
   Users,
 } from 'lucide-react';
 import QRCode from 'qrcode';
-import { BosDiceTray } from '@/components/games/bos-kaki-lima/BosDiceTray';
 import { BosFullBoardViewport } from '@/components/games/bos-kaki-lima/BosFullBoardViewport';
 import {
   BercandaCompletedSentenceCard,
@@ -1124,15 +1123,6 @@ export function LayarPanggungView({
                             {bos.lastRoll.summary}
                           </p>
                         )}
-                      </div>
-                      <div className="shrink-0">
-                        <BosDiceTray
-                          diceVariant={bos.settings.diceVariant}
-                          diceCount={bos.settings.diceCount}
-                          enableSpecialDice={bos.settings.enableSpecialDice}
-                          lastRoll={bos.lastRoll}
-                          compact
-                        />
                       </div>
                     </div>
 

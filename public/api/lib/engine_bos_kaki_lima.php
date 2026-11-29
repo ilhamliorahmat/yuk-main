@@ -323,13 +323,25 @@ function yukmain_bos_create_match(array $players, $rawSettings = null): array
     $settings = yukmain_sanitize_bos_kaki_lima_settings($rawSettings);
     $turnOrder = yukmain_shuffle(array_column($capped, 'uid'));
 
+    $pawnPool = ['bakso', 'kopi', 'padang', 'martabak', 'jamu', 'sate'];
+    $pawnSelections = is_array($settings['pawnSelectionByUid'] ?? null)
+        ? $settings['pawnSelectionByUid']
+        : [];
+
     $playersByUid = [];
-    foreach ($capped as $p) {
+    foreach ($capped as $idx => $p) {
         $uid = (string) $p['uid'];
+        $chosen = (string) ($pawnSelections[$uid] ?? 'acak');
+        if ($chosen !== 'acak' && in_array($chosen, $pawnPool, true)) {
+            $resolvedPawn = $chosen;
+        } else {
+            $resolvedPawn = $pawnPool[random_int(0, count($pawnPool) - 1)];
+        }
         $playersByUid[$uid] = [
             'uid'               => $uid,
             'displayName'       => (string) $p['displayName'],
             'avatarColor'       => (string) $p['avatarColor'],
+            'pawnId'            => $resolvedPawn,
             'cash'              => YUKMAIN_BOS_STARTING_CASH,
             'position'          => 0,
             'yearlyEarnings'    => 0,

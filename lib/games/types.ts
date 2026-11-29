@@ -512,6 +512,14 @@ export type BosTileKind =
   | 'parkir_gratis'
   | 'satpol_pp';
 
+export type BosPawnId =
+  | 'bakso'
+  | 'kopi'
+  | 'padang'
+  | 'martabak'
+  | 'jamu'
+  | 'sate';
+
 export interface BosKakiLimaSettings {
   diceVariant: BosDiceVariant;
   diceCount: 1 | 2;
@@ -521,6 +529,7 @@ export interface BosKakiLimaSettings {
   winCondition: BosWinCondition;
   yearCapLimit: number;
   targetWealthAmount: number;
+  pawnSelectionByUid?: Record<string, BosPawnId | 'acak'>;
 }
 
 export interface BosTileDef {
@@ -581,6 +590,7 @@ export interface BosPlayerState {
   uid: string;
   displayName: string;
   avatarColor: string;
+  pawnId?: BosPawnId;
   cash: number;
   position: number; // 0..39
   yearlyEarnings: number;
@@ -1098,6 +1108,7 @@ export type RoomActionName =
   | 'nextMejaPembohongSubRound'
   | 'returnMejaPembohongToLobby'
   | 'updateBosKakiLimaSettings'
+  | 'selectBosKakiLimaPawn'
   | 'startBosKakiLimaRound'
   | 'rollBosKakiLimaDice'
   | 'decideBosKakiLimaTile'

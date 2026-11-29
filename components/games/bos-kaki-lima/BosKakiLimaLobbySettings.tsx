@@ -1,31 +1,41 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Dices, Gavel, Percent, SlidersHorizontal, Trophy } from 'lucide-react';
+import { Check, Dices, Gavel, Percent, Shuffle, SlidersHorizontal, Trophy, UserCheck } from 'lucide-react';
 import { formatRupiahShort } from '@/lib/games/bos-kaki-lima/board';
 import {
   BOS_DEFAULT_SETTINGS,
   sanitizeBosKakiLimaSettings,
 } from '@/lib/games/bos-kaki-lima/engine';
+import { BOS_PAWN_ORDER, BOS_PAWNS } from '@/lib/games/bos-kaki-lima/pawns';
 import type {
   BosDiceVariant,
   BosKakiLimaSettings,
+  BosPawnId,
   BosWinCondition,
 } from '@/lib/games/types';
-import { updateBosKakiLimaSettings } from '@/lib/platform/room-service';
+import { selectBosKakiLimaPawn, updateBosKakiLimaSettings } from '@/lib/platform/room-service';
+import { BosHeroPawn } from './BosHeroPawn';
 
 interface BosKakiLimaLobbySettingsProps {
   roomId: string;
   isHost: boolean;
+  myUid: string;
+  myName: string;
+  myAvatarColor?: string;
   settings?: BosKakiLimaSettings | null;
 }
 
 export function BosKakiLimaLobbySettings({
   roomId,
   isHost,
+  myUid,
+  myName,
+  myAvatarColor = '#F59E0B',
   settings,
 }: BosKakiLimaLobbySettingsProps) {
   const current = sanitizeBosKakiLimaSettings(settings ?? BOS_DEFAULT_SETTINGS);
+  const mySelectedPawn = current.pawnSelectionByUid?.[myUid] ?? 'acak';
   const [saving, setSaving] = useState(false);
 
   const applyPatch = async (patch: Partial<BosKakiLimaSettings>) => {
@@ -35,6 +45,20 @@ export function BosKakiLimaLobbySettings({
       await updateBosKakiLimaSettings({
         roomId,
         settings: { ...current, ...patch },
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSelectPawn = async (pawnId: BosPawnId | 'acak') => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await selectBosKakiLimaPawn({
+        roomId,
+        actorUid: myUid,
+        pawnId,
       });
     } finally {
       setSaving(false);
@@ -54,222 +78,300 @@ export function BosKakiLimaLobbySettings({
   ];
 
   return (
-    <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-5">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h2 className="text-base font-bold text-white">Aturan Meja Bos Kaki Lima</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            {isHost
-              ? 'Atur jenis dadu batang, Dadu Spesial, pajak lelang Kartu Sakti, dan syarat menang.'
-              : 'Hanya Host yang dapat mengubah aturan sebelum Tahun 1 dimulai.'}
-          </p>
+    <div className="space-y-4">
+      {/* 0. Player Character Pawn Picker (Available to every player + Numpang seats) */}
+      <div className="rounded-2xl bg-[#131A24] border border-emerald-500/35 p-4 sm:p-5 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div className="flex items-center gap-2">
+            <UserCheck className="w-4 h-4 text-emerald-400" />
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-white">
+                Pilih Karakter Pion ({myName})
+              </h2>
+              <p className="text-[11px] text-slate-400">
+                Setiap pemain bebas memilih sosok pedagang kaki lima sebelum Tahun 1 dimulai.
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-emerald-300">
+            {mySelectedPawn === 'acak'
+              ? 'Acak Otomatis'
+              : BOS_PAWNS[mySelectedPawn]?.name ?? 'Acak'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void handleSelectPawn('acak')}
+            className={`rounded-xl border p-2.5 flex flex-col items-center justify-center gap-1.5 text-center transition-colors min-h-[104px] ${
+              mySelectedPawn === 'acak'
+                ? 'bg-emerald-500/15 border-emerald-400 text-white'
+                : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
+            }`}
+          >
+            <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center">
+              <Shuffle className="w-4 h-4 text-emerald-300" />
+            </div>
+            <span className="text-xs font-bold leading-tight">Acak</span>
+            <span className="text-[10px] text-slate-400 leading-tight">Pilihan sistem</span>
+          </button>
+
+          {BOS_PAWN_ORDER.map((pawnId) => {
+            const def = BOS_PAWNS[pawnId];
+            const active = mySelectedPawn === pawnId;
+            return (
+              <button
+                key={pawnId}
+                type="button"
+                disabled={saving}
+                onClick={() => void handleSelectPawn(pawnId)}
+                className={`relative rounded-xl border p-2 flex flex-col items-center justify-between gap-1 text-center transition-colors min-h-[104px] ${
+                  active
+                    ? 'bg-amber-500/15 border-amber-400 text-white'
+                    : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
+                }`}
+              >
+                {active && (
+                  <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center">
+                    <Check className="w-2.5 h-2.5" />
+                  </span>
+                )}
+                <BosHeroPawn
+                  pawnId={pawnId}
+                  displayName={myName}
+                  avatarColor={myAvatarColor}
+                  size="sm"
+                  showInitialBadge={false}
+                />
+                <span className="text-[11px] font-bold leading-tight truncate w-full">
+                  {def.name}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* 1. Stick Dice Variant + Dual Dice */}
-      <div className="space-y-2.5">
-        <label className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-          <Dices className="w-4 h-4 text-amber-400" />
-          <span>Varian Dadu Batang & Jumlah Dadu</span>
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {diceVariants.map((v) => {
-            const active = current.diceVariant === v.id;
-            return (
+      {/* Host Rules Card */}
+      <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h2 className="text-base font-bold text-white">Aturan Meja Bos Kaki Lima</h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {isHost
+                ? 'Atur jenis dadu batang, Dadu Spesial, pajak lelang Kartu Sakti, dan syarat menang.'
+                : 'Hanya Host yang dapat mengubah aturan sebelum Tahun 1 dimulai.'}
+            </p>
+          </div>
+        </div>
+
+        {/* 1. Stick Dice Variant + Dual Dice */}
+        <div className="space-y-2.5">
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+            <Dices className="w-4 h-4 text-amber-400" />
+            <span>Varian Dadu Batang & Jumlah Dadu</span>
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {diceVariants.map((v) => {
+              const active = current.diceVariant === v.id;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  disabled={!isHost || saving}
+                  onClick={() => void applyPatch({ diceVariant: v.id })}
+                  className={`p-3 rounded-xl border text-left transition-colors ${
+                    active
+                      ? 'bg-amber-500/15 border-amber-400/70 text-white'
+                      : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
+                  } disabled:opacity-70`}
+                >
+                  <div className="text-sm font-bold">{v.label}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{v.sub}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            {([1, 2] as const).map((cnt) => {
+              const active = current.diceCount === cnt;
+              return (
+                <button
+                  key={cnt}
+                  type="button"
+                  disabled={!isHost || saving}
+                  onClick={() => void applyPatch({ diceCount: cnt })}
+                  className={`min-h-[42px] px-3 rounded-xl border text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-cyan-500/15 border-cyan-400/70 text-cyan-200'
+                      : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
+                  } disabled:opacity-70`}
+                >
+                  {cnt === 1 ? '1 Dadu Batang' : '2 Dadu Batang (Ganda)'}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2. Special 6-Face Dice */}
+        <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-3.5 flex items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5 text-sm font-bold text-white">
+              <SlidersHorizontal className="w-4 h-4 text-amber-400" />
+              <span>Dadu Spesial 6-Sisi</span>
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Aksi murni (Rethrow, Next Plot, Stop Move, Multiplier, +3, -3). Mengaktifkan dadu ini membatalkan seluruh bonus angka kembar termasuk di tahanan.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!isHost || saving}
+            onClick={() => void applyPatch({ enableSpecialDice: !current.enableSpecialDice })}
+            className={`shrink-0 min-h-[40px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+              current.enableSpecialDice
+                ? 'bg-emerald-500 text-slate-950'
+                : 'bg-slate-800 text-slate-300'
+            } disabled:opacity-70`}
+          >
+            {current.enableSpecialDice ? 'Aktif' : 'Nonaktif'}
+          </button>
+        </div>
+
+        {/* 3. Kartu Sakti Auction Tax Rate */}
+        <div className="space-y-2.5">
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+            <Percent className="w-4 h-4 text-rose-400" />
+            <span>Pajak Bid War Kartu Sakti (masuk Dana Patungan)</span>
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={!isHost || saving}
+              onClick={() => void applyPatch({ saktiTaxMode: 'progressive' })}
+              className={`p-3 rounded-xl border text-left transition-colors ${
+                current.saktiTaxMode === 'progressive'
+                  ? 'bg-rose-500/15 border-rose-400/70 text-white'
+                  : 'bg-[#0B1018] border-slate-800 text-slate-300'
+              } disabled:opacity-70`}
+            >
+              <div className="text-xs font-bold">Progresif (+5% / Lelang)</div>
+              <div className="text-[11px] text-slate-400 mt-0.5">Maksimal 95%</div>
+            </button>
+            <button
+              type="button"
+              disabled={!isHost || saving}
+              onClick={() => void applyPatch({ saktiTaxMode: 'fixed' })}
+              className={`p-3 rounded-xl border text-left transition-colors ${
+                current.saktiTaxMode === 'fixed'
+                  ? 'bg-rose-500/15 border-rose-400/70 text-white'
+                  : 'bg-[#0B1018] border-slate-800 text-slate-300'
+              } disabled:opacity-70`}
+            >
+              <div className="text-xs font-bold">Tarif Tetap</div>
+              <div className="text-[11px] text-slate-400 mt-0.5">Tidak naik per lelang</div>
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {[0, 25, 45, 60, 75].map((pct) => (
               <button
-                key={v.id}
+                key={pct}
                 type="button"
                 disabled={!isHost || saving}
-                onClick={() => void applyPatch({ diceVariant: v.id })}
-                className={`p-3 rounded-xl border text-left transition-colors ${
-                  active
+                onClick={() => void applyPatch({ saktiBaseTaxPercent: pct })}
+                className={`px-3 py-1.5 rounded-lg border text-xs font-mono-tabular font-semibold transition-colors ${
+                  current.saktiBaseTaxPercent === pct
+                    ? 'bg-amber-400 border-amber-400 text-slate-950'
+                    : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
+                } disabled:opacity-70`}
+              >
+                Awal {pct}%
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 4. Win Condition */}
+        <div className="space-y-2.5">
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+            <Trophy className="w-4 h-4 text-amber-400" />
+            <span>Kondisi Kemenangan</span>
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {winOptions.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                disabled={!isHost || saving}
+                onClick={() => void applyPatch({ winCondition: opt.id })}
+                className={`min-h-[42px] px-3 rounded-xl border text-xs font-bold transition-colors ${
+                  current.winCondition === opt.id
                     ? 'bg-amber-500/15 border-amber-400/70 text-white'
                     : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
                 } disabled:opacity-70`}
               >
-                <div className="text-sm font-bold">{v.label}</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">{v.sub}</div>
+                {opt.label}
               </button>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 pt-1">
-          {([1, 2] as const).map((cnt) => {
-            const active = current.diceCount === cnt;
-            return (
-              <button
-                key={cnt}
-                type="button"
-                disabled={!isHost || saving}
-                onClick={() => void applyPatch({ diceCount: cnt })}
-                className={`min-h-[42px] px-3 rounded-xl border text-xs font-semibold transition-colors ${
-                  active
-                    ? 'bg-cyan-500/15 border-cyan-400/70 text-cyan-200'
-                    : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
-                } disabled:opacity-70`}
-              >
-                {cnt === 1 ? '1 Dadu Batang' : '2 Dadu Batang (Ganda)'}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. Special 6-Face Dice */}
-      <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-3.5 flex items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-1.5 text-sm font-bold text-white">
-            <SlidersHorizontal className="w-4 h-4 text-amber-400" />
-            <span>Dadu Spesial 6-Sisi</span>
+            ))}
           </div>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Aksi murni (Rethrow, Next Plot, Stop Move, Multiplier, +3, -3). Mengaktifkan dadu ini membatalkan seluruh bonus angka kembar termasuk di tahanan.
-          </p>
-        </div>
-        <button
-          type="button"
-          disabled={!isHost || saving}
-          onClick={() => void applyPatch({ enableSpecialDice: !current.enableSpecialDice })}
-          className={`shrink-0 min-h-[40px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
-            current.enableSpecialDice
-              ? 'bg-emerald-500 text-slate-950'
-              : 'bg-slate-800 text-slate-300'
-          } disabled:opacity-70`}
-        >
-          {current.enableSpecialDice ? 'Aktif' : 'Nonaktif'}
-        </button>
-      </div>
 
-      {/* 3. Kartu Sakti Auction Tax Rate */}
-      <div className="space-y-2.5">
-        <label className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-          <Percent className="w-4 h-4 text-rose-400" />
-          <span>Pajak Bid War Kartu Sakti (masuk Dana Patungan)</span>
-        </label>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            disabled={!isHost || saving}
-            onClick={() => void applyPatch({ saktiTaxMode: 'progressive' })}
-            className={`p-3 rounded-xl border text-left transition-colors ${
-              current.saktiTaxMode === 'progressive'
-                ? 'bg-rose-500/15 border-rose-400/70 text-white'
-                : 'bg-[#0B1018] border-slate-800 text-slate-300'
-            } disabled:opacity-70`}
-          >
-            <div className="text-xs font-bold">Progresif (+5% / Lelang)</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Maksimal 95%</div>
-          </button>
-          <button
-            type="button"
-            disabled={!isHost || saving}
-            onClick={() => void applyPatch({ saktiTaxMode: 'fixed' })}
-            className={`p-3 rounded-xl border text-left transition-colors ${
-              current.saktiTaxMode === 'fixed'
-                ? 'bg-rose-500/15 border-rose-400/70 text-white'
-                : 'bg-[#0B1018] border-slate-800 text-slate-300'
-            } disabled:opacity-70`}
-          >
-            <div className="text-xs font-bold">Tarif Tetap</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Tidak naik per lelang</div>
-          </button>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {[0, 25, 45, 60, 75].map((pct) => (
-            <button
-              key={pct}
-              type="button"
-              disabled={!isHost || saving}
-              onClick={() => void applyPatch({ saktiBaseTaxPercent: pct })}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-mono-tabular font-semibold transition-colors ${
-                current.saktiBaseTaxPercent === pct
-                  ? 'bg-amber-400 border-amber-400 text-slate-950'
-                  : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
-              } disabled:opacity-70`}
-            >
-              Awal {pct}%
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 4. Win Condition */}
-      <div className="space-y-2.5">
-        <label className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-          <Trophy className="w-4 h-4 text-amber-400" />
-          <span>Kondisi Kemenangan</span>
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {winOptions.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              disabled={!isHost || saving}
-              onClick={() => void applyPatch({ winCondition: opt.id })}
-              className={`min-h-[42px] px-3 rounded-xl border text-xs font-bold transition-colors ${
-                current.winCondition === opt.id
-                  ? 'bg-amber-500/15 border-amber-400/70 text-white'
-                  : 'bg-[#0B1018] border-slate-800 text-slate-300 hover:border-slate-700'
-              } disabled:opacity-70`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
-        {current.winCondition === 'year_cap' && (
-          <div className="flex items-center justify-between rounded-xl bg-[#0B1018] border border-slate-800 px-3.5 py-2.5 text-xs">
-            <span className="text-slate-300">Batas Maksimal Tahun</span>
-            <div className="flex items-center gap-2">
-              {[10, 15, 20, 30].map((yr) => (
-                <button
-                  key={yr}
-                  type="button"
-                  disabled={!isHost || saving}
-                  onClick={() => void applyPatch({ yearCapLimit: yr })}
-                  className={`px-2.5 py-1 rounded-lg font-mono-tabular font-semibold ${
-                    current.yearCapLimit === yr
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-slate-800 text-slate-300'
-                  }`}
-                >
-                  {yr} Thn
-                </button>
-              ))}
+          {current.winCondition === 'year_cap' && (
+            <div className="flex items-center justify-between rounded-xl bg-[#0B1018] border border-slate-800 px-3.5 py-2.5 text-xs">
+              <span className="text-slate-300">Batas Maksimal Tahun</span>
+              <div className="flex items-center gap-2">
+                {[10, 15, 20, 30].map((yr) => (
+                  <button
+                    key={yr}
+                    type="button"
+                    disabled={!isHost || saving}
+                    onClick={() => void applyPatch({ yearCapLimit: yr })}
+                    className={`px-2.5 py-1 rounded-lg font-mono-tabular font-semibold ${
+                      current.yearCapLimit === yr
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {yr} Thn
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {current.winCondition === 'target_wealth' && (
-          <div className="flex items-center justify-between rounded-xl bg-[#0B1018] border border-slate-800 px-3.5 py-2.5 text-xs">
-            <span className="text-slate-300">Target Kekayaan Bersih</span>
-            <div className="flex items-center gap-2">
-              {[20_000_000, 25_000_000, 35_000_000, 50_000_000].map((val) => (
-                <button
-                  key={val}
-                  type="button"
-                  disabled={!isHost || saving}
-                  onClick={() => void applyPatch({ targetWealthAmount: val })}
-                  className={`px-2.5 py-1 rounded-lg font-mono-tabular font-semibold ${
-                    current.targetWealthAmount === val
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-slate-800 text-slate-300'
-                  }`}
-                >
-                  {formatRupiahShort(val)}
-                </button>
-              ))}
+          {current.winCondition === 'target_wealth' && (
+            <div className="flex items-center justify-between rounded-xl bg-[#0B1018] border border-slate-800 px-3.5 py-2.5 text-xs">
+              <span className="text-slate-300">Target Kekayaan Bersih</span>
+              <div className="flex items-center gap-2">
+                {[20_000_000, 25_000_000, 35_000_000, 50_000_000].map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    disabled={!isHost || saving}
+                    onClick={() => void applyPatch({ targetWealthAmount: val })}
+                    className={`px-2.5 py-1 rounded-lg font-mono-tabular font-semibold ${
+                      current.targetWealthAmount === val
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {formatRupiahShort(val)}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      <div className="flex items-start gap-2 text-[11px] text-slate-400 pt-1">
-        <Gavel className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
-        <span>
-          Upgrade bangunan wajib menguasai seluruh lapak dalam satu kawasan kota terlebih dahulu.
-        </span>
+        <div className="flex items-start gap-2 text-[11px] text-slate-400 pt-1">
+          <Gavel className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+          <span>
+            Upgrade bangunan wajib menguasai seluruh lapak dalam satu kawasan kota terlebih dahulu.
+          </span>
+        </div>
       </div>
     </div>
   );

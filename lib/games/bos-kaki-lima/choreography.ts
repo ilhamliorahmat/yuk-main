@@ -1,12 +1,33 @@
 /**
  * Board grid coordinates & camera choreography helpers for the 11x11 (40-tile) board.
  *
+ * Grid tracks use asymmetric proportions:
+ *   - Corner tracks (index 0 & 10): 1.35fr
+ *   - Edge tracks (index 1..9): 1fr
+ *   - Total track units = 1.35 + 9 + 1.35 = 11.7
+ *
  * Tile #1 (index 0) sits at bottom-right (col 10, row 10):
  *  - Bottom row (right -> left): index 0..10  (cols 10..0, row 10)
  *  - Left col   (bottom -> top): index 11..20 (col 0, rows 9..0)
  *  - Top row    (left -> right): index 21..30 (cols 1..10, row 0)
  *  - Right col  (top -> bottom): index 31..39 (col 10, rows 1..9)
  */
+
+export const BOS_CORNER_TRACK_WEIGHT = 1.35;
+export const BOS_TOTAL_TRACK_UNITS = BOS_CORNER_TRACK_WEIGHT * 2 + 9; // 11.7
+
+export function getTrackCenterPercent(trackIndex: number): number {
+  const safe = Math.max(0, Math.min(10, trackIndex));
+  let centerUnits: number;
+  if (safe === 0) {
+    centerUnits = BOS_CORNER_TRACK_WEIGHT / 2;
+  } else if (safe === 10) {
+    centerUnits = BOS_CORNER_TRACK_WEIGHT + 9 + BOS_CORNER_TRACK_WEIGHT / 2;
+  } else {
+    centerUnits = BOS_CORNER_TRACK_WEIGHT + (safe - 1) + 0.5;
+  }
+  return (centerUnits / BOS_TOTAL_TRACK_UNITS) * 100;
+}
 
 export interface TileGridCoord {
   index: number;
@@ -48,8 +69,8 @@ export function getTileGridCoord(tileIndex: number): TileGridCoord {
     col,
     row,
     edge,
-    xPercent: ((col + 0.5) / 11) * 100,
-    yPercent: ((row + 0.5) / 11) * 100,
+    xPercent: getTrackCenterPercent(col),
+    yPercent: getTrackCenterPercent(row),
   };
 }
 
@@ -89,3 +110,4 @@ export function computeZoomCameraTransform(
     scale: zoom,
   };
 }
+

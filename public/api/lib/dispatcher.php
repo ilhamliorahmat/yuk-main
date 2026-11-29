@@ -2448,10 +2448,37 @@ function yukmain_dispatch_room_action(
             // ===================== GAME #10: BOS KAKI LIMA =====================
             case 'updateBosKakiLimaSettings': {
                 yukmain_require_host($senderUid, $room);
-                $settings = yukmain_sanitize_bos_kaki_lima_settings(
-                    $payload['settings'] ?? ($room['bosKakiLimaSettings'] ?? null)
-                );
-                $room['bosKakiLimaSettings'] = $settings;
+                $existing = yukmain_sanitize_bos_kaki_lima_settings($room['bosKakiLimaSettings'] ?? null);
+                $incoming = is_array($payload['settings'] ?? null) ? $payload['settings'] : $payload;
+                $existingPawns = is_object($existing['pawnSelectionByUid'] ?? null)
+                    ? []
+                    : (is_array($existing['pawnSelectionByUid'] ?? null) ? $existing['pawnSelectionByUid'] : []);
+                $incomingPawns = is_array($incoming['pawnSelectionByUid'] ?? null)
+                    ? $incoming['pawnSelectionByUid']
+                    : [];
+                $merged = array_merge($existing, $incoming, [
+                    'pawnSelectionByUid' => array_merge($existingPawns, $incomingPawns),
+                ]);
+                $room['bosKakiLimaSettings'] = yukmain_sanitize_bos_kaki_lima_settings($merged);
+                $room['updatedAt'] = $now;
+                break;
+            }
+
+            case 'selectBosKakiLimaPawn': {
+                if (($room['status'] ?? 'lobby') !== 'lobby') {
+                    throw new RuntimeException('Karakter pion hanya bisa dipilih di Lobi sebelum Tahun 1 dimulai.');
+                }
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                $rawPawn = (string) ($payload['pawnId'] ?? 'acak');
+                $allowed = ['acak', 'bakso', 'kopi', 'padang', 'martabak', 'jamu', 'sate'];
+                $nextPawn = in_array($rawPawn, $allowed, true) ? $rawPawn : 'acak';
+                $existing = yukmain_sanitize_bos_kaki_lima_settings($room['bosKakiLimaSettings'] ?? null);
+                $existingPawns = is_object($existing['pawnSelectionByUid'] ?? null)
+                    ? []
+                    : (is_array($existing['pawnSelectionByUid'] ?? null) ? $existing['pawnSelectionByUid'] : []);
+                $existingPawns[$actor['uid']] = $nextPawn;
+                $existing['pawnSelectionByUid'] = $existingPawns;
+                $room['bosKakiLimaSettings'] = yukmain_sanitize_bos_kaki_lima_settings($existing);
                 $room['updatedAt'] = $now;
                 break;
             }

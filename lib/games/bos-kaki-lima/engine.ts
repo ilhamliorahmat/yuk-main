@@ -4,6 +4,7 @@ import type {
   BosDistrictColor,
   BosKakiLimaSettings,
   BosKakiLimaState,
+  BosPawnId,
   BosPlayerState,
   BosPropertyOwnership,
   BosSaktiCard,
@@ -27,6 +28,7 @@ import {
   formatRupiahFull,
 } from './board';
 import { buildBoardStepPath } from './choreography';
+import { isValidBosPawnId, resolveBosPawnId } from './pawns';
 
 export const BOS_SPECIAL_DICE_FACES: BosSpecialDiceFace[] = [
   'RETHROW',
@@ -46,6 +48,7 @@ export const BOS_DEFAULT_SETTINGS: BosKakiLimaSettings = {
   winCondition: 'last_standing',
   yearCapLimit: 15,
   targetWealthAmount: 25_000_000,
+  pawnSelectionByUid: {},
 };
 
 export function sanitizeBosKakiLimaSettings(
@@ -77,6 +80,15 @@ export function sanitizeBosKakiLimaSettings(
     Math.min(100_000_000, Math.round(Number(src.targetWealthAmount ?? 25_000_000))),
   );
 
+  const cleanPawns: Record<string, BosPawnId | 'acak'> = {};
+  if (src.pawnSelectionByUid && typeof src.pawnSelectionByUid === 'object') {
+    for (const [uid, val] of Object.entries(src.pawnSelectionByUid)) {
+      if (uid && (val === 'acak' || isValidBosPawnId(val))) {
+        cleanPawns[uid] = val;
+      }
+    }
+  }
+
   return {
     diceVariant,
     diceCount,
@@ -86,6 +98,7 @@ export function sanitizeBosKakiLimaSettings(
     winCondition,
     yearCapLimit: Number.isFinite(yearCapLimit) ? yearCapLimit : 15,
     targetWealthAmount: Number.isFinite(targetWealthAmount) ? targetWealthAmount : 25_000_000,
+    pawnSelectionByUid: cleanPawns,
   };
 }
 
@@ -293,11 +306,15 @@ export function createBosKakiLimaMatch(
   );
   const playersByUid: Record<string, BosPlayerState> = {};
 
-  for (const p of activePlayers.slice(0, 8)) {
+  const capped = activePlayers.slice(0, 8);
+  for (let i = 0; i < capped.length; i++) {
+    const p = capped[i];
+    const selectedPawn = settings.pawnSelectionByUid?.[p.uid];
     playersByUid[p.uid] = {
       uid: p.uid,
       displayName: p.displayName,
       avatarColor: p.avatarColor,
+      pawnId: resolveBosPawnId(selectedPawn, i, rng),
       cash: BOS_STARTING_CASH,
       position: 0,
       yearlyEarnings: 0,

@@ -289,6 +289,7 @@ function yukmain_default_bos_kaki_lima_settings(): array
         'winCondition'        => 'last_standing',
         'yearCapLimit'        => 15,
         'targetWealthAmount'  => 25000000,
+        'pawnSelectionByUid'  => new stdClass(),
     ];
 }
 
@@ -320,6 +321,16 @@ function yukmain_sanitize_bos_kaki_lima_settings($raw): array
     $yearCapLimit = max(5, min(50, (int) round((float) ($raw['yearCapLimit'] ?? 15))));
     $targetWealthAmount = max(15000000, min(100000000, (int) round((float) ($raw['targetWealthAmount'] ?? 25000000))));
 
+    $allowedPawns = ['acak', 'bakso', 'kopi', 'padang', 'martabak', 'jamu', 'sate'];
+    $cleanPawns = [];
+    if (is_array($raw['pawnSelectionByUid'] ?? null)) {
+        foreach ($raw['pawnSelectionByUid'] as $uid => $val) {
+            if (is_string($uid) && $uid !== '' && is_string($val) && in_array($val, $allowedPawns, true)) {
+                $cleanPawns[$uid] = $val;
+            }
+        }
+    }
+
     return [
         'diceVariant'         => $diceVariant,
         'diceCount'           => $diceCount,
@@ -329,6 +340,7 @@ function yukmain_sanitize_bos_kaki_lima_settings($raw): array
         'winCondition'        => $winCondition,
         'yearCapLimit'        => $yearCapLimit,
         'targetWealthAmount'  => $targetWealthAmount,
+        'pawnSelectionByUid'  => empty($cleanPawns) ? new stdClass() : $cleanPawns,
     ];
 }
 

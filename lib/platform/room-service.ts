@@ -7,6 +7,7 @@ import { sanitizeUlarTanggaSettings } from '@/lib/games/ular-tangga/packs';
 import { sanitizeBosKakiLimaSettings } from '@/lib/games/bos-kaki-lima/engine';
 import type {
   BosKakiLimaSettings,
+  BosPawnId,
   CumaBercandaSettings,
   CumaBercandaVoteKind,
   CustomBercandaCard,
@@ -869,6 +870,17 @@ export async function updateBosKakiLimaSettings(params: {
 }): Promise<void> {
   await dispatchRoomAction(params.roomId, 'updateBosKakiLimaSettings', {
     settings: sanitizeBosKakiLimaSettings(params.settings),
+  });
+}
+
+export async function selectBosKakiLimaPawn(params: {
+  roomId: string;
+  actorUid: string;
+  pawnId: BosPawnId | 'acak';
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'selectBosKakiLimaPawn', {
+    pawnId: params.pawnId,
+    actAsUid: params.actorUid,
   });
 }
 

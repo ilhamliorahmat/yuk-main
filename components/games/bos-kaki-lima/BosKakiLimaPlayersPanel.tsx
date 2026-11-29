@@ -4,7 +4,9 @@ import React from 'react';
 import { Crown, KeyRound, Lock, ShieldAlert } from 'lucide-react';
 import { BOS_BOARD_TILES, formatRupiahShort } from '@/lib/games/bos-kaki-lima/board';
 import { computePlayerNetWorth } from '@/lib/games/bos-kaki-lima/engine';
+import { BOS_PAWNS, resolveBosPawnId } from '@/lib/games/bos-kaki-lima/pawns';
 import type { BosKakiLimaState, RoomPlayerDoc } from '@/lib/games/types';
+import { BosHeroPawn } from './BosHeroPawn';
 
 interface BosKakiLimaPlayersPanelProps {
   state: BosKakiLimaState;
@@ -29,13 +31,15 @@ export function BosKakiLimaPlayersPanel({
 
   return (
     <div className="space-y-2.5">
-      {rankedUids.map((uid) => {
+      {rankedUids.map((uid, idx) => {
         const p = state.playersByUid[uid];
         if (!p) return null;
         const netWorth = computePlayerNetWorth(state, uid);
         const tile = BOS_BOARD_TILES[p.position];
         const isCurrent = state.currentTurnUid === uid && state.phase !== 'GAME_OVER';
         const isMe = uid === myUid;
+        const pawnId = p.pawnId ?? resolveBosPawnId(undefined, idx);
+        const pawnDef = BOS_PAWNS[pawnId];
 
         const ownedCount = Object.values(state.ownersByTile).filter(
           (o) => o.ownerUid === uid,
@@ -54,15 +58,26 @@ export function BosKakiLimaPlayersPanel({
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span
-                  style={{ backgroundColor: p.avatarColor }}
-                  className="w-3.5 h-3.5 rounded-full border border-white/60 shrink-0"
-                />
-                <span className="text-sm font-bold text-white truncate">
-                  {p.displayName}
-                  {isMe ? ' (Kamu)' : ''}
-                </span>
-                {uid === hostUid && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                <div className="shrink-0">
+                  <BosHeroPawn
+                    pawnId={pawnId}
+                    displayName={p.displayName}
+                    avatarColor={p.avatarColor}
+                    size="xs"
+                    isTurn={isCurrent}
+                    showInitialBadge={false}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-bold text-white truncate">
+                      {p.displayName}
+                      {isMe ? ' (Kamu)' : ''}
+                    </span>
+                    {uid === hostUid && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                  </div>
+                  <p className="text-[10px] text-slate-400 truncate">{pawnDef.name}</p>
+                </div>
               </div>
 
               <div className="text-right shrink-0">
