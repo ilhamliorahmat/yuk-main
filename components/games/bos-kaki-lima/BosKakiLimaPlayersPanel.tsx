@@ -95,7 +95,7 @@ export function BosKakiLimaPlayersPanel({
             {!p.isBankrupt && (
               <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span>
-                  #{tile.number} {tile.name}
+                  {tile.name}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono-tabular">{ownedCount} aset</span>

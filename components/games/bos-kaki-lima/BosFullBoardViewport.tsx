@@ -501,8 +501,8 @@ export function BosFullBoardViewport({
                       gridColumnStart: coord.col + 1,
                       gridRowStart: coord.row + 1,
                     }}
-                    title={`#${tile.number} ${tile.name} (${tile.city})`}
-                    className={`relative flex flex-col justify-between p-[2px] sm:p-1 text-left rounded-[4px] border overflow-hidden transition-opacity ${getTileSurfaceTone(
+                    title={`${tile.name} (${tile.city})`}
+                    className={`relative flex flex-col justify-between p-1 sm:p-1.5 text-left rounded-md border overflow-hidden transition-opacity ${getTileSurfaceTone(
                       tile,
                     )} ${
                       isSelected
@@ -516,33 +516,26 @@ export function BosFullBoardViewport({
                     {district && (
                       <div
                         style={{ backgroundColor: district.headerBg }}
-                        className="h-1.5 sm:h-2 w-full rounded-[2px] shrink-0 flex items-center justify-end px-0.5 gap-[2px]"
+                        className="h-2 sm:h-2.5 w-full rounded-[2px] shrink-0 flex items-center justify-end px-0.5 gap-[2px]"
                       >
                         {own && own.level > 0 && (
                           Array.from({ length: Math.min(4, own.level) }).map((_, lvlIdx) => (
                             <span
                               key={lvlIdx}
-                              className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-[1px] bg-amber-300 border border-slate-950/60"
+                              className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-[1px] bg-amber-300 border border-slate-950/60"
                             />
                           ))
                         )}
                       </div>
                     )}
 
-                    {/* Tile Number & Readable Name */}
-                    <div className="min-w-0 flex-1 flex flex-col justify-center leading-none mt-0.5">
+                    {/* Readable Name (Larger & without #number) */}
+                    <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight mt-0.5">
                       <span
-                        className={`font-mono-tabular text-slate-400 ${
-                          isCorner ? 'text-[7px] sm:text-[9px]' : 'text-[6.5px] sm:text-[8px]'
-                        }`}
-                      >
-                        #{tile.number}
-                      </span>
-                      <span
-                        className={`font-semibold text-slate-100 line-clamp-2 leading-[1.08] mt-[1px] ${
+                        className={`font-semibold text-slate-100 line-clamp-2 leading-[1.12] ${
                           isCorner
-                            ? 'text-[7.5px] sm:text-[10px]'
-                            : 'text-[6.8px] sm:text-[9px]'
+                            ? 'text-[8.5px] sm:text-[11.5px]'
+                            : 'text-[7.5px] sm:text-[10.5px]'
                         }`}
                       >
                         {tile.name}
@@ -550,13 +543,13 @@ export function BosFullBoardViewport({
                     </div>
 
                     {/* Bottom Price / City & Owner Marker */}
-                    <div className="flex items-center justify-between gap-0.5 mt-0.5">
+                    <div className="flex items-center justify-between gap-1 mt-1">
                       {tile.price ? (
-                        <span className="text-[6px] sm:text-[8px] font-mono-tabular font-semibold text-amber-300/95 truncate">
+                        <span className="text-[7px] sm:text-[9.5px] font-mono-tabular font-bold text-amber-300 truncate">
                           {formatRupiahShort(tile.price).replace('Rp ', '')}
                         </span>
                       ) : (
-                        <span className="text-[6px] sm:text-[8px] text-slate-400 truncate">
+                        <span className="text-[7px] sm:text-[9.5px] text-slate-300 truncate font-medium">
                           {tile.city}
                         </span>
                       )}
@@ -564,7 +557,7 @@ export function BosFullBoardViewport({
                       {owner && (
                         <span
                           style={{ backgroundColor: owner.avatarColor }}
-                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-white/85 shrink-0 flex items-center justify-center text-[6px] font-black text-slate-950"
+                          className="w-3 h-3 sm:w-4 sm:h-4 rounded-full border border-white/85 shrink-0 flex items-center justify-center text-[7px] font-black text-slate-950 shadow"
                         >
                           {own && own.level > 0 ? own.level : ''}
                         </span>
@@ -690,6 +683,7 @@ export function BosFullBoardViewport({
           busy={rollBusy}
           stageMode={stageMode}
           selectedTileIndex={selectedTileIndex}
+          isAnimating={activeAnim !== null}
           onCloseTileInspector={onCloseTileInspector}
           onRollDice={onRollDice}
           onRunAction={onRunAction}

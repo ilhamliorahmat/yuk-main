@@ -48,6 +48,7 @@ interface BosUnifiedBoardHudProps {
   busy?: boolean;
   stageMode?: boolean;
   selectedTileIndex: number | null;
+  isAnimating?: boolean;
   onCloseTileInspector?: () => void;
   onRollDice?: () => void;
   onRunAction?: (fn: () => Promise<void>) => Promise<void>;
@@ -62,6 +63,7 @@ export function BosUnifiedBoardHud({
   busy = false,
   stageMode = false,
   selectedTileIndex,
+  isAnimating = false,
   onCloseTileInspector,
   onRollDice,
   onRunAction,
@@ -95,7 +97,7 @@ export function BosUnifiedBoardHud({
   const currentPhaseKey = `${state.phase}:${state.currentTurnUid}:${state.currentYear}:${
     state.pendingTilePrompt?.tileIndex ?? ''
   }:${state.activeAuction?.tileIndex ?? ''}:${state.activeSaktiAuction?.card.id ?? ''}`;
-  const isPhaseModal = !stageMode && state.phase !== 'ROLL';
+  const isPhaseModal = !stageMode && state.phase !== 'ROLL' && !isAnimating;
   const isMinimized = isPhaseModal && minimizedKey === currentPhaseKey;
 
   // Tile Inspector data
@@ -793,90 +795,118 @@ export function BosUnifiedBoardHud({
         </div>
       )}
 
-      {/* 5. In-Board Tile Inspector Drawer (Strictly opens when user clicks a tile) */}
+      {/* 5. In-Board Tile Inspector Drawer (Compact & Click-Away) */}
       {inspectedTile && (
-        <div
-          data-no-pan="true"
-          className="pointer-events-auto absolute bottom-2 sm:bottom-4 inset-x-2 sm:inset-x-6 z-40 max-h-[64%] overflow-y-auto rounded-2xl bg-[#0B121DF7] border border-slate-700/95 p-3 sm:p-4 shadow-2xl space-y-2.5"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              {inspectedTile.district && (
-                <span
-                  style={{
-                    backgroundColor: BOS_DISTRICT_META[inspectedTile.district].headerBg,
-                  }}
-                  className="w-3.5 h-3.5 rounded shrink-0"
-                />
-              )}
-              <div className="min-w-0">
-                <h3 className="text-xs sm:text-sm font-bold text-white truncate">
-                  #{inspectedTile.number} {inspectedTile.name}
-                </h3>
-                <p className="text-[10.5px] sm:text-[11px] text-slate-400 truncate">
-                  {inspectedTile.city}
-                  {inspectedTile.districtLabel
-                    ? ` · Kawasan ${inspectedTile.districtLabel}`
-                    : ''}
-                  {inspectedOwner
-                    ? ` · Milik ${inspectedOwner.displayName}${inspectedOwnership?.mortgaged ? ' (Digadai)' : ''}`
-                    : inspectedTile.price
-                      ? ` · Belum Dimiliki`
+        <>
+          <div
+            className="fixed inset-0 z-30 bg-black/50 backdrop-blur-[1px]"
+            onClick={onCloseTileInspector}
+          />
+          <div
+            data-no-pan="true"
+            className="pointer-events-auto absolute bottom-2 sm:bottom-4 inset-x-2 sm:inset-x-8 z-40 max-h-[60%] overflow-y-auto rounded-xl bg-[#0B121DFB] border border-slate-700/90 p-3 shadow-2xl space-y-2"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {inspectedTile.district && (
+                  <span
+                    style={{
+                      backgroundColor: BOS_DISTRICT_META[inspectedTile.district].headerBg,
+                    }}
+                    className="w-3.5 h-3.5 rounded shrink-0"
+                  />
+                )}
+                <div className="min-w-0">
+                  <h3 className="text-xs sm:text-sm font-bold text-white truncate">
+                    {inspectedTile.name}
+                  </h3>
+                  <p className="text-[10px] sm:text-[10.5px] text-slate-400 truncate">
+                    {inspectedTile.city}
+                    {inspectedTile.districtLabel
+                      ? ` · Kawasan ${inspectedTile.districtLabel}`
                       : ''}
-                </p>
-              </div>
-            </div>
-
-            {onCloseTileInspector && (
-              <button
-                type="button"
-                onClick={onCloseTileInspector}
-                aria-label="Tutup detail petak"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {(inspectedTile.kind === 'stall' || inspectedTile.kind === 'transport') && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
-                <span className="text-slate-400 block text-[9.5px]">Harga Beli</span>
-                <span className="font-mono-tabular font-bold text-white">
-                  {formatRupiahShort(inspectedTile.price ?? 0)}
-                </span>
-              </div>
-              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
-                <span className="text-slate-400 block text-[9.5px]">Sewa Saat Ini</span>
-                <span className="font-mono-tabular font-bold text-amber-300">
-                  {inspectedOwnership
-                    ? formatRupiahShort(
-                        computeTileRent(inspectedTile.index, state.ownersByTile),
-                      )
-                    : formatRupiahShort(inspectedTile.baseRent ?? 0)}
-                </span>
-              </div>
-              {inspectedTile.upgradeCost && (
-                <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
-                  <span className="text-slate-400 block text-[9.5px]">Biaya Upgrade</span>
-                  <span className="font-mono-tabular font-bold text-cyan-300">
-                    {formatRupiahShort(inspectedTile.upgradeCost)}
-                  </span>
+                    {inspectedOwner
+                      ? ` · Milik ${inspectedOwner.displayName}${inspectedOwnership?.mortgaged ? ' (Digadai)' : ''}`
+                      : inspectedTile.price
+                        ? ` · Belum Dimiliki`
+                        : ''}
+                  </p>
                 </div>
-              )}
-              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
-                <span className="text-slate-400 block text-[9.5px]">Tingkat Lapak</span>
-                <span className="font-semibold text-slate-200 truncate block">
-                  {inspectedOwnership
-                    ? inspectedTile.kind === 'transport'
-                      ? 'Hub Transport'
-                      : BOS_UPGRADE_LABELS[inspectedOwnership.level]
-                    : 'Kosong'}
-                </span>
               </div>
+
+              {onCloseTileInspector && (
+                <button
+                  type="button"
+                  onClick={onCloseTileInspector}
+                  aria-label="Tutup detail petak"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
-          )}
+
+            {(inspectedTile.kind === 'stall' || inspectedTile.kind === 'transport') && (
+              <div className="space-y-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+                  <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1">
+                    <span className="text-slate-400 block text-[9px]">Harga Beli</span>
+                    <span className="font-mono-tabular font-bold text-white">
+                      {formatRupiahShort(inspectedTile.price ?? 0)}
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1">
+                    <span className="text-slate-400 block text-[9px]">Sewa Saat Ini</span>
+                    <span className="font-mono-tabular font-bold text-amber-300">
+                      {inspectedOwnership
+                        ? formatRupiahShort(
+                            computeTileRent(inspectedTile.index, state.ownersByTile),
+                          )
+                        : formatRupiahShort(inspectedTile.baseRent ?? 0)}
+                    </span>
+                  </div>
+                  {inspectedTile.upgradeCost && (
+                    <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1">
+                      <span className="text-slate-400 block text-[9px]">Biaya Upgrade</span>
+                      <span className="font-mono-tabular font-bold text-cyan-300">
+                        {formatRupiahShort(inspectedTile.upgradeCost)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1">
+                    <span className="text-slate-400 block text-[9px]">Tingkat Lapak</span>
+                    <span className="font-semibold text-slate-200 truncate block">
+                      {inspectedOwnership
+                        ? inspectedTile.kind === 'transport'
+                          ? 'Hub Transport'
+                          : BOS_UPGRADE_LABELS[inspectedOwnership.level]
+                        : 'Kosong'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Consistent Rent Rates by Level (Shown whether bought or not) */}
+                {inspectedTile.rentsByLevel && inspectedTile.rentsByLevel.length > 0 && (
+                  <div className="rounded-lg bg-[#070C14]/90 border border-slate-800/80 p-2 space-y-1">
+                    <span className="text-[9.5px] font-semibold text-slate-400 block">
+                      Tarif Sewa Berdasarkan Tingkat:
+                    </span>
+                    <div className="grid grid-cols-5 gap-1 text-[10px]">
+                      {inspectedTile.rentsByLevel.map((rVal, rIdx) => (
+                        <div key={rIdx} className="rounded bg-[#0A101A] border border-slate-800 p-1 text-center">
+                          <span className="block text-[8px] text-slate-400 truncate">
+                            {rIdx === 0 ? 'Dasar' : BOS_UPGRADE_LABELS[rIdx] ?? `Lvl ${rIdx}`}
+                          </span>
+                          <span className="font-mono-tabular font-bold text-amber-300">
+                            {formatRupiahShort(rVal)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
           {!stageMode &&
             inspectedOwnership &&
@@ -991,7 +1021,8 @@ export function BosUnifiedBoardHud({
                 </div>
               );
             })()}
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
