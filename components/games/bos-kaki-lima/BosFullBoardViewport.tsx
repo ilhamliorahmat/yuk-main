@@ -469,10 +469,10 @@ export function BosFullBoardViewport({
                 transformStyle: is3D ? 'preserve-3d' : undefined,
                 transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1)',
               }}
-              className={`relative w-full h-full rounded-xl p-1 sm:p-1.5 bg-[#090E16] border border-amber-900/50 ${
+              className={`relative w-full h-full rounded-2xl p-2 sm:p-3 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#111C2E] via-[#090E16] to-[#04060A] border-2 border-amber-500/30 ${
                 is3D
-                  ? 'shadow-[0_18px_36px_rgba(0,0,0,0.68),0_10px_0_#3E2716]'
-                  : 'shadow-xl'
+                  ? 'shadow-[0_22px_44px_rgba(0,0,0,0.8),0_12px_0_#2D1B0F]'
+                  : 'shadow-2xl'
               }`}
             >
               {/* Asymmetric 11x11 Full Board Grid (Corners 1.35fr, Edges 1fr) */}
@@ -481,7 +481,7 @@ export function BosFullBoardViewport({
                   gridTemplateColumns: '1.35fr repeat(9, 1fr) 1.35fr',
                   gridTemplateRows: '1.35fr repeat(9, 1fr) 1.35fr',
                 }}
-                className="relative w-full h-full grid gap-[2px] sm:gap-[3px] bg-[#090E16]"
+                className="relative w-full h-full grid gap-[3px] sm:gap-[4px] bg-[#070B12]"
               >
               {BOS_BOARD_TILES.map((tile) => {
                 const coord = getTileGridCoord(tile.index);
@@ -492,6 +492,13 @@ export function BosFullBoardViewport({
                 const isFocus = focusTile === tile.index;
                 const isCorner = coord.edge === 'corner';
 
+                const tileBgStyle = district
+                  ? {
+                      backgroundColor: `${district.headerBg}38`,
+                      borderColor: district.borderHex,
+                    }
+                  : {};
+
                 return (
                   <button
                     key={tile.index}
@@ -500,56 +507,62 @@ export function BosFullBoardViewport({
                     style={{
                       gridColumnStart: coord.col + 1,
                       gridRowStart: coord.row + 1,
+                      ...tileBgStyle,
                     }}
                     title={`${tile.name} (${tile.city})`}
-                    className={`relative flex flex-col justify-between p-1 sm:p-1.5 text-left rounded-md border overflow-hidden transition-opacity ${getTileSurfaceTone(
-                      tile,
-                    )} ${
+                    className={`relative flex flex-col justify-between p-1.5 sm:p-2 text-left rounded-lg border-2 overflow-hidden transition-all ${
+                      !district ? getTileSurfaceTone(tile) : ''
+                    } ${
                       isSelected
-                        ? 'ring-2 ring-cyan-400 z-10'
+                        ? 'ring-4 ring-cyan-400 z-20 scale-[1.03]'
                         : isFocus
-                          ? 'ring-2 ring-amber-400 z-10'
-                          : 'hover:brightness-125'
-                    } ${own?.mortgaged ? 'opacity-55' : ''}`}
+                          ? 'ring-4 ring-amber-400 z-20 scale-[1.03]'
+                          : 'hover:brightness-125 hover:z-10'
+                    } ${own?.mortgaged ? 'opacity-50' : ''}`}
                   >
-                    {/* District Color Header */}
-                    {district && (
-                      <div
-                        style={{ backgroundColor: district.headerBg }}
-                        className="h-2 sm:h-2.5 w-full rounded-[2px] shrink-0 flex items-center justify-end px-0.5 gap-[2px]"
-                      >
-                        {own && own.level > 0 && (
-                          Array.from({ length: Math.min(4, own.level) }).map((_, lvlIdx) => (
-                            <span
-                              key={lvlIdx}
-                              className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-[1px] bg-amber-300 border border-slate-950/60"
-                            />
-                          ))
-                        )}
+                    {/* Upgrade level indicators (mini stalls) */}
+                    {own && own.level > 0 && (
+                      <div className="absolute top-1 right-1 flex items-center gap-0.5 bg-slate-950/80 px-1 py-0.5 rounded border border-amber-400/60 z-10">
+                        {Array.from({ length: Math.min(4, own.level) }).map((_, lvlIdx) => (
+                          <span
+                            key={lvlIdx}
+                            className="w-1.5 h-1.5 rounded-[1px] bg-amber-300"
+                          />
+                        ))}
                       </div>
                     )}
 
-                    {/* Readable Name (Larger & without #number) */}
-                    <div className="min-w-0 flex-1 flex flex-col justify-center leading-tight mt-0.5">
+                    {/* District Area Label watermark if corner or edge */}
+                    {district && (
                       <span
-                        className={`font-semibold text-slate-100 line-clamp-2 leading-[1.12] ${
+                        style={{ color: district.borderHex }}
+                        className="absolute top-1 left-1.5 text-[6.5px] sm:text-[8px] font-bold uppercase tracking-wider opacity-75"
+                      >
+                        {district.label}
+                      </span>
+                    )}
+
+                    {/* Readable Name (Even bigger typography) */}
+                    <div className="min-w-0 flex-1 flex flex-col justify-center leading-snug mt-2">
+                      <span
+                        className={`font-bold text-slate-100 line-clamp-2 leading-[1.15] ${
                           isCorner
-                            ? 'text-[8.5px] sm:text-[11.5px]'
-                            : 'text-[7.5px] sm:text-[10.5px]'
+                            ? 'text-[10px] sm:text-[14px]'
+                            : 'text-[9px] sm:text-[12px]'
                         }`}
                       >
                         {tile.name}
                       </span>
                     </div>
 
-                    {/* Bottom Price / City & Owner Marker */}
-                    <div className="flex items-center justify-between gap-1 mt-1">
+                    {/* Bottom Price & Owner Marker */}
+                    <div className="flex items-center justify-between gap-1 mt-1 pt-1 border-t border-white/10">
                       {tile.price ? (
-                        <span className="text-[7px] sm:text-[9.5px] font-mono-tabular font-bold text-amber-300 truncate">
+                        <span className="text-[8px] sm:text-[11px] font-mono-tabular font-extrabold text-amber-300 truncate">
                           {formatRupiahShort(tile.price).replace('Rp ', '')}
                         </span>
                       ) : (
-                        <span className="text-[7px] sm:text-[9.5px] text-slate-300 truncate font-medium">
+                        <span className="text-[8px] sm:text-[10px] text-slate-300 truncate font-semibold">
                           {tile.city}
                         </span>
                       )}
@@ -557,7 +570,7 @@ export function BosFullBoardViewport({
                       {owner && (
                         <span
                           style={{ backgroundColor: owner.avatarColor }}
-                          className="w-3 h-3 sm:w-4 sm:h-4 rounded-full border border-white/85 shrink-0 flex items-center justify-center text-[7px] font-black text-slate-950 shadow"
+                          className="w-3.5 h-3.5 sm:w-5 sm:h-5 rounded-full border-2 border-white shrink-0 flex items-center justify-center text-[8px] font-black text-slate-950 shadow-md"
                         >
                           {own && own.level > 0 ? own.level : ''}
                         </span>

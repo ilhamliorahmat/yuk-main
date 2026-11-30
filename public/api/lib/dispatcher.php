@@ -2624,6 +2624,33 @@ function yukmain_dispatch_room_action(
                 break;
             }
 
+            case 'executeBosTrade': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $targetUid = (string) ($payload['targetUid'] ?? '');
+                $offeredCash = (int) ($payload['offeredCash'] ?? 0);
+                $offeredTiles = is_array($payload['offeredTileIndices'] ?? null) ? $payload['offeredTileIndices'] : [];
+                $requestedCash = (int) ($payload['requestedCash'] ?? 0);
+                $requestedTiles = is_array($payload['requestedTileIndices'] ?? null) ? $payload['requestedTileIndices'] : [];
+
+                $nextState = yukmain_bos_execute_trade(
+                    $room['bosKakiLimaState'],
+                    $actor['uid'],
+                    $targetUid,
+                    $offeredCash,
+                    $offeredTiles,
+                    $requestedCash,
+                    $requestedTiles
+                );
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
             // ===================== RETURN TO LOBBY =====================
             case 'returnRoomToLobby':
             case 'returnKataKataToLobby':

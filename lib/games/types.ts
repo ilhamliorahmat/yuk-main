@@ -1117,6 +1117,7 @@ export type RoomActionName =
   | 'chooseBosKakiLimaSakti'
   | 'submitBosKakiLimaSaktiBid'
   | 'manageBosKakiLimaProperty'
+  | 'executeBosTrade'
   | 'returnBosKakiLimaToLobby'
   | 'switchRoomGameType'
   | 'openSessionRecap'

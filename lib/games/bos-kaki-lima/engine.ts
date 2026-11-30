@@ -1703,6 +1703,75 @@ export function manageBosPropertyOrDebt(
   return state;
 }
 
+export function executeBosTrade(
+  prevState: BosKakiLimaState,
+  actorUid: string,
+  targetUid: string,
+  offeredCash: number,
+  offeredTileIndices: number[],
+  requestedCash: number,
+  requestedTileIndices: number[],
+): BosKakiLimaState {
+  const state = cloneState(prevState);
+  const actor = state.playersByUid[actorUid];
+  const target = state.playersByUid[targetUid];
+  if (!actor || actor.isBankrupt || !target || target.isBankrupt) {
+    throw new Error('Pemain tidak aktif.');
+  }
+  if (actor.cash < offeredCash) {
+    throw new Error('Uang tunai kamu tidak cukup.');
+  }
+  if (target.cash < requestedCash) {
+    throw new Error('Uang tunai rekan dagang tidak cukup.');
+  }
+  for (const idx of offeredTileIndices) {
+    const own = state.ownersByTile[String(idx)];
+    if (!own || own.ownerUid !== actorUid || own.mortgaged) {
+      throw new Error('Lapak yang ditawarkan tidak valid atau digadai.');
+    }
+  }
+  for (const idx of requestedTileIndices) {
+    const own = state.ownersByTile[String(idx)];
+    if (!own || own.ownerUid !== targetUid || own.mortgaged) {
+      throw new Error('Lapak yang diminta tidak valid atau digadai.');
+    }
+  }
+
+  actor.cash -= offeredCash;
+  target.cash += offeredCash;
+
+  target.cash -= requestedCash;
+  actor.cash += requestedCash;
+
+  for (const idx of offeredTileIndices) {
+    const own = state.ownersByTile[String(idx)];
+    if (own) {
+      state.ownersByTile[String(idx)] = {
+        ownerUid: targetUid,
+        level: own.level,
+        mortgaged: own.mortgaged,
+      };
+    }
+  }
+
+  for (const idx of requestedTileIndices) {
+    const own = state.ownersByTile[String(idx)];
+    if (own) {
+      state.ownersByTile[String(idx)] = {
+        ownerUid: actorUid,
+        level: own.level,
+        mortgaged: own.mortgaged,
+      };
+    }
+  }
+
+  state.eventLog = appendLog(
+    state.eventLog,
+    `${actor.displayName} dan ${target.displayName} sukses melakukan transaksi dagang!`,
+  );
+  return state;
+}
+
 export function buildBosRoomScoreDeltas(state: BosKakiLimaState): Record<string, number> {
   const solvent = state.turnOrder
     .filter((uid) => !state.playersByUid[uid]?.isBankrupt)

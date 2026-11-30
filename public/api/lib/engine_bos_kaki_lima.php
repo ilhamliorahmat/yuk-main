@@ -1848,3 +1848,71 @@ function yukmain_bos_reconcile_departure(array &$room, array $remainingPlayers):
 
     return "{$namesList} meninggalkan papan Bos Kaki Lima.";
 }
+
+function yukmain_bos_execute_trade(
+    array $prevState,
+    string $actorUid,
+    string $targetUid,
+    int $offeredCash,
+    array $offeredTileIndices,
+    int $requestedCash,
+    array $requestedTileIndices
+): array {
+    $state = yukmain_bos_normalize_state($prevState);
+    if (!isset($state['playersByUid'][$actorUid]) || !empty($state['playersByUid'][$actorUid]['isBankrupt']) ||
+        !isset($state['playersByUid'][$targetUid]) || !empty($state['playersByUid'][$targetUid]['isBankrupt'])) {
+        throw new RuntimeException('Pemain tidak aktif.');
+    }
+    $actor = &$state['playersByUid'][$actorUid];
+    $target = &$state['playersByUid'][$targetUid];
+
+    if ((int) $actor['cash'] < $offeredCash) {
+        throw new RuntimeException('Uang tunai kamu tidak cukup.');
+    }
+    if ((int) $target['cash'] < $requestedCash) {
+        throw new RuntimeException('Uang tunai rekan dagang tidak cukup.');
+    }
+
+    foreach ($offeredTileIndices as $idx) {
+        $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
+        if (!is_array($own) || ($own['ownerUid'] ?? '') !== $actorUid || !empty($own['mortgaged'])) {
+            throw new RuntimeException('Lapak yang ditawarkan tidak valid atau digadai.');
+        }
+    }
+    foreach ($requestedTileIndices as $idx) {
+        $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
+        if (!is_array($own) || ($own['ownerUid'] ?? '') !== $targetUid || !empty($own['mortgaged'])) {
+            throw new RuntimeException('Lapak yang diminta tidak valid atau digadai.');
+        }
+    }
+
+    $actor['cash'] -= $offeredCash;
+    $target['cash'] += $offeredCash;
+
+    $target['cash'] -= $requestedCash;
+    $actor['cash'] += $requestedCash;
+
+    foreach ($offeredTileIndices as $idx) {
+        $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
+        if (is_array($own)) {
+            $own['ownerUid'] = $targetUid;
+            yukmain_bos_set_ownership($state['ownersByTile'], (int) $idx, $own);
+        }
+    }
+    foreach ($requestedTileIndices as $idx) {
+        $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
+        if (is_array($own)) {
+            $own['ownerUid'] = $actorUid;
+            yukmain_bos_set_ownership($state['ownersByTile'], (int) $idx, $own);
+        }
+    }
+
+    $aName = (string) $actor['displayName'];
+    $tName = (string) $target['displayName'];
+    $state['eventLog'] = yukmain_bos_append_log(
+        $state['eventLog'],
+        "{$aName} dan {$tName} sukses melakukan transaksi dagang bursa!"
+    );
+
+    return yukmain_bos_finalize_for_json($state);
+}

@@ -976,6 +976,25 @@ export async function manageBosKakiLimaProperty(params: {
   });
 }
 
+export async function executeBosTrade(params: {
+  roomId: string;
+  actorUid: string;
+  targetUid: string;
+  offeredCash: number;
+  offeredTileIndices: number[];
+  requestedCash: number;
+  requestedTileIndices: number[];
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'executeBosTrade', {
+    targetUid: params.targetUid,
+    offeredCash: params.offeredCash,
+    offeredTileIndices: params.offeredTileIndices,
+    requestedCash: params.requestedCash,
+    requestedTileIndices: params.requestedTileIndices,
+    actAsUid: params.actorUid,
+  });
+}
+
 export async function returnBosKakiLimaToLobby(params: {
   roomId: string;
 }): Promise<void> {
