@@ -7,3 +7,4 @@ coverage/
 .env*
 !.env.example
 public/api/config.local.php
+/dev_tool/
