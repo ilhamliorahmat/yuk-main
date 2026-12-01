@@ -22,9 +22,12 @@ import {
   getCurrentSaktiTaxPercent,
   getStickDiceFaces,
   manageBosPropertyOrDebt,
+  proposeBosTrade,
   resolveBosDetention,
+  respondBosTrade,
   rollBosKakiLimaTurn,
   sanitizeBosKakiLimaSettings,
+  submitBosPropertyAuctionBid,
   submitBosSaktiAuctionBid,
 } from '../engine';
 
@@ -356,5 +359,86 @@ describe('Bos Kaki Lima Board, Decks & Engine Rules', () => {
     expect(match.playersByUid.u1.pawnId).toBe('martabak');
     expect(match.playersByUid.u2.pawnId).toBe('jamu');
     expect(match.playersByUid.u3.pawnId).toBe('bakso');
+  });
+
+  it('enforces consensual two-party trades with full validation, reject/cancel, and target_wealth win check', () => {
+    const match = createBosKakiLimaMatch(makePlayers(3), {
+      winCondition: 'target_wealth',
+      targetWealthAmount: 20_000_000,
+    });
+    const [u1, u2, u3] = match.turnOrder;
+    match.ownersByTile['1'] = { ownerUid: u1, level: 0, mortgaged: false };
+    match.ownersByTile['3'] = { ownerUid: u2, level: 1, mortgaged: false };
+    match.ownersByTile['6'] = { ownerUid: u2, level: 0, mortgaged: true };
+
+    // Rejects negative/NaN cash, self-trade, empty terms, mortgaged/unowned tiles, blocked phases
+    expect(() => proposeBosTrade(match, u1, u1, 100_000, [], 0, [])).toThrow();
+    expect(() => proposeBosTrade(match, u1, u2, -50_000, [], 0, [])).toThrow();
+    expect(() => proposeBosTrade(match, u1, u2, Number.NaN, [1], 0, [])).toThrow();
+    expect(() => proposeBosTrade(match, u1, u2, 0, [], 0, [])).toThrow();
+    expect(() => proposeBosTrade(match, u1, u2, 0, [1], 0, [6])).toThrow(); // u2's tile 6 is mortgaged
+    expect(() => proposeBosTrade(match, u1, u2, 50_000_000, [1], 0, [])).toThrow();
+
+    const blocked = { ...match, phase: 'PROPERTY_AUCTION' as const };
+    expect(() => proposeBosTrade(blocked, u1, u2, 100_000, [], 0, [3])).toThrow();
+
+    // Valid proposal sets pendingTrade WITHOUT mutating cash or ownership yet
+    const proposed = proposeBosTrade(match, u1, u2, 500_000, [1], 0, [3], 123456);
+    expect(proposed.pendingTrade).toMatchObject({
+      proposerUid: u1,
+      targetUid: u2,
+      offeredCash: 500_000,
+      offeredTileIndices: [1],
+      requestedCash: 0,
+      requestedTileIndices: [3],
+    });
+    expect(proposed.ownersByTile['1'].ownerUid).toBe(u1);
+    expect(proposed.ownersByTile['3'].ownerUid).toBe(u2);
+
+    // Concurrent proposal blocked while pendingTrade is active
+    expect(() => proposeBosTrade(proposed, u2, u3, 100_000, [], 0, [])).toThrow();
+
+    // Only proposer can cancel; only target can accept/reject
+    expect(() => respondBosTrade(proposed, u1, 'accept')).toThrow();
+    expect(() => respondBosTrade(proposed, u3, 'reject')).toThrow();
+    expect(() => respondBosTrade(proposed, u2, 'cancel')).toThrow();
+
+    // Reject clears pendingTrade cleanly
+    const rejected = respondBosTrade(proposed, u2, 'reject');
+    expect(rejected.pendingTrade).toBeNull();
+    expect(rejected.ownersByTile['1'].ownerUid).toBe(u1);
+
+    // Re-propose where acceptance pushes u2 over target_wealth (20M) -> triggers GAME_OVER
+    match.playersByUid[u2].cash = 19_600_000;
+    const winOffer = proposeBosTrade(match, u1, u2, 1_000_000, [1], 0, [], 223456);
+    const accepted = respondBosTrade(winOffer, u2, 'accept');
+    expect(accepted.pendingTrade).toBeNull();
+    expect(accepted.ownersByTile['1'].ownerUid).toBe(u2);
+    expect(accepted.playersByUid[u2].cash).toBe(20_600_000);
+    expect(accepted.phase).toBe('GAME_OVER');
+    expect(accepted.winnerUids).toContain(u2);
+  });
+
+  it('excludes bankrupt bidders when evaluating auction settlement in property and Sakti auctions', () => {
+    const match = createBosKakiLimaMatch(makePlayers(3));
+    const [u1, u2, u3] = match.turnOrder;
+    match.playersByUid[u3].isBankrupt = true;
+
+    match.phase = 'PROPERTY_AUCTION';
+    match.activeAuction = {
+      tileIndex: 1,
+      tileName: 'Lapak 1',
+      minNextBid: 100_000,
+      highestBid: 0,
+      highestBidderUid: null,
+      highestBidderName: null,
+      passedUids: [],
+      eligibleUids: [u1, u2, u3],
+    };
+    const afterBid = submitBosPropertyAuctionBid(match, u1, 'bid', 200_000);
+    // When u2 passes, bankrupt u3 must NOT stall auction settlement
+    const settled = submitBosPropertyAuctionBid(afterBid, u2, 'pass');
+    expect(settled.activeAuction).toBeNull();
+    expect(settled.ownersByTile['1'].ownerUid).toBe(u1);
   });
 });

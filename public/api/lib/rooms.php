@@ -615,6 +615,16 @@ function yukmain_leave_room(PDO $pdo, array $user, string $roomId): array
             if ($bosMsg !== null) {
                 yukmain_insert_and_prune_chat($tx, $roomId, 'system', 'Yuk Main', $bosMsg, 'system');
             }
+            if (function_exists('yukmain_finalize_bos_if_game_over') && (($room['bosKakiLimaState']['phase'] ?? '') === 'GAME_OVER')) {
+                $remainingByUid = [];
+                foreach ($remaining as $rp) {
+                    $remainingByUid[$rp['uid']] = $rp;
+                }
+                $pushBosSys = static function (string $text) use ($tx, $roomId): void {
+                    yukmain_insert_and_prune_chat($tx, $roomId, 'system', 'Yuk Main', $text, 'system');
+                };
+                yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $remainingByUid, $room['bosKakiLimaState'], $now, $pushBosSys);
+            }
         }
 
         // Reconcile active majority voting if a voter or target left mid-vote

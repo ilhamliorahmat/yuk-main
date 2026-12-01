@@ -131,6 +131,9 @@ function yukmain_bos_normalize_state(array $state): array
     if (!is_array($state['playersByUid'] ?? null)) {
         $state['playersByUid'] = [];
     }
+    if (!array_key_exists('pendingTrade', $state)) {
+        $state['pendingTrade'] = null;
+    }
     return $state;
 }
 
@@ -386,6 +389,7 @@ function yukmain_bos_create_match(array $players, $rawSettings = null): array
         'pendingSaktiChoice'          => null,
         'activeSaktiAuction'          => null,
         'pendingDebt'                 => null,
+        'pendingTrade'                => null,
         'winnerUids'                  => [],
         'winnerNames'                 => [],
         'winReason'                   => null,
@@ -408,6 +412,7 @@ function yukmain_bos_check_winner(array &$state): bool
         $winUid = $solventUids[0] ?? (string) $state['turnOrder'][0];
         $winName = (string) ($state['playersByUid'][$winUid]['displayName'] ?? 'Juara');
         $state['phase'] = 'GAME_OVER';
+        $state['pendingTrade'] = null;
         $state['winnerUids'] = [$winUid];
         $state['winnerNames'] = [$winName];
         $state['winReason'] = "{$winName} bertahan sebagai satu-satunya Bos Kaki Lima yang tidak bangkrut!";
@@ -430,6 +435,7 @@ function yukmain_bos_check_winner(array &$state): bool
             $winners = array_values(array_filter($reached, static fn(string $u): bool => yukmain_bos_compute_net_worth($state, $u) === $topWorth));
             $winnerNames = array_map(static fn(string $u): string => (string) $state['playersByUid'][$u]['displayName'], $winners);
             $state['phase'] = 'GAME_OVER';
+            $state['pendingTrade'] = null;
             $state['winnerUids'] = $winners;
             $state['winnerNames'] = $winnerNames;
             $state['winReason'] = implode(' & ', $winnerNames) . ' mencapai target kekayaan ' . yukmain_bos_format_rupiah($target) . '!';
@@ -445,6 +451,7 @@ function yukmain_bos_check_winner(array &$state): bool
         $winners = array_values(array_filter($ranked, static fn(string $u): bool => yukmain_bos_compute_net_worth($state, $u) === $topWorth));
         $winnerNames = array_map(static fn(string $u): string => (string) $state['playersByUid'][$u]['displayName'], $winners);
         $state['phase'] = 'GAME_OVER';
+        $state['pendingTrade'] = null;
         $state['winnerUids'] = $winners;
         $state['winnerNames'] = $winnerNames;
         $cap = (int) ($settings['yearCapLimit'] ?? 15);
@@ -1210,7 +1217,10 @@ function yukmain_bos_submit_property_auction_bid(
         $auc['passedUids'][] = $bidderUid;
     }
 
-    $remaining = array_values(array_diff($auc['eligibleUids'], $auc['passedUids']));
+    $remaining = array_values(array_filter(
+        array_diff($auc['eligibleUids'], $auc['passedUids']),
+        static fn(string $u): bool => isset($state['playersByUid'][$u]) && empty($state['playersByUid'][$u]['isBankrupt'])
+    ));
     $settled = ($auc['highestBidderUid'] !== null && count($remaining) <= 1) ||
         ($auc['highestBidderUid'] === null && empty($remaining));
 
@@ -1496,7 +1506,10 @@ function yukmain_bos_submit_sakti_auction_bid(
         $auc['passedUids'][] = $bidderUid;
     }
 
-    $remaining = array_values(array_diff($auc['eligibleBuyerUids'], $auc['passedUids']));
+    $remaining = array_values(array_filter(
+        array_diff($auc['eligibleBuyerUids'], $auc['passedUids']),
+        static fn(string $u): bool => isset($state['playersByUid'][$u]) && empty($state['playersByUid'][$u]['isBankrupt'])
+    ));
     $settled = ($auc['highestBidderUid'] !== null && count($remaining) <= 1) ||
         ($auc['highestBidderUid'] === null && empty($remaining));
 
@@ -1638,6 +1651,10 @@ function yukmain_bos_manage_property_or_debt(
         }
 
         $state['pendingDebt'] = null;
+        $pt = $state['pendingTrade'] ?? null;
+        if (is_array($pt) && (($pt['proposerUid'] ?? '') === $actorUid || ($pt['targetUid'] ?? '') === $actorUid)) {
+            $state['pendingTrade'] = null;
+        }
         $state['eventLog'] = yukmain_bos_append_log(
             $state['eventLog'],
             "{$actorName} dinyatakan BANGKRUT karena gagal membayar {$debt['reason']}!"
@@ -1788,7 +1805,9 @@ function yukmain_bos_reconcile_departure(array &$room, array $remainingPlayers):
 
     $presentSet = array_flip(array_column($remainingPlayers, 'uid'));
     $departedNames = [];
+    $departedUids = [];
     $currTurnDeparted = false;
+    $debtorDeparted = false;
 
     foreach ($state['turnOrder'] as $uid) {
         $uid = (string) $uid;
@@ -1796,6 +1815,7 @@ function yukmain_bos_reconcile_departure(array &$room, array $remainingPlayers):
         $p = $state['playersByUid'][$uid] ?? null;
         if (!is_array($p) || !empty($p['isBankrupt'])) continue;
 
+        $departedUids[] = $uid;
         $departedNames[] = (string) $p['displayName'];
         $state['playersByUid'][$uid]['isBankrupt'] = true;
         $state['playersByUid'][$uid]['cash'] = 0;
@@ -1805,11 +1825,34 @@ function yukmain_bos_reconcile_departure(array &$room, array $remainingPlayers):
             yukmain_bos_return_sakti_to_deck($state, $state['playersByUid'][$uid]['kartuSakti']);
             $state['playersByUid'][$uid]['kartuSakti'] = null;
         }
+
+        // If debtor left during BANKRUPTCY_RECOVERY, honor creditor tile transfer if creditor is active
+        $debt = $state['pendingDebt'] ?? null;
+        $creditorTransferUid = null;
+        if (($state['phase'] ?? '') === 'BANKRUPTCY_RECOVERY' && is_array($debt) && ($debt['debtorUid'] ?? '') === $uid) {
+            $debtorDeparted = true;
+            $candCreditor = $debt['creditorUid'] ?? null;
+            if (is_string($candCreditor) && isset($presentSet[$candCreditor]) &&
+                isset($state['playersByUid'][$candCreditor]) && empty($state['playersByUid'][$candCreditor]['isBankrupt'])) {
+                $creditorTransferUid = $candCreditor;
+            }
+            $state['pendingDebt'] = null;
+        }
+
         foreach (array_keys($state['ownersByTile']) as $k) {
-            if (($state['ownersByTile'][$k]['ownerUid'] ?? '') === $uid) {
+            $own = $state['ownersByTile'][$k];
+            if (!is_array($own) || ($own['ownerUid'] ?? '') !== $uid) continue;
+            if ($creditorTransferUid !== null) {
+                $state['ownersByTile'][(string) $k] = [
+                    'ownerUid'  => $creditorTransferUid,
+                    'level'     => 0,
+                    'mortgaged' => !empty($own['mortgaged']),
+                ];
+            } else {
                 unset($state['ownersByTile'][$k]);
             }
         }
+
         if (($state['currentTurnUid'] ?? '') === $uid) {
             $currTurnDeparted = true;
         }
@@ -1819,52 +1862,225 @@ function yukmain_bos_reconcile_departure(array &$room, array $remainingPlayers):
         return null;
     }
 
+    // If creditor left during someone else's BANKRUPTCY_RECOVERY, redirect debt to Dana Patungan
+    if (($state['phase'] ?? '') === 'BANKRUPTCY_RECOVERY' && !empty($state['pendingDebt'])) {
+        $cUid = $state['pendingDebt']['creditorUid'] ?? null;
+        if (is_string($cUid) && in_array($cUid, $departedUids, true)) {
+            $state['pendingDebt']['creditorUid'] = null;
+            $state['pendingDebt']['goesToPatungan'] = true;
+        }
+    }
+
+    // Cancel pending trade if either participant departed
+    if (!empty($state['pendingTrade'])) {
+        $pt = $state['pendingTrade'];
+        if (in_array($pt['proposerUid'] ?? '', $departedUids, true) || in_array($pt['targetUid'] ?? '', $departedUids, true)) {
+            $state['pendingTrade'] = null;
+        }
+    }
+
+    // Return orphaned drawn Kartu Sakti if actor left during SAKTI_CHOICE
+    if (($state['phase'] ?? '') === 'SAKTI_CHOICE' && !empty($state['pendingSaktiChoice'])) {
+        $scActor = (string) ($state['pendingSaktiChoice']['actorUid'] ?? '');
+        if (in_array($scActor, $departedUids, true)) {
+            if (!empty($state['pendingSaktiChoice']['drawnCard']) && is_array($state['pendingSaktiChoice']['drawnCard'])) {
+                yukmain_bos_return_sakti_to_deck($state, $state['pendingSaktiChoice']['drawnCard']);
+            }
+            $state['pendingSaktiChoice'] = null;
+        }
+    }
+
     $namesList = implode(', ', $departedNames);
     $state['eventLog'] = yukmain_bos_append_log(
         $state['eventLog'],
         "{$namesList} keluar dari ruang dan dinyatakan mundur (aset dikembalikan ke pasar)."
     );
 
-    if (!yukmain_bos_check_winner($state) && $currTurnDeparted) {
+    $gameOver = yukmain_bos_check_winner($state);
+
+    // Prune departed bidders from PROPERTY_AUCTION and settle if needed
+    if (!$gameOver && ($state['phase'] ?? '') === 'PROPERTY_AUCTION' && !empty($state['activeAuction'])) {
+        $auc = &$state['activeAuction'];
+        $auc['eligibleUids'] = array_values(array_filter(
+            $auc['eligibleUids'] ?? [],
+            static fn(string $u): bool => isset($state['playersByUid'][$u]) && empty($state['playersByUid'][$u]['isBankrupt'])
+        ));
+        $auc['passedUids'] = array_values(array_intersect($auc['passedUids'] ?? [], $auc['eligibleUids']));
+        $hbUid = $auc['highestBidderUid'] ?? null;
+        if (is_string($hbUid) && (!isset($state['playersByUid'][$hbUid]) || !empty($state['playersByUid'][$hbUid]['isBankrupt']))) {
+            $auc['highestBidderUid'] = null;
+            $auc['highestBidderName'] = null;
+            $auc['highestBid'] = 0;
+            $auc['minNextBid'] = 100000;
+        }
+        $remaining = array_values(array_diff($auc['eligibleUids'], $auc['passedUids']));
+        $settled = empty($auc['eligibleUids']) ||
+            ($auc['highestBidderUid'] !== null && count($remaining) <= 1) ||
+            ($auc['highestBidderUid'] === null && empty($remaining));
+        if ($settled) {
+            if ($auc['highestBidderUid'] !== null) {
+                $winUid = (string) $auc['highestBidderUid'];
+                $winBid = (int) $auc['highestBid'];
+                $tIdx = (int) $auc['tileIndex'];
+                $tName = (string) $auc['tileName'];
+                $wName = (string) $state['playersByUid'][$winUid]['displayName'];
+                $state['playersByUid'][$winUid]['cash'] -= $winBid;
+                yukmain_bos_set_ownership($state['ownersByTile'], $tIdx, [
+                    'ownerUid'  => $winUid,
+                    'level'     => 0,
+                    'mortgaged' => false,
+                ]);
+                $state['eventLog'] = yukmain_bos_append_log(
+                    $state['eventLog'],
+                    "{$wName} memenangkan lelang {$tName} (" . yukmain_bos_format_rupiah($winBid) . ')!'
+                );
+            } else {
+                $state['eventLog'] = yukmain_bos_append_log(
+                    $state['eventLog'],
+                    "Lelang {$auc['tileName']} ditutup tanpa pemenang."
+                );
+            }
+            unset($auc);
+            $state['activeAuction'] = null;
+            if (!$currTurnDeparted) {
+                yukmain_bos_continue_post_resolution($state, (string) $state['currentTurnUid']);
+            }
+        } else {
+            unset($auc);
+        }
+        $gameOver = (($state['phase'] ?? '') === 'GAME_OVER');
+    }
+
+    // Prune departed buyers from SAKTI_AUCTION and settle if needed
+    if (!$gameOver && ($state['phase'] ?? '') === 'SAKTI_AUCTION' && !empty($state['activeSaktiAuction'])) {
+        $auc = &$state['activeSaktiAuction'];
+        $auc['eligibleBuyerUids'] = array_values(array_filter(
+            $auc['eligibleBuyerUids'] ?? [],
+            static fn(string $u): bool => isset($state['playersByUid'][$u]) && empty($state['playersByUid'][$u]['isBankrupt'])
+        ));
+        $auc['passedUids'] = array_values(array_intersect($auc['passedUids'] ?? [], $auc['eligibleBuyerUids']));
+        $hbUid = $auc['highestBidderUid'] ?? null;
+        if (is_string($hbUid) && (!isset($state['playersByUid'][$hbUid]) || !empty($state['playersByUid'][$hbUid]['isBankrupt']))) {
+            $auc['highestBidderUid'] = null;
+            $auc['highestBidderName'] = null;
+            $auc['highestBid'] = 0;
+        }
+        $remaining = array_values(array_diff($auc['eligibleBuyerUids'], $auc['passedUids']));
+        $settled = empty($auc['eligibleBuyerUids']) ||
+            ($auc['highestBidderUid'] !== null && count($remaining) <= 1) ||
+            ($auc['highestBidderUid'] === null && empty($remaining));
+        if ($settled) {
+            if ($auc['highestBidderUid'] !== null) {
+                $winUid = (string) $auc['highestBidderUid'];
+                $sellerUid = (string) $auc['sellerUid'];
+                $winBid = (int) $auc['highestBid'];
+                $taxRate = (int) $auc['taxRatePercent'];
+                $taxAmount = (int) round(($winBid * $taxRate) / 100);
+                $sellerNet = $winBid - $taxAmount;
+                $state['playersByUid'][$winUid]['cash'] -= $winBid;
+                $state['playersByUid'][$winUid]['kartuSakti'] = $auc['card'];
+                $state['potDanaPatungan'] = ((int) ($state['potDanaPatungan'] ?? 0)) + $taxAmount;
+                $sellerName = 'Penjual';
+                if (isset($state['playersByUid'][$sellerUid]) && empty($state['playersByUid'][$sellerUid]['isBankrupt'])) {
+                    yukmain_bos_credit_cash($state['playersByUid'][$sellerUid], $sellerNet);
+                    $sellerName = (string) $state['playersByUid'][$sellerUid]['displayName'];
+                }
+                $state['saktiAuctionCount'] = ((int) ($state['saktiAuctionCount'] ?? 0)) + 1;
+                $wName = (string) $state['playersByUid'][$winUid]['displayName'];
+                $state['eventLog'] = yukmain_bos_append_log(
+                    $state['eventLog'],
+                    "{$wName} membeli {$auc['card']['title']} seharga " . yukmain_bos_format_rupiah($winBid) . "! Pajak {$taxRate}% (" . yukmain_bos_format_rupiah($taxAmount) . ") masuk Dana Patungan, {$sellerName} terima " . yukmain_bos_format_rupiah($sellerNet) . '.'
+                );
+            } else {
+                yukmain_bos_return_sakti_to_deck($state, $auc['card']);
+                $state['eventLog'] = yukmain_bos_append_log(
+                    $state['eventLog'],
+                    "Bid War {$auc['card']['title']} berakhir tanpa pembeli; kartu kembali ke dek."
+                );
+            }
+            unset($auc);
+            $state['activeSaktiAuction'] = null;
+            if (!$currTurnDeparted) {
+                yukmain_bos_continue_post_resolution($state, (string) $state['currentTurnUid']);
+            }
+        } else {
+            unset($auc);
+        }
+        $gameOver = (($state['phase'] ?? '') === 'GAME_OVER');
+    }
+
+    if (!$gameOver && ($currTurnDeparted || $debtorDeparted)) {
         yukmain_bos_advance_to_next_player($state);
     }
 
     $room['bosKakiLimaState'] = yukmain_bos_finalize_for_json($state);
-    if (($state['phase'] ?? '') === 'GAME_OVER') {
-        $room['status'] = 'round_end';
-        $room['currentMatchRounds'] = ((int) ($room['currentMatchRounds'] ?? 0)) + 1;
-        $room['lastRoundResult'] = [
-            'roundNumber'     => (int) ($room['roundNumber'] ?? 1),
-            'winnerTeam'      => 'bos_kaki_lima',
-            'reason'          => (string) ($state['winReason'] ?? 'Pertandingan Bos Kaki Lima selesai!'),
-            'locationName'    => 'Papan Nusantara Bos Kaki Lima',
-            'guessedLocation' => null,
-            'spyUids'         => $state['winnerUids'] ?? [],
-            'spyNames'        => $state['winnerNames'] ?? [],
-            'resolvedAtMs'    => (int) round(microtime(true) * 1000),
-            'scoresApplied'   => false,
-        ];
-    }
-
     return "{$namesList} meninggalkan papan Bos Kaki Lima.";
 }
 
-function yukmain_bos_execute_trade(
+function yukmain_bos_trade_blocked_phase(string $phase): bool
+{
+    return in_array($phase, ['GAME_OVER', 'BANKRUPTCY_RECOVERY', 'PROPERTY_AUCTION', 'SAKTI_AUCTION'], true);
+}
+
+function yukmain_bos_sanitize_trade_tiles(array $rawTiles): array
+{
+    $seen = [];
+    $out = [];
+    $tileCount = count(yukmain_bos_tiles());
+    foreach ($rawTiles as $val) {
+        if (!is_numeric($val)) {
+            throw new RuntimeException('Indeks lapak tidak valid.');
+        }
+        $idx = (int) $val;
+        if ((float) $val !== (float) $idx || $idx < 0 || $idx >= $tileCount) {
+            throw new RuntimeException('Indeks lapak tidak valid.');
+        }
+        if (!isset($seen[$idx])) {
+            $seen[$idx] = true;
+            $out[] = $idx;
+        }
+    }
+    return $out;
+}
+
+function yukmain_bos_propose_trade(
     array $prevState,
     string $actorUid,
     string $targetUid,
     int $offeredCash,
     array $offeredTileIndices,
     int $requestedCash,
-    array $requestedTileIndices
+    array $requestedTileIndices,
+    int $nowMs = 0
 ): array {
     $state = yukmain_bos_normalize_state($prevState);
+    if (yukmain_bos_trade_blocked_phase((string) ($state['phase'] ?? ''))) {
+        throw new RuntimeException('Transaksi dagang tidak dapat diajukan pada fase ini.');
+    }
+    if (!empty($state['pendingTrade'])) {
+        throw new RuntimeException('Masih ada tawaran dagang yang menunggu persetujuan.');
+    }
+    if ($actorUid === '' || $targetUid === '' || $actorUid === $targetUid) {
+        throw new RuntimeException('Pilih pemain rekan dagang lain yang valid.');
+    }
+    if ($offeredCash < 0 || $requestedCash < 0) {
+        throw new RuntimeException('Nominal kas dagang tidak boleh negatif.');
+    }
+
+    $cleanOfferedTiles = yukmain_bos_sanitize_trade_tiles($offeredTileIndices);
+    $cleanRequestedTiles = yukmain_bos_sanitize_trade_tiles($requestedTileIndices);
+
+    if ($offeredCash === 0 && $requestedCash === 0 && empty($cleanOfferedTiles) && empty($cleanRequestedTiles)) {
+        throw new RuntimeException('Tawaran dagang tidak boleh kosong.');
+    }
+
     if (!isset($state['playersByUid'][$actorUid]) || !empty($state['playersByUid'][$actorUid]['isBankrupt']) ||
         !isset($state['playersByUid'][$targetUid]) || !empty($state['playersByUid'][$targetUid]['isBankrupt'])) {
         throw new RuntimeException('Pemain tidak aktif.');
     }
-    $actor = &$state['playersByUid'][$actorUid];
-    $target = &$state['playersByUid'][$targetUid];
+
+    $actor = $state['playersByUid'][$actorUid];
+    $target = $state['playersByUid'][$targetUid];
 
     if ((int) $actor['cash'] < $offeredCash) {
         throw new RuntimeException('Uang tunai kamu tidak cukup.');
@@ -1873,46 +2089,153 @@ function yukmain_bos_execute_trade(
         throw new RuntimeException('Uang tunai rekan dagang tidak cukup.');
     }
 
-    foreach ($offeredTileIndices as $idx) {
-        $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
+    foreach ($cleanOfferedTiles as $idx) {
+        $own = yukmain_bos_get_ownership($state['ownersByTile'], $idx);
         if (!is_array($own) || ($own['ownerUid'] ?? '') !== $actorUid || !empty($own['mortgaged'])) {
-            throw new RuntimeException('Lapak yang ditawarkan tidak valid atau digadai.');
+            throw new RuntimeException('Lapak yang ditawarkan tidak valid atau sedang digadai.');
         }
     }
-    foreach ($requestedTileIndices as $idx) {
+    foreach ($cleanRequestedTiles as $idx) {
+        $own = yukmain_bos_get_ownership($state['ownersByTile'], $idx);
+        if (!is_array($own) || ($own['ownerUid'] ?? '') !== $targetUid || !empty($own['mortgaged'])) {
+            throw new RuntimeException('Lapak yang diminta tidak valid atau sedang digadai.');
+        }
+    }
+
+    $ts = $nowMs > 0 ? $nowMs : (int) round(microtime(true) * 1000);
+    $aName = (string) $actor['displayName'];
+    $tName = (string) $target['displayName'];
+
+    $state['pendingTrade'] = [
+        'tradeId'              => 'trade_' . $ts . '_' . random_int(1000, 9999),
+        'proposerUid'          => $actorUid,
+        'proposerName'         => $aName,
+        'targetUid'            => $targetUid,
+        'targetName'           => $tName,
+        'offeredCash'          => $offeredCash,
+        'offeredTileIndices'   => $cleanOfferedTiles,
+        'requestedCash'        => $requestedCash,
+        'requestedTileIndices' => $cleanRequestedTiles,
+        'createdAtMs'          => $ts,
+    ];
+    $state['eventLog'] = yukmain_bos_append_log(
+        $state['eventLog'],
+        "{$aName} mengirim tawaran dagang ke {$tName}."
+    );
+
+    return yukmain_bos_finalize_for_json($state);
+}
+
+function yukmain_bos_respond_trade(
+    array $prevState,
+    string $responderUid,
+    string $decision
+): array {
+    $state = yukmain_bos_normalize_state($prevState);
+    $offer = $state['pendingTrade'] ?? null;
+    if (!is_array($offer)) {
+        throw new RuntimeException('Tidak ada tawaran dagang yang aktif.');
+    }
+
+    $proposerUid = (string) ($offer['proposerUid'] ?? '');
+    $targetUid = (string) ($offer['targetUid'] ?? '');
+    $proposerName = (string) ($offer['proposerName'] ?? 'Pengirim');
+    $targetName = (string) ($offer['targetName'] ?? 'Penerima');
+
+    if ($decision === 'cancel') {
+        if ($proposerUid !== $responderUid) {
+            throw new RuntimeException('Hanya pengirim tawaran yang bisa membatalkan.');
+        }
+        $state['pendingTrade'] = null;
+        $state['eventLog'] = yukmain_bos_append_log(
+            $state['eventLog'],
+            "{$proposerName} membatalkan tawaran dagang ke {$targetName}."
+        );
+        return yukmain_bos_finalize_for_json($state);
+    }
+
+    if ($targetUid !== $responderUid) {
+        throw new RuntimeException('Hanya penerima tawaran yang dapat merespons dagang ini.');
+    }
+
+    if ($decision === 'reject') {
+        $state['pendingTrade'] = null;
+        $state['eventLog'] = yukmain_bos_append_log(
+            $state['eventLog'],
+            "{$targetName} menolak tawaran dagang dari {$proposerName}."
+        );
+        return yukmain_bos_finalize_for_json($state);
+    }
+
+    if ($decision !== 'accept') {
+        throw new RuntimeException('Keputusan dagang tidak valid.');
+    }
+    if (yukmain_bos_trade_blocked_phase((string) ($state['phase'] ?? ''))) {
+        throw new RuntimeException('Tawaran dagang tidak dapat diselesaikan pada fase ini.');
+    }
+
+    $actor = &$state['playersByUid'][$proposerUid];
+    $target = &$state['playersByUid'][$targetUid];
+    if (!is_array($actor) || !empty($actor['isBankrupt']) || !is_array($target) || !empty($target['isBankrupt'])) {
+        unset($actor, $target);
+        throw new RuntimeException('Salah satu peserta dagang sudah tidak aktif.');
+    }
+
+    $offeredCash = (int) ($offer['offeredCash'] ?? 0);
+    $requestedCash = (int) ($offer['requestedCash'] ?? 0);
+    $offeredTiles = is_array($offer['offeredTileIndices'] ?? null) ? $offer['offeredTileIndices'] : [];
+    $requestedTiles = is_array($offer['requestedTileIndices'] ?? null) ? $offer['requestedTileIndices'] : [];
+
+    if ($offeredCash < 0 || $requestedCash < 0 || (int) $actor['cash'] < $offeredCash || (int) $target['cash'] < $requestedCash) {
+        unset($actor, $target);
+        throw new RuntimeException('Saldo kas salah satu pemain tidak lagi mencukupi untuk transaksi ini.');
+    }
+
+    foreach ($offeredTiles as $idx) {
+        $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
+        if (!is_array($own) || ($own['ownerUid'] ?? '') !== $proposerUid || !empty($own['mortgaged'])) {
+            unset($actor, $target);
+            throw new RuntimeException('Salah satu lapak yang ditawarkan sudah berpindah atau digadai.');
+        }
+    }
+    foreach ($requestedTiles as $idx) {
         $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
         if (!is_array($own) || ($own['ownerUid'] ?? '') !== $targetUid || !empty($own['mortgaged'])) {
-            throw new RuntimeException('Lapak yang diminta tidak valid atau digadai.');
+            unset($actor, $target);
+            throw new RuntimeException('Salah satu lapak yang diminta sudah berpindah atau digadai.');
         }
     }
 
     $actor['cash'] -= $offeredCash;
     $target['cash'] += $offeredCash;
-
     $target['cash'] -= $requestedCash;
     $actor['cash'] += $requestedCash;
 
-    foreach ($offeredTileIndices as $idx) {
+    $aName = (string) $actor['displayName'];
+    $tName = (string) $target['displayName'];
+    unset($actor, $target);
+
+    foreach ($offeredTiles as $idx) {
         $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
         if (is_array($own)) {
             $own['ownerUid'] = $targetUid;
             yukmain_bos_set_ownership($state['ownersByTile'], (int) $idx, $own);
         }
     }
-    foreach ($requestedTileIndices as $idx) {
+    foreach ($requestedTiles as $idx) {
         $own = yukmain_bos_get_ownership($state['ownersByTile'], (int) $idx);
         if (is_array($own)) {
-            $own['ownerUid'] = $actorUid;
+            $own['ownerUid'] = $proposerUid;
             yukmain_bos_set_ownership($state['ownersByTile'], (int) $idx, $own);
         }
     }
 
-    $aName = (string) $actor['displayName'];
-    $tName = (string) $target['displayName'];
+    $state['pendingTrade'] = null;
     $state['eventLog'] = yukmain_bos_append_log(
         $state['eventLog'],
-        "{$aName} dan {$tName} sukses melakukan transaksi dagang bursa!"
+        "{$aName} dan {$tName} menyepakati transaksi dagang bursa!"
     );
+    yukmain_bos_check_winner($state);
 
     return yukmain_bos_finalize_for_json($state);
 }

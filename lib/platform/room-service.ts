@@ -868,8 +868,25 @@ export async function updateBosKakiLimaSettings(params: {
   roomId: string;
   settings: Partial<BosKakiLimaSettings>;
 }): Promise<void> {
+  const { pawnSelectionByUid, ...rest } = params.settings;
+  const sanitized = sanitizeBosKakiLimaSettings(rest);
+  const patch: Record<string, unknown> = {
+    diceVariant: sanitized.diceVariant,
+    diceCount: sanitized.diceCount,
+    enableSpecialDice: sanitized.enableSpecialDice,
+    saktiTaxMode: sanitized.saktiTaxMode,
+    saktiBaseTaxPercent: sanitized.saktiBaseTaxPercent,
+    winCondition: sanitized.winCondition,
+    yearCapLimit: sanitized.yearCapLimit,
+    targetWealthAmount: sanitized.targetWealthAmount,
+  };
+  if (pawnSelectionByUid !== undefined) {
+    patch.pawnSelectionByUid = sanitizeBosKakiLimaSettings({
+      pawnSelectionByUid,
+    }).pawnSelectionByUid;
+  }
   await dispatchRoomAction(params.roomId, 'updateBosKakiLimaSettings', {
-    settings: sanitizeBosKakiLimaSettings(params.settings),
+    settings: patch,
   });
 }
 
@@ -976,7 +993,7 @@ export async function manageBosKakiLimaProperty(params: {
   });
 }
 
-export async function executeBosTrade(params: {
+export async function proposeBosTrade(params: {
   roomId: string;
   actorUid: string;
   targetUid: string;
@@ -985,12 +1002,23 @@ export async function executeBosTrade(params: {
   requestedCash: number;
   requestedTileIndices: number[];
 }): Promise<void> {
-  await dispatchRoomAction(params.roomId, 'executeBosTrade', {
+  await dispatchRoomAction(params.roomId, 'proposeBosTrade', {
     targetUid: params.targetUid,
     offeredCash: params.offeredCash,
     offeredTileIndices: params.offeredTileIndices,
     requestedCash: params.requestedCash,
     requestedTileIndices: params.requestedTileIndices,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function respondBosTrade(params: {
+  roomId: string;
+  actorUid: string;
+  decision: 'accept' | 'reject' | 'cancel';
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'respondBosTrade', {
+    decision: params.decision,
     actAsUid: params.actorUid,
   });
 }

@@ -261,7 +261,7 @@ export function BosDiceTray({
             className={`${lastRoll ? 'bos-dice-toss-a' : ''} relative h-7 sm:h-9 min-w-[58px] sm:min-w-[80px] px-2 sm:px-2.5 rounded-md bg-gradient-to-b from-[#8E5A34] via-[#6F4222] to-[#4F2D15] border border-amber-400/60 shadow-[inset_0_1px_0_rgba(255,235,190,0.3)] flex items-center justify-between gap-1 sm:gap-1.5 will-change-transform`}
           >
             <span className="text-[8px] sm:text-[10px] font-semibold text-amber-200/80">B1</span>
-            {d1 !== null ? renderStickPips(d1) : <span className="text-[10px] text-amber-200/40">—</span>}
+            {d1 !== null ? renderStickPips(d1) : <span className="text-[10px] text-amber-200/40">-</span>}
             <span className="font-mono-tabular text-[11px] sm:text-sm font-bold text-white">
               {d1 !== null ? d1 : '?'}
             </span>
@@ -280,7 +280,7 @@ export function BosDiceTray({
               className={`${lastRoll ? 'bos-dice-toss-b' : ''} relative h-7 sm:h-9 min-w-[58px] sm:min-w-[80px] px-2 sm:px-2.5 rounded-md bg-gradient-to-b from-[#8E5A34] via-[#6F4222] to-[#4F2D15] border border-amber-400/60 shadow-[inset_0_1px_0_rgba(255,235,190,0.3)] flex items-center justify-between gap-1 sm:gap-1.5 will-change-transform`}
             >
               <span className="text-[8px] sm:text-[10px] font-semibold text-amber-200/80">B2</span>
-              {d2 !== null ? renderStickPips(d2) : <span className="text-[10px] text-amber-200/40">—</span>}
+              {d2 !== null ? renderStickPips(d2) : <span className="text-[10px] text-amber-200/40">-</span>}
               <span className="font-mono-tabular text-[11px] sm:text-sm font-bold text-white">
                 {d2 !== null ? d2 : '?'}
               </span>

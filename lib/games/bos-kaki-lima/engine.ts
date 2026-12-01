@@ -361,6 +361,7 @@ export function createBosKakiLimaMatch(
     pendingSaktiChoice: null,
     activeSaktiAuction: null,
     pendingDebt: null,
+    pendingTrade: null,
     winnerUids: [],
     winnerNames: [],
     winReason: null,
@@ -375,6 +376,7 @@ function checkAndApplyWinner(state: BosKakiLimaState): boolean {
     const winUid = solventUids[0] ?? state.turnOrder[0];
     const winName = state.playersByUid[winUid]?.displayName ?? 'Juara';
     state.phase = 'GAME_OVER';
+    state.pendingTrade = null;
     state.winnerUids = [winUid];
     state.winnerNames = [winName];
     state.winReason = `${winName} bertahan sebagai satu-satunya Bos Kaki Lima yang tidak bangkrut!`;
@@ -391,6 +393,7 @@ function checkAndApplyWinner(state: BosKakiLimaState): boolean {
       const topWorth = computePlayerNetWorth(state, reached[0]);
       const winners = reached.filter((u) => computePlayerNetWorth(state, u) === topWorth);
       state.phase = 'GAME_OVER';
+      state.pendingTrade = null;
       state.winnerUids = winners;
       state.winnerNames = winners.map((u) => state.playersByUid[u].displayName);
       state.winReason = `${state.winnerNames.join(' & ')} mencapai target kekayaan ${formatRupiahFull(
@@ -411,6 +414,7 @@ function checkAndApplyWinner(state: BosKakiLimaState): boolean {
     const topWorth = computePlayerNetWorth(state, ranked[0]);
     const winners = ranked.filter((u) => computePlayerNetWorth(state, u) === topWorth);
     state.phase = 'GAME_OVER';
+    state.pendingTrade = null;
     state.winnerUids = winners;
     state.winnerNames = winners.map((u) => state.playersByUid[u].displayName);
     state.winReason = `Batas ${state.settings.yearCapLimit} Tahun tercapai! Kekayaan tertinggi (${formatRupiahFull(
@@ -1189,7 +1193,9 @@ export function submitBosPropertyAuctionBid(
     auc.passedUids.push(bidderUid);
   }
 
-  const remainingContenders = auc.eligibleUids.filter((u) => !auc.passedUids.includes(u));
+  const remainingContenders = auc.eligibleUids.filter(
+    (u) => !auc.passedUids.includes(u) && Boolean(state.playersByUid[u] && !state.playersByUid[u].isBankrupt),
+  );
   const settled =
     (auc.highestBidderUid !== null && remainingContenders.length <= 1) ||
     (auc.highestBidderUid === null && remainingContenders.length === 0);
@@ -1474,7 +1480,9 @@ export function submitBosSaktiAuctionBid(
     auc.passedUids.push(bidderUid);
   }
 
-  const remaining = auc.eligibleBuyerUids.filter((u) => !auc.passedUids.includes(u));
+  const remaining = auc.eligibleBuyerUids.filter(
+    (u) => !auc.passedUids.includes(u) && Boolean(state.playersByUid[u] && !state.playersByUid[u].isBankrupt),
+  );
   const settled =
     (auc.highestBidderUid !== null && remaining.length <= 1) ||
     (auc.highestBidderUid === null && remaining.length === 0);
@@ -1604,6 +1612,12 @@ export function manageBosPropertyOrDebt(
     }
 
     state.pendingDebt = null;
+    if (
+      state.pendingTrade &&
+      (state.pendingTrade.proposerUid === actorUid || state.pendingTrade.targetUid === actorUid)
+    ) {
+      state.pendingTrade = null;
+    }
     state.eventLog = appendLog(
       state.eventLog,
       `${actor.displayName} dinyatakan BANGKRUT karena gagal membayar ${debt.reason}!`,
@@ -1703,7 +1717,30 @@ export function manageBosPropertyOrDebt(
   return state;
 }
 
-export function executeBosTrade(
+const TRADE_BLOCKED_PHASES = new Set<BosKakiLimaState['phase']>([
+  'GAME_OVER',
+  'BANKRUPTCY_RECOVERY',
+  'PROPERTY_AUCTION',
+  'SAKTI_AUCTION',
+]);
+
+function sanitizeTradeTileList(raw: number[]): number[] {
+  const seen = new Set<number>();
+  const out: number[] = [];
+  for (const val of raw) {
+    const idx = Math.trunc(Number(val));
+    if (!Number.isInteger(idx) || idx < 0 || idx >= BOS_BOARD_TILES.length) {
+      throw new Error('Indeks lapak tidak valid.');
+    }
+    if (!seen.has(idx)) {
+      seen.add(idx);
+      out.push(idx);
+    }
+  }
+  return out;
+}
+
+export function proposeBosTrade(
   prevState: BosKakiLimaState,
   actorUid: string,
   targetUid: string,
@@ -1711,64 +1748,188 @@ export function executeBosTrade(
   offeredTileIndices: number[],
   requestedCash: number,
   requestedTileIndices: number[],
+  nowMs: number = Date.now(),
 ): BosKakiLimaState {
+  if (TRADE_BLOCKED_PHASES.has(prevState.phase)) {
+    throw new Error('Transaksi dagang tidak dapat diajukan pada fase ini.');
+  }
+  if (prevState.pendingTrade) {
+    throw new Error('Masih ada tawaran dagang yang menunggu persetujuan.');
+  }
+  if (!actorUid || !targetUid || actorUid === targetUid) {
+    throw new Error('Pilih pemain rekan dagang lain yang valid.');
+  }
+  if (
+    !Number.isFinite(offeredCash) ||
+    !Number.isFinite(requestedCash) ||
+    offeredCash < 0 ||
+    requestedCash < 0
+  ) {
+    throw new Error('Nominal kas dagang tidak boleh negatif.');
+  }
+
+  const cleanOfferedCash = Math.round(offeredCash);
+  const cleanRequestedCash = Math.round(requestedCash);
+  const cleanOfferedTiles = sanitizeTradeTileList(offeredTileIndices);
+  const cleanRequestedTiles = sanitizeTradeTileList(requestedTileIndices);
+
+  if (
+    cleanOfferedCash === 0 &&
+    cleanRequestedCash === 0 &&
+    cleanOfferedTiles.length === 0 &&
+    cleanRequestedTiles.length === 0
+  ) {
+    throw new Error('Tawaran dagang tidak boleh kosong.');
+  }
+
   const state = cloneState(prevState);
   const actor = state.playersByUid[actorUid];
   const target = state.playersByUid[targetUid];
   if (!actor || actor.isBankrupt || !target || target.isBankrupt) {
     throw new Error('Pemain tidak aktif.');
   }
-  if (actor.cash < offeredCash) {
+  if (actor.cash < cleanOfferedCash) {
     throw new Error('Uang tunai kamu tidak cukup.');
   }
-  if (target.cash < requestedCash) {
+  if (target.cash < cleanRequestedCash) {
     throw new Error('Uang tunai rekan dagang tidak cukup.');
   }
-  for (const idx of offeredTileIndices) {
+  for (const idx of cleanOfferedTiles) {
     const own = state.ownersByTile[String(idx)];
     if (!own || own.ownerUid !== actorUid || own.mortgaged) {
-      throw new Error('Lapak yang ditawarkan tidak valid atau digadai.');
+      throw new Error('Lapak yang ditawarkan tidak valid atau sedang digadai.');
     }
   }
-  for (const idx of requestedTileIndices) {
+  for (const idx of cleanRequestedTiles) {
     const own = state.ownersByTile[String(idx)];
     if (!own || own.ownerUid !== targetUid || own.mortgaged) {
-      throw new Error('Lapak yang diminta tidak valid atau digadai.');
+      throw new Error('Lapak yang diminta tidak valid atau sedang digadai.');
     }
   }
 
-  actor.cash -= offeredCash;
-  target.cash += offeredCash;
-
-  target.cash -= requestedCash;
-  actor.cash += requestedCash;
-
-  for (const idx of offeredTileIndices) {
-    const own = state.ownersByTile[String(idx)];
-    if (own) {
-      state.ownersByTile[String(idx)] = {
-        ownerUid: targetUid,
-        level: own.level,
-        mortgaged: own.mortgaged,
-      };
-    }
-  }
-
-  for (const idx of requestedTileIndices) {
-    const own = state.ownersByTile[String(idx)];
-    if (own) {
-      state.ownersByTile[String(idx)] = {
-        ownerUid: actorUid,
-        level: own.level,
-        mortgaged: own.mortgaged,
-      };
-    }
-  }
-
+  state.pendingTrade = {
+    tradeId: `trade_${nowMs}_${Math.floor(Math.random() * 10000)}`,
+    proposerUid: actorUid,
+    proposerName: actor.displayName,
+    targetUid,
+    targetName: target.displayName,
+    offeredCash: cleanOfferedCash,
+    offeredTileIndices: cleanOfferedTiles,
+    requestedCash: cleanRequestedCash,
+    requestedTileIndices: cleanRequestedTiles,
+    createdAtMs: nowMs,
+  };
   state.eventLog = appendLog(
     state.eventLog,
-    `${actor.displayName} dan ${target.displayName} sukses melakukan transaksi dagang!`,
+    `${actor.displayName} mengirim tawaran dagang ke ${target.displayName}.`,
   );
+  return state;
+}
+
+export function respondBosTrade(
+  prevState: BosKakiLimaState,
+  responderUid: string,
+  decision: 'accept' | 'reject' | 'cancel',
+): BosKakiLimaState {
+  const offer = prevState.pendingTrade;
+  if (!offer) {
+    throw new Error('Tidak ada tawaran dagang yang aktif.');
+  }
+
+  const state = cloneState(prevState);
+  const currentOffer = state.pendingTrade!;
+
+  if (decision === 'cancel') {
+    if (currentOffer.proposerUid !== responderUid) {
+      throw new Error('Hanya pengirim tawaran yang bisa membatalkan.');
+    }
+    state.pendingTrade = null;
+    state.eventLog = appendLog(
+      state.eventLog,
+      `${currentOffer.proposerName} membatalkan tawaran dagang ke ${currentOffer.targetName}.`,
+    );
+    return state;
+  }
+
+  if (currentOffer.targetUid !== responderUid) {
+    throw new Error('Hanya penerima tawaran yang dapat merespons dagang ini.');
+  }
+
+  if (decision === 'reject') {
+    state.pendingTrade = null;
+    state.eventLog = appendLog(
+      state.eventLog,
+      `${currentOffer.targetName} menolak tawaran dagang dari ${currentOffer.proposerName}.`,
+    );
+    return state;
+  }
+
+  if (TRADE_BLOCKED_PHASES.has(state.phase)) {
+    throw new Error('Tawaran dagang tidak dapat diselesaikan pada fase ini.');
+  }
+
+  const actor = state.playersByUid[currentOffer.proposerUid];
+  const target = state.playersByUid[currentOffer.targetUid];
+  if (!actor || actor.isBankrupt || !target || target.isBankrupt) {
+    state.pendingTrade = null;
+    throw new Error('Salah satu peserta dagang sudah tidak aktif.');
+  }
+  if (
+    currentOffer.offeredCash < 0 ||
+    currentOffer.requestedCash < 0 ||
+    actor.cash < currentOffer.offeredCash ||
+    target.cash < currentOffer.requestedCash
+  ) {
+    throw new Error('Saldo kas salah satu pemain tidak lagi mencukupi untuk transaksi ini.');
+  }
+
+  for (const idx of currentOffer.offeredTileIndices) {
+    const own = state.ownersByTile[String(idx)];
+    if (!own || own.ownerUid !== currentOffer.proposerUid || own.mortgaged) {
+      throw new Error('Salah satu lapak yang ditawarkan sudah berpindah atau digadai.');
+    }
+  }
+  for (const idx of currentOffer.requestedTileIndices) {
+    const own = state.ownersByTile[String(idx)];
+    if (!own || own.ownerUid !== currentOffer.targetUid || own.mortgaged) {
+      throw new Error('Salah satu lapak yang diminta sudah berpindah atau digadai.');
+    }
+  }
+
+  actor.cash -= currentOffer.offeredCash;
+  target.cash += currentOffer.offeredCash;
+
+  target.cash -= currentOffer.requestedCash;
+  actor.cash += currentOffer.requestedCash;
+
+  for (const idx of currentOffer.offeredTileIndices) {
+    const own = state.ownersByTile[String(idx)];
+    if (own) {
+      state.ownersByTile[String(idx)] = {
+        ownerUid: currentOffer.targetUid,
+        level: own.level,
+        mortgaged: own.mortgaged,
+      };
+    }
+  }
+
+  for (const idx of currentOffer.requestedTileIndices) {
+    const own = state.ownersByTile[String(idx)];
+    if (own) {
+      state.ownersByTile[String(idx)] = {
+        ownerUid: currentOffer.proposerUid,
+        level: own.level,
+        mortgaged: own.mortgaged,
+      };
+    }
+  }
+
+  state.pendingTrade = null;
+  state.eventLog = appendLog(
+    state.eventLog,
+    `${actor.displayName} dan ${target.displayName} menyepakati transaksi dagang bursa!`,
+  );
+  checkAndApplyWinner(state);
   return state;
 }
 

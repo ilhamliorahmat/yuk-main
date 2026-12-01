@@ -298,6 +298,15 @@ function yukmain_dispatch_room_action(
                     throw new RuntimeException('Tidak memiliki izin menghapus kursi Numpang ini.', 403);
                 }
                 $tx->prepare('DELETE FROM room_players WHERE room_id = ? AND uid = ?')->execute([$roomId, $targetUid]);
+                $remaining = yukmain_load_room_players($tx, $roomId);
+                if (($room['status'] ?? 'lobby') === 'playing' && !empty($room['bosKakiLimaState'])) {
+                    yukmain_bos_reconcile_departure($room, $remaining);
+                    $remainingByUid = [];
+                    foreach ($remaining as $rp) {
+                        $remainingByUid[$rp['uid']] = $rp;
+                    }
+                    yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $remainingByUid, $room['bosKakiLimaState'], $now, $pushSys);
+                }
                 $room['updatedAt'] = $now;
                 $pushSys("{$target['displayName']} (Numpang) keluar dari ruang.");
                 break;
@@ -378,6 +387,11 @@ function yukmain_dispatch_room_action(
                 }
                 if (($room['status'] ?? 'lobby') === 'playing' && !empty($room['bosKakiLimaState'])) {
                     yukmain_bos_reconcile_departure($room, $remaining);
+                    $remainingByUid = [];
+                    foreach ($remaining as $rp) {
+                        $remainingByUid[$rp['uid']] = $rp;
+                    }
+                    yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $remainingByUid, $room['bosKakiLimaState'], $now, $pushSys);
                 }
                 $room['updatedAt'] = $now;
                 $pushSys("{$playersByUid[$senderUid]['displayName']} keluar dari ruang.");
@@ -2455,9 +2469,11 @@ function yukmain_dispatch_room_action(
                     : (is_array($existing['pawnSelectionByUid'] ?? null) ? $existing['pawnSelectionByUid'] : []);
                 $incomingPawns = is_array($incoming['pawnSelectionByUid'] ?? null)
                     ? $incoming['pawnSelectionByUid']
-                    : [];
+                    : null;
                 $merged = array_merge($existing, $incoming, [
-                    'pawnSelectionByUid' => array_merge($existingPawns, $incomingPawns),
+                    'pawnSelectionByUid' => $incomingPawns !== null
+                        ? array_merge($existingPawns, $incomingPawns)
+                        : $existingPawns,
                 ]);
                 $room['bosKakiLimaSettings'] = yukmain_sanitize_bos_kaki_lima_settings($merged);
                 $room['updatedAt'] = $now;
@@ -2624,25 +2640,49 @@ function yukmain_dispatch_room_action(
                 break;
             }
 
-            case 'executeBosTrade': {
+            case 'proposeBosTrade': {
                 $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
                 if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
                     throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
                 }
                 $targetUid = (string) ($payload['targetUid'] ?? '');
-                $offeredCash = (int) ($payload['offeredCash'] ?? 0);
+                if (!is_numeric($payload['offeredCash'] ?? 0) || !is_numeric($payload['requestedCash'] ?? 0)) {
+                    throw new RuntimeException('Nominal kas dagang tidak valid.');
+                }
+                $offeredCash = (int) round((float) ($payload['offeredCash'] ?? 0));
                 $offeredTiles = is_array($payload['offeredTileIndices'] ?? null) ? $payload['offeredTileIndices'] : [];
-                $requestedCash = (int) ($payload['requestedCash'] ?? 0);
+                $requestedCash = (int) round((float) ($payload['requestedCash'] ?? 0));
                 $requestedTiles = is_array($payload['requestedTileIndices'] ?? null) ? $payload['requestedTileIndices'] : [];
 
-                $nextState = yukmain_bos_execute_trade(
+                $nextState = yukmain_bos_propose_trade(
                     $room['bosKakiLimaState'],
                     $actor['uid'],
                     $targetUid,
                     $offeredCash,
                     $offeredTiles,
                     $requestedCash,
-                    $requestedTiles
+                    $requestedTiles,
+                    $now
+                );
+                $room['bosKakiLimaState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase'], 'hasPendingTrade' => !empty($nextState['pendingTrade'])];
+                break;
+            }
+
+            case 'respondBosTrade': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['bosKakiLimaState'])) {
+                    throw new RuntimeException('Permainan Bos Kaki Lima belum dimulai.');
+                }
+                $decision = (string) ($payload['decision'] ?? '');
+                if (!in_array($decision, ['accept', 'reject', 'cancel'], true)) {
+                    throw new RuntimeException('Keputusan dagang tidak valid.');
+                }
+                $nextState = yukmain_bos_respond_trade(
+                    $room['bosKakiLimaState'],
+                    $actor['uid'],
+                    $decision
                 );
                 $room['bosKakiLimaState'] = $nextState;
                 $room['updatedAt'] = $now;
@@ -3573,7 +3613,7 @@ function yukmain_finalize_bos_if_game_over(
     int $now,
     callable $pushSys
 ): void {
-    if (($bosState['phase'] ?? '') !== 'GAME_OVER') {
+    if (($bosState['phase'] ?? '') !== 'GAME_OVER' || !empty($room['lastRoundResult']['scoresApplied'])) {
         return;
     }
     $deltas = yukmain_bos_build_score_deltas($bosState);

@@ -147,6 +147,7 @@ export function BosFullBoardViewport({
     stepNum: number;
     diceRolling: boolean;
   } | null>(null);
+  const [completedRollId, setCompletedRollId] = useState<string | null>(null);
 
   const stored3D = useSyncExternalStore(
     subscribeBoard3D,
@@ -192,7 +193,7 @@ export function BosFullBoardViewport({
     const timers: number[] = [];
     let cancelled = false;
 
-    // 1) Keep pawn at fromPos while dice tumble in the center arena (320ms)
+    // 1) Keep pawn at fromPos while dice tumble in the center arena
     timers.push(
       window.setTimeout(() => {
         if (cancelled) return;
@@ -209,7 +210,10 @@ export function BosFullBoardViewport({
     if (path.length === 0) {
       timers.push(
         window.setTimeout(() => {
-          if (!cancelled) setAnimState(null);
+          if (!cancelled) {
+            setAnimState(null);
+            setCompletedRollId(roll.rollId);
+          }
         }, 580),
       );
       return () => {
@@ -236,7 +240,10 @@ export function BosFullBoardViewport({
     });
 
     const endTimer = window.setTimeout(() => {
-      if (!cancelled) setAnimState(null);
+      if (!cancelled) {
+        setAnimState(null);
+        setCompletedRollId(roll.rollId);
+      }
     }, diceSettleMs + path.length * stepMs + 220);
     timers.push(endTimer);
 
@@ -246,25 +253,43 @@ export function BosFullBoardViewport({
     };
   }, [state.lastRoll, reducedMotion]);
 
-  const currentRollId = state.lastRoll?.rollId ?? null;
-  const activeAnim =
-    animState && animState.rollId === currentRollId ? animState : null;
-  const activeFocusUid = state.currentTurnUid;
-  const focusTile =
-    activeAnim && activeAnim.uid === activeFocusUid
-      ? activeAnim.pos
-      : (state.playersByUid[activeFocusUid]?.position ?? 0);
+  const roll = state.lastRoll;
+  const activeAnim = useMemo(() => {
+    const currentRollId = roll?.rollId ?? null;
+    if (animState && animState.rollId === currentRollId) {
+      return animState;
+    }
+    if (roll && !reducedMotion && completedRollId !== roll.rollId) {
+      return {
+        rollId: roll.rollId,
+        uid: roll.actorUid,
+        pos: roll.fromPos,
+        stepNum: 0,
+        diceRolling: true,
+      };
+    }
+    return null;
+  }, [animState, roll, reducedMotion, completedRollId]);
+  const activeFocusUid = activeAnim ? activeAnim.uid : state.currentTurnUid;
+  const focusTile = activeAnim
+    ? activeAnim.pos
+    : (state.playersByUid[activeFocusUid]?.position ?? 0);
 
   const cam = useMemo(() => {
     if (cameraMode === 'overview') {
       return { txPercent: 0, tyPercent: 0, scale: 1 };
     }
-    // Center nicely on Monas arena during dice tumble or idle waiting to roll
-    if (activeAnim?.diceRolling || state.phase === 'ROLL') {
+    if (activeAnim?.diceRolling) {
+      return { txPercent: 0, tyPercent: 0, scale: 1.08 };
+    }
+    if (activeAnim) {
+      return computeZoomCameraTransform(focusTile, 1.82);
+    }
+    if (state.phase === 'ROLL') {
       return { txPercent: 0, tyPercent: 0, scale: 1.08 };
     }
     return computeZoomCameraTransform(focusTile, 1.82);
-  }, [cameraMode, focusTile, activeAnim?.diceRolling, state.phase]);
+  }, [cameraMode, focusTile, activeAnim, state.phase]);
 
   const ownedStalls = countOwnedStalls(state.ownersByTile);
   const patunganUnlocked = areAll22StallsOwned(state.ownersByTile);
@@ -326,6 +351,11 @@ export function BosFullBoardViewport({
     if (cameraMode === 'overview') return;
     const target = e.target as HTMLElement | null;
     if (target?.closest('button, input, a, [data-no-pan="true"]')) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
     dragRef.current = { dragging: true, lastX: e.clientX, lastY: e.clientY };
     setIsDragging(true);
   };
@@ -340,10 +370,17 @@ export function BosFullBoardViewport({
       y: Math.max(-180, Math.min(180, prev.y + dy)),
     }));
   };
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current.dragging) return;
     dragRef.current.dragging = false;
     setIsDragging(false);
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore pointer capture release errors
+    }
   };
 
   const activeFocusTileDef = BOS_BOARD_TILES[focusTile];
@@ -439,9 +476,10 @@ export function BosFullBoardViewport({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
         className={`relative w-full aspect-square rounded-2xl bg-[#070B12] border border-slate-800/90 overflow-hidden select-none ${
-          cameraMode === 'auto' ? 'cursor-grab active:cursor-grabbing' : ''
+          cameraMode === 'auto' ? 'touch-none cursor-grab active:cursor-grabbing' : ''
         }`}
       >
         {/* LAYER 1: Camera Pan/Zoom + Isolated Perspective 3D Slab */}
@@ -609,7 +647,7 @@ export function BosFullBoardViewport({
                     enableSpecialDice={state.settings.enableSpecialDice}
                     lastRoll={state.lastRoll}
                     inBoard
-                    reserveRollSlot={!stageMode && state.phase === 'ROLL' && isMyTurn}
+                    reserveRollSlot={!stageMode && state.phase === 'ROLL' && isMyTurn && activeAnim === null}
                     sfxOn={sfxOn}
                     reducedMotion={reducedMotion}
                     tahananRumahYears={myTahananRumahYears}
@@ -673,6 +711,7 @@ export function BosFullBoardViewport({
                       size="xs"
                       isTurn={item.isTurn}
                       tiltedBoard={is3D}
+                      tiltAngleDeg={tiltDeg}
                       hopping={item.isHopping}
                       hopStepKey={item.hopStepKey}
                       detained={Boolean(item.player.detention)}

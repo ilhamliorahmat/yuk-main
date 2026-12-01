@@ -107,6 +107,20 @@ export function BosKakiLimaRoomView({
     );
   }, [bos, room.status, myUid, players, actualDeviceUid]);
 
+  const ownedTradeCoSeat = useMemo(() => {
+    const trade = bos?.pendingTrade;
+    if (!bos || !trade || room.status !== 'playing' || trade.targetUid === myUid) {
+      return null;
+    }
+    return (
+      players.find(
+        (p) =>
+          p.uid === trade.targetUid &&
+          (p.controllerUid ?? p.uid) === actualDeviceUid,
+      ) ?? null
+    );
+  }, [bos, room.status, myUid, players, actualDeviceUid]);
+
   // Lightweight preview state for Lobby desktop inspection
   const lobbyPreviewState: BosKakiLimaState = useMemo(
     () => ({
@@ -329,6 +343,15 @@ export function BosKakiLimaRoomView({
             <span>
               Sekarang giliran kursi Numpang milikmu:{' '}
               <strong className="text-white">{ownedTurnCoSeat.displayName}</strong>. Ganti kursi di bar atas untuk bermain!
+            </span>
+          </div>
+        )}
+
+        {ownedTradeCoSeat && (
+          <div className="mb-3 rounded-xl bg-amber-500/15 border border-amber-400/50 px-4 py-2.5 text-xs sm:text-sm text-amber-100 flex items-center justify-between gap-2">
+            <span>
+              Ada tawaran dagang masuk untuk kursi Numpang milikmu:{' '}
+              <strong className="text-white">{ownedTradeCoSeat.displayName}</strong>. Ganti kursi di bar atas untuk merespons!
             </span>
           </div>
         )}

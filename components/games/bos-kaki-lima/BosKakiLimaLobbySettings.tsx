@@ -42,9 +42,11 @@ export function BosKakiLimaLobbySettings({
     if (!isHost || saving) return;
     setSaving(true);
     try {
+      const { pawnSelectionByUid: _ignoredPawns, ...restCurrent } = current;
+      void _ignoredPawns;
       await updateBosKakiLimaSettings({
         roomId,
-        settings: { ...current, ...patch },
+        settings: { ...restCurrent, ...patch },
       });
     } finally {
       setSaving(false);

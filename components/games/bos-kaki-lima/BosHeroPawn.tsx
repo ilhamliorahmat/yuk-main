@@ -22,6 +22,7 @@ export interface BosHeroPawnProps {
   tahananRumah?: boolean;
   showInitialBadge?: boolean;
   title?: string;
+  tiltAngleDeg?: number;
 }
 
 const SIZE_PRESETS = {
@@ -73,6 +74,7 @@ export function BosHeroPawn({
   tahananRumah = false,
   showInitialBadge = true,
   title,
+  tiltAngleDeg = 19,
 }: BosHeroPawnProps) {
   const isClient = useSyncExternalStore(subscribeNoop, getClientTrue, getServerFalse);
   const artUrl = useMemo(() => {
@@ -96,7 +98,7 @@ export function BosHeroPawn({
       className={`relative inline-flex flex-col items-center justify-end select-none ${preset.box}`}
       style={{
         transformStyle: tiltedBoard ? 'preserve-3d' : undefined,
-        transform: tiltedBoard ? 'rotateX(-19deg) translate3d(0, -3px, 0)' : undefined,
+        transform: tiltedBoard ? `rotateX(-${tiltAngleDeg}deg) translate3d(0, -3px, 0)` : undefined,
         transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)',
       }}
     >

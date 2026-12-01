@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownCircle,
   ArrowLeftRight,
   ArrowUpCircle,
+  Check,
   Coins,
   Dices,
   Eye,
@@ -33,9 +34,10 @@ import type { BosKakiLimaState } from '@/lib/games/types';
 import {
   chooseBosKakiLimaSakti,
   decideBosKakiLimaTile,
-  executeBosTrade,
   manageBosKakiLimaProperty,
+  proposeBosTrade,
   resolveBosKakiLimaDetention,
+  respondBosTrade,
   returnBosKakiLimaToLobby,
   submitBosKakiLimaAuctionBid,
   submitBosKakiLimaSaktiBid,
@@ -82,23 +84,46 @@ export function BosUnifiedBoardHud({
     }
   };
 
-  const handleExecuteTrade = async (params: {
+  useEffect(() => {
+    if (selectedTileIndex === null || !onCloseTileInspector) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseTileInspector();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedTileIndex, onCloseTileInspector]);
+
+  const handleProposeTrade = async (params: {
     targetUid: string;
     offeredCash: number;
     offeredTileIndices: number[];
     requestedCash: number;
     requestedTileIndices: number[];
   }) => {
-    await run(async () => {
-      await executeBosTrade({
-        roomId,
-        actorUid: myUid,
-        ...params,
-      });
+    await proposeBosTrade({
+      roomId,
+      actorUid: myUid,
+      ...params,
     });
   };
 
   const myPlayer = myUid ? (state.playersByUid[myUid] ?? null) : null;
+  const activeSolventCount = Object.values(state.playersByUid).filter(
+    (p) => !p.isBankrupt,
+  ).length;
+  const canOpenTrade = Boolean(
+    !stageMode &&
+      state.phase !== 'GAME_OVER' &&
+      state.phase !== 'BANKRUPTCY_RECOVERY' &&
+      state.phase !== 'PROPERTY_AUCTION' &&
+      state.phase !== 'SAKTI_AUCTION' &&
+      myPlayer &&
+      !myPlayer.isBankrupt &&
+      activeSolventCount >= 2 &&
+      !state.pendingTrade,
+  );
 
   // Drawn card toast key (auto-resets whenever a new card is drawn without useEffect)
   const cardKey = state.lastDrawnCard
@@ -112,6 +137,8 @@ export function BosUnifiedBoardHud({
       state.phase !== 'GAME_OVER' &&
       selectedTileIndex === null,
   );
+
+  const pendingTrade = !stageMode && state.phase !== 'GAME_OVER' ? state.pendingTrade ?? null : null;
 
   // Phase overlay key for Intip Papan minimize toggle
   const currentPhaseKey = `${state.phase}:${state.currentTurnUid}:${state.currentYear}:${
@@ -149,29 +176,156 @@ export function BosUnifiedBoardHud({
     }
   };
 
+  const formatTradeTiles = (indices: number[]) =>
+    indices
+      .map((idx) => BOS_BOARD_TILES[idx]?.name)
+      .filter(Boolean)
+      .join(', ');
+
   return (
     <div className="absolute inset-0 z-30 pointer-events-none">
-      {/* Floating Trade Button */}
-      <div data-no-pan="true" className="pointer-events-auto absolute top-2 right-2 sm:top-4 sm:right-4 z-30">
-        <button
-          type="button"
-          onClick={() => setTradeModalOpen(true)}
-          className="min-h-[34px] sm:min-h-[38px] px-3 rounded-xl bg-slate-900/95 border border-amber-500/60 hover:bg-slate-800 text-amber-300 font-bold text-xs inline-flex items-center gap-1.5 shadow-xl backdrop-blur-sm transition-colors"
-        >
-          <ArrowLeftRight className="w-3.5 h-3.5" />
-          <span>Tukar Lapak/Kas</span>
-        </button>
-      </div>
+      {/* Floating Trade Button (Gated to active solvent players in trade-eligible phases) */}
+      {canOpenTrade && (
+        <div data-no-pan="true" className="pointer-events-auto absolute top-2 right-2 sm:top-4 sm:right-4 z-30">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setTradeModalOpen(true)}
+            className="min-h-[34px] sm:min-h-[38px] px-3 rounded-xl bg-slate-900/95 border border-amber-500/60 hover:bg-slate-800 disabled:opacity-45 text-amber-300 font-bold text-xs inline-flex items-center gap-1.5 shadow-xl backdrop-blur-sm cursor-pointer disabled:cursor-not-allowed transition-colors"
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+            <span>Tukar Lapak/Kas</span>
+          </button>
+        </div>
+      )}
 
-      <BosTradeModal
-        open={tradeModalOpen}
-        onClose={() => setTradeModalOpen(false)}
-        state={state}
-        myUid={myUid}
-        onExecuteTrade={handleExecuteTrade}
-      />
+      {tradeModalOpen && canOpenTrade && (
+        <BosTradeModal
+          open
+          onClose={() => setTradeModalOpen(false)}
+          state={state}
+          myUid={myUid}
+          onProposeTrade={handleProposeTrade}
+        />
+      )}
+
+      {/* Pending Two-Party Trade Offer Panel */}
+      {pendingTrade && selectedTileIndex === null && !isAnimating && (() => {
+        const isTarget = pendingTrade.targetUid === myUid;
+        const isProposer = pendingTrade.proposerUid === myUid;
+        const offeredNames = formatTradeTiles(pendingTrade.offeredTileIndices);
+        const requestedNames = formatTradeTiles(pendingTrade.requestedTileIndices);
+        const canAccept =
+          isTarget &&
+          Boolean(myPlayer && !myPlayer.isBankrupt && myPlayer.cash >= pendingTrade.requestedCash) &&
+          state.phase !== 'BANKRUPTCY_RECOVERY' &&
+          state.phase !== 'PROPERTY_AUCTION' &&
+          state.phase !== 'SAKTI_AUCTION';
+
+        return (
+          <div
+            data-no-pan="true"
+            className="pointer-events-auto absolute top-2 sm:top-4 inset-x-2.5 sm:inset-x-10 z-40 rounded-xl bg-[#0B121DF7] border border-amber-400/70 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xl space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <ArrowLeftRight className="w-4 h-4 text-amber-400 shrink-0" />
+                <p className="text-xs font-bold text-white truncate">
+                  Tawaran Dagang: {pendingTrade.proposerName} ke {pendingTrade.targetName}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
+                <span className="text-amber-300 font-semibold block">
+                  {pendingTrade.proposerName} Menawarkan:
+                </span>
+                <span className="text-slate-200">
+                  {pendingTrade.offeredCash > 0 ? formatRupiahShort(pendingTrade.offeredCash) : ''}
+                  {pendingTrade.offeredCash > 0 && offeredNames ? ' + ' : ''}
+                  {offeredNames || (pendingTrade.offeredCash > 0 ? '' : 'Tidak ada')}
+                </span>
+              </div>
+              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
+                <span className="text-cyan-300 font-semibold block">
+                  Meminta dari {pendingTrade.targetName}:
+                </span>
+                <span className="text-slate-200">
+                  {pendingTrade.requestedCash > 0 ? formatRupiahShort(pendingTrade.requestedCash) : ''}
+                  {pendingTrade.requestedCash > 0 && requestedNames ? ' + ' : ''}
+                  {requestedNames || (pendingTrade.requestedCash > 0 ? '' : 'Tidak ada')}
+                </span>
+              </div>
+            </div>
+
+            {isTarget ? (
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    run(() =>
+                      respondBosTrade({
+                        roomId,
+                        actorUid: myUid,
+                        decision: 'reject',
+                      }),
+                    )
+                  }
+                  className="min-h-[34px] px-3 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-45 text-slate-200 font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
+                >
+                  Tolak
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || !canAccept}
+                  onClick={() =>
+                    run(() =>
+                      respondBosTrade({
+                        roomId,
+                        actorUid: myUid,
+                        decision: 'accept',
+                      }),
+                    )
+                  }
+                  className="min-h-[34px] px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 text-slate-950 font-black text-xs inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Setujui Tukar</span>
+                </button>
+              </div>
+            ) : isProposer ? (
+              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+                <span>Menunggu {pendingTrade.targetName} menyetujui tawaran...</span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    run(() =>
+                      respondBosTrade({
+                        roomId,
+                        actorUid: myUid,
+                        decision: 'cancel',
+                      }),
+                    )
+                  }
+                  className="min-h-[32px] px-3 rounded-lg bg-rose-600/80 hover:bg-rose-500 disabled:opacity-45 text-white font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+                >
+                  Batalkan
+                </button>
+              </div>
+            ) : (
+              <p className="text-[11px] text-slate-300">
+                Menunggu keputusan {pendingTrade.targetName}...
+              </p>
+            )}
+          </div>
+        );
+      })()}
+
       {/* 1. Dismissible Kartu Nasib / Kartu Rejeki Card inside top of board */}
-      {showDrawnCard && state.lastDrawnCard && cardKey && (
+      {showDrawnCard && !pendingTrade && state.lastDrawnCard && cardKey && (
         <div className="pointer-events-auto absolute top-2 sm:top-4 inset-x-2.5 sm:inset-x-10 rounded-xl bg-[#0B121DF5] border border-violet-400/55 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xl">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 space-y-0.5">
@@ -189,7 +343,7 @@ export function BosUnifiedBoardHud({
               type="button"
               onClick={() => setDismissedCardKey(cardKey)}
               aria-label="Tutup kartu"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors shrink-0"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -201,6 +355,7 @@ export function BosUnifiedBoardHud({
       {!stageMode &&
         state.phase === 'ROLL' &&
         isMyTurn &&
+        !isAnimating &&
         onRollDice &&
         selectedTileIndex === null && (
           <div
@@ -211,7 +366,7 @@ export function BosUnifiedBoardHud({
               type="button"
               disabled={busy}
               onClick={onRollDice}
-              className="w-full min-h-[34px] sm:min-h-[40px] px-3 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-[0.98] disabled:opacity-45 text-slate-950 font-black text-[10.5px] sm:text-xs inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.45)] transition-all"
+              className="w-full min-h-[34px] sm:min-h-[40px] px-3 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-[0.98] disabled:opacity-45 text-slate-950 font-black text-[10.5px] sm:text-xs inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.45)] cursor-pointer disabled:cursor-not-allowed transition-all"
             >
               <Dices className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="truncate">
@@ -834,13 +989,16 @@ export function BosUnifiedBoardHud({
         </div>
       )}
 
-      {/* 5. In-Board Tile Inspector Centered Modal (Click-Away, No Close Button) */}
+      {/* 5. In-Board Tile Inspector Centered Modal */}
       {inspectedTile && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm pointer-events-auto"
           onClick={onCloseTileInspector}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Detail ${inspectedTile.name}`}
             data-no-pan="true"
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-2xl bg-[#0B121DFB] border border-slate-700/90 p-4 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto"
@@ -872,6 +1030,16 @@ export function BosUnifiedBoardHud({
                   </p>
                 </div>
               </div>
+              {onCloseTileInspector && (
+                <button
+                  type="button"
+                  onClick={onCloseTileInspector}
+                  aria-label="Tutup detail petak"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer transition-colors shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
             {(inspectedTile.kind === 'stall' || inspectedTile.kind === 'transport') && (

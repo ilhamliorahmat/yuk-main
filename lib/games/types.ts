@@ -670,6 +670,19 @@ export interface BosPendingTilePrompt {
   price: number;
 }
 
+export interface BosPendingTrade {
+  tradeId: string;
+  proposerUid: string;
+  proposerName: string;
+  targetUid: string;
+  targetName: string;
+  offeredCash: number;
+  offeredTileIndices: number[];
+  requestedCash: number;
+  requestedTileIndices: number[];
+  createdAtMs: number;
+}
+
 export type BosPhase =
   | 'ROLL'
   | 'LANDED_DECISION'
@@ -704,6 +717,7 @@ export interface BosKakiLimaState {
   pendingSaktiChoice: BosSaktiChoice | null;
   activeSaktiAuction: BosSaktiAuction | null;
   pendingDebt: BosPendingDebt | null;
+  pendingTrade?: BosPendingTrade | null;
   winnerUids: string[];
   winnerNames: string[];
   winReason: string | null;
@@ -1117,7 +1131,8 @@ export type RoomActionName =
   | 'chooseBosKakiLimaSakti'
   | 'submitBosKakiLimaSaktiBid'
   | 'manageBosKakiLimaProperty'
-  | 'executeBosTrade'
+  | 'proposeBosTrade'
+  | 'respondBosTrade'
   | 'returnBosKakiLimaToLobby'
   | 'switchRoomGameType'
   | 'openSessionRecap'
