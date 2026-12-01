@@ -1,6 +1,6 @@
 # Yuk Main — Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `4.1.1.2` (`Version.Iteration.Build.Patch`)  
+> **Current Release:** `4.1.1.3` (`Version.Iteration.Build.Patch`)  
 > **License:** PolyForm Noncommercial License 1.0.0 — Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -64,6 +64,7 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Maintenance patch | Minor updates, functions, bug fixes, and documentation refinements. |
 
 #### Changelog
+- **`4.1.1.3`** — Bos Kaki Lima consensual two-party trade (`proposeBosTrade` / `respondBosTrade`), portaled trade modal & collapsible trade offer card fix, and PHP/viewport edge-case hardening.
 - **`4.1.1.2`** — Simplified bilingual README split and `Version.Iteration.Build.Patch` adoption.
 - **`4.1.1.1`** — Bos Kaki Lima Brave-safe Dual-Plane in-board HUD & multi-bounce dice toss fix.
 - **`4.1.1.0`** — Bos Kaki Lima 3D/2D board, 6 selectable hawker pawns & goofy hop revamp.
@@ -146,6 +147,7 @@ Yuk Main menggunakan format 4 bagian: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Perbaikan pemeliharaan | Pembaruan kecil, fungsi, perbaikan bug, dan penyempurnaan dokumentasi. |
 
 #### Riwayat Pembaruan (Changelog)
+- **`4.1.1.3`** — Sistem dagang konsensual dua pihak Bos Kaki Lima (`proposeBosTrade` / `respondBosTrade`), perbaikan portal modal dagang & kartu tawaran yang bisa ditutup/diminimalkan, serta penguatan skenario keluar & viewport.
 - **`4.1.1.2`** — Penyederhanaan pemisahan README dwibahasa & adopsi format `Version.Iteration.Build.Patch`.
 - **`4.1.1.1`** — Perbaikan tombol dadu & HUD in-board Dual-Plane Bos Kaki Lima yang aman di browser Brave.
 - **`4.1.1.0`** — Perombakan papan 3D/2D Bos Kaki Lima, 6 pion kustom & animasi lompat konyol.

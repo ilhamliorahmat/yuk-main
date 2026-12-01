@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
+  ArrowLeftRight,
   Box,
   Eye,
   Lock,
@@ -26,8 +27,10 @@ import {
 import { areAll22StallsOwned, countOwnedStalls } from '@/lib/games/bos-kaki-lima/engine';
 import { resolveBosPawnId } from '@/lib/games/bos-kaki-lima/pawns';
 import type { BosKakiLimaState, BosTileDef } from '@/lib/games/types';
+import { proposeBosTrade } from '@/lib/platform/room-service';
 import { BosDiceTray } from './BosDiceTray';
 import { BosHeroPawn } from './BosHeroPawn';
+import { BosTradeModal } from './BosTradeModal';
 import { BosUnifiedBoardHud } from './BosUnifiedBoardHud';
 
 interface BosFullBoardViewportProps {
@@ -139,6 +142,7 @@ export function BosFullBoardViewport({
   const [cameraMode, setCameraMode] = useState<'auto' | 'overview'>('overview');
   const [isDragging, setIsDragging] = useState(false);
   const [sfxOn, setSfxOn] = useState(true);
+  const [tradeModalOpen, setTradeModalOpen] = useState(false);
   const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [animState, setAnimState] = useState<{
     rollId: string;
@@ -386,9 +390,41 @@ export function BosFullBoardViewport({
   const activeFocusTileDef = BOS_BOARD_TILES[focusTile];
   const tiltDeg = is3D ? (cameraMode === 'auto' ? 12 : 19) : 0;
 
+  const myPlayer = myUid ? (state.playersByUid[myUid] ?? null) : null;
+  const activeSolventCount = Object.values(state.playersByUid).filter(
+    (p) => !p.isBankrupt,
+  ).length;
+  const canOpenTrade = Boolean(
+    !stageMode &&
+      roomId &&
+      myUid &&
+      state.phase !== 'GAME_OVER' &&
+      state.phase !== 'BANKRUPTCY_RECOVERY' &&
+      state.phase !== 'PROPERTY_AUCTION' &&
+      state.phase !== 'SAKTI_AUCTION' &&
+      myPlayer &&
+      !myPlayer.isBankrupt &&
+      activeSolventCount >= 2 &&
+      !state.pendingTrade,
+  );
+
+  const handleProposeTrade = async (params: {
+    targetUid: string;
+    offeredCash: number;
+    offeredTileIndices: number[];
+    requestedCash: number;
+    requestedTileIndices: number[];
+  }) => {
+    await proposeBosTrade({
+      roomId,
+      actorUid: myUid,
+      ...params,
+    });
+  };
+
   return (
     <div className="space-y-2.5">
-      {/* Camera + 2D/3D Control Bar */}
+      {/* Camera + 2D/3D + Trade Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2 text-xs text-slate-300 min-w-0">
           <Eye className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -401,12 +437,24 @@ export function BosFullBoardViewport({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {canOpenTrade && (
+            <button
+              type="button"
+              disabled={rollBusy}
+              onClick={() => setTradeModalOpen(true)}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap bg-amber-500/15 border border-amber-400/60 hover:bg-amber-500/25 disabled:opacity-45 text-amber-200 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <span>Tukar Lapak/Kas</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setSfxOn((v) => !v)}
             aria-pressed={sfxOn}
             title={sfxOn ? 'Matikan suara dadu' : 'Nyalakan suara dadu'}
-            className="px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center bg-[#121A26] border border-slate-700 text-slate-300 hover:text-white transition-colors"
+            className="px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center bg-[#121A26] border border-slate-700 text-slate-300 hover:text-white cursor-pointer transition-colors"
           >
             {sfxOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
           </button>
@@ -416,7 +464,7 @@ export function BosFullBoardViewport({
             onClick={handleToggle3D}
             aria-pressed={is3D}
             title={is3D ? 'Beralih ke Papan 2D Datar' : 'Beralih ke Papan 3D Ringan'}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap border transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap border cursor-pointer transition-colors ${
               is3D
                 ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200'
                 : 'bg-[#121A26] border-slate-700 text-slate-300 hover:text-white'
@@ -432,7 +480,7 @@ export function BosFullBoardViewport({
               setCameraMode('overview');
               setPanOffset({ x: 0, y: 0 });
             }}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
               cameraMode === 'overview'
                 ? 'bg-amber-400 text-slate-950'
                 : 'bg-[#121A26] border border-slate-700 text-slate-300 hover:text-white'
@@ -448,7 +496,7 @@ export function BosFullBoardViewport({
               setCameraMode('auto');
               setPanOffset({ x: 0, y: 0 });
             }}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
               cameraMode === 'auto'
                 ? 'bg-amber-400 text-slate-950'
                 : 'bg-[#121A26] border border-slate-700 text-slate-300 hover:text-white'
@@ -462,7 +510,7 @@ export function BosFullBoardViewport({
             <button
               type="button"
               onClick={() => setPanOffset({ x: 0, y: 0 })}
-              className="px-2 py-1.5 rounded-lg bg-[#121A26] border border-slate-700 text-xs text-amber-300 hover:text-white"
+              className="px-2 py-1.5 rounded-lg bg-[#121A26] border border-slate-700 text-xs text-amber-300 hover:text-white cursor-pointer"
               aria-label="Reset posisi kamera"
             >
               <Minimize2 className="w-3.5 h-3.5" />
@@ -470,6 +518,16 @@ export function BosFullBoardViewport({
           )}
         </div>
       </div>
+
+      {tradeModalOpen && canOpenTrade && (
+        <BosTradeModal
+          open
+          onClose={() => setTradeModalOpen(false)}
+          state={state}
+          myUid={myUid}
+          onProposeTrade={handleProposeTrade}
+        />
+      )}
 
       {/* Dual-Plane Board Viewport: Layer 1 (Board + 3D Slab + Pawns) & Layer 2 (Flat Un-Tilted HUD) */}
       <div

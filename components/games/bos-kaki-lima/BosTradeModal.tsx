@@ -1,8 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeftRight, Check, Store, X } from 'lucide-react';
-import { BOS_BOARD_TILES, formatRupiahShort } from '@/lib/games/bos-kaki-lima/board';
+import {
+  BOS_BOARD_TILES,
+  BOS_DISTRICT_META,
+  BOS_UPGRADE_LABELS,
+  formatRupiahFull,
+  formatRupiahShort,
+} from '@/lib/games/bos-kaki-lima/board';
 import type { BosKakiLimaState } from '@/lib/games/types';
 
 interface BosTradeModalProps {
@@ -19,6 +26,14 @@ interface BosTradeModalProps {
   }) => Promise<void>;
 }
 
+function parseDigitsCash(raw: string): number {
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (!digits) return 0;
+  const parsed = Number(digits);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.min(1_000_000_000, Math.round(parsed));
+}
+
 export function BosTradeModal({
   open,
   onClose,
@@ -27,8 +42,8 @@ export function BosTradeModal({
   onProposeTrade,
 }: BosTradeModalProps) {
   const [targetUid, setTargetUid] = useState<string>('');
-  const [offeredCash, setOfferedCash] = useState<number>(0);
-  const [requestedCash, setRequestedCash] = useState<number>(0);
+  const [offeredCashStr, setOfferedCashStr] = useState<string>('');
+  const [requestedCashStr, setRequestedCashStr] = useState<string>('');
   const [offeredTiles, setOfferedTiles] = useState<number[]>([]);
   const [requestedTiles, setRequestedTiles] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
@@ -45,57 +60,92 @@ export function BosTradeModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, busy, onClose]);
 
-  if (!open) return null;
-
-  const myPlayer = state.playersByUid[myUid];
-  const otherPlayers = Object.values(state.playersByUid).filter(
-    (p) => p.uid !== myUid && !p.isBankrupt,
+  const myPlayer = state.playersByUid[myUid] ?? null;
+  const otherPlayers = useMemo(
+    () =>
+      Object.values(state.playersByUid).filter(
+        (p) => p.uid !== myUid && !p.isBankrupt,
+      ),
+    [state.playersByUid, myUid],
   );
-  const targetPlayer = targetUid ? state.playersByUid[targetUid] : null;
+  const targetPlayer =
+    targetUid && state.playersByUid[targetUid] && !state.playersByUid[targetUid].isBankrupt
+      ? state.playersByUid[targetUid]
+      : null;
 
-  // My owned active (unmortgaged) tiles
-  const myTiles = Object.entries(state.ownersByTile)
-    .filter(([, own]) => own.ownerUid === myUid && !own.mortgaged)
-    .map(([idxStr]) => Number(idxStr));
+  const myTiles = useMemo(
+    () =>
+      Object.entries(state.ownersByTile)
+        .filter(([, own]) => own.ownerUid === myUid && !own.mortgaged)
+        .map(([idxStr]) => Number(idxStr)),
+    [state.ownersByTile, myUid],
+  );
 
-  // Target owned active (unmortgaged) tiles
-  const targetTiles = targetUid
-    ? Object.entries(state.ownersByTile)
-        .filter(([, own]) => own.ownerUid === targetUid && !own.mortgaged)
-        .map(([idxStr]) => Number(idxStr))
-    : [];
+  const targetTiles = useMemo(
+    () =>
+      targetPlayer
+        ? Object.entries(state.ownersByTile)
+            .filter(([, own]) => own.ownerUid === targetPlayer.uid && !own.mortgaged)
+            .map(([idxStr]) => Number(idxStr))
+        : [],
+    [state.ownersByTile, targetPlayer],
+  );
+
+  // Prune selections if board state changes while modal stays open
+  const validOfferedTiles = useMemo(
+    () => offeredTiles.filter((idx) => myTiles.includes(idx)),
+    [offeredTiles, myTiles],
+  );
+  const validRequestedTiles = useMemo(
+    () => requestedTiles.filter((idx) => targetTiles.includes(idx)),
+    [requestedTiles, targetTiles],
+  );
+
+  if (!open || typeof document === 'undefined') return null;
+
+  const offeredCash = parseDigitsCash(offeredCashStr);
+  const requestedCash = parseDigitsCash(requestedCashStr);
 
   const toggleOfferedTile = (idx: number) => {
-    setOfferedTiles((prev) =>
-      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx],
-    );
+    setErrorMsg(null);
+    setOfferedTiles((prev) => {
+      const clean = prev.filter((i) => myTiles.includes(i));
+      return clean.includes(idx) ? clean.filter((i) => i !== idx) : [...clean, idx];
+    });
   };
 
   const toggleRequestedTile = (idx: number) => {
-    setRequestedTiles((prev) =>
-      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx],
-    );
+    setErrorMsg(null);
+    setRequestedTiles((prev) => {
+      const clean = prev.filter((i) => targetTiles.includes(i));
+      return clean.includes(idx) ? clean.filter((i) => i !== idx) : [...clean, idx];
+    });
   };
 
-  const parseCashInput = (raw: string): number => {
-    if (!raw.trim()) return 0;
-    const n = Number(raw);
-    if (!Number.isFinite(n) || n < 0) return 0;
-    return Math.round(n);
+  const addOfferedCash = (delta: number) => {
+    setErrorMsg(null);
+    const next = offeredCash + delta;
+    setOfferedCashStr(next > 0 ? String(next) : '');
+  };
+
+  const addRequestedCash = (delta: number) => {
+    setErrorMsg(null);
+    const next = requestedCash + delta;
+    setRequestedCashStr(next > 0 ? String(next) : '');
   };
 
   const hasNonEmptyTerms =
     offeredCash > 0 ||
     requestedCash > 0 ||
-    offeredTiles.length > 0 ||
-    requestedTiles.length > 0;
+    validOfferedTiles.length > 0 ||
+    validRequestedTiles.length > 0;
 
   const myCashExceed = offeredCash > (myPlayer?.cash ?? 0);
   const targetCashExceed = Boolean(targetPlayer && requestedCash > targetPlayer.cash);
 
   const handleSubmit = async () => {
-    if (!targetUid || !targetPlayer) {
-      setErrorMsg('Pilih pemain rekan dagang terlebih dahulu.');
+    if (!targetPlayer) {
+      setErrorMsg('Pilih pemain rekan dagang yang masih aktif terlebih dahulu.');
       return;
     }
     if (!hasNonEmptyTerms) {
@@ -114,11 +164,11 @@ export function BosTradeModal({
     setErrorMsg(null);
     try {
       await onProposeTrade({
-        targetUid,
+        targetUid: targetPlayer.uid,
         offeredCash,
-        offeredTileIndices: offeredTiles,
+        offeredTileIndices: validOfferedTiles,
         requestedCash,
-        requestedTileIndices: requestedTiles,
+        requestedTileIndices: validRequestedTiles,
       });
       onClose();
     } catch (err) {
@@ -130,9 +180,63 @@ export function BosTradeModal({
     }
   };
 
-  return (
+  const renderTileButton = (
+    idx: number,
+    selected: boolean,
+    onToggle: () => void,
+    tone: 'amber' | 'cyan',
+  ) => {
+    const t = BOS_BOARD_TILES[idx];
+    const own = state.ownersByTile[String(idx)];
+    const district = t?.district ? BOS_DISTRICT_META[t.district] : null;
+    const levelLabel =
+      t?.kind === 'transport'
+        ? 'Hub'
+        : own && own.level > 0
+          ? BOS_UPGRADE_LABELS[own.level]
+          : null;
+
+    return (
+      <button
+        key={idx}
+        type="button"
+        onClick={onToggle}
+        className={`w-full text-left p-2 rounded-lg border text-[11px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+          selected
+            ? tone === 'amber'
+              ? 'bg-amber-500/20 border-amber-400 text-amber-100'
+              : 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
+            : 'bg-[#0B121D] border-slate-800 text-slate-300 hover:border-slate-700'
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            style={{ backgroundColor: district?.borderHex ?? '#94A3B8' }}
+            className="w-2.5 h-2.5 rounded-full shrink-0"
+          />
+          <div className="min-w-0">
+            <span className="font-semibold truncate block">{t?.name}</span>
+            <span className="text-[10px] text-slate-400 truncate block">
+              {t?.price ? formatRupiahShort(t.price) : t?.city}
+              {levelLabel ? ` · ${levelLabel}` : ''}
+            </span>
+          </div>
+        </div>
+        {selected && (
+          <Check
+            className={`w-3.5 h-3.5 shrink-0 ${
+              tone === 'amber' ? 'text-amber-300' : 'text-cyan-300'
+            }`}
+          />
+        )}
+      </button>
+    );
+  };
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      data-no-pan="true"
+      className="fixed inset-0 z-[70] pointer-events-auto flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm"
       onClick={() => {
         if (!busy) onClose();
       }}
@@ -143,19 +247,19 @@ export function BosTradeModal({
         aria-label="Bursa Dagang Antar Boss"
         data-no-pan="true"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-2xl bg-[#0B121DFB] border border-slate-700/90 p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-xl rounded-2xl bg-[#0B121DFB] border border-slate-700/90 p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <ArrowLeftRight className="w-5 h-5 text-amber-400" />
-            <h3 className="text-base font-bold text-white">Bursa Dagang Antar Boss</h3>
+          <div className="flex items-center gap-2 min-w-0">
+            <ArrowLeftRight className="w-5 h-5 text-amber-400 shrink-0" />
+            <h3 className="text-base font-bold text-white truncate">Bursa Dagang Antar Boss</h3>
           </div>
           <button
             type="button"
             disabled={busy}
             onClick={onClose}
             aria-label="Tutup bursa dagang"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            className="min-w-[36px] min-h-[36px] p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -169,15 +273,18 @@ export function BosTradeModal({
 
         <div className="space-y-3 text-xs">
           <div>
-            <label className="block text-slate-400 mb-1 font-semibold">Pilih Rekan Dagang</label>
+            <label htmlFor="bos-trade-target" className="block text-slate-300 mb-1.5 font-semibold">
+              Pilih Rekan Dagang
+            </label>
             <select
-              value={targetUid}
+              id="bos-trade-target"
+              value={targetPlayer?.uid ?? ''}
               onChange={(e) => {
                 setTargetUid(e.target.value);
                 setRequestedTiles([]);
                 setErrorMsg(null);
               }}
-              className="w-full bg-[#070C14] border border-slate-700 rounded-lg p-2 text-white font-medium"
+              className="w-full min-h-[40px] bg-[#070C14] border border-slate-700 rounded-lg px-3 py-2 text-white font-medium cursor-pointer"
             >
               <option value="">-- Pilih Pemain Lain --</option>
               {otherPlayers.map((p) => (
@@ -188,110 +295,174 @@ export function BosTradeModal({
             </select>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             {/* My Offer */}
-            <div className="space-y-2 rounded-xl bg-[#070C14] border border-slate-800 p-3">
-              <span className="font-bold text-amber-400 block">Tawaran Kamu</span>
-              <div>
-                <label className="text-[10px] text-slate-400 block">Tawaran Kas (Rp)</label>
+            <div className="space-y-2.5 rounded-xl bg-[#070C14] border border-slate-800 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-amber-400">Tawaran Kamu</span>
+                <span className="text-[10px] font-mono-tabular text-slate-400">
+                  Saldo: {formatRupiahShort(myPlayer?.cash ?? 0)}
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="bos-offer-cash" className="text-[10px] text-slate-400">
+                    Tawaran Kas (Rp)
+                  </label>
+                  <span className="text-[10px] font-mono-tabular font-semibold text-amber-300">
+                    {formatRupiahFull(offeredCash)}
+                  </span>
+                </div>
                 <input
-                  type="number"
-                  min={0}
-                  step={100000}
-                  value={offeredCash}
-                  onChange={(e) => setOfferedCash(parseCashInput(e.target.value))}
-                  className="w-full bg-[#0B121D] border border-slate-700 rounded p-1.5 text-white font-mono-tabular text-xs"
+                  id="bos-offer-cash"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={offeredCashStr}
+                  onChange={(e) => {
+                    setErrorMsg(null);
+                    setOfferedCashStr(e.target.value.replace(/[^0-9]/g, ''));
+                  }}
+                  className="w-full min-h-[36px] bg-[#0B121D] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono-tabular text-xs focus:outline-none focus:border-amber-400"
                 />
+                <div className="flex flex-wrap gap-1">
+                  {[
+                    { label: '+100rb', val: 100_000 },
+                    { label: '+500rb', val: 500_000 },
+                    { label: '+1jt', val: 1_000_000 },
+                  ].map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() => addOfferedCash(chip.val)}
+                      className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-amber-200 cursor-pointer transition-colors"
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                  {offeredCash > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setOfferedCashStr('')}
+                      className="px-2 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer transition-colors"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
                 {myCashExceed && (
-                  <p className="text-[10px] text-rose-300 mt-1">
+                  <p className="text-[10px] text-rose-300">
                     Melebihi saldo kamu ({formatRupiahShort(myPlayer?.cash ?? 0)}).
                   </p>
                 )}
               </div>
               <div>
                 <span className="text-[10px] text-slate-400 block mb-1">
-                  Pilih Lapak Kamu yang Ditawarkan
+                  Lapak Kamu yang Ditawarkan ({validOfferedTiles.length})
                 </span>
-                <div className="max-h-32 overflow-y-auto space-y-1">
+                <div className="max-h-36 overflow-y-auto space-y-1 pr-0.5">
                   {myTiles.length === 0 ? (
-                    <p className="text-[10px] text-slate-400">Tidak ada lapak aktif.</p>
+                    <p className="text-[10px] text-slate-400 py-1">Tidak ada lapak aktif.</p>
                   ) : (
-                    myTiles.map((idx) => {
-                      const t = BOS_BOARD_TILES[idx];
-                      const selected = offeredTiles.includes(idx);
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => toggleOfferedTile(idx)}
-                          className={`w-full text-left p-1.5 rounded border text-[11px] flex items-center justify-between cursor-pointer transition-colors ${
-                            selected
-                              ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                              : 'bg-[#0B121D] border-slate-800 text-slate-300 hover:border-slate-700'
-                          }`}
-                        >
-                          <span className="truncate">{t?.name}</span>
-                          {selected && <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
-                        </button>
-                      );
-                    })
+                    myTiles.map((idx) =>
+                      renderTileButton(
+                        idx,
+                        validOfferedTiles.includes(idx),
+                        () => toggleOfferedTile(idx),
+                        'amber',
+                      ),
+                    )
                   )}
                 </div>
               </div>
             </div>
 
             {/* Requested from Partner */}
-            <div className="space-y-2 rounded-xl bg-[#070C14] border border-slate-800 p-3">
-              <span className="font-bold text-cyan-400 block">
-                Permintaan dari {targetPlayer?.displayName ?? 'Rekan'}
-              </span>
-              <div>
-                <label className="text-[10px] text-slate-400 block">Minta Kas (Rp)</label>
+            <div className="space-y-2.5 rounded-xl bg-[#070C14] border border-slate-800 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-cyan-400 truncate">
+                  Minta dari {targetPlayer?.displayName ?? 'Rekan'}
+                </span>
+                {targetPlayer && (
+                  <span className="text-[10px] font-mono-tabular text-slate-400 shrink-0">
+                    Kas: {formatRupiahShort(targetPlayer.cash)}
+                  </span>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="bos-req-cash" className="text-[10px] text-slate-400">
+                    Minta Kas (Rp)
+                  </label>
+                  <span className="text-[10px] font-mono-tabular font-semibold text-cyan-300">
+                    {formatRupiahFull(requestedCash)}
+                  </span>
+                </div>
                 <input
-                  type="number"
-                  min={0}
-                  step={100000}
-                  value={requestedCash}
-                  onChange={(e) => setRequestedCash(parseCashInput(e.target.value))}
-                  className="w-full bg-[#0B121D] border border-slate-700 rounded p-1.5 text-white font-mono-tabular text-xs"
+                  id="bos-req-cash"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="0"
+                  disabled={!targetPlayer}
+                  value={requestedCashStr}
+                  onChange={(e) => {
+                    setErrorMsg(null);
+                    setRequestedCashStr(e.target.value.replace(/[^0-9]/g, ''));
+                  }}
+                  className="w-full min-h-[36px] bg-[#0B121D] border border-slate-700 disabled:opacity-50 rounded-lg px-2.5 py-1.5 text-white font-mono-tabular text-xs focus:outline-none focus:border-cyan-400"
                 />
+                <div className="flex flex-wrap gap-1">
+                  {[
+                    { label: '+100rb', val: 100_000 },
+                    { label: '+500rb', val: 500_000 },
+                    { label: '+1jt', val: 1_000_000 },
+                  ].map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      disabled={!targetPlayer}
+                      onClick={() => addRequestedCash(chip.val)}
+                      className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-[10px] font-semibold text-cyan-200 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                  {requestedCash > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setRequestedCashStr('')}
+                      className="px-2 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer transition-colors"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
                 {targetCashExceed && targetPlayer && (
-                  <p className="text-[10px] text-rose-300 mt-1">
+                  <p className="text-[10px] text-rose-300">
                     Melebihi kas {targetPlayer.displayName} ({formatRupiahShort(targetPlayer.cash)}).
                   </p>
                 )}
               </div>
               <div>
                 <span className="text-[10px] text-slate-400 block mb-1">
-                  Pilih Lapak yang Diminta
+                  Lapak yang Diminta ({validRequestedTiles.length})
                 </span>
-                <div className="max-h-32 overflow-y-auto space-y-1">
-                  {!targetUid ? (
-                    <p className="text-[10px] text-slate-400">Pilih pemain terlebih dahulu.</p>
+                <div className="max-h-36 overflow-y-auto space-y-1 pr-0.5">
+                  {!targetPlayer ? (
+                    <p className="text-[10px] text-slate-400 py-1">Pilih pemain terlebih dahulu.</p>
                   ) : targetTiles.length === 0 ? (
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-[10px] text-slate-400 py-1">
                       Rekan dagang belum memiliki lapak aktif.
                     </p>
                   ) : (
-                    targetTiles.map((idx) => {
-                      const t = BOS_BOARD_TILES[idx];
-                      const selected = requestedTiles.includes(idx);
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => toggleRequestedTile(idx)}
-                          className={`w-full text-left p-1.5 rounded border text-[11px] flex items-center justify-between cursor-pointer transition-colors ${
-                            selected
-                              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                              : 'bg-[#0B121D] border-slate-800 text-slate-300 hover:border-slate-700'
-                          }`}
-                        >
-                          <span className="truncate">{t?.name}</span>
-                          {selected && <Check className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
-                        </button>
-                      );
-                    })
+                    targetTiles.map((idx) =>
+                      renderTileButton(
+                        idx,
+                        validRequestedTiles.includes(idx),
+                        () => toggleRequestedTile(idx),
+                        'cyan',
+                      ),
+                    )
                   )}
                 </div>
               </div>
@@ -304,23 +475,24 @@ export function BosTradeModal({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs cursor-pointer disabled:cursor-not-allowed"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
           >
             Batal
           </button>
           <button
             type="button"
             disabled={
-              busy || !targetUid || !hasNonEmptyTerms || myCashExceed || targetCashExceed
+              busy || !targetPlayer || !hasNonEmptyTerms || myCashExceed || targetCashExceed
             }
             onClick={() => void handleSubmit()}
-            className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
           >
             <Store className="w-4 h-4" />
             <span>{busy ? 'Mengirim...' : 'Kirim Tawaran Dagang'}</span>
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
