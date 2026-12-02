@@ -1,6 +1,6 @@
 # Yuk Main — Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `4.1.1.3` (`Version.Iteration.Build.Patch`)  
+> **Current Release:** `4.2.0.0` (`Version.Iteration.Build.Patch`)  
 > **License:** PolyForm Noncommercial License 1.0.0 — Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -11,7 +11,7 @@
 
 ## English
 
-**Yuk Main** is an Indonesian-localized, mobile-first multiplayer party game hub built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, and **PHP 8 + PDO MySQL** (optimized for InfinityFree / shared LAMP hosting).
+**Yuk Main** is an Indonesian-localized, mobile-first multiplayer party game hub built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, and **PHP 8 + PDO MySQL** (optimized for InfinityFree / shared LAMP hosting), alongside a native **Android Offline Wi-Fi Host** app (`yuk-main.apk`) for internet-free local gatherings.
 
 It unites **10 Indonesian party games** under a modular catalog — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, **Game #9: Meja Pembohong**, and **Game #10: Bos Kaki Lima** — featuring static export and PHP API deployment with strict server-side secret isolation.
 
@@ -33,6 +33,7 @@ It unites **10 Indonesian party games** under a modular catalog — **Game #1: Y
   - **Selective Numpang:** Pass-the-phone co-seat protocol with privacy curtains.
   - **BRB & Rekap Permainan:** Pause players via BRB and conclude sessions with XP scorecards, exportable PNG posters, and Best-of-3 Suit (Rock-Paper-Scissors) tiebreaker duels.
 - **Installable PWA & Static PHP/MySQL Architecture:** PWA Service Worker, Web App Manifest, offline notice banner, and PHP 8 + PDO MySQL authoritative backend.
+- **Native Android Offline Wi-Fi Host (`yuk-main.apk`):** Single-device Kotlin + Jetpack Compose host server (`android-host/`) combining Ktor CIO (HTTP + WebSocket push sync), SQLite WAL persistence, and the shared QuickJS game engine bundle (`scripts/bundle-android-engines.mjs`). Guests join via browser over local Wi-Fi/hotspot using a QR code with zero internet required, and web visitors can download `yuk-main.apk` from the main hub or `/about` page.
 
 ---
 
@@ -40,13 +41,15 @@ It unites **10 Indonesian party games** under a modular catalog — **Game #1: Y
 
 ```text
 yuk-main/
-├── .github/workflows/deploy-infinityfree.yml # CI/CD workflow
-├── app/                                       # Next.js App Router (layout, page, 404)
+├── .github/workflows/deploy-infinityfree.yml # Single-job APK-first CI/CD & FTPS deploy workflow
+├── android-host/                              # Native Android Wi-Fi Host app (Kotlin, Compose, Ktor, QuickJS)
+├── app/                                       # Next.js App Router (layout, page, about, 404)
 ├── components/                                # UI components & game views
 ├── database/mysql_schema.sql                  # MySQL 8+ / MariaDB schema
 ├── hooks/                                     # React hooks & room session sync
 ├── lib/                                       # Game engines, types, registry & platform services
 ├── public/                                    # PWA manifest, service worker, Apache .htaccess & PHP API backend
+├── scripts/                                   # Build scripts (QuickJS game engine bundler)
 └── README.md                                  # Documentation & changelog
 ```
 
@@ -64,6 +67,7 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Maintenance patch | Minor updates, functions, bug fixes, and documentation refinements. |
 
 #### Changelog
+- **`4.2.0.0`**: Added Native Android Offline Wi-Fi Host app (`yuk-main.apk` built with Kotlin, Jetpack Compose, Ktor CIO WebSocket server, SQLite WAL, and shared QuickJS engine bundle), context-aware APK download actions on the main hub and `/about` page, matching game launcher/notification icons, and unified single-job APK-first FTPS deployment.
 - **`4.1.1.3`** — Bos Kaki Lima consensual two-party trade (`proposeBosTrade` / `respondBosTrade`), portaled trade modal & collapsible trade offer card fix, and PHP/viewport edge-case hardening.
 - **`4.1.1.2`** — Simplified bilingual README split and `Version.Iteration.Build.Patch` adoption.
 - **`4.1.1.1`** — Bos Kaki Lima Brave-safe Dual-Plane in-board HUD & multi-bounce dice toss fix.
@@ -94,7 +98,7 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 
 ## Bahasa Indonesia
 
-**Yuk Main** adalah platform hub permainan pesta multipemain berbahasa Indonesia (*mobile-first*) yang dibangun dengan **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, serta **PHP 8 + PDO MySQL** (dioptimalkan untuk InfinityFree / shared hosting).
+**Yuk Main** adalah platform hub permainan pesta multipemain berbahasa Indonesia (*mobile-first*) yang dibangun dengan **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, serta **PHP 8 + PDO MySQL** (dioptimalkan untuk InfinityFree / shared hosting), dilengkapi aplikasi native **Android Offline Wi-Fi Host** (`yuk-main.apk`) untuk bermain lokal tanpa internet.
 
 Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu hub modular — **Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, **Game #9: Meja Pembohong**, dan **Game #10: Bos Kaki Lima** — dengan ekspor statis dan API PHP dengan isolasi rahasia ketat di sisi server.
 
@@ -116,6 +120,7 @@ Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu hub modular 
   - **Numpang Selektif:** Berbagi HP dengan tirai privasi penuh.
   - **BRB & Rekap Permainan:** Istirahat via BRB dan penutupan sesi dengan rekap XP, poster PNG, serta duel Suit (Batu–Gunting–Kertas) Best-of-3.
 - **PWA Siap Pasang & Arsitektur PHP/MySQL:** Service Worker PWA, Web App Manifest, offline banner, dan backend otoritatif PHP 8 + PDO MySQL.
+- **Android Wi-Fi Host Offline (`yuk-main.apk`):** Aplikasi host Android native Kotlin + Jetpack Compose (`android-host/`) dengan server lokal Ktor CIO (HTTP + WebSocket real-time), penyimpanan SQLite WAL, dan bundel mesin game QuickJS bersama (`scripts/bundle-android-engines.mjs`). Pemain lain cukup bergabung lewat browser HP via Wi-Fi/hotspot atau kode QR tanpa kuota internet, sedangkan pengunjung web dapat mengunduh `yuk-main.apk` langsung di halaman utama dan halaman `/about`.
 
 ---
 
@@ -123,13 +128,15 @@ Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu hub modular 
 
 ```text
 yuk-main/
-├── .github/workflows/deploy-infinityfree.yml # Alur CI/CD GitHub Actions
-├── app/                                       # Routing Next.js App Router
+├── .github/workflows/deploy-infinityfree.yml # Alur CI/CD 1-job tunggal (build APK dulu lalu deploy FTPS)
+├── android-host/                              # Aplikasi Android Wi-Fi Host native (Kotlin, Compose, Ktor, QuickJS)
+├── app/                                       # Routing Next.js App Router (layout, page, about, 404)
 ├── components/                                # Komponen UI & tampilan game
 ├── database/mysql_schema.sql                  # Skema database MySQL 8+ / MariaDB
 ├── hooks/                                     # Hook React & sinkronisasi ruang
 ├── lib/                                       # Mesin game, tipe, registri & layanan platform
 ├── public/                                    # PWA manifest, service worker, .htaccess Apache & API PHP
+├── scripts/                                   # Skrip build (bundler mesin QuickJS untuk Android Host)
 └── README.md                                  # Dokumentasi & riwayat versi
 ```
 
@@ -147,6 +154,7 @@ Yuk Main menggunakan format 4 bagian: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Perbaikan pemeliharaan | Pembaruan kecil, fungsi, perbaikan bug, dan penyempurnaan dokumentasi. |
 
 #### Riwayat Pembaruan (Changelog)
+- **`4.2.0.0`**: Menambahkan aplikasi Android Offline Wi-Fi Host (`yuk-main.apk` berbasis Kotlin, Jetpack Compose, server WebSocket Ktor CIO, SQLite WAL, dan bundel QuickJS bersama), tombol unduh APK kontekstual di halaman utama dan `/about`, ikon game serta notifikasi yang seragam, dan alur deploy FTPS tunggal yang membangun APK terlebih dahulu.
 - **`4.1.1.3`** — Sistem dagang konsensual dua pihak Bos Kaki Lima (`proposeBosTrade` / `respondBosTrade`), perbaikan portal modal dagang & kartu tawaran yang bisa ditutup/diminimalkan, serta penguatan skenario keluar & viewport.
 - **`4.1.1.2`** — Penyederhanaan pemisahan README dwibahasa & adopsi format `Version.Iteration.Build.Patch`.
 - **`4.1.1.1`** — Perbaikan tombol dadu & HUD in-board Dual-Plane Bos Kaki Lima yang aman di browser Brave.
