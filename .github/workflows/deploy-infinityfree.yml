@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy_to_host:
-        description: 'Deploy ./out/ (including yuk-main.apk) to InfinityFree via FTPS'
+        description: 'Deploy ./out/ (website & apk-meta.json) to InfinityFree via FTPS'
         required: false
         default: true
         type: boolean
@@ -19,6 +19,9 @@ on:
 concurrency:
   group: deploy-infinityfree-${{ github.ref }}
   cancel-in-progress: false
+
+permissions:
+  contents: write
 
 jobs:
   build-and-deploy:
@@ -72,47 +75,69 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
 
-      - name: Setup Gradle 8.10
+      - name: Setup Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10'
+          gradle-version: '8.11.1'
 
       - name: Run JVM bridge unit tests & build Debug APK
         working-directory: android-host
-        run: gradle testDebugUnitTest assembleDebug
+        run: gradle testDebugUnitTest assembleDebug --stacktrace
 
-      - name: Place yuk-main.apk & apk-meta.json into ./out/downloads/
+      - name: Stage yuk-main.apk outside ./out/
         run: |
           APK_SRC=$(find android-host/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' | head -n 1)
           test -n "$APK_SRC" && test -f "$APK_SRC"
+          mkdir -p dist-apk
+          cp "$APK_SRC" dist-apk/yuk-main.apk
+          rm -f out/downloads/yuk-main.apk
+          test -f dist-apk/yuk-main.apk
+          ls -lh dist-apk/
+
+      - name: Publish yuk-main.apk to rolling GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RELEASE_TAG="yuk-main-latest"
+          NOTES="Automatic Yuk Main Android APK (Host + Client Dual Mode) from commit ${GITHUB_SHA}."
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist-apk/yuk-main.apk --clobber
+            gh release edit "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Yuk Main Android APK (Latest)" --notes "$NOTES"
+          else
+            gh release create "$RELEASE_TAG" dist-apk/yuk-main.apk --target "$GITHUB_SHA" --title "Yuk Main Android APK (Latest)" --notes "$NOTES"
+          fi
+
+      - name: Write ./out/downloads/apk-meta.json with GitHub Release downloadUrl
+        run: |
           mkdir -p out/downloads
-          cp "$APK_SRC" out/downloads/yuk-main.apk
           node - <<'EOF'
           const fs = require('node:fs');
           const path = require('node:path');
           const gradleFile = fs.readFileSync(path.resolve('android-host/app/build.gradle.kts'), 'utf8');
           const versionMatch = gradleFile.match(/versionName\s*=\s*"([^"]+)"/);
           const versionName = versionMatch ? versionMatch[1] : '1.0.0';
-          const apkPath = path.resolve('out/downloads/yuk-main.apk');
+          const apkPath = path.resolve('dist-apk/yuk-main.apk');
           const sizeBytes = fs.statSync(apkPath).size;
           const sizeMb = (sizeBytes / (1024 * 1024)).toFixed(2);
+          const repo = process.env.GITHUB_REPOSITORY || '';
+          const downloadUrl = repo
+            ? `https://github.com/${repo}/releases/download/yuk-main-latest/yuk-main.apk`
+            : '/downloads/yuk-main.apk';
           const meta = {
             fileName: 'yuk-main.apk',
             versionName,
             sizeBytes,
             builtAt: new Date().toISOString(),
+            downloadUrl,
           };
           fs.writeFileSync(path.resolve('out/downloads/apk-meta.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
-          console.log(`Packaged out/downloads/yuk-main.apk v${versionName} (${sizeMb} MB / ${sizeBytes} bytes)`);
-          if (sizeBytes > 10 * 1024 * 1024) {
-            console.log('::warning::yuk-main.apk exceeds 10 MB; free InfinityFree accounts enforce a 10 MB per-file upload limit.');
-          }
+          console.log(`Generated out/downloads/apk-meta.json for yuk-main.apk v${versionName} (${sizeMb} MB / ${sizeBytes} bytes) -> ${downloadUrl}`);
           EOF
-          test -f out/downloads/yuk-main.apk
           test -f out/downloads/apk-meta.json
-          ls -lh out/downloads/
+          cat out/downloads/apk-meta.json
 
       - name: Parse YUK_MAIN_DEPLOY_SECRETS & prepare PHP DB config
         id: secrets
@@ -240,6 +265,6 @@ jobs:
         with:
           name: yukmain-host-apk
           path: |
-            out/downloads/yuk-main.apk
+            dist-apk/yuk-main.apk
             out/downloads/apk-meta.json
           if-no-files-found: error

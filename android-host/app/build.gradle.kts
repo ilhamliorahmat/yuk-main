@@ -10,7 +10,7 @@ base {
 
 android {
     namespace = "id.yukmain.host"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "id.yukmain.host"
@@ -81,6 +81,11 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons)
+
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
 
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)

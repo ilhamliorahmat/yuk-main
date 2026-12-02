@@ -17,10 +17,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +43,7 @@ fun HostControlBar(
     uiState: HostServerUiState,
     onToggleHotspot: () -> Unit,
     onOpenQrSheet: () -> Unit,
+    onSwitchMode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hotspotActive = uiState.hotspotCredentials != null
@@ -134,6 +138,22 @@ fun HostControlBar(
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
+
+            IconButton(
+                onClick = onSwitchMode,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xFF0B1018))
+                    .border(1.dp, Color(0xFF334155), RoundedCornerShape(10.dp)),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SwapHoriz,
+                    contentDescription = "Ganti Mode",
+                    tint = Color(0xFFE2E8F0),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
 
         uiState.hotspotError?.let { err ->
@@ -148,6 +168,90 @@ fun HostControlBar(
                     .background(Color(0xFF450A0A))
                     .border(1.dp, Color(0xFF7F1D1D), RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun ClientControlBar(
+    hostLabel: String,
+    roomCode: String?,
+    onReload: () -> Unit,
+    onSwitchHost: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color(0xFF131A24))
+            .statusBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(9.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF38BDF8)),
+        )
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Client: $hostLabel",
+                color = Color.White,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = if (!roomCode.isNullOrBlank()) "Ruang $roomCode | Mode Pemain" else "Terhubung ke Host lokal",
+                color = Color(0xFF94A3B8),
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        IconButton(
+            onClick = onReload,
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color(0xFF0B1018))
+                .border(1.dp, Color(0xFF334155), RoundedCornerShape(10.dp)),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Refresh,
+                contentDescription = "Muat ulang",
+                tint = Color(0xFFE2E8F0),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+
+        OutlinedButton(
+            onClick = onSwitchHost,
+            modifier = Modifier.height(40.dp),
+            shape = RoundedCornerShape(10.dp),
+            contentPadding = PaddingValues(horizontal = 10.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = Color(0xFF0B1018),
+                contentColor = Color(0xFFE2E8F0),
+            ),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.SwapHoriz,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.size(4.dp))
+            Text(
+                text = "Ganti Mode",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }

@@ -149,7 +149,7 @@ fun QrShareSheet(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Buka langsung lewat browser HP teman, tanpa install app",
+                        text = "Scan lewat app Yuk Main (Mode Pemain) atau browser HP teman",
                         color = Color(0xFF94A3B8),
                         fontSize = 12.sp,
                     )

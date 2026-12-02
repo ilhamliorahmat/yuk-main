@@ -21,6 +21,7 @@ export interface ApkMetadata {
   versionName: string;
   sizeBytes: number;
   builtAt?: string;
+  downloadUrl?: string;
 }
 
 type LoadStatus = 'loading' | 'ready' | 'unavailable';
@@ -57,6 +58,16 @@ function formatBuiltDate(iso?: string): string | null {
   }).format(parsed);
 }
 
+function resolveDownloadUrl(raw?: string): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith('https://') || trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  return undefined;
+}
+
 export function ApkDownloadView() {
   const isOnline = useOnlineStatus();
   const isLocalHost = useSyncExternalStore(
@@ -88,6 +99,7 @@ export function ApkDownloadView() {
             versionName: typeof parsed.versionName === 'string' ? parsed.versionName : '1.0.0',
             sizeBytes: parsed.sizeBytes,
             builtAt: typeof parsed.builtAt === 'string' ? parsed.builtAt : undefined,
+            downloadUrl: resolveDownloadUrl(parsed.downloadUrl),
           });
           setStatus('ready');
         }
@@ -106,6 +118,7 @@ export function ApkDownloadView() {
 
   const sizeLabel = meta ? formatMegabytes(meta.sizeBytes) : null;
   const builtLabel = formatBuiltDate(meta?.builtAt);
+  const downloadHref = meta?.downloadUrl ?? APK_DOWNLOAD_URL;
   const isReady = !isLocalHost && isOnline && status === 'ready' && meta !== null;
 
   return (
@@ -158,22 +171,22 @@ export function ApkDownloadView() {
           >
             <div className="space-y-4">
               <p className="text-xs sm:text-sm font-medium text-amber-300/90 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span>Android Host Edition</span>
+                <span>Android Edition</span>
                 <span aria-hidden="true" className="text-slate-600">·</span>
                 <span className="font-mono-tabular">id.yukmain.host</span>
                 <span aria-hidden="true" className="text-slate-600">·</span>
-                <span>Wi-Fi / Hotspot Lokal</span>
+                <span>Mode Host &amp; Pemain</span>
               </p>
 
               <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12] text-balance">
-                Unduh Yuk Main Host untuk bermain tanpa kuota internet.
+                Unduh Yuk Main untuk main bareng tanpa kuota internet.
               </h1>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                Pasang <span className="font-mono-tabular text-white font-semibold">yuk-main.apk</span> di
-                satu HP Android saja sebagai Host ruangan. Aplikasi akan menyalakan server lokal lengkap
-                dengan 10 permainan pesta, sementara seluruh pemain lain langsung bergabung dari browser HP
-                lewat Wi-Fi atau hotspot tanpa perlu mengunduh aplikasi apa pun.
+                Satu berkas <span className="font-mono-tabular text-white font-semibold">yuk-main.apk</span> bisa
+                dipakai sebagai <strong className="text-white">Mode Host</strong> (menyalakan server lokal dengan 10
+                permainan pesta) maupun <strong className="text-white">Mode Pemain</strong> (langsung pindai QR atau
+                ketik IP Host dari aplikasi). Teman tanpa aplikasi tetap bebas ikut lewat browser HP.
               </p>
             </div>
 
@@ -181,10 +194,10 @@ export function ApkDownloadView() {
               <div className="rounded-xl bg-[#131A24] border border-slate-800/90 p-4 flex items-start gap-3">
                 <Wifi className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-white">Cukup 1 Perangkat Host</p>
+                  <p className="text-sm font-semibold text-white">Mode Host &amp; Mode Pemain</p>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    Pemain lain tidak wajib Android dan tidak perlu instal APK. Cukup buka tautan LAN di
-                    browser Chrome atau Safari.
+                    Semua HP Android yang memasang APK ini bisa membuka room sebagai Host atau langsung masuk ke
+                    permainan milik Host lain sebagai Pemain.
                   </p>
                 </div>
               </div>
@@ -192,10 +205,10 @@ export function ApkDownloadView() {
               <div className="rounded-xl bg-[#131A24] border border-slate-800/90 p-4 flex items-start gap-3">
                 <QrCode className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-white">Gabung Instan via QR</p>
+                  <p className="text-sm font-semibold text-white">Gabung via QR atau Browser</p>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    Host langsung menampilkan alamat IP lokal dan QR Code agar teman satu tongkrongan bisa
-                    masuk ruang dalam hitungan detik.
+                    Pemindai QR terpasang langsung di mode Pemain, atau teman satu Wi-Fi/hotspot bisa membuka tautan
+                    LAN lewat Chrome dan Safari.
                   </p>
                 </div>
               </div>
@@ -217,7 +230,7 @@ export function ApkDownloadView() {
                 <div className="min-w-0">
                   <h2 className="text-lg font-bold text-white truncate">yuk-main.apk</h2>
                   <p className="text-xs text-slate-400 font-mono-tabular truncate">
-                    Paket Host Android (APK)
+                    Paket Android Host &amp; Pemain (APK)
                   </p>
                 </div>
               </div>
@@ -247,7 +260,7 @@ export function ApkDownloadView() {
               <div className="col-span-2 space-y-1 pt-1">
                 <dt className="text-slate-400">Waktu Build</dt>
                 <dd className="font-mono-tabular text-xs text-slate-200">
-                  {isReady && builtLabel ? builtLabel : isLocalHost ? 'Berjalan dari Android Host lokal' : 'Mengikuti build CI/CD terbaru'}
+                  {isReady && builtLabel ? builtLabel : isLocalHost ? 'Berjalan dari aplikasi Android lokal' : 'Mengikuti build CI/CD terbaru'}
                 </dd>
               </div>
             </dl>
@@ -256,7 +269,7 @@ export function ApkDownloadView() {
               <div className="rounded-xl bg-[#0B1018] border border-emerald-800/60 px-4 py-3 text-xs text-emerald-200 flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <span>
-                  Anda sedang mengakses Yuk Main langsung dari server Android Host lokal pada perangkat ini.
+                  Anda sedang membuka Yuk Main dari sesi Android lokal di jaringan Wi-Fi atau hotspot ini.
                 </span>
               </div>
             ) : !isOnline ? (
@@ -276,8 +289,9 @@ export function ApkDownloadView() {
             ) : isReady ? (
               <div className="space-y-3">
                 <a
-                  href={APK_DOWNLOAD_URL}
+                  href={downloadHref}
                   download="yuk-main.apk"
+                  rel="noopener noreferrer"
                   className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 >
                   <Download className="w-4 h-4 shrink-0" />
@@ -289,7 +303,7 @@ export function ApkDownloadView() {
                   )}
                 </a>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Berkas diunduh langsung dari server hosting Yuk Main dan siap dipasang pada Android 8.0 ke atas.
+                  Berkas diunduh dari rilis resmi Yuk Main dan siap dipasang pada Android 8.0 ke atas.
                 </p>
               </div>
             ) : (
@@ -307,7 +321,7 @@ export function ApkDownloadView() {
                 <p className="text-xs text-slate-400 leading-relaxed">
                   {status === 'loading'
                     ? 'Sedang mengambil metadata paket terbaru dari server.'
-                    : 'Berkas yuk-main.apk belum dipaketkan di lingkungan pratinjau ini. Unduhan aktif otomatis setelah pipeline GitHub Actions mempublikasikannya ke server produksi.'}
+                    : 'Berkas yuk-main.apk belum dipaketkan di lingkungan pratinjau ini. Unduhan aktif otomatis setelah pipeline GitHub Actions mempublikasikan rilis terbaru.'}
                 </p>
               </div>
             )}
@@ -317,7 +331,7 @@ export function ApkDownloadView() {
         {/* Technical Notes & Installation Requirements */}
         <section className="pt-8 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-2xl bg-[#131A24] border border-slate-800/90 p-5 sm:p-6 space-y-3">
-            <h2 className="font-display text-lg font-bold text-white">Spesifikasi Teknis Host</h2>
+            <h2 className="font-display text-lg font-bold text-white">Spesifikasi Teknis Aplikasi</h2>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
               <li className="flex items-start gap-2">
                 <span className="text-amber-300 font-semibold">•</span>
@@ -328,13 +342,16 @@ export function ApkDownloadView() {
               <li className="flex items-start gap-2">
                 <span className="text-amber-300 font-semibold">•</span>
                 <span>
-                  <strong className="text-white">Arsitektur Server:</strong> Server lokal Ktor (HTTP + WebSocket) dan basis data SQLite tertanam di HP Host.
+                  <strong className="text-white">Arsitektur Ganda:</strong> Mode Host menjalankan server Ktor (HTTP +
+                  WebSocket) serta SQLite lokal, sedangkan Mode Pemain terhubung langsung ke IP Host tanpa menjalankan
+                  server tambahan.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-300 font-semibold">•</span>
                 <span>
-                  <strong className="text-white">Cakupan Game:</strong> Seluruh 10 permainan pesta Yuk Main beserta Layar Panggung dan QR Undangan.
+                  <strong className="text-white">Pemindai QR Bawaan:</strong> Mode Pemain dilengkapi pemindai QR kamera
+                  maupun input alamat IP manual untuk masuk room dengan cepat.
                 </span>
               </li>
             </ul>
@@ -348,8 +365,9 @@ export function ApkDownloadView() {
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Karena didistribusikan langsung di luar Play Store, Android akan meminta izin pemasangan aplikasi dari
               sumber browser Anda saat membuka <span className="font-mono-tabular text-white">yuk-main.apk</span> untuk
-              pertama kali. Setelah terpasang, nyalakan hotspot HP atau hubungkan ke Wi-Fi yang sama dengan teman,
-              lalu ketuk mulai server di aplikasi.
+              pertama kali. Setelah terpasang, cukup hubungkan semua HP ke Wi-Fi atau hotspot yang sama, lalu pilih{' '}
+              <strong className="text-white">Jadi Host</strong> di satu HP dan{' '}
+              <strong className="text-white">Gabung sebagai Pemain</strong> di HP lainnya.
             </p>
             <p className="text-xs text-slate-400">
               Dirilis di bawah lisensi non-komersial{' '}
@@ -364,7 +382,7 @@ export function ApkDownloadView() {
 
       <footer className="border-t border-slate-800/80 py-6 px-4 sm:px-6 text-xs text-slate-400">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>Yuk Main · Android Host Edition</p>
+          <p>Yuk Main · Android Edition</p>
           <div className="flex items-center gap-4">
             <Link href="/" className="hover:text-white transition-colors">
               Beranda

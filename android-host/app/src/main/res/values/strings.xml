@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Yuk Main Host</string>
+    <string name="app_name">Yuk Main</string>
     <string name="notification_channel_name">Server Lokal Yuk Main</string>
     <string name="notification_channel_desc">Menjaga server game lokal dan WebSocket tetap aktif saat layar mati atau pindah aplikasi.</string>
 </resources>
