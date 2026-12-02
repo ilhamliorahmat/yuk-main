@@ -10,9 +10,40 @@ interface QrInviteModalProps {
   onClose: () => void;
 }
 
+async function copyTextWithFallback(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback
+    }
+  }
+  if (typeof document === 'undefined') return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  textarea.style.pointerEvents = 'none';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  } finally {
+    document.body.removeChild(textarea);
+  }
+  return ok;
+}
+
 export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
   const [tab, setTab] = useState<'player' | 'stage'>('player');
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const origin =
@@ -23,6 +54,16 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
     tab === 'player'
       ? `${origin}?room=${encodeURIComponent(roomCode)}`
       : `${origin}?room=${encodeURIComponent(roomCode)}&stage=1`;
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -39,12 +80,13 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
   }, [targetUrl]);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(targetUrl);
+    setCopyError(null);
+    const ok = await copyTextWithFallback(targetUrl);
+    if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failure
+    } else {
+      setCopyError('Gagal menyalin otomatis. Salin alamat tautan langsung dari browser atau bagikan QR.');
     }
   };
 
@@ -73,7 +115,7 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -83,8 +125,11 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
           <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#0B1018] border border-slate-800">
             <button
               type="button"
-              onClick={() => setTab('player')}
-              className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+              onClick={() => {
+                setTab('player');
+                setCopyError(null);
+              }}
+              className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 tab === 'player'
                   ? 'bg-slate-800 text-white'
                   : 'text-slate-400 hover:text-slate-200'
@@ -95,8 +140,11 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
             </button>
             <button
               type="button"
-              onClick={() => setTab('stage')}
-              className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+              onClick={() => {
+                setTab('stage');
+                setCopyError(null);
+              }}
+              className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 tab === 'stage'
                   ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                   : 'text-slate-400 hover:text-slate-200'
@@ -127,7 +175,7 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
           <button
             type="button"
             onClick={handleCopy}
-            className="w-full min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+            className="w-full min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             {copied ? (
               <>
@@ -141,6 +189,12 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
               </>
             )}
           </button>
+
+          {copyError && (
+            <p role="alert" className="text-xs text-rose-300 text-center">
+              {copyError}
+            </p>
+          )}
         </div>
       </motion.div>
     </div>

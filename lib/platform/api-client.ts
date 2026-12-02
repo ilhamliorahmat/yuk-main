@@ -61,6 +61,19 @@ export function buildPhpApiUrl(
   return `${base}/api/index.php?${params.toString()}`;
 }
 
+export function buildRoomWebSocketUrl(roomId: string): string | null {
+  if (typeof window === 'undefined') return null;
+  const rawBase = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
+  const baseUrl = rawBase
+    ? new URL(rawBase, window.location.origin)
+    : new URL(window.location.origin);
+  const wsProto = baseUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+  const basePath = baseUrl.pathname.replace(/\/+$/, '');
+  const params = new URLSearchParams();
+  params.set('roomId', roomId);
+  return `${wsProto}//${baseUrl.host}${basePath}/api/ws?${params.toString()}`;
+}
+
 export class ApiRequestError extends Error {
   readonly status: number;
 
@@ -71,23 +84,64 @@ export class ApiRequestError extends Error {
   }
 }
 
-export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers ?? {});
+export interface ApiFetchOptions extends RequestInit {
+  timeoutMs?: number;
+}
+
+export async function apiFetch<T>(url: string, init?: ApiFetchOptions): Promise<T> {
+  const { timeoutMs = 8000, signal: externalSignal, ...fetchInit } = init ?? {};
+  const headers = new Headers(fetchInit.headers ?? {});
   if (!headers.has('X-Requested-With')) {
     headers.set('X-Requested-With', 'XMLHttpRequest');
   }
-  if (!headers.has('Content-Type') && init?.body && typeof init.body === 'string') {
+  if (!headers.has('Content-Type') && fetchInit.body && typeof fetchInit.body === 'string') {
     headers.set('Content-Type', 'application/json');
   }
   if (inMemoryAuthToken && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${inMemoryAuthToken}`);
   }
 
-  const res = await fetch(url, {
-    ...init,
-    headers,
-    credentials: 'include',
-  });
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  let timedOut = false;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  const abortFromExternal = () => {
+    controller?.abort();
+  };
+
+  if (controller && externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', abortFromExternal, { once: true });
+    }
+  }
+
+  if (controller && timeoutMs > 0) {
+    timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...fetchInit,
+      headers,
+      credentials: 'include',
+      signal: controller ? controller.signal : externalSignal,
+    });
+  } catch (err) {
+    if (timedOut) {
+      throw new ApiRequestError('Koneksi ke server melebihi batas waktu.', 408);
+    }
+    throw err;
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', abortFromExternal);
+    }
+  }
 
   const text = await res.text();
   if (text.trimStart().startsWith('<?php')) {

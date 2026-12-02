@@ -7,4 +7,9 @@ coverage/
 .env*
 !.env.example
 public/api/config.local.php
-/dev_tool/
+android-host/.gradle/
+android-host/build/
+android-host/app/build/
+android-host/local.properties
+android-host/app/src/main/assets/web/
+

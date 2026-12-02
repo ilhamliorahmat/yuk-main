@@ -1,6 +1,7 @@
 # Apache / InfinityFree Static Next.js + PHP API Configuration
 Options -Indexes
 DirectoryIndex index.html index.php
+AddType application/vnd.android.package-archive .apk
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

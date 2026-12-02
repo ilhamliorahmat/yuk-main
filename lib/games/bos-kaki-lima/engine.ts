@@ -1950,3 +1950,219 @@ export function buildBosRoomScoreDeltas(state: BosKakiLimaState): Record<string,
   }
   return deltas;
 }
+
+export function reconcileBosDeparture(
+  prevState: BosKakiLimaState,
+  remainingPlayerUids: readonly string[],
+  rng: () => number = Math.random,
+): { nextState: BosKakiLimaState; summary: string | null } {
+  if (prevState.phase === 'GAME_OVER') {
+    return { nextState: prevState, summary: null };
+  }
+
+  const state = cloneState(prevState);
+  const presentSet = new Set(remainingPlayerUids);
+  const departedUids: string[] = [];
+  const departedNames: string[] = [];
+  let currTurnDeparted = false;
+  let debtorDeparted = false;
+
+  for (const uid of state.turnOrder) {
+    if (presentSet.has(uid)) continue;
+    const p = state.playersByUid[uid];
+    if (!p || p.isBankrupt) continue;
+
+    departedUids.push(uid);
+    departedNames.push(p.displayName);
+    p.isBankrupt = true;
+    p.cash = 0;
+    p.detention = null;
+    p.tahananRumahYears = 0;
+    if (p.kartuSakti) {
+      returnSaktiCardToDeck(state, p.kartuSakti);
+      p.kartuSakti = null;
+    }
+
+    let creditorTransferUid: string | null = null;
+    if (state.phase === 'BANKRUPTCY_RECOVERY' && state.pendingDebt?.debtorUid === uid) {
+      debtorDeparted = true;
+      const candCreditor = state.pendingDebt.creditorUid;
+      if (
+        candCreditor &&
+        presentSet.has(candCreditor) &&
+        state.playersByUid[candCreditor] &&
+        !state.playersByUid[candCreditor].isBankrupt
+      ) {
+        creditorTransferUid = candCreditor;
+      }
+      state.pendingDebt = null;
+    }
+
+    for (const [k, own] of Object.entries(state.ownersByTile)) {
+      if (own.ownerUid !== uid) continue;
+      if (creditorTransferUid) {
+        state.ownersByTile[k] = {
+          ownerUid: creditorTransferUid,
+          level: 0,
+          mortgaged: own.mortgaged,
+        };
+      } else {
+        delete state.ownersByTile[k];
+      }
+    }
+
+    if (state.currentTurnUid === uid) {
+      currTurnDeparted = true;
+    }
+  }
+
+  if (departedNames.length === 0) {
+    return { nextState: prevState, summary: null };
+  }
+
+  if (state.phase === 'BANKRUPTCY_RECOVERY' && state.pendingDebt?.creditorUid) {
+    if (departedUids.includes(state.pendingDebt.creditorUid)) {
+      state.pendingDebt.creditorUid = null;
+      state.pendingDebt.goesToPatungan = true;
+    }
+  }
+
+  if (state.pendingTrade) {
+    if (
+      departedUids.includes(state.pendingTrade.proposerUid) ||
+      departedUids.includes(state.pendingTrade.targetUid)
+    ) {
+      state.pendingTrade = null;
+    }
+  }
+
+  if (state.phase === 'SAKTI_CHOICE' && state.pendingSaktiChoice) {
+    if (departedUids.includes(state.pendingSaktiChoice.actorUid)) {
+      if (state.pendingSaktiChoice.drawnCard) {
+        returnSaktiCardToDeck(state, state.pendingSaktiChoice.drawnCard);
+      }
+      state.pendingSaktiChoice = null;
+    }
+  }
+
+  const namesList = departedNames.join(', ');
+  state.eventLog = appendLog(
+    state.eventLog,
+    `${namesList} keluar dari ruang dan dinyatakan mundur (aset dikembalikan ke pasar).`,
+  );
+
+  let gameOver = checkAndApplyWinner(state);
+
+  if (!gameOver && state.phase === 'PROPERTY_AUCTION' && state.activeAuction) {
+    const auc = state.activeAuction;
+    auc.eligibleUids = auc.eligibleUids.filter(
+      (u) => state.playersByUid[u] && !state.playersByUid[u].isBankrupt,
+    );
+    auc.passedUids = auc.passedUids.filter((u) => auc.eligibleUids.includes(u));
+    if (
+      auc.highestBidderUid &&
+      (!state.playersByUid[auc.highestBidderUid] || state.playersByUid[auc.highestBidderUid].isBankrupt)
+    ) {
+      auc.highestBidderUid = null;
+      auc.highestBidderName = null;
+      auc.highestBid = 0;
+      auc.minNextBid = 100_000;
+    }
+    const remaining = auc.eligibleUids.filter((u) => !auc.passedUids.includes(u));
+    const settled =
+      auc.eligibleUids.length === 0 ||
+      (auc.highestBidderUid !== null && remaining.length <= 1) ||
+      (auc.highestBidderUid === null && remaining.length === 0);
+    if (settled) {
+      if (auc.highestBidderUid) {
+        const winUid = auc.highestBidderUid;
+        const winPlayer = state.playersByUid[winUid];
+        winPlayer.cash -= auc.highestBid;
+        state.ownersByTile[String(auc.tileIndex)] = {
+          ownerUid: winUid,
+          level: 0,
+          mortgaged: false,
+        };
+        state.eventLog = appendLog(
+          state.eventLog,
+          `${winPlayer.displayName} memenangkan lelang ${auc.tileName} (${formatRupiahFull(auc.highestBid)})!`,
+        );
+      } else {
+        state.eventLog = appendLog(
+          state.eventLog,
+          `Lelang ${auc.tileName} ditutup tanpa pemenang.`,
+        );
+      }
+      state.activeAuction = null;
+      if (!currTurnDeparted) {
+        continuePostResolutionFlow(state, state.currentTurnUid, rng);
+      }
+    }
+    gameOver = (state.phase as string) === 'GAME_OVER';
+  }
+
+  if (!gameOver && state.phase === 'SAKTI_AUCTION' && state.activeSaktiAuction) {
+    const auc = state.activeSaktiAuction;
+    auc.eligibleBuyerUids = auc.eligibleBuyerUids.filter(
+      (u) => state.playersByUid[u] && !state.playersByUid[u].isBankrupt,
+    );
+    auc.passedUids = auc.passedUids.filter((u) => auc.eligibleBuyerUids.includes(u));
+    if (
+      auc.highestBidderUid &&
+      (!state.playersByUid[auc.highestBidderUid] || state.playersByUid[auc.highestBidderUid].isBankrupt)
+    ) {
+      auc.highestBidderUid = null;
+      auc.highestBidderName = null;
+      auc.highestBid = 0;
+    }
+    const remaining = auc.eligibleBuyerUids.filter((u) => !auc.passedUids.includes(u));
+    const settled =
+      auc.eligibleBuyerUids.length === 0 ||
+      (auc.highestBidderUid !== null && remaining.length <= 1) ||
+      (auc.highestBidderUid === null && remaining.length === 0);
+    if (settled) {
+      if (auc.highestBidderUid) {
+        const winUid = auc.highestBidderUid;
+        const winPlayer = state.playersByUid[winUid];
+        const winBid = auc.highestBid;
+        const taxAmount = Math.round((winBid * auc.taxRatePercent) / 100);
+        const sellerNet = winBid - taxAmount;
+        winPlayer.cash -= winBid;
+        winPlayer.kartuSakti = auc.card;
+        state.potDanaPatungan += taxAmount;
+        const seller = state.playersByUid[auc.sellerUid];
+        let sellerName = 'Penjual';
+        if (seller && !seller.isBankrupt) {
+          creditCash(seller, sellerNet);
+          sellerName = seller.displayName;
+        }
+        state.saktiAuctionCount += 1;
+        state.eventLog = appendLog(
+          state.eventLog,
+          `${winPlayer.displayName} membeli ${auc.card.title} seharga ${formatRupiahFull(winBid)}! Pajak ${auc.taxRatePercent}% (${formatRupiahFull(taxAmount)}) masuk Dana Patungan, ${sellerName} terima ${formatRupiahFull(sellerNet)}.`,
+        );
+      } else {
+        returnSaktiCardToDeck(state, auc.card);
+        state.eventLog = appendLog(
+          state.eventLog,
+          `Bid War ${auc.card.title} berakhir tanpa pembeli; kartu kembali ke dek.`,
+        );
+      }
+      state.activeSaktiAuction = null;
+      if (!currTurnDeparted) {
+        continuePostResolutionFlow(state, state.currentTurnUid, rng);
+      }
+    }
+    gameOver = (state.phase as string) === 'GAME_OVER';
+  }
+
+  if (!gameOver && (currTurnDeparted || debtorDeparted)) {
+    advanceToNextPlayer(state);
+  }
+
+  return {
+    nextState: state,
+    summary: `${namesList} meninggalkan papan Bos Kaki Lima.`,
+  };
+}
+

@@ -12,12 +12,14 @@ import {
   ApiRequestError,
   apiFetch,
   buildPhpApiUrl,
+  buildRoomWebSocketUrl,
   subscribeRoomMutation,
 } from '@/lib/platform/api-client';
 
 interface OnlineRoomSnapshotPayload {
   unchanged?: boolean;
   version?: number;
+  wsSupported?: boolean;
   room?: RoomDoc;
   players?: RoomPlayerDoc[];
   mySecretsBySeat?: Record<string, PlayerSecretDoc | null>;
@@ -65,13 +67,17 @@ export function useRoomSession(params: {
 
   const [onlineState, setOnlineState] = useState<OnlineSessionState>(EMPTY_ONLINE_STATE);
 
-  // Subscribe to PHP 8 + MySQL Adaptive Polling Session
+  // Subscribe to adaptive HTTP polling + optional WebSocket push (on Yuk Main Host Android)
   useEffect(() => {
     if (!roomId || !uid) return;
 
     const currentKey = `${roomId}:${uid}:${isStageDisplay ? '1' : '0'}`;
     let closed = false;
     let pollTimer: number | null = null;
+    let wsReconnectTimer: number | null = null;
+    let ws: WebSocket | null = null;
+    let wsEnabled = false;
+    let wsBackoffAttempt = 0;
     let inFlight = false;
     let pendingImmediate = false;
     let latestVersion = 0;
@@ -95,6 +101,62 @@ export function useRoomSession(params: {
       pollTimer = window.setTimeout(() => {
         void pollOnce(false);
       }, nextPollDelayMs());
+    };
+
+    const ensureWebSocketConnected = () => {
+      if (closed || !wsEnabled || ws || typeof WebSocket === 'undefined') return;
+      const wsUrl = buildRoomWebSocketUrl(roomId);
+      if (!wsUrl) return;
+
+      try {
+        const socket = new WebSocket(wsUrl);
+        ws = socket;
+
+        socket.onopen = () => {
+          wsBackoffAttempt = 0;
+        };
+
+        socket.onmessage = (event) => {
+          if (closed) return;
+          try {
+            const msg = JSON.parse(String(event.data ?? '{}')) as {
+              type?: string;
+              version?: number;
+            };
+            if (msg.type === 'version') {
+              if (typeof msg.version !== 'number' || msg.version > latestVersion) {
+                if (pollTimer !== null) window.clearTimeout(pollTimer);
+                void pollOnce(true);
+              }
+            }
+          } catch {
+            // Ignore malformed push frames
+          }
+        };
+
+        socket.onclose = () => {
+          if (ws === socket) {
+            ws = null;
+          }
+          if (closed || !wsEnabled) return;
+          const delay = Math.min(10000, 1000 * Math.pow(1.6, wsBackoffAttempt));
+          wsBackoffAttempt = Math.min(6, wsBackoffAttempt + 1);
+          if (wsReconnectTimer !== null) window.clearTimeout(wsReconnectTimer);
+          wsReconnectTimer = window.setTimeout(() => {
+            ensureWebSocketConnected();
+          }, delay);
+        };
+
+        socket.onerror = () => {
+          try {
+            socket.close();
+          } catch {
+            // Ignore close failure
+          }
+        };
+      } catch {
+        ws = null;
+      }
     };
 
     const pollOnce = async (forceFullSnapshot: boolean) => {
@@ -121,9 +183,15 @@ export function useRoomSession(params: {
             heartbeat: sendHeartbeat ? 1 : 0,
             sinceVersion: forceFullSnapshot ? 0 : latestVersion,
           }),
+          { timeoutMs: 5000 },
         );
         if (closed) return;
         consecutiveErrors = 0;
+
+        if (snap.wsSupported === true) {
+          wsEnabled = true;
+          ensureWebSocketConnected();
+        }
 
         if (typeof snap.version === 'number' && snap.version > 0) {
           latestVersion = snap.version;
@@ -190,8 +258,19 @@ export function useRoomSession(params: {
       }
     };
 
+    const handleOnline = () => {
+      if (wsEnabled && !ws) {
+        ensureWebSocketConnected();
+      }
+      if (pollTimer !== null) window.clearTimeout(pollTimer);
+      void pollOnce(true);
+    };
+
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', handleVisibility);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', handleOnline);
     }
 
     void pollOnce(true);
@@ -202,7 +281,19 @@ export function useRoomSession(params: {
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibility);
       }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', handleOnline);
+      }
       if (pollTimer !== null) window.clearTimeout(pollTimer);
+      if (wsReconnectTimer !== null) window.clearTimeout(wsReconnectTimer);
+      if (ws) {
+        try {
+          ws.close();
+        } catch {
+          // Ignore close error
+        }
+        ws = null;
+      }
     };
   }, [roomId, uid, isStageDisplay]);
 

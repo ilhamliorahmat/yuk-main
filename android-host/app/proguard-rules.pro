@@ -1,0 +1,3 @@
+-keep class com.dokar.quickjs.** { *; }
+-dontwarn io.ktor.**
+-dontwarn kotlinx.atomicfu.**

@@ -16,6 +16,7 @@ import ularCover from '@/src/assets/images/yukmain_ular_cover_1795263812261.jpg'
 import mejaCover from '@/src/assets/images/yukmain_meja_cover_1795790293388.jpg';
 import bosCover from '@/src/assets/images/yukmain_bos_cover_1795959097954.jpg';
 import { PARTY_GAMES } from '@/lib/games/registry';
+import { ApkDownloadAction } from '@/components/hub/ApkDownloadAction';
 
 const CREATOR_GITHUB_URL = 'https://github.com/ilhamliorahmat/';
 const CREATOR_WEBSITE_URL = 'https://liorahmat.xo.je';
@@ -168,6 +169,8 @@ export function AboutCreatorView() {
                   <span>liorahmat.xo.je</span>
                   <ArrowUpRight className="w-4 h-4 text-slate-400" />
                 </a>
+
+                <ApkDownloadAction variant="button" />
 
                 <Link
                   href="/"

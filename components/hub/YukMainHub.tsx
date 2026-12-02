@@ -47,6 +47,7 @@ import { useOnlineStatus } from '@/hooks/use-pwa';
 import { GAME_CATEGORIES, getGameCategory, PARTY_GAMES } from '@/lib/games/registry';
 import type { GameCategoryId, GameType, PartyGameDefinition } from '@/lib/games/types';
 import { AuthDialog } from './AuthDialog';
+import { ApkDownloadAction } from './ApkDownloadAction';
 
 const CREATOR_GITHUB_URL = 'https://github.com/ilhamliorahmat/';
 const CREATOR_WEBSITE_URL = 'https://liorahmat.xo.je';
@@ -466,6 +467,8 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
               </a>
             </p>
           </div>
+
+          <ApkDownloadAction variant="strip" />
         </section>
 
         {/* Game Catalog Section */}
