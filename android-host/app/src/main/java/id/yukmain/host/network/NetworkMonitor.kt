@@ -139,7 +139,7 @@ class NetworkMonitor(
         }
         val wifiConfig = reservation.wifiConfiguration ?: return null
         val ssid = wifiConfig.SSID?.trim('"') ?: return null
-        val pass = wifiConfig.preShareKey?.trim('"') ?: ""
+        val pass = wifiConfig.preSharedKey?.trim('"') ?: ""
         return HotspotCredentials(ssid = ssid, passphrase = pass)
     }
 
