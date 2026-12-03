@@ -399,12 +399,14 @@ private fun generateQrBitmap(content: String, sizePx: Int): ImageBitmap? {
         val hints = mapOf(EncodeHintType.MARGIN to 1)
         val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
         val pixels = IntArray(sizePx * sizePx)
-        val dark = AndroidColor.rgb(11, 16, 24)
-        val light = AndroidColor.rgb(248, 250, 252)
+        val dark: Int = AndroidColor.rgb(11, 16, 24)
+        val light: Int = AndroidColor.rgb(248, 250, 252)
         for (y in 0 until sizePx) {
-            val rowOffset = y * sizePx
+            val rowOffset: Int = y * sizePx
             for (x in 0 until sizePx) {
-                pixels[rowOffset + x] = if (matrix.get(x, y)) dark else light
+                val pixelIndex: Int = rowOffset + x
+                val isDark: Boolean = matrix.get(x, y)
+                pixels[pixelIndex] = if (isDark) dark else light
             }
         }
         Bitmap.createBitmap(pixels, sizePx, sizePx, Bitmap.Config.ARGB_8888).asImageBitmap()
