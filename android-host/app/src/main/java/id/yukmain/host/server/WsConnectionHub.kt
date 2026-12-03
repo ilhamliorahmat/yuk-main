@@ -1,6 +1,6 @@
 package id.yukmain.host.server
 
-import io.ktor.websocket.DefaultWebSocketServerSession
+import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.websocket.Frame
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
