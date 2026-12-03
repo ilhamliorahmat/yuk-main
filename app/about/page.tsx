@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { AboutCreatorView } from '@/components/about/AboutCreatorView';
 
 export const metadata: Metadata = {
-  title: 'Tentang Kreator — Yuk Main (Ilham Liorahmat)',
+  title: 'Tentang Kreator | Yuk Main (Ilham Liorahmat)',
   description:
-    'Kenali Ilham Liorahmat (Liorahmat), kreator Yuk Main—platform permainan pesta Indonesia 100% Source Available di bawah PolyForm Noncommercial License 1.0.0.',
+    'Kenali Ilham Liorahmat (Liorahmat), kreator Yuk Main: platform permainan pesta Indonesia 100% Source Available di browser dan Android Host APK.',
 };
 
 export default function AboutPage() {

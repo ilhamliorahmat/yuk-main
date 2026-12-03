@@ -92,6 +92,9 @@ jobs:
         run: |
           APK_SRC=$(find android-host/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' | head -n 1)
           test -n "$APK_SRC" && test -f "$APK_SRC"
+          jar tf "$APK_SRC" | grep -q '^assets/web/index\.html$'
+          jar tf "$APK_SRC" | grep -q '^assets/web/_next/static/chunks/'
+          jar tf "$APK_SRC" | grep -q '^assets/engines\.js$'
           mkdir -p dist-apk
           cp "$APK_SRC" dist-apk/yuk-main.apk
           rm -f out/downloads/yuk-main.apk

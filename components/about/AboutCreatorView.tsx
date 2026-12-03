@@ -40,13 +40,13 @@ const DESIGN_PRINCIPLES = [
     number: '01.',
     title: 'Tongkrongan Pertama, Layar Kedua',
     description:
-      'Setiap game dirancang agar percakapan tatap muka tetap jadi fokus utama—HP cukup dipakai untuk mengintip kartu rahasia, mengirim suara, atau menggambar garis giliran.',
+      'Setiap game dirancang agar percakapan tatap muka tetap jadi fokus utama: HP cukup dipakai untuk mengintip kartu rahasia, mengirim suara, atau menggambar garis giliran.',
   },
   {
     number: '02.',
-    title: 'Fleksibel di Ruang Tamu maupun Jarak Jauh',
+    title: 'Main Online maupun Wi-Fi Tanpa Internet',
     description:
-      'Semua pemain cukup memasukkan kode ruang 6 huruf atau memindai QR untuk langsung bergabung via browser, lengkap dengan mode Layar Panggung untuk TV serta Numpang untuk HP berbagi.',
+      'Semua pemain cukup memasukkan kode ruang 6 huruf atau memindai QR lewat browser, lengkap dengan Layar Panggung untuk TV, Numpang untuk HP berbagi, serta APK Host opsional untuk main lokal tanpa kuota.',
   },
   {
     number: '03.',
@@ -88,6 +88,12 @@ export function AboutCreatorView() {
             >
               Lisensi
             </a>
+            <Link
+              href="/download"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Unduh APK
+            </Link>
             <Link
               href="/"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
@@ -142,8 +148,9 @@ export function AboutCreatorView() {
 
                 <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
                   Dari ruang kos, kafe, sampai kumpul keluarga akhir pekan, seluruh permainan di
-                  sini dibuat ringan dan instan di browser—cukup buat ruang Online, bagikan kode 6
-                  huruf atau QR, lalu mulai bermain bersama.
+                  sini dibuat ringan di browser. Cukup buat ruang Online, bagikan kode 6 huruf atau
+                  QR, lalu mulai main bareng. Saat sinyal internet susah, 1 HP Android bisa
+                  menjalankan aplikasi Host lokal agar semua teman tetap ikut lewat browser.
                 </p>
               </div>
 
@@ -234,15 +241,15 @@ export function AboutCreatorView() {
             </div>
             <div className="space-y-1">
               <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">
-                527+
+                589
               </p>
-              <p className="text-xs text-slate-400">Lokasi, Kata, Fakta, Komik &amp; Kartu</p>
+              <p className="text-xs text-slate-400">Lokasi, Kata, Fakta, Petak &amp; Kartu Bawaan</p>
             </div>
             <div className="space-y-1">
               <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">
-                0 MB
+                Web + APK
               </p>
-              <p className="text-xs text-slate-400">Tanpa Instal Aplikasi Tambahan</p>
+              <p className="text-xs text-slate-400">Langsung di Browser atau Host Wi-Fi Lokal</p>
             </div>
           </div>
         </section>
@@ -333,7 +340,7 @@ export function AboutCreatorView() {
       <footer className="border-t border-slate-800/80 py-8 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-400">
           <span>
-            Yuk Main · Copyright &copy; 2026 Ilham Liorahmat (100% Source Available — PolyForm
+            Yuk Main · Hak Cipta &copy; 2026 Ilham Liorahmat (100% Source Available: PolyForm
             Noncommercial 1.0.0)
           </span>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -342,6 +349,12 @@ export function AboutCreatorView() {
               className="text-amber-300 hover:text-amber-200 font-medium transition-colors whitespace-nowrap shrink-0"
             >
               Beranda
+            </Link>
+            <Link
+              href="/download"
+              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Unduh APK
             </Link>
             <a
               href={CREATOR_GITHUB_URL}

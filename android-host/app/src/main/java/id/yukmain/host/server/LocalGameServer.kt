@@ -420,14 +420,18 @@ class LocalGameServer(
             "html" -> ContentType.Text.Html.withParameter("charset", "utf-8")
             "js", "mjs" -> ContentType.Application.JavaScript.withParameter("charset", "utf-8")
             "css" -> ContentType.Text.CSS.withParameter("charset", "utf-8")
-            "json", "txt" -> ContentType.Application.Json.withParameter("charset", "utf-8")
+            "json" -> ContentType.Application.Json.withParameter("charset", "utf-8")
+            "txt" -> ContentType.Text.Plain.withParameter("charset", "utf-8")
+            "webmanifest" -> ContentType.parse("application/manifest+json; charset=utf-8")
             "svg" -> ContentType.Image.SVG
             "png" -> ContentType.Image.PNG
             "jpg", "jpeg" -> ContentType.Image.JPEG
+            "gif" -> ContentType.Image.GIF
             "webp" -> ContentType.parse("image/webp")
             "ico" -> ContentType.parse("image/x-icon")
             "woff2" -> ContentType.parse("font/woff2")
             "woff" -> ContentType.parse("font/woff")
+            "wasm" -> ContentType.parse("application/wasm")
             else -> ContentType.Application.OctetStream
         }
     }

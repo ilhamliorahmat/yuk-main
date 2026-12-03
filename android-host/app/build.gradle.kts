@@ -16,8 +16,8 @@ android {
         applicationId = "id.yukmain.host"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -39,6 +39,12 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    androidResources {
+        // Retain AGP defaults except <dir>_* so Next.js _next/ and _not-found/ assets are packaged into the APK
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+        noCompress += listOf("html", "js", "css", "json", "txt", "webmanifest", "svg", "wasm")
     }
 
     packaging {

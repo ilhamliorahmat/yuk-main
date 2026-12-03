@@ -22,7 +22,6 @@ export interface ApkMetadata {
   fileName: string;
   versionName: string;
   sizeBytes: number;
-  builtAt?: string;
   downloadUrl?: string;
 }
 
@@ -48,16 +47,6 @@ function formatMegabytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '-';
   const mb = bytes / (1024 * 1024);
   return `${mb.toFixed(1)} MB`;
-}
-
-function formatBuiltDate(iso?: string): string | null {
-  if (!iso) return null;
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return new Intl.DateTimeFormat('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(parsed);
 }
 
 function resolveDownloadUrl(raw?: string): string | undefined {
@@ -100,9 +89,8 @@ export function ApkDownloadView() {
         if (!cancelled) {
           setMeta({
             fileName: parsed.fileName,
-            versionName: typeof parsed.versionName === 'string' ? parsed.versionName : '1.0.0',
+            versionName: typeof parsed.versionName === 'string' ? parsed.versionName : '1.1.0',
             sizeBytes: parsed.sizeBytes,
-            builtAt: typeof parsed.builtAt === 'string' ? parsed.builtAt : undefined,
             downloadUrl: resolveDownloadUrl(parsed.downloadUrl),
           });
           setStatus('ready');
@@ -121,7 +109,6 @@ export function ApkDownloadView() {
   }, [isLocalHost, isOnline]);
 
   const sizeLabel = meta ? formatMegabytes(meta.sizeBytes) : null;
-  const builtLabel = formatBuiltDate(meta?.builtAt);
   const downloadHref = meta?.downloadUrl ?? APK_DOWNLOAD_URL;
   const isSameOriginDownload = downloadHref.startsWith('/');
   const isReady = !isLocalHost && isOnline && status === 'ready' && meta !== null;
@@ -274,13 +261,6 @@ export function ApkDownloadView() {
                 </dt>
                 <dd className="font-mono-tabular text-sm font-semibold text-white">
                   {isReady && sizeLabel ? sizeLabel : status === 'loading' && !isLocalHost && isOnline ? 'Memeriksa...' : '-'}
-                </dd>
-              </div>
-
-              <div className="col-span-2 space-y-1 pt-1">
-                <dt className="text-slate-400">Waktu Build</dt>
-                <dd className="font-mono-tabular text-xs text-slate-200">
-                  {isReady && builtLabel ? builtLabel : isLocalHost ? 'Berjalan dari aplikasi Android lokal' : 'Mengikuti build CI/CD terbaru'}
                 </dd>
               </div>
             </dl>
