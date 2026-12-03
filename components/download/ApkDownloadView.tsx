@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   FileArchive,
   HardDrive,
@@ -77,6 +79,8 @@ export function ApkDownloadView() {
   );
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [meta, setMeta] = useState<ApkMetadata | null>(null);
+  const [downloadTriggered, setDownloadTriggered] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   useEffect(() => {
     if (isLocalHost || !isOnline) return;
@@ -119,7 +123,23 @@ export function ApkDownloadView() {
   const sizeLabel = meta ? formatMegabytes(meta.sizeBytes) : null;
   const builtLabel = formatBuiltDate(meta?.builtAt);
   const downloadHref = meta?.downloadUrl ?? APK_DOWNLOAD_URL;
+  const isSameOriginDownload = downloadHref.startsWith('/');
   const isReady = !isLocalHost && isOnline && status === 'ready' && meta !== null;
+
+  async function handleCopyDownloadLink() {
+    const absoluteUrl =
+      downloadHref.startsWith('/') && typeof window !== 'undefined'
+        ? `${window.location.origin}${downloadHref}`
+        : downloadHref;
+    try {
+      await navigator.clipboard.writeText(absoluteUrl);
+      setCopyStatus('copied');
+      window.setTimeout(() => setCopyStatus('idle'), 2500);
+    } catch {
+      setCopyStatus('failed');
+      window.setTimeout(() => setCopyStatus('idle'), 3000);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#0B1018] text-slate-100 flex flex-col">
@@ -290,8 +310,9 @@ export function ApkDownloadView() {
               <div className="space-y-3">
                 <a
                   href={downloadHref}
-                  download="yuk-main.apk"
-                  rel="noopener noreferrer"
+                  download={isSameOriginDownload ? 'yuk-main.apk' : undefined}
+                  referrerPolicy="no-referrer"
+                  onClick={() => setDownloadTriggered(true)}
                   className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 >
                   <Download className="w-4 h-4 shrink-0" />
@@ -302,8 +323,45 @@ export function ApkDownloadView() {
                     </span>
                   )}
                 </a>
+
+                <button
+                  type="button"
+                  onClick={handleCopyDownloadLink}
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0B1018] hover:bg-slate-900 border border-slate-700/80 text-slate-200 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  {copyStatus === 'copied' ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span className="text-emerald-300">Tautan Unduhan Disalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4 shrink-0 text-slate-400" />
+                      <span>
+                        {copyStatus === 'failed'
+                          ? 'Gagal menyalin, tekan tahan tombol unduh di atas'
+                          : 'Salin Tautan Langsung'}
+                      </span>
+                    </>
+                  )}
+                </button>
+
+                {downloadTriggered && (
+                  <div
+                    role="status"
+                    className="rounded-xl bg-[#0B1018] border border-emerald-800/60 px-3.5 py-2.5 text-xs text-emerald-200 flex items-start gap-2 leading-relaxed"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>
+                      Permintaan unduhan dikirim. Periksa notifikasi atau menu Unduhan di browser Anda.
+                    </span>
+                  </div>
+                )}
+
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Berkas diunduh dari rilis resmi Yuk Main dan siap dipasang pada Android 8.0 ke atas.
+                  Jika Chrome atau aplikasi GitHub membuka halaman luar tanpa mengunduh otomatis, tekan tahan tombol{' '}
+                  <strong className="text-slate-200">Unduh yuk-main.apk</strong> lalu pilih{' '}
+                  <strong className="text-slate-200">Download link</strong>, atau tempel tautan langsung di tab baru Chrome.
                 </p>
               </div>
             ) : (
