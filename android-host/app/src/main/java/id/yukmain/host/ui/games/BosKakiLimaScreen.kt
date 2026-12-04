@@ -99,6 +99,7 @@ import id.yukmain.host.ui.yukMainTextFieldColors
 import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.sin
 
 private const val BOS_CORNER_WEIGHT = 1.35f
