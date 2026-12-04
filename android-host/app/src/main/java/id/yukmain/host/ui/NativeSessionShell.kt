@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -69,10 +70,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.yukmain.host.client.GameCatalog
+import id.yukmain.host.client.GamePackCatalog
 import id.yukmain.host.client.NativeSessionController
 import id.yukmain.host.client.NativeSessionUiState
 import id.yukmain.host.client.RoomPlayerItem
 import id.yukmain.host.client.RoomSnapshot
+import id.yukmain.host.client.YukMainPhase2bMeta
+import id.yukmain.host.ui.games.BosKakiLimaBoardCanvas
+import id.yukmain.host.ui.games.BosKakiLimaRoomScreen
 import id.yukmain.host.ui.games.CumaBercandaRoomScreen
 import id.yukmain.host.ui.games.FaktaHariIniRoomScreen
 import id.yukmain.host.ui.games.KataKataRoomScreen
@@ -81,6 +86,8 @@ import id.yukmain.host.ui.games.MejaPembohongRoomScreen
 import id.yukmain.host.ui.games.PelukisGadunganRoomScreen
 import id.yukmain.host.ui.games.SatuFrekuensiRoomScreen
 import id.yukmain.host.ui.games.SpyfallRoomScreen
+import id.yukmain.host.ui.games.UlarTanggaBoardCanvas
+import id.yukmain.host.ui.games.UlarTanggaRoomScreen
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
@@ -139,6 +146,7 @@ fun NativeRoomShell(
     if (uiState.isStageMode) {
         LayarPanggungScreen(
             snapshot = snapshot,
+            packCatalog = uiState.packCatalog,
             onLeaveStage = { controller.leaveRoom() },
         )
         return
@@ -401,6 +409,15 @@ fun NativeRoomShell(
                         controller = controller,
                         ownedSeatUids = ownedSeats.map { it.uid },
                     )
+                    "ular_tangga" -> UlarTanggaRoomScreen(
+                        snapshot = snapshot,
+                        myUid = myUid,
+                        activeSeatUid = activeSeatUid,
+                        secret = activeSecret,
+                        uiState = uiState,
+                        controller = controller,
+                        ownedSeatUids = ownedSeats.map { it.uid },
+                    )
                     "cuma_bercanda" -> CumaBercandaRoomScreen(
                         snapshot = snapshot,
                         myUid = myUid,
@@ -419,6 +436,14 @@ fun NativeRoomShell(
                         controller = controller,
                         ownedSeatUids = ownedSeats.map { it.uid },
                     )
+                    "bos_kaki_lima" -> BosKakiLimaRoomScreen(
+                        snapshot = snapshot,
+                        myUid = myUid,
+                        activeSeatUid = activeSeatUid,
+                        uiState = uiState,
+                        controller = controller,
+                        ownedSeatUids = ownedSeats.map { it.uid },
+                    )
                     else -> {
                         Column(
                             modifier = Modifier
@@ -428,7 +453,7 @@ fun NativeRoomShell(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(
-                                text = "${gameMeta.title} Segera Hadir di Native",
+                                text = "${gameMeta.title} Belum Tersedia",
                                 color = YukColors.TextPrimary,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
@@ -436,7 +461,7 @@ fun NativeRoomShell(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Host dapat mengganti permainan ke Game #1-#6, #8, atau #9 agar seluruh fitur berjalan 100% native (Game #7 & #10 dijadwalkan di Phase 2B).",
+                                text = "Host dapat memilih salah satu dari 10 permainan di katalog native Yuk Main.",
                                 color = YukColors.TextMuted,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center,
@@ -1233,6 +1258,7 @@ private fun SessionRecapBottomSheet(
 @Composable
 fun LayarPanggungScreen(
     snapshot: RoomSnapshot,
+    packCatalog: GamePackCatalog = GamePackCatalog(),
     onLeaveStage: () -> Unit,
 ) {
     val room = snapshot.room
@@ -1380,6 +1406,55 @@ fun LayarPanggungScreen(
                         fontWeight = FontWeight.Bold,
                     )
                 }
+            }
+
+            room.ularTanggaState?.let { ut ->
+                val sc = packCatalog.ularScenarios[ut.scenarioId]
+                Text(
+                    text = "${sc?.name ?: ut.scenarioId} | Giliran #${ut.turnNumber}: ${ut.currentTurnName}",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                ut.lastRoll?.let { roll ->
+                    Text(
+                        text = roll.summary,
+                        color = YukColors.AmberSoft,
+                        fontSize = 12.sp,
+                    )
+                }
+                UlarTanggaBoardCanvas(
+                    state = ut,
+                    scenario = sc,
+                    zoomFollow = false,
+                    onTileTapped = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f),
+                )
+            }
+
+            room.bosKakiLimaState?.let { bk ->
+                Text(
+                    text = "Tahun ${bk.currentYear} | Dana Patungan: ${YukMainPhase2bMeta.formatRupiahFull(bk.potDanaPatungan)} | Giliran: ${bk.currentTurnName}",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                bk.lastDrawnCard?.let { card ->
+                    Text(
+                        text = "Kartu ${card.deck.uppercase()}: ${card.title} (${card.description})",
+                        color = YukColors.Cyan,
+                        fontSize = 12.sp,
+                    )
+                }
+                BosKakiLimaBoardCanvas(
+                    state = bk,
+                    tiles = packCatalog.bosTiles,
+                    zoomFollow = false,
+                    onTileTapped = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f),
+                )
             }
 
             room.activeVote?.let { v ->

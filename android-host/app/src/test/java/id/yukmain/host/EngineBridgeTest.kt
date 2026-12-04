@@ -461,6 +461,254 @@ class EngineBridgeTest {
     }
 
     @Test
+    fun bridgeUlarTanggaActionFlowParsesCleanly() = runTest {
+        QuickJsEngineBridge(loadEngineScript()).use { bridge ->
+            var room = bridge.buildDefaultRoom("rm_ut", "UT1234", "ular_tangga", "u_1", 1000L)
+            val players = makePlayers(3, "rm_ut")
+
+            val setRes = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", "u_1")
+                put("action", "updateUlarTanggaSettings")
+                put("payload", JSONObject().put("scenarioId", "distrik_neon").put("boardMode", "brutal"))
+                put("nowMs", 1200L)
+                put("randomHex", "aa112233")
+            })
+            room = setRes.getJSONObject("room")
+
+            val pickRes = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", "u_1")
+                put("action", "selectUlarTanggaClass")
+                put("payload", JSONObject().put("heroClass", "ksatria"))
+                put("nowMs", 1400L)
+                put("randomHex", "bb223344")
+            })
+            room = pickRes.getJSONObject("room")
+
+            val started = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", "u_1")
+                put("action", "startUlarTanggaRound")
+                put("payload", JSONObject())
+                put("nowMs", 2000L)
+                put("randomHex", "cc334455")
+            })
+            room = started.getJSONObject("room")
+            var serverState = started.getJSONObject("saveServerState")
+            val secrets = started.getJSONObject("replaceRoundSecrets").getJSONObject("secretsByUid")
+
+            val utState = room.getJSONObject("ularTanggaState")
+            val turnUid = utState.getString("currentTurnUid")
+            val targetUid = listOf("u_1", "u_2", "u_3").first { it != turnUid }
+
+            val skillRes = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", turnUid)
+                put("action", "useUlarTanggaSkill")
+                put("payload", JSONObject().put("targetUid", targetUid))
+                put("serverState", serverState)
+                put("playerSecretsByUid", secrets)
+                put("nowMs", 2500L)
+                put("randomHex", "dd445566")
+            })
+            room = skillRes.getJSONObject("room")
+
+            val starterItem = secrets.getJSONObject(turnUid).getJSONArray("ularBag").getString(0)
+            val itemRes = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", turnUid)
+                put("action", "useUlarTanggaItem")
+                put("payload", JSONObject().put("itemId", starterItem).put("targetUid", targetUid))
+                put("serverState", serverState)
+                put("actorSecret", secrets.getJSONObject(turnUid))
+                put("playerSecretsByUid", secrets)
+                put("nowMs", 2600L)
+                put("randomHex", "ee556677")
+            })
+            room = itemRes.getJSONObject("room")
+            secrets.put(turnUid, itemRes.getJSONObject("upsertSecrets").getJSONObject(turnUid))
+
+            val rollRes = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", turnUid)
+                put("action", "rollUlarTanggaDice")
+                put("payload", JSONObject())
+                put("serverState", serverState)
+                put("actorSecret", secrets.getJSONObject(turnUid))
+                put("playerSecretsByUid", secrets)
+                put("nowMs", 3000L)
+                put("randomHex", "ff667788")
+            })
+            room = rollRes.getJSONObject("room")
+            secrets.put(turnUid, rollRes.getJSONObject("upsertSecrets").getJSONObject(turnUid))
+
+            if (room.getJSONObject("ularTanggaState").getString("phase") == "encounter") {
+                val encRes = bridge.dispatchRoomAction(JSONObject().apply {
+                    put("room", room)
+                    put("players", players)
+                    put("senderUid", turnUid)
+                    put("action", "resolveUlarTanggaEncounter")
+                    put("payload", JSONObject().put("decision", "skip"))
+                    put("serverState", serverState)
+                    put("actorSecret", secrets.getJSONObject(turnUid))
+                    put("playerSecretsByUid", secrets)
+                    put("nowMs", 3500L)
+                    put("randomHex", "11223399")
+                })
+                room = encRes.getJSONObject("room")
+                secrets.put(turnUid, encRes.getJSONObject("upsertSecrets").getJSONObject(turnUid))
+            }
+
+            val snapshot = YukMainJsonParser.parseSnapshot(wrapSnapshot(room, players, secrets))
+            assertNotNull(snapshot.room.ularTanggaState)
+            assertEquals("distrik_neon", snapshot.room.ularTanggaState!!.scenarioId)
+            assertEquals("brutal", snapshot.room.ularTanggaState!!.boardMode)
+            assertNotNull(snapshot.room.ularTanggaState!!.lastRoll)
+        }
+    }
+
+    @Test
+    fun bridgeBosKakiLimaTradeAndFlowParseCleanly() = runTest {
+        QuickJsEngineBridge(loadEngineScript()).use { bridge ->
+            var room = bridge.buildDefaultRoom("rm_bk2", "BK1234", "bos_kaki_lima", "u_1", 1000L)
+            val players = makePlayers(3, "rm_bk2")
+
+            val pawnRes = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", "u_1")
+                put("action", "selectBosKakiLimaPawn")
+                put("payload", JSONObject().put("pawnId", "bakso"))
+                put("nowMs", 1500L)
+                put("randomHex", "11aa22bb")
+            })
+            room = pawnRes.getJSONObject("room")
+
+            val started = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", "u_1")
+                put("action", "startBosKakiLimaRound")
+                put("payload", JSONObject())
+                put("nowMs", 2000L)
+                put("randomHex", "ef991122")
+            })
+            room = started.getJSONObject("room")
+            val serverState = started.getJSONObject("saveServerState")
+
+            val firstTurnUid = room.getJSONObject("bosKakiLimaState").getString("currentTurnUid")
+            val rolled = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", firstTurnUid)
+                put("action", "rollBosKakiLimaDice")
+                put("payload", JSONObject())
+                put("serverState", serverState)
+                put("nowMs", 2500L)
+                put("randomHex", "22bb33cc")
+            })
+            room = rolled.getJSONObject("room")
+
+            // Deterministically resolve any landed prompt / auction / detention back to ROLL
+            var guard = 0
+            while (room.getJSONObject("bosKakiLimaState").getString("phase") != "ROLL" && guard < 10) {
+                val bos = room.getJSONObject("bosKakiLimaState")
+                val phase = bos.getString("phase")
+                val turnUid = bos.getString("currentTurnUid")
+                when (phase) {
+                    "LANDED_DECISION" -> {
+                        val res = bridge.dispatchRoomAction(JSONObject().apply {
+                            put("room", room)
+                            put("players", players)
+                            put("senderUid", turnUid)
+                            put("action", "decideBosKakiLimaTile")
+                            put("payload", JSONObject().put("decision", "buy"))
+                            put("serverState", serverState)
+                            put("nowMs", 3000L + guard)
+                            put("randomHex", "33cc44dd")
+                        })
+                        room = res.getJSONObject("room")
+                    }
+                    "DETENTION_CHOICE" -> {
+                        val res = bridge.dispatchRoomAction(JSONObject().apply {
+                            put("room", room)
+                            put("players", players)
+                            put("senderUid", turnUid)
+                            put("action", "resolveBosKakiLimaDetention")
+                            put("payload", JSONObject().put("choice", "pay_fine"))
+                            put("serverState", serverState)
+                            put("nowMs", 3000L + guard)
+                            put("randomHex", "44dd55ee")
+                        })
+                        room = res.getJSONObject("room")
+                    }
+                    "SAKTI_CHOICE" -> {
+                        val res = bridge.dispatchRoomAction(JSONObject().apply {
+                            put("room", room)
+                            put("players", players)
+                            put("senderUid", turnUid)
+                            put("action", "chooseBosKakiLimaSakti")
+                            put("payload", JSONObject().put("keep", "existing"))
+                            put("serverState", serverState)
+                            put("nowMs", 3000L + guard)
+                            put("randomHex", "55ee66ff")
+                        })
+                        room = res.getJSONObject("room")
+                    }
+                    else -> break
+                }
+                guard++
+            }
+
+            val currentTurnUid = room.getJSONObject("bosKakiLimaState").getString("currentTurnUid")
+            val partnerUid = listOf("u_1", "u_2", "u_3").first { it != currentTurnUid }
+            val proposed = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", currentTurnUid)
+                put("action", "proposeBosTrade")
+                put(
+                    "payload",
+                    JSONObject()
+                        .put("targetUid", partnerUid)
+                        .put("offeredCash", 150000)
+                        .put("offeredTileIndices", JSONArray())
+                        .put("requestedCash", 50000)
+                        .put("requestedTileIndices", JSONArray()),
+                )
+                put("serverState", serverState)
+                put("nowMs", 4000L)
+                put("randomHex", "66ff7700")
+            })
+            room = proposed.getJSONObject("room")
+            val parsedWithTrade = YukMainJsonParser.parseSnapshot(wrapSnapshot(room, players))
+            assertNotNull(parsedWithTrade.room.bosKakiLimaState?.pendingTrade)
+            assertEquals(150000, parsedWithTrade.room.bosKakiLimaState!!.pendingTrade!!.offeredCash)
+
+            val responded = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", partnerUid)
+                put("action", "respondBosTrade")
+                put("payload", JSONObject().put("decision", "accept"))
+                put("serverState", serverState)
+                put("nowMs", 4200L)
+                put("randomHex", "77008811")
+            })
+            val parsedAfterTrade = YukMainJsonParser.parseSnapshot(wrapSnapshot(responded.getJSONObject("room"), players))
+            assertNotNull(parsedAfterTrade.room.bosKakiLimaState)
+            org.junit.Assert.assertNull(parsedAfterTrade.room.bosKakiLimaState!!.pendingTrade)
+        }
+    }
+
+    @Test
     fun gameCatalogParsesBundledPhase2Packs() {
         val catalog = GameCatalog.parsePackCatalogJson(loadPackCatalogJson())
         assertTrue(catalog.drawingPrompts.isNotEmpty())
@@ -468,8 +716,15 @@ class EngineBridgeTest {
         assertTrue(catalog.bercandaPrompts.isNotEmpty())
         assertTrue(catalog.bercandaWords.isNotEmpty())
         assertEquals(5, catalog.mejaDecks.size)
+        assertEquals(4, catalog.ularHeroClasses.size)
+        assertEquals(5, catalog.ularItems.size)
+        assertEquals(3, catalog.ularScenarios.size)
+        assertEquals(40, catalog.bosTiles.size)
+        assertEquals(20, catalog.bosNasibDeck.size)
+        assertEquals(20, catalog.bosRejekiDeck.size)
+        assertEquals(10, GameCatalog.NATIVE_PLAYABLE_IDS.size)
         assertTrue(GameCatalog.NATIVE_PLAYABLE_IDS.containsAll(
-            listOf("pelukis_gadungan", "malam_siluman", "cuma_bercanda", "meja_pembohong")
+            listOf("pelukis_gadungan", "malam_siluman", "ular_tangga", "cuma_bercanda", "meja_pembohong", "bos_kaki_lima")
         ))
     }
 }

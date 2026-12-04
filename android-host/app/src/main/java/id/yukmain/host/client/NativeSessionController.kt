@@ -204,7 +204,7 @@ class NativeSessionController(
     fun createRoom(gameType: String) {
         if (gameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
             _state.value = _state.value.copy(
-                bannerInfo = "Game ini berstatus Segera Hadir (Phase 2B) untuk tampilan native Android v1.2.0.",
+                bannerInfo = "Jenis permainan belum tersedia di katalog native v1.3.0.",
             )
             return
         }
@@ -270,7 +270,7 @@ class NativeSessionController(
     fun switchGameType(nextGameType: String) {
         if (nextGameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
             _state.value = _state.value.copy(
-                bannerInfo = "Game ini berstatus Segera Hadir (Phase 2B) di tampilan native Android v1.2.0.",
+                bannerInfo = "Jenis permainan belum tersedia di katalog native v1.3.0.",
             )
             return
         }
@@ -426,6 +426,121 @@ class NativeSessionController(
         stopRoomSync()
         api.close()
         scope.cancel()
+    }
+
+    fun dispatchUlarSkill(actAsUid: String, targetUid: String? = null) {
+        dispatchAction(
+            "useUlarTanggaSkill",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .apply { if (!targetUid.isNullOrBlank()) put("targetUid", targetUid) },
+        )
+    }
+
+    fun dispatchUlarItem(actAsUid: String, itemId: String, targetUid: String? = null) {
+        dispatchAction(
+            "useUlarTanggaItem",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("itemId", itemId)
+                .apply { if (!targetUid.isNullOrBlank()) put("targetUid", targetUid) },
+        )
+    }
+
+    fun dispatchUlarRoll(actAsUid: String) {
+        dispatchAction("rollUlarTanggaDice", JSONObject().put("actAsUid", actAsUid))
+    }
+
+    fun dispatchUlarEncounter(actAsUid: String, decision: String, buyItemId: String? = null) {
+        dispatchAction(
+            "resolveUlarTanggaEncounter",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("decision", decision)
+                .apply { if (!buyItemId.isNullOrBlank()) put("buyItemId", buyItemId) },
+        )
+    }
+
+    fun dispatchBosRoll(actAsUid: String) {
+        dispatchAction("rollBosKakiLimaDice", JSONObject().put("actAsUid", actAsUid))
+    }
+
+    fun dispatchBosTileDecision(actAsUid: String, decision: String) {
+        dispatchAction(
+            "decideBosKakiLimaTile",
+            JSONObject().put("actAsUid", actAsUid).put("decision", decision),
+        )
+    }
+
+    fun dispatchBosAuctionBid(actAsUid: String, bidAction: String, amount: Int? = null) {
+        dispatchAction(
+            "submitBosKakiLimaAuctionBid",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("bidAction", bidAction)
+                .apply { if (amount != null) put("amount", amount) },
+        )
+    }
+
+    fun dispatchBosDetention(actAsUid: String, choice: String) {
+        dispatchAction(
+            "resolveBosKakiLimaDetention",
+            JSONObject().put("actAsUid", actAsUid).put("choice", choice),
+        )
+    }
+
+    fun dispatchBosSaktiChoice(actAsUid: String, keep: String) {
+        dispatchAction(
+            "chooseBosKakiLimaSakti",
+            JSONObject().put("actAsUid", actAsUid).put("keep", keep),
+        )
+    }
+
+    fun dispatchBosSaktiBid(actAsUid: String, bidAction: String, amount: Int? = null) {
+        dispatchAction(
+            "submitBosKakiLimaSaktiBid",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("bidAction", bidAction)
+                .apply { if (amount != null) put("amount", amount) },
+        )
+    }
+
+    fun dispatchBosManageProperty(actAsUid: String, op: String, tileIndex: Int? = null) {
+        dispatchAction(
+            "manageBosKakiLimaProperty",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("op", op)
+                .apply { if (tileIndex != null) put("tileIndex", tileIndex) },
+        )
+    }
+
+    fun dispatchBosProposeTrade(
+        actAsUid: String,
+        targetUid: String,
+        offeredCash: Int,
+        offeredTileIndices: List<Int>,
+        requestedCash: Int,
+        requestedTileIndices: List<Int>,
+    ) {
+        dispatchAction(
+            "proposeBosTrade",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("targetUid", targetUid)
+                .put("offeredCash", offeredCash)
+                .put("offeredTileIndices", JSONArray().apply { offeredTileIndices.forEach { put(it) } })
+                .put("requestedCash", requestedCash)
+                .put("requestedTileIndices", JSONArray().apply { requestedTileIndices.forEach { put(it) } }),
+        )
+    }
+
+    fun dispatchBosRespondTrade(actAsUid: String, decision: String) {
+        dispatchAction(
+            "respondBosTrade",
+            JSONObject().put("actAsUid", actAsUid).put("decision", decision),
+        )
     }
 
     companion object {

@@ -14,7 +14,7 @@ import org.junit.Test
 class NativeSessionParsingTest {
 
     @Test
-    fun catalogMarksPhase2aGamesPlayableAndPhase2bComingSoon() {
+    fun catalogMarksAllTenGamesAsNativePlayable() {
         assertEquals(10, GameCatalog.ALL_GAMES.size)
         val playable = GameCatalog.ALL_GAMES.filter { it.isNativePlayable }.map { it.id }
         assertEquals(
@@ -25,13 +25,15 @@ class NativeSessionParsingTest {
                 "fakta_hari_ini",
                 "pelukis_gadungan",
                 "malam_siluman",
+                "ular_tangga",
                 "cuma_bercanda",
                 "meja_pembohong",
+                "bos_kaki_lima",
             ),
             playable,
         )
         val comingSoon = GameCatalog.ALL_GAMES.filter { !it.isNativePlayable }.map { it.id }
-        assertEquals(listOf("ular_tangga", "bos_kaki_lima"), comingSoon)
+        assertTrue(comingSoon.isEmpty())
     }
 
     @Test

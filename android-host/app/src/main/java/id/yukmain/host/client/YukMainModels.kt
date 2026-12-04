@@ -95,6 +95,12 @@ data class GamePackCatalog(
     val bercandaPrompts: List<BercandaPromptPackItem> = emptyList(),
     val bercandaWords: List<BercandaWordPackItem> = emptyList(),
     val mejaDecks: Map<String, MejaDeckMetaItem> = emptyMap(),
+    val ularHeroClasses: Map<String, UlarHeroClassMetaItem> = emptyMap(),
+    val ularItems: Map<String, UlarItemMetaItem> = emptyMap(),
+    val ularScenarios: Map<String, UlarScenarioMetaItem> = emptyMap(),
+    val bosTiles: List<BosTileDefItem> = emptyList(),
+    val bosNasibDeck: List<BosSceneCardMetaItem> = emptyList(),
+    val bosRejekiDeck: List<BosSceneCardMetaItem> = emptyList(),
 )
 
 object GameCatalog {
@@ -105,8 +111,10 @@ object GameCatalog {
         "fakta_hari_ini",
         "pelukis_gadungan",
         "malam_siluman",
+        "ular_tangga",
         "cuma_bercanda",
         "meja_pembohong",
+        "bos_kaki_lima",
     )
 
     val CATEGORY_TABS = listOf(
@@ -247,11 +255,14 @@ object GameCatalog {
             description = "Ular Tangga klasik disulap jadi petualangan RPG meja dengan kelas Hero, koin, item rahasia, monster, dan paket skenario menuju Petak 100.",
             minPlayers = 2,
             maxPlayers = 12,
-            durationLabel = "Segera Hadir (Phase 2B)",
-            isNativePlayable = false,
+            durationLabel = "10-15 Menit",
+            isNativePlayable = true,
             rulesSummary = listOf(
-                "Papan petualangan 100 petak native untuk Ular Tangga RP dijadwalkan pada pembaruan Phase 2B berikutnya.",
-                "Saat ini Game #1 sampai #6 serta #8 dan #9 sudah siap dimainkan langsung secara native di v1.2.0.",
+                "Minimal 2 pemain berkumpul di satu ruang. Host memilih 1 dari 3 skenario papan 100 petak serta mode Standar atau Brutal.",
+                "Setiap pemain memilih Kelas Hero (Ksatria, Pencuri, Penyihir, Tabib, atau Acak) dengan HP, skill, dan bonus berbeda.",
+                "Sebelum melempar dadu di giliranmu, kamu bisa mengaktifkan 1 Skill Kelas atau memakai Item Rahasia dari tas.",
+                "Naik tangga akan menyembuhkan HP, sedangkan tergigit Sarang Ular akan mengurangi HP kecuali terlindung Perisai atau Jimat.",
+                "Kalahkan monster untuk mengumpulkan koin, belanja di Kedai Keliling, dan jadilah Hero pertama yang mencapai Petak 100!",
             ),
         ),
         GameCatalogItem(
@@ -304,11 +315,14 @@ object GameCatalog {
             description = "Kuasai 22 lapak kuliner Nusantara dari Pasar Baru hingga Senayan, hadapi Satpol-PP dan Lapas, kelola Dana Patungan, dan menangkan lelang Kartu Sakti!",
             minPlayers = 2,
             maxPlayers = 8,
-            durationLabel = "Segera Hadir (Phase 2B)",
-            isNativePlayable = false,
+            durationLabel = "20-40 Menit",
+            isNativePlayable = true,
             rulesSummary = listOf(
-                "Papan 40 petak native untuk Bos Kaki Lima dijadwalkan pada pembaruan Phase 2B berikutnya.",
-                "Saat ini Game #1 sampai #6 serta #8 dan #9 siap dimainkan langsung secara native di v1.2.0.",
+                "Minimal 2 pemain berkumpul di satu ruang (maks 8 pemain). Setiap Bos memulai dari CFD Bundaran HI dengan modal Rp12 juta.",
+                "Host mengatur varian dadu tradisional (Pasa 1-3-4-6, Batang 1-2-3-4, atau D6), Dadu Spesial, pajak Kartu Sakti, serta syarat menang.",
+                "Beli lapak kuliner Nusantara atau lelang ke pemain lain, kumpulkan satu warna distrik untuk sewa 2x lipat, dan bangun hingga Pusat Kuliner!",
+                "Hati-hati razia Satpol-PP (maks 3x sebelum masuk Lapas) dan gunakan Kartu Sakti (Cucu Presiden / Tahanan Rumah) atau ajukan Dagang P2P.",
+                "Bos terakhir yang bertahan, pemilik kekayaan tertinggi saat batas tahun, atau pencapai Target Kekayaan menjadi juara!",
             ),
         ),
     )
@@ -405,6 +419,12 @@ object GameCatalog {
             bercandaPrompts = YukMainPhase2JsonParser.parseBercandaPrompts(root),
             bercandaWords = YukMainPhase2JsonParser.parseBercandaWords(root),
             mejaDecks = YukMainPhase2JsonParser.parseMejaDecks(root),
+            ularHeroClasses = YukMainPhase3JsonParser.parseUlarHeroClasses(root),
+            ularItems = YukMainPhase3JsonParser.parseUlarItems(root),
+            ularScenarios = YukMainPhase3JsonParser.parseUlarScenarios(root),
+            bosTiles = YukMainPhase3JsonParser.parseBosTiles(root),
+            bosNasibDeck = YukMainPhase3JsonParser.parseBosSceneDeck(root, "nasibDeck"),
+            bosRejekiDeck = YukMainPhase3JsonParser.parseBosSceneDeck(root, "rejekiDeck"),
         )
     }
 }
@@ -597,6 +617,8 @@ data class PlayerSecretItem(
     val bercandaOwnedEntryId: String? = null,
     val bercandaSubmittedCardId: String? = null,
     val mejaHand: List<MejaCardItem> = emptyList(),
+    val ularHeroClass: String? = null,
+    val ularBag: List<String> = emptyList(),
 )
 
 data class ChatMessageItem(
@@ -642,6 +664,8 @@ data class RoomStateDoc(
     val malamSilumanSettings: MalamSilumanSettingsItem? = null,
     val cumaBercandaSettings: CumaBercandaSettingsItem? = null,
     val mejaPembohongSettings: MejaPembohongSettingsItem? = null,
+    val ularTanggaSettings: UlarTanggaSettingsItem? = null,
+    val bosKakiLimaSettings: BosKakiLimaSettingsItem? = null,
     val eliminatedUids: List<String>,
     val eliminationLog: List<EliminationEntryItem>,
     val frequencyState: FrequencyStateItem?,
@@ -650,6 +674,8 @@ data class RoomStateDoc(
     val malamSilumanState: MalamSilumanStateItem? = null,
     val cumaBercandaState: CumaBercandaStateItem? = null,
     val mejaPembohongState: MejaPembohongStateItem? = null,
+    val ularTanggaState: UlarTanggaStateItem? = null,
+    val bosKakiLimaState: BosKakiLimaStateItem? = null,
     val activeVote: VoteStateItem?,
     val pendingSpyGuess: PendingSpyGuessItem?,
     val lastRoundResult: RoundResultItem?,
@@ -848,6 +874,8 @@ object YukMainJsonParser {
             malamSilumanSettings = YukMainPhase2JsonParser.parseMalamSilumanSettings(obj.optJSONObject("malamSilumanSettings")),
             cumaBercandaSettings = YukMainPhase2JsonParser.parseCumaBercandaSettings(obj.optJSONObject("cumaBercandaSettings")),
             mejaPembohongSettings = YukMainPhase2JsonParser.parseMejaPembohongSettings(obj.optJSONObject("mejaPembohongSettings")),
+            ularTanggaSettings = YukMainPhase3JsonParser.parseUlarTanggaSettings(obj.optJSONObject("ularTanggaSettings")),
+            bosKakiLimaSettings = YukMainPhase3JsonParser.parseBosKakiLimaSettings(obj.optJSONObject("bosKakiLimaSettings")),
             eliminatedUids = jsonArrayToStrings(obj.optJSONArray("eliminatedUids")),
             eliminationLog = elimLog,
             frequencyState = parseFrequencyState(obj.optJSONObject("frequencyState")),
@@ -856,6 +884,8 @@ object YukMainJsonParser {
             malamSilumanState = YukMainPhase2JsonParser.parseMalamSilumanState(obj.optJSONObject("malamSilumanState")),
             cumaBercandaState = YukMainPhase2JsonParser.parseCumaBercandaState(obj.optJSONObject("cumaBercandaState")),
             mejaPembohongState = YukMainPhase2JsonParser.parseMejaPembohongState(obj.optJSONObject("mejaPembohongState")),
+            ularTanggaState = YukMainPhase3JsonParser.parseUlarTanggaState(obj.optJSONObject("ularTanggaState")),
+            bosKakiLimaState = YukMainPhase3JsonParser.parseBosKakiLimaState(obj.optJSONObject("bosKakiLimaState")),
             activeVote = parseVoteState(obj.optJSONObject("activeVote")),
             pendingSpyGuess = parsePendingSpyGuess(obj.optJSONObject("pendingSpyGuess")),
             lastRoundResult = parseRoundResult(obj.optJSONObject("lastRoundResult")),
@@ -1091,6 +1121,8 @@ object YukMainJsonParser {
                 bercandaOwnedEntryId = sec.optStringOrNull("bercandaOwnedEntryId"),
                 bercandaSubmittedCardId = sec.optStringOrNull("bercandaSubmittedCardId"),
                 mejaHand = YukMainPhase2JsonParser.parseMejaCards(sec.optJSONArray("mejaHand")),
+                ularHeroClass = sec.optStringOrNull("ularHeroClass"),
+                ularBag = YukMainPhase3JsonParser.parseUlarBag(sec.optJSONArray("ularBag")),
             )
         }
         return map
