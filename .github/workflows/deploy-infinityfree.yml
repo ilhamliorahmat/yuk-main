@@ -64,6 +64,8 @@ jobs:
           cp -R out/. android-host/app/src/main/assets/web/
           rm -rf android-host/app/src/main/assets/web/api android-host/app/src/main/assets/web/.htaccess
           test -f android-host/app/src/main/assets/engines.js
+          test -f android-host/app/src/main/assets/game-packs.json
+          test -f android-host/app/src/main/assets/art/spyfall_cover.jpg
           test -f android-host/app/src/main/assets/web/index.html
 
       - name: Setup JDK 17
@@ -82,19 +84,83 @@ jobs:
         with:
           gradle-version: '8.14.4'
 
-      - name: Run JVM bridge unit tests & build Debug APK
-        working-directory: android-host
+      - name: Configure persistent APK signing & versionCode
+        id: android_sign
+        env:
+          RAW_ANDROID_KEYSTORE: ${{ secrets.YUK_MAIN_ANDROID_KEYSTORE }}
+          RAW_DEPLOY_SECRETS: ${{ secrets.YUK_MAIN_DEPLOY_SECRETS }}
         run: |
-          gradle :app:dependencyInsight --dependency kotlin-stdlib --configuration debugCompileClasspath
-          gradle testDebugUnitTest assembleDebug --stacktrace
+          node - <<'EOF'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const outFile = process.env.GITHUB_OUTPUT;
+          const appendOutput = (k, v) => fs.appendFileSync(outFile, `${k}=${v}\n`, 'utf8');
+
+          const runNum = Number.parseInt(process.env.GITHUB_RUN_NUMBER || '1', 10) || 1;
+          const versionCode = 100 + runNum;
+          appendOutput('version_code', String(versionCode));
+
+          let ks = null;
+          const rawStandalone = (process.env.RAW_ANDROID_KEYSTORE || '').trim();
+          const rawDeploy = (process.env.RAW_DEPLOY_SECRETS || '').trim();
+
+          if (rawStandalone) {
+            try {
+              ks = JSON.parse(rawStandalone);
+            } catch (err) {
+              console.warn('YUK_MAIN_ANDROID_KEYSTORE is not valid JSON:', err.message);
+            }
+          }
+          if (!ks && rawDeploy) {
+            try {
+              const parsed = JSON.parse(rawDeploy);
+              if (parsed && parsed.androidKeystore) {
+                ks = parsed.androidKeystore;
+              }
+            } catch {
+              // Ignore here; deploy step validates FTP block later
+            }
+          }
+
+          if (ks && ks.base64 && ks.storePassword && ks.keyAlias && ks.keyPassword) {
+            for (const s of [ks.storePassword, ks.keyAlias, ks.keyPassword]) {
+              console.log(`::add-mask::${s}`);
+            }
+            const tempDir = process.env.RUNNER_TEMP || '/tmp';
+            const jksPath = path.join(tempDir, 'yukmain-release.jks');
+            fs.writeFileSync(jksPath, Buffer.from(String(ks.base64).trim(), 'base64'));
+            appendOutput('has_keystore', 'true');
+            appendOutput('keystore_path', jksPath);
+            appendOutput('store_password', String(ks.storePassword));
+            appendOutput('key_alias', String(ks.keyAlias));
+            appendOutput('key_password', String(ks.keyPassword));
+            console.log(`Configured persistent APK release keystore at ${jksPath} (versionCode=${versionCode}).`);
+          } else {
+            appendOutput('has_keystore', 'false');
+            console.log(`No persistent APK keystore secret configured; falling back to debug signing key (versionCode=${versionCode}).`);
+          }
+          EOF
+
+      - name: Run JVM unit tests & build Release APK
+        working-directory: android-host
+        env:
+          YUKMAIN_KEYSTORE_PATH: ${{ steps.android_sign.outputs.keystore_path }}
+          YUKMAIN_KEYSTORE_PASSWORD: ${{ steps.android_sign.outputs.store_password }}
+          YUKMAIN_KEY_ALIAS: ${{ steps.android_sign.outputs.key_alias }}
+          YUKMAIN_KEY_PASSWORD: ${{ steps.android_sign.outputs.key_password }}
+        run: |
+          gradle testDebugUnitTest assembleRelease -PyukmainVersionCode=${{ steps.android_sign.outputs.version_code }} --stacktrace
 
       - name: Stage yuk-main.apk outside ./out/
         run: |
-          APK_SRC=$(find android-host/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' | head -n 1)
+          APK_SRC=$(find android-host/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
           test -n "$APK_SRC" && test -f "$APK_SRC"
           jar tf "$APK_SRC" | grep -q '^assets/web/index\.html$'
           jar tf "$APK_SRC" | grep -q '^assets/web/_next/static/chunks/'
           jar tf "$APK_SRC" | grep -q '^assets/engines\.js$'
+          jar tf "$APK_SRC" | grep -q '^assets/game-packs\.json$'
+          jar tf "$APK_SRC" | grep -q '^assets/art/spyfall_cover\.jpg$'
           mkdir -p dist-apk
           cp "$APK_SRC" dist-apk/yuk-main.apk
           rm -f out/downloads/yuk-main.apk

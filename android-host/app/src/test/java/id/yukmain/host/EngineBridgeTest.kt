@@ -119,4 +119,62 @@ class EngineBridgeTest {
             assertFalse(playingRoom.isNull("bosKakiLimaState"))
         }
     }
+
+    @Test
+    fun bridgeSatuFrekuensiGivesPhaseControlToPsychicOnly() = runTest {
+        QuickJsEngineBridge(loadEngineScript()).use { bridge ->
+            val room = bridge.buildDefaultRoom(
+                roomId = "rm_freq",
+                code = "FRQ123",
+                gameType = "satu_frekuensi",
+                hostUid = "u_1",
+                nowMs = 1000L,
+            )
+            val players = makePlayers(3, "rm_freq")
+            val started = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", "u_1")
+                put("action", "startSatuFrekuensiRound")
+                put("payload", JSONObject())
+                put("nowMs", 2000L)
+                put("randomHex", "aa11bb22")
+            })
+            val playingRoom = started.getJSONObject("room")
+            val psychicUid = playingRoom.getJSONObject("frequencyState").getString("psychicUid")
+            assertEquals("u_1", psychicUid)
+
+            // Non-psychic should be rejected
+            var nonPsychicRejected = false
+            try {
+                bridge.dispatchRoomAction(JSONObject().apply {
+                    put("room", playingRoom)
+                    put("players", players)
+                    put("senderUid", "u_2")
+                    put("action", "advanceSatuFrekuensiPhase")
+                    put("payload", JSONObject().put("direction", "next"))
+                    put("nowMs", 3000L)
+                    put("randomHex", "cc33dd44")
+                })
+            } catch (_: Throwable) {
+                nonPsychicRejected = true
+            }
+            assertTrue(nonPsychicRejected)
+
+            // Psychic succeeds advancing to dialing
+            val advanced = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", playingRoom)
+                put("players", players)
+                put("senderUid", psychicUid)
+                put("action", "advanceSatuFrekuensiPhase")
+                put("payload", JSONObject().put("direction", "next"))
+                put("nowMs", 3100L)
+                put("randomHex", "ee55ff66")
+            })
+            assertEquals(
+                "dialing",
+                advanced.getJSONObject("room").getJSONObject("frequencyState").getString("phase"),
+            )
+        }
+    }
 }

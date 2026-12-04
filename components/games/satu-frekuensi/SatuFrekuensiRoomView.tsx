@@ -89,6 +89,8 @@ export function SatuFrekuensiRoomView({
   const activePlayersCount = players.filter((p) => !p.isBrb).length;
   const freq = room.frequencyState;
   const isPsychic = Boolean(freq && freq.psychicUid === myUid);
+  const psychicPresent = Boolean(freq && players.some((p) => p.uid === freq.psychicUid));
+  const canControlPhase = isPsychic || (!psychicPresent && isHost);
   const roundKey = `${room.id}:${room.currentRoundId}:${myUid}`;
   const myDialValue = dialValueByRound[roundKey] ?? 50;
   const hasLockedMyGuess = Boolean(freq?.lockedUids?.includes(myUid));
@@ -203,15 +205,16 @@ export function SatuFrekuensiRoomView({
     }
   };
 
-  const handleNextPhase = async () => {
+  const handleNextPhase = async (direction: 'next' | 'prev' = 'next') => {
     if (actionBusy) return;
     setActionBusy(true);
     setActionError(null);
     try {
       await advanceSatuFrekuensiPhase({
         roomId: room.id,
-        hostUid: myUid,
-        hostName: myName,
+        actorUid: myUid,
+        actorName: myName,
+        direction,
       });
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Gagal melanjutkan fase.');
@@ -300,7 +303,7 @@ export function SatuFrekuensiRoomView({
           </div>
         )}
 
-        {/* Host Endless Phase Control Bar (Active Playing Only) */}
+        {/* Key-Player (Penerawang) Endless Phase Control Bar */}
         {room.status === 'playing' && freq && (
           <section className="bg-[#131A24] border border-cyan-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0">
@@ -319,30 +322,42 @@ export function SatuFrekuensiRoomView({
               </div>
               <p className="text-xs text-slate-300 mt-1">
                 {freq.phase === 'clue'
-                  ? `Santai tanpa batas waktu—tunggu ${freq.psychicName} memberi petunjuk, atau Host bisa langsung lanjut jika petunjuk disampaikan lewat suara.`
-                  : 'Bebas ngobrol sepuasnya! Tekan "Fase Selanjutnya" saat semua sudah siap membuka tabir.'}
+                  ? `Santai tanpa batas waktu. ${freq.psychicName} (Penerawang) dapat menulis petunjuk atau langsung lanjut jika memberi petunjuk lewat suara.`
+                  : `Bebas ngobrol sepuasnya! ${freq.psychicName} menekan "Fase Selanjutnya" saat semua siap membuka tabir.`}
               </p>
             </div>
 
-            {isHost ? (
-              <button
-                type="button"
-                disabled={actionBusy}
-                onClick={() => void handleNextPhase()}
-                className="min-h-[44px] px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
-              >
-                <span>
-                  {actionBusy
-                    ? 'Memproses...'
-                    : freq.phase === 'clue'
-                      ? 'Fase Selanjutnya · Putar Jarum'
-                      : 'Fase Selanjutnya · Buka Tabir'}
-                </span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            {canControlPhase ? (
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {freq.phase === 'dialing' && (
+                  <button
+                    type="button"
+                    disabled={actionBusy}
+                    onClick={() => void handleNextPhase('prev')}
+                    className="min-h-[44px] px-3.5 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-slate-200 font-semibold text-xs whitespace-nowrap transition-colors disabled:opacity-40"
+                  >
+                    Kembali ke Petunjuk
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={actionBusy}
+                  onClick={() => void handleNextPhase('next')}
+                  className="min-h-[44px] px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors disabled:opacity-40"
+                >
+                  <span>
+                    {actionBusy
+                      ? 'Memproses...'
+                      : freq.phase === 'clue'
+                        ? 'Fase Selanjutnya · Putar Jarum'
+                        : 'Fase Selanjutnya · Buka Tabir'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             ) : (
               <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">
-                Menunggu Host klik Fase Selanjutnya
+                Dikendalikan Penerawang ({freq.psychicName})
               </span>
             )}
           </section>
@@ -528,7 +543,7 @@ export function SatuFrekuensiRoomView({
                     </button>
                     {hasLockedMyGuess && (
                       <p className="text-xs text-emerald-300 text-center">
-                        Jarummu sudah terkunci! Kamu masih bisa mengubahnya sebelum Host menekan Fase Selanjutnya.
+                        Jarummu sudah terkunci! Kamu masih bisa mengubahnya sebelum Penerawang menekan Fase Selanjutnya.
                       </p>
                     )}
                   </div>

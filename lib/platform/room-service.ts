@@ -392,10 +392,17 @@ export async function submitSatuFrekuensiGuess(params: {
 
 export async function advanceSatuFrekuensiPhase(params: {
   roomId: string;
-  hostUid: string;
-  hostName: string;
+  actorUid?: string;
+  actorName?: string;
+  hostUid?: string;
+  hostName?: string;
+  direction?: 'next' | 'prev';
 }): Promise<void> {
-  await dispatchRoomAction(params.roomId, 'advanceSatuFrekuensiPhase', {});
+  const actAsUid = params.actorUid ?? params.hostUid;
+  await dispatchRoomAction(params.roomId, 'advanceSatuFrekuensiPhase', {
+    direction: params.direction ?? 'next',
+    ...(actAsUid ? { actAsUid } : {}),
+  });
 }
 
 export async function returnSatuFrekuensiToLobby(params: {

@@ -1,0 +1,436 @@
+package id.yukmain.host.client
+
+import android.content.Context
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.Closeable
+
+data class NativeSessionUiState(
+    val isConnectingServer: Boolean = true,
+    val serverReachable: Boolean = false,
+    val connectionError: String? = null,
+    val user: ClientAuthUser? = null,
+    val authPending: Boolean = false,
+    val authError: String? = null,
+    val activeRoomId: String? = null,
+    val isStageMode: Boolean = false,
+    val snapshot: RoomSnapshot? = null,
+    val activeSeatUid: String? = null,
+    val actionPending: Boolean = false,
+    val bannerError: String? = null,
+    val bannerInfo: String? = null,
+    val packCatalog: GamePackCatalog = GamePackCatalog(),
+)
+
+class NativeSessionController(
+    context: Context,
+    baseUrl: String,
+    private val initialRoomCode: String? = null,
+    private val initialIsStage: Boolean = false,
+) : Closeable {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val api = NativeSessionClient(context, baseUrl)
+
+    private val _state = MutableStateFlow(
+        NativeSessionUiState(
+            packCatalog = GameCatalog.loadPackCatalog(context.assets),
+        )
+    )
+    val state: StateFlow<NativeSessionUiState> = _state.asStateFlow()
+
+    private var syncJob: Job? = null
+    private var wsJob: Job? = null
+    private var lastSyncedVersion: Long = 0L
+    private var pendingAutoJoinCode: String? = initialRoomCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+    private var pendingAutoStage: Boolean = initialIsStage
+
+    init {
+        bootstrap()
+    }
+
+    fun bootstrap() {
+        scope.launch {
+            _state.value = _state.value.copy(
+                isConnectingServer = true,
+                connectionError = null,
+                authError = null,
+            )
+
+            var healthy = false
+            for (attempt in 1..10) {
+                if (api.healthCheck()) {
+                    healthy = true
+                    break
+                }
+                delay(250L)
+            }
+
+            if (!healthy) {
+                _state.value = _state.value.copy(
+                    isConnectingServer = false,
+                    serverReachable = false,
+                    connectionError = "Tidak dapat terhubung ke Host (${api.baseUrl}). Pastikan HP berada di Wi-Fi / Hotspot yang sama.",
+                )
+                return@launch
+            }
+
+            val me = runCatching { api.fetchMe() }.getOrNull()
+            _state.value = _state.value.copy(
+                isConnectingServer = false,
+                serverReachable = true,
+                user = me,
+            )
+
+            val autoCode = pendingAutoJoinCode
+            if (me != null && !autoCode.isNullOrEmpty() && _state.value.activeRoomId == null) {
+                pendingAutoJoinCode = null
+                joinRoomInternal(autoCode, pendingAutoStage)
+            }
+        }
+    }
+
+    fun clearBanners() {
+        _state.value = _state.value.copy(bannerError = null, bannerInfo = null, authError = null)
+    }
+
+    fun guestLogin(nickname: String) {
+        scope.launch {
+            _state.value = _state.value.copy(authPending = true, authError = null)
+            try {
+                val user = api.guestLogin(nickname.trim())
+                _state.value = _state.value.copy(authPending = false, user = user, authError = null)
+                val autoCode = pendingAutoJoinCode
+                if (!autoCode.isNullOrEmpty()) {
+                    pendingAutoJoinCode = null
+                    joinRoomInternal(autoCode, pendingAutoStage)
+                }
+            } catch (t: Throwable) {
+                _state.value = _state.value.copy(
+                    authPending = false,
+                    authError = t.message ?: "Gagal masuk sebagai tamu.",
+                )
+            }
+        }
+    }
+
+    fun login(username: String, password: String) {
+        scope.launch {
+            _state.value = _state.value.copy(authPending = true, authError = null)
+            try {
+                val user = api.login(username.trim(), password)
+                _state.value = _state.value.copy(authPending = false, user = user, authError = null)
+                val autoCode = pendingAutoJoinCode
+                if (!autoCode.isNullOrEmpty()) {
+                    pendingAutoJoinCode = null
+                    joinRoomInternal(autoCode, pendingAutoStage)
+                }
+            } catch (t: Throwable) {
+                _state.value = _state.value.copy(
+                    authPending = false,
+                    authError = t.message ?: "Gagal masuk ke akun.",
+                )
+            }
+        }
+    }
+
+    fun register(username: String, password: String, displayName: String) {
+        scope.launch {
+            _state.value = _state.value.copy(authPending = true, authError = null)
+            try {
+                val user = api.register(username.trim(), password, displayName.trim())
+                _state.value = _state.value.copy(authPending = false, user = user, authError = null)
+                val autoCode = pendingAutoJoinCode
+                if (!autoCode.isNullOrEmpty()) {
+                    pendingAutoJoinCode = null
+                    joinRoomInternal(autoCode, pendingAutoStage)
+                }
+            } catch (t: Throwable) {
+                _state.value = _state.value.copy(
+                    authPending = false,
+                    authError = t.message ?: "Gagal mendaftar akun.",
+                )
+            }
+        }
+    }
+
+    fun updateDisplayName(newName: String) {
+        scope.launch {
+            _state.value = _state.value.copy(authPending = true, authError = null)
+            try {
+                val updated = api.updateDisplayName(newName.trim())
+                _state.value = _state.value.copy(
+                    authPending = false,
+                    user = updated,
+                    bannerInfo = "Nama tampilan diperbarui.",
+                )
+            } catch (t: Throwable) {
+                _state.value = _state.value.copy(
+                    authPending = false,
+                    bannerError = t.message ?: "Gagal memperbarui nama.",
+                )
+            }
+        }
+    }
+
+    fun logout() {
+        scope.launch {
+            stopRoomSync()
+            _state.value.activeRoomId?.let { rid ->
+                runCatching { api.leaveRoom(rid) }
+            }
+            api.logout()
+            _state.value = _state.value.copy(
+                user = null,
+                activeRoomId = null,
+                isStageMode = false,
+                snapshot = null,
+                activeSeatUid = null,
+            )
+        }
+    }
+
+    fun createRoom(gameType: String) {
+        if (gameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
+            _state.value = _state.value.copy(
+                bannerInfo = "Game ini berstatus Segera Hadir untuk tampilan native Android v1.1.0.",
+            )
+            return
+        }
+        scope.launch {
+            _state.value = _state.value.copy(actionPending = true, bannerError = null)
+            try {
+                val (roomId, _) = api.createRoom(gameType)
+                startRoomSync(roomId = roomId, isStage = false)
+                _state.value = _state.value.copy(actionPending = false)
+            } catch (t: Throwable) {
+                _state.value = _state.value.copy(
+                    actionPending = false,
+                    bannerError = t.message ?: "Gagal membuat ruang.",
+                )
+            }
+        }
+    }
+
+    fun joinRoom(code: String, isStage: Boolean = false) {
+        val clean = code.trim().uppercase()
+        if (clean.length < 4) {
+            _state.value = _state.value.copy(bannerError = "Masukkan kode ruang yang valid (4-10 huruf/angka).")
+            return
+        }
+        scope.launch {
+            joinRoomInternal(clean, isStage)
+        }
+    }
+
+    private suspend fun joinRoomInternal(code: String, isStage: Boolean) {
+        _state.value = _state.value.copy(actionPending = true, bannerError = null)
+        try {
+            val (roomId, _) = api.joinRoom(code, isStage)
+            startRoomSync(roomId = roomId, isStage = isStage)
+            _state.value = _state.value.copy(actionPending = false)
+        } catch (t: Throwable) {
+            _state.value = _state.value.copy(
+                actionPending = false,
+                bannerError = t.message ?: "Gagal bergabung ke ruang $code.",
+            )
+        }
+    }
+
+    fun leaveRoom() {
+        val rid = _state.value.activeRoomId ?: return
+        scope.launch {
+            stopRoomSync()
+            runCatching { api.leaveRoom(rid) }
+            _state.value = _state.value.copy(
+                activeRoomId = null,
+                isStageMode = false,
+                snapshot = null,
+                activeSeatUid = null,
+                bannerError = null,
+            )
+        }
+    }
+
+    fun selectSeat(uid: String) {
+        _state.value = _state.value.copy(activeSeatUid = uid)
+    }
+
+    fun switchGameType(nextGameType: String) {
+        if (nextGameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
+            _state.value = _state.value.copy(
+                bannerInfo = "Game ini berstatus Segera Hadir di tampilan native Android v1.1.0.",
+            )
+            return
+        }
+        dispatchAction("switchRoomGameType", JSONObject().put("nextGameType", nextGameType))
+    }
+
+    fun sendChat(text: String) {
+        val rid = _state.value.activeRoomId ?: return
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        scope.launch {
+            try {
+                api.sendChat(rid, clean)
+                pullSnapshotNow(heartbeat = false)
+            } catch (t: Throwable) {
+                _state.value = _state.value.copy(bannerError = t.message ?: "Gagal mengirim pesan.")
+            }
+        }
+    }
+
+    fun dispatchAction(
+        action: String,
+        payload: JSONObject = JSONObject(),
+        onSuccess: (() -> Unit)? = null,
+    ) {
+        val rid = _state.value.activeRoomId ?: return
+        scope.launch {
+            _state.value = _state.value.copy(actionPending = true, bannerError = null)
+            try {
+                api.dispatchAction(rid, action, payload)
+                pullSnapshotNow(heartbeat = false)
+                _state.value = _state.value.copy(actionPending = false)
+                onSuccess?.invoke()
+            } catch (t: Throwable) {
+                _state.value = _state.value.copy(
+                    actionPending = false,
+                    bannerError = t.message ?: "Aksi gagal dijalankan.",
+                )
+            }
+        }
+    }
+
+    fun refreshNow() {
+        if (_state.value.activeRoomId != null) {
+            scope.launch { pullSnapshotNow(heartbeat = true) }
+        } else {
+            bootstrap()
+        }
+    }
+
+    private fun startRoomSync(roomId: String, isStage: Boolean) {
+        stopRoomSync()
+        lastSyncedVersion = 0L
+        _state.value = _state.value.copy(
+            activeRoomId = roomId,
+            isStageMode = isStage,
+            activeSeatUid = _state.value.user?.uid,
+            bannerError = null,
+        )
+
+        syncJob = scope.launch {
+            var pollCount = 0
+            while (isActive) {
+                val doHeartbeat = pollCount % 2 == 0
+                pullSnapshotNow(heartbeat = doHeartbeat)
+                pollCount++
+                delay(2_200L)
+            }
+        }
+
+        wsJob = scope.launch {
+            while (isActive) {
+                api.observeRoomUpdates(roomId) { pushedVersion ->
+                    if (pushedVersion > lastSyncedVersion) {
+                        pullSnapshotNow(heartbeat = false)
+                    }
+                }
+                delay(1_500L)
+            }
+        }
+    }
+
+    private suspend fun pullSnapshotNow(heartbeat: Boolean) {
+        val rid = _state.value.activeRoomId ?: return
+        val isStage = _state.value.isStageMode
+        try {
+            when (val res = api.fetchSnapshot(rid, isStage, heartbeat, lastSyncedVersion)) {
+                is SnapshotPollResult.Updated -> {
+                    lastSyncedVersion = res.snapshot.version
+                    val myUid = _state.value.user?.uid
+                    val currentSeat = _state.value.activeSeatUid
+                    val ownedSeats = res.snapshot.players.filter {
+                        it.uid == myUid || (it.isNumpang && it.controllerUid == myUid)
+                    }
+                    val resolvedSeat = if (currentSeat != null && ownedSeats.any { it.uid == currentSeat }) {
+                        currentSeat
+                    } else {
+                        myUid
+                    }
+                    _state.value = _state.value.copy(
+                        snapshot = res.snapshot,
+                        activeSeatUid = resolvedSeat,
+                        connectionError = null,
+                    )
+                }
+
+                is SnapshotPollResult.Unchanged -> {
+                    val existing = _state.value.snapshot
+                    if (existing != null) {
+                        _state.value = _state.value.copy(
+                            snapshot = existing.copy(
+                                version = res.version,
+                                presence = res.presence,
+                            ),
+                            connectionError = null,
+                        )
+                    }
+                }
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (apiErr: ClientApiException) {
+            if (apiErr.status == 403 || apiErr.status == 404) {
+                stopRoomSync()
+                _state.value = _state.value.copy(
+                    activeRoomId = null,
+                    isStageMode = false,
+                    snapshot = null,
+                    bannerError = apiErr.message,
+                )
+            } else if (apiErr.status == 401) {
+                stopRoomSync()
+                _state.value = _state.value.copy(
+                    user = null,
+                    activeRoomId = null,
+                    snapshot = null,
+                    authError = apiErr.message,
+                )
+            } else if (apiErr.status == 0) {
+                _state.value = _state.value.copy(bannerError = apiErr.message)
+            }
+        }
+    }
+
+    private fun stopRoomSync() {
+        syncJob?.cancel()
+        syncJob = null
+        wsJob?.cancel()
+        wsJob = null
+    }
+
+    override fun close() {
+        stopRoomSync()
+        api.close()
+        scope.cancel()
+    }
+
+    companion object {
+        fun stringArray(items: List<String>): JSONArray = JSONArray().apply {
+            items.forEach { put(it) }
+        }
+    }
+}

@@ -1,6 +1,6 @@
 # Yuk Main — Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `4.2.0.1` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.1.0`  
+> **Current Release:** `4.2.1.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.1.0`  
 > **License:** PolyForm Noncommercial License 1.0.0 — Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -19,7 +19,7 @@ It unites **10 Indonesian party games** under a modular catalog — **Game #1: Y
 - **Modular 10-Game Party Registry:** Extensible game catalog (`lib/games/registry.ts`), 2-column hub showcase (`YukMainHub.tsx`), and single-subscription `ActiveRoomContainer` routing rooms by `gameType`.
 - **Game #1 — Yang Bener Yang Mana** (`spyfall` · 3–12 players): 26 curated Indonesian locations across 3 packs plus Host custom location & role builder, privacy shield role cards, and interactive deduction checklists.
 - **Game #2 — Kata-Kata Hari Ini** (`kata_kata` · 3–12 players): True blind-spy secrecy (secret words on identical cards, zero `isSpy` leakage in `/secrets/{playerId}`), multi-spy support, elimination voting, and Last-Chance Guess.
-- **Game #3 — Satu Frekuensi** (`satu_frekuensi` · 2–12 players): Telepathy spectrum dial (`0–100`), Host-paced endless turns, interactive 180° frequency dial, proximity scoring (`±4` / `±10` / `±16`), and custom spectrum builder.
+- **Game #3 — Satu Frekuensi** (`satu_frekuensi` · 2–12 players): Telepathy spectrum dial (`0–100`), Penerawang-paced endless turns (psychic phase control with Host fallback only if the Penerawang leaves), interactive 180° frequency dial, proximity scoring (`±4` / `±10` / `±16`), and custom spectrum builder.
 - **Game #4 — Fakta Hari Ini** (`fakta_hari_ini` · 3–12 players): Sequential guesser rotation, 2-step announcement & parenthetical fact card sequence, random Pembawa Fakta with full Bluffer team awareness, and team-aligned scoring.
 - **Game #5 — Pelukis Gadungan** (`pelukis_gadungan` · 3–12 players): Collaborative 1-stroke-per-turn shared canvas where citizens know the secret word while the Gadungan sees only the category.
 - **Game #6 — Malam Siluman** (`malam_siluman` · 4–12 players): Moderator-free Werewolf social deduction with configurable roles and anti-tap silent night actions.
@@ -33,7 +33,7 @@ It unites **10 Indonesian party games** under a modular catalog — **Game #1: Y
   - **Selective Numpang:** Pass-the-phone co-seat protocol with privacy curtains.
   - **BRB & Rekap Permainan:** Pause players via BRB and conclude sessions with XP scorecards, exportable PNG posters, and Best-of-3 Suit (Rock-Paper-Scissors) tiebreaker duels.
 - **Installable PWA & Static PHP/MySQL Architecture:** PWA Service Worker, Web App Manifest, offline notice banner, and PHP 8 + PDO MySQL authoritative backend.
-- **Native Android Offline Wi-Fi Host (`yuk-main.apk`):** Single-device Kotlin + Jetpack Compose host server (`android-host/`) combining Ktor CIO (HTTP + WebSocket push sync), SQLite WAL persistence, and the shared QuickJS game engine bundle (`scripts/bundle-android-engines.mjs`). Guests join via browser over local Wi-Fi/hotspot using a QR code with zero internet required, and web visitors can download `yuk-main.apk` from the dedicated `/download` page linked on the main hub and `/about`.
+- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.1.0):** 100% native Kotlin + Jetpack Compose UI (`android-host/`) built for LAN / Hotspot gatherings (exclusive LAN mode in active early development, zero `WebView`), talking over HTTP + WebSocket push via Ktor Client CIO. Features full native gameplay for Games #1–#4 (with Games #5–#10 marked `"Segera Hadir"`), Lobby, Game Switcher, QR Invite, Numpang privacy curtain, Layar Panggung, Chat, and Rekap + Suit Duel, while retaining `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) so friends without the APK can still join from a mobile browser. Web visitors can download `yuk-main.apk` from `/download`.
 
 ---
 
@@ -67,7 +67,8 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Maintenance patch | Minor updates, functions, bug fixes, and documentation refinements. |
 
 #### Changelog
-- **`4.2.0.1`** — Android Host APK **`v1.1.0`** (`versionCode = 2`): fixed AAPT2 stripping `assets/web/_next/` so the offline APK WebView loads and hydrates properly, updated `LocalGameServer` asset MIME types, fixed `WifiConfiguration.preSharedKey` compilation in `NetworkMonitor.kt`, improved Chromium APK download handling on `/download` (with copy-link fallback and Service Worker bypass), removed build-time display from `/download`, and updated `/about` copy and metrics.
+- **`4.2.1.0`** — **Android APK `v1.1.0`** (actual `1.1.0` native release): rewrote the Android APK client/host experience into a 100% native Jetpack Compose app (`android-host/`, zero `WebView`) restricted exclusively to local LAN / Hotspot connections during early development, featuring native Games #1–#4 (with Games #5–#10 marked `"Segera Hadir"`), interactive 180° Canvas dial in *Satu Frekuensi*, Numpang privacy curtain, Layar Panggung, Rekap + Suit Duel, and `LocalGameServer` browser-guest compatibility; transferred *Satu Frekuensi* phase control from Host to Penerawang (`psychicUid`) across PHP, QuickJS, Web UI, and Native UI; fixed `RoomRepository` Suit Duel tiebreaker loading (`tiebreakerDuel`); and added persistent Android release keystore signing & monotonic `versionCode` in CI to resolve APK update signature conflicts.
+- **`4.2.0.1`**: Fixed AAPT2 stripping `assets/web/_next/`, updated `LocalGameServer` asset MIME types, fixed `WifiConfiguration.preSharedKey` in `NetworkMonitor.kt`, improved Chromium APK downloads on `/download`, and updated `/about` copy.
 - **`4.2.0.0`**: Added Native Android Offline Wi-Fi Host app (`yuk-main.apk` built with Kotlin, Jetpack Compose, Ktor CIO WebSocket server, SQLite WAL, and shared QuickJS engine bundle), context-aware APK download actions on the main hub and `/about` page, matching game launcher/notification icons, and unified single-job APK-first FTPS deployment.
 - **`4.1.1.3`** — Bos Kaki Lima consensual two-party trade (`proposeBosTrade` / `respondBosTrade`), portaled trade modal & collapsible trade offer card fix, and PHP/viewport edge-case hardening.
 - **`4.1.1.2`** — Simplified bilingual README split and `Version.Iteration.Build.Patch` adoption.
@@ -107,7 +108,7 @@ Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu hub modular 
 - **Registri Modular 10 Game:** Katalog game (`lib/games/registry.ts`), etalase grid 2 kolom (`YukMainHub.tsx`), dan `ActiveRoomContainer` yang merutekan ruang permainan berdasarkan `gameType`.
 - **Game #1 — Yang Bener Yang Mana** (`spyfall` · 3–12 pemain): 26 lokasi Indonesia pilihan dalam 3 paket, pembuat lokasi & peran kustom Host, kartu identitas privasi, dan centang deduksi.
 - **Game #2 — Kata-Kata Hari Ini** (`kata_kata` · 3–12 pemain): Penyusup buta sejati (tanpa kebocoran `isSpy` di `/secrets/{playerId}`), multi-spy, voting eliminasi, dan tebakan Kesempatan Terakhir.
-- **Game #3 — Satu Frekuensi** (`satu_frekuensi` · 2–12 pemain): Dial spektrum telepati (`0–100`), putaran tanpa timer kendali Host, dial frekuensi 180° interaktif, skor proksimitas (`±4` / `±10` / `±16`), dan pembuat spektrum kustom.
+- **Game #3 — Satu Frekuensi** (`satu_frekuensi` · 2–12 pemain): Dial spektrum telepati (`0–100`), putaran tanpa timer kendali Penerawang (dengan cadangan Host hanya bila Penerawang keluar), dial frekuensi 180° interaktif, skor proksimitas (`±4` / `±10` / `±16`), dan pembuat spektrum kustom.
 - **Game #4 — Fakta Hari Ini** (`fakta_hari_ini` · 3–12 pemain): Rotasi penebak berurutan, kartu fakta berkurung 2 tahap, Pembawa Fakta acak dengan kesadaran tim Bluffer penuh, dan skor berbasis tim.
 - **Game #5 — Pelukis Gadungan** (`pelukis_gadungan` · 3–12 pemain): Kanvas bersama 1 garis per giliran; Warga tahu kata rahasia sedangkan Gadungan hanya melihat tema umum.
 - **Game #6 — Malam Siluman** (`malam_siluman` · 4–12 pemain): Werewolf tanpa moderator dengan peran opsional lengkap dan aksi malam anti-ketahuan.
@@ -121,7 +122,7 @@ Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu hub modular 
   - **Numpang Selektif:** Berbagi HP dengan tirai privasi penuh.
   - **BRB & Rekap Permainan:** Istirahat via BRB dan penutupan sesi dengan rekap XP, poster PNG, serta duel Suit (Batu–Gunting–Kertas) Best-of-3.
 - **PWA Siap Pasang & Arsitektur PHP/MySQL:** Service Worker PWA, Web App Manifest, offline banner, dan backend otoritatif PHP 8 + PDO MySQL.
-- **Android Wi-Fi Host Offline (`yuk-main.apk`):** Aplikasi host Android native Kotlin + Jetpack Compose (`android-host/`) dengan server lokal Ktor CIO (HTTP + WebSocket real-time), penyimpanan SQLite WAL, dan bundel mesin game QuickJS bersama (`scripts/bundle-android-engines.mjs`). Pemain lain cukup bergabung lewat browser HP via Wi-Fi/hotspot atau kode QR tanpa kuota internet, sedangkan pengunjung web dapat mengunduh `yuk-main.apk` melalui halaman `/download` dari beranda maupun `/about`.
+- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.1.0):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) khusus jaringan LAN / Hotspot lokal pada tahap pengembangan awal, terhubung lewat HTTP + WebSocket Ktor Client CIO. Mendukung permainan native penuh untuk Game #1–#4 (Game #5–#10 berstatus `"Segera Hadir"`), Lobi, Ganti Game, QR Undangan, tirai privasi Numpang, Layar Panggung, Obrolan, serta Rekap + Suit Duel, sambil tetap menjalankan `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) agar teman tanpa APK tetap bisa bergabung lewat browser HP. Unduh APK tersedia di halaman `/download`.
 
 ---
 
@@ -155,7 +156,8 @@ Yuk Main menggunakan format 4 bagian: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Perbaikan pemeliharaan | Pembaruan kecil, fungsi, perbaikan bug, dan penyempurnaan dokumentasi. |
 
 #### Riwayat Pembaruan (Changelog)
-- **`4.2.0.1`** — Android Host APK **`v1.1.0`** (`versionCode = 2`): perbaikan AAPT2 agar folder `assets/web/_next/` ikut terpakai di dalam APK (mengatasi layar APK tertahan di *Menyiapkan Yuk Main*), penyesuaian MIME type `LocalGameServer`, perbaikan kompilasi `WifiConfiguration.preSharedKey` di `NetworkMonitor.kt`, peningkatan kompatibilitas unduhan APK di browser Chromium pada `/download` (dengan tombol salin tautan & bypass Service Worker), penghapusan tampilan waktu build di `/download`, serta pembaruan halaman `/about`.
+- **`4.2.1.0`** — **Android APK `v1.1.0`** (rilis `1.1.0` native penuh): perombakan aplikasi Android menjadi 100% native Jetpack Compose (`android-host/`, tanpa `WebView`) khusus mode LAN / Hotspot eksklusif pada tahap pengembangan awal, dengan Game #1–#4 siap main secara native (Game #5–#10 berstatus `"Segera Hadir"`), dial Canvas 180° interaktif di *Satu Frekuensi*, tirai privasi Numpang, Layar Panggung, Rekap + Suit Duel, dan dukungan tamu browser lewat `LocalGameServer`; pemindahan kendali fase *Satu Frekuensi* dari Host ke Penerawang (`psychicUid`) di PHP, QuickJS, Web UI, dan Native UI; perbaikan pemuatan `tiebreakerDuel` di `RoomRepository`; serta dukungan keystore signing rilis persisten dan `versionCode` naik otomatis agar pembaruan APK tidak bentrok tanda tangan.
+- **`4.2.0.1`**: Perbaikan AAPT2 agar folder `assets/web/_next/` ikut terpakai, penyesuaian MIME type `LocalGameServer`, perbaikan kompilasi `WifiConfiguration.preSharedKey`, peningkatan unduhan APK di `/download`, serta pembaruan halaman `/about`.
 - **`4.2.0.0`**: Menambahkan aplikasi Android Offline Wi-Fi Host (`yuk-main.apk` berbasis Kotlin, Jetpack Compose, server WebSocket Ktor CIO, SQLite WAL, dan bundel QuickJS bersama), tombol unduh APK kontekstual di halaman utama dan `/about`, ikon game serta notifikasi yang seragam, dan alur deploy FTPS tunggal yang membangun APK terlebih dahulu.
 - **`4.1.1.3`** — Sistem dagang konsensual dua pihak Bos Kaki Lima (`proposeBosTrade` / `respondBosTrade`), perbaikan portal modal dagang & kartu tawaran yang bisa ditutup/diminimalkan, serta penguatan skenario keluar & viewport.
 - **`4.1.1.2`** — Penyederhanaan pemisahan README dwibahasa & adopsi format `Version.Iteration.Build.Patch`.

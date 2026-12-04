@@ -130,14 +130,24 @@ fun ModeChooserScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "Yuk Main",
+                    color = Color.White,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                YukPillTag(
+                    text = "v1.1.0 Native LAN",
+                    bgColor = Color(0xFF1E293B),
+                    textColor = Color(0xFFFBBF24),
+                )
+            }
             Text(
-                text = "Yuk Main",
-                color = Color.White,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.ExtraBold,
-            )
-            Text(
-                text = "Pilih peran perangkat ini untuk bermain bersama lewat Wi-Fi atau Hotspot tanpa kuota internet.",
+                text = "Aplikasi Android 100% native khusus jaringan LAN / Hotspot lokal (tanpa kuota internet & server eksternal).",
                 color = Color(0xFF94A3B8),
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
@@ -175,13 +185,13 @@ fun ModeChooserScreen(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Jadi Host (Server Lokal)",
+                        text = "Jadi Host (Server LAN)",
                         color = Color.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Cukup 1 HP menjalankan mode ini sambil ikut bermain.",
+                        text = "Menjalankan server lokal + bermain langsung secara native. Teman tanpa APK tetap bisa ikut lewat browser.",
                         color = Color(0xFF94A3B8),
                         fontSize = 12.sp,
                     )
@@ -244,13 +254,13 @@ fun ModeChooserScreen(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Gabung Host (Pemain / Client)",
+                        text = "Gabung Host LAN (Client Native)",
                         color = Color.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Terhubung ke HP Host di Wi-Fi atau Hotspot yang sama.",
+                        text = "Terhubung ke HP Host di Wi-Fi atau Hotspot yang sama (eksklusif LAN).",
                         color = Color(0xFF94A3B8),
                         fontSize = 12.sp,
                     )

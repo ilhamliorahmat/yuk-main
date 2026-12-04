@@ -2261,10 +2261,19 @@ export function dispatchRoomActionBridge(
     }
 
     case 'advanceSatuFrekuensiPhase': {
-      requireHost(senderUid, room);
       const fs = room.frequencyState;
       if (!fs || !serverState) {
         throw new BridgeError('Ronde Satu Frekuensi tidak aktif.');
+      }
+      const psychicPresent = players.some((p) => p.uid === fs.psychicUid);
+      const isAuthorized =
+        ownsSeat(senderUid, fs.psychicUid, playersByUid) ||
+        (!psychicPresent && senderUid === room.hostUid);
+      if (!isAuthorized) {
+        throw new BridgeError(
+          'Hanya Penerawang yang dapat mengendalikan fase Satu Frekuensi.',
+          403,
+        );
       }
       const dir = payload.direction === 'prev' ? 'prev' : 'next';
       if (dir === 'prev') {

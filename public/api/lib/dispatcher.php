@@ -1033,10 +1033,16 @@ function yukmain_dispatch_room_action(
             }
 
             case 'advanceSatuFrekuensiPhase': {
-                yukmain_require_host($senderUid, $room);
                 $fs = $room['frequencyState'] ?? null;
                 if (!$fs || !$serverState) {
                     throw new RuntimeException('Ronde Satu Frekuensi tidak aktif.');
+                }
+                $psychicUid = (string) ($fs['psychicUid'] ?? '');
+                $psychicPresent = $psychicUid !== '' && isset($playersByUid[$psychicUid]);
+                $isAuthorized = yukmain_owns_seat($senderUid, $psychicUid, $playersByUid)
+                    || (!$psychicPresent && $senderUid === (string) ($room['hostUid'] ?? ''));
+                if (!$isAuthorized) {
+                    throw new RuntimeException('Hanya Penerawang yang dapat mengendalikan fase Satu Frekuensi.', 403);
                 }
                 $dir = (($payload['direction'] ?? 'next') === 'prev') ? 'prev' : 'next';
                 if ($dir === 'prev') {

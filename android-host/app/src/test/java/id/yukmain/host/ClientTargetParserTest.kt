@@ -28,6 +28,20 @@ class ClientTargetParserTest {
         assertEquals("http://192.168.1.24:8080/?room=XY98ZT&stage=1", target.url)
         assertEquals("192.168.1.24", target.host)
         assertEquals("XY98ZT", target.roomCode)
+        assertTrue(target.isStage)
+    }
+
+    @Test
+    fun rejectsPublicDomainsAndNonLanIps() {
+        val domain = ClientTargetParser.parse("https://yukmain.example.com/?room=ABC123")
+        assertTrue(domain is ClientTargetParseResult.Error)
+
+        val publicIp = ClientTargetParser.parse("8.8.8.8:8080")
+        assertTrue(publicIp is ClientTargetParseResult.Error)
+
+        val lan172 = ClientTargetParser.parse("172.20.10.1")
+        assertTrue(lan172 is ClientTargetParseResult.Success)
+        assertFalse((lan172 as ClientTargetParseResult.Success).target.isStage)
     }
 
     @Test

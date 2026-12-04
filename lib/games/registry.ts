@@ -75,14 +75,14 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
       'Satu Penerawang memberi petunjuk untuk menuntun teman-teman memutar jarum ke titik rahasia di antara dua kutub ekstrem. Santai tanpa batas waktu—cocok untuk ngobrol!',
     minPlayers: 2,
     maxPlayers: 12,
-    durationLabel: 'Bebas · Kontrol Host',
+    durationLabel: 'Bebas · Kontrol Penerawang',
     available: true,
     rulesSummary: [
       'Minimal 2 pemain berkumpul di satu ruang. Setiap ronde, peran Penerawang bergilir secara berurutan.',
-      'Hanya Penerawang yang melihat posisi zona target rahasia (0–100) di spektrum antara dua konsep berlawanan.',
+      'Hanya Penerawang yang melihat posisi zona target rahasia (0-100) di spektrum antara dua konsep berlawanan.',
       'Penerawang memberi 1 petunjuk singkat (via kolom petunjuk atau obrolan langsung) tanpa menyebut kata kutub secara mentah.',
       'Semua Penebak bebas berdiskusi tanpa batas waktu sambil memutar dan mengunci jarum masing-masing di dial 180°.',
-      'Host menekan tombol "Fase Selanjutnya" kapan pun selesai ngobrol untuk membuka tabir! Tepat Sasaran +4, Hampir Tepat +3, Cukup Dekat +2, plus bonus Penerawang (+1 per Penebak yang masuk zona, maks +4).',
+      'Penerawang menekan tombol "Fase Selanjutnya" kapan pun selesai ngobrol untuk membuka tabir! Tepat Sasaran +4, Hampir Tepat +3, Cukup Dekat +2, plus bonus Penerawang (+1 per Penebak yang masuk zona, maks +4).',
     ],
   },
   {

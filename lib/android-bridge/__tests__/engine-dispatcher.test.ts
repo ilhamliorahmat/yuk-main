@@ -255,10 +255,24 @@ describe('android-bridge engine dispatcher', () => {
       serverState: sfStart.saveServerState,
       nowMs: 4000,
     });
+    const nonPsychicUid = players.find((p) => p.uid !== psychicUid)!.uid;
+    expect(() =>
+      dispatchRoomActionBridge({
+        room: guessRes.room,
+        players,
+        senderUid: nonPsychicUid,
+        action: 'advanceSatuFrekuensiPhase',
+        payload: { direction: 'next' },
+        serverState: sfStart.saveServerState,
+        submissionsByUid: { [guesserUid]: targetValue },
+        nowMs: 4500,
+      }),
+    ).toThrow(BridgeError);
+
     const revealRes = dispatchRoomActionBridge({
       room: guessRes.room,
       players,
-      senderUid: 'u_1',
+      senderUid: psychicUid,
       action: 'advanceSatuFrekuensiPhase',
       payload: { direction: 'next' },
       serverState: sfStart.saveServerState,

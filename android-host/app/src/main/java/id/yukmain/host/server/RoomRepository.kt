@@ -947,7 +947,7 @@ class RoomRepository(
                 scopeKey = roundId
             }
             "submitSuitDuelPick", "advanceSuitDuelClash" -> {
-                val duel = room.optJSONObject("activeRecap")?.optJSONObject("duel")
+                val duel = room.optJSONObject("activeRecap")?.optJSONObject("tiebreakerDuel")
                 val duelId = duel?.optString("duelId", "") ?: ""
                 val clashNum = duel?.optInt("clashNumber", 1) ?: 1
                 effectiveRoundId = roundId.ifEmpty { "__recap__" }

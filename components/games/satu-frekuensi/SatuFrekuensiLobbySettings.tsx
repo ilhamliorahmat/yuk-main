@@ -85,7 +85,7 @@ export function SatuFrekuensiLobbySettings({
           <Sliders className="w-4 h-4 text-cyan-400 shrink-0" />
           <h2 className="text-sm font-bold text-white">Pengaturan Satu Frekuensi</h2>
         </div>
-        <span className="text-xs text-slate-400">Waktu Bebas · Kontrol Host</span>
+        <span className="text-xs text-slate-400">Waktu Bebas · Kontrol Penerawang</span>
       </div>
 
       {errorMsg && (

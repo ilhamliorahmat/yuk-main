@@ -12,19 +12,58 @@ android {
     namespace = "id.yukmain.host"
     compileSdk = 36
 
+    val resolvedVersionCode = (project.findProperty("yukmainVersionCode") as String?)
+        ?.toIntOrNull()
+        ?.coerceAtLeast(3)
+        ?: 3
+
+    val keystorePath = (project.findProperty("yukmainKeystorePath") as String?)
+        ?: System.getenv("YUKMAIN_KEYSTORE_PATH")
+        ?: ""
+    val keystorePassword = (project.findProperty("yukmainKeystorePassword") as String?)
+        ?: System.getenv("YUKMAIN_KEYSTORE_PASSWORD")
+        ?: ""
+    val keyAliasProp = (project.findProperty("yukmainKeyAlias") as String?)
+        ?: System.getenv("YUKMAIN_KEY_ALIAS")
+        ?: ""
+    val keyPasswordProp = (project.findProperty("yukmainKeyPassword") as String?)
+        ?: System.getenv("YUKMAIN_KEY_PASSWORD")
+        ?: ""
+    val hasPersistentKeystore = keystorePath.isNotBlank() &&
+        file(keystorePath).exists() &&
+        keystorePassword.isNotBlank() &&
+        keyAliasProp.isNotBlank() &&
+        keyPasswordProp.isNotBlank()
+
     defaultConfig {
         applicationId = "id.yukmain.host"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
+        versionCode = resolvedVersionCode
         versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasPersistentKeystore) {
+            create("yukmainRelease") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = keyAliasProp
+                keyPassword = keyPasswordProp
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("yukmainRelease")
+                ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -101,6 +140,9 @@ dependencies {
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.websockets)
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.websockets)
 
     implementation(libs.quickjs.kt)
     implementation(libs.zxing.core)
