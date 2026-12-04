@@ -1,5 +1,5 @@
-// Yuk Main v4.0.3 — Offline-First Static-Export-Safe Service Worker
-const CACHE_VERSION = 'yukmain-v4.0.3';
+// Yuk Main v4.2.2 - Offline-First Static-Export-Safe Service Worker
+const CACHE_VERSION = 'yukmain-v4.2.2';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const FONT_CACHE = `${CACHE_VERSION}-fonts`;
@@ -53,11 +53,13 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Never cache live PHP/MySQL API polling, APK downloads/metadata, or external non-font traffic
+  // Never cache live PHP/MySQL API polling, APK downloads/metadata, RSC .txt payloads, or external non-font traffic
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/downloads/') ||
     url.pathname.endsWith('.php') ||
+    url.pathname.endsWith('.txt') ||
+    url.searchParams.has('_rsc') ||
     (url.hostname.includes('googleapis.com') && !url.hostname.startsWith('fonts.')) ||
     (url.hostname.includes('gstatic.com') && !url.hostname.startsWith('fonts.'))
   ) {
@@ -87,15 +89,17 @@ self.addEventListener('fetch', (event) => {
   // Only handle same-origin requests beyond fonts
   if (url.origin !== self.location.origin) return;
 
-  // HTML Navigation: Network-first with instant cached App Shell fallback for Airplane Mode
+  // HTML Navigation: Network-first with pathname-scoped App Shell cache for Airplane Mode
   if (request.mode === 'navigate') {
+    const cacheKey = url.pathname === '/index.html' ? '/' : url.pathname;
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok) {
+          const contentType = response.headers.get('content-type') || '';
+          if (response && response.ok && contentType.includes('text/html')) {
             const copy = response.clone();
             caches.open(SHELL_CACHE).then((cache) => {
-              cache.put('/', copy).catch(() => {});
+              cache.put(cacheKey, copy).catch(() => {});
             });
           }
           return response;
@@ -103,9 +107,10 @@ self.addEventListener('fetch', (event) => {
         .catch(async () => {
           const shell = await caches.open(SHELL_CACHE);
           return (
+            (await shell.match(cacheKey)) ||
             (await shell.match(request)) ||
             (await shell.match('/')) ||
-            new Response('Offline — buka kembali Yuk Main setelah terhubung sekali.', {
+            new Response('Offline: buka kembali Yuk Main setelah terhubung sekali.', {
               status: 503,
               headers: { 'Content-Type': 'text/plain; charset=utf-8' },
             })

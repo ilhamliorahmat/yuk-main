@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "bundle:android-engines": "node scripts/bundle-android-engines.mjs",
+    "android:keystore": "node scripts/generate-android-keystore.mjs",
     "clean": "next clean"
   },
   "dependencies": {

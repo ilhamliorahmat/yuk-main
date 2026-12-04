@@ -208,4 +208,26 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
     expect(layoutSrc).toContain('100% Source Available');
     expect(layoutSrc).not.toMatch(/open[- ]source/i);
   });
+
+  it('avoids Next.js static-export .txt RSC navigation fallback across static routes', () => {
+    const routeFiles = [
+      'app/not-found.tsx',
+      'components/hub/YukMainHub.tsx',
+      'components/hub/ApkDownloadAction.tsx',
+      'components/about/AboutCreatorView.tsx',
+      'components/download/ApkDownloadView.tsx',
+    ];
+    for (const rel of routeFiles) {
+      const src = readFileSync(resolve(ROOT, rel), 'utf8');
+      expect(src).not.toContain("from 'next/link'");
+    }
+
+    const htaccess = readFileSync(resolve(ROOT, 'public/.htaccess'), 'utf8');
+    expect(htaccess).toContain('RewriteRule ^index\\.txt$ / [R=302,L]');
+    expect(htaccess).toContain('RewriteRule ^(about|download)\\.txt$ /$1 [R=302,L]');
+
+    const sw = readFileSync(resolve(ROOT, 'public/sw.js'), 'utf8');
+    expect(sw).toContain("url.pathname.endsWith('.txt')");
+    expect(sw).toContain('cache.put(cacheKey, copy)');
+  });
 });

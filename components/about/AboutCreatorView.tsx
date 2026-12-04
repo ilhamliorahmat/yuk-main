@@ -1,8 +1,9 @@
 'use client';
 
+// Standard <a> links avoid Next.js 15 static-export .txt RSC fallback on static hosts
+/* eslint-disable @next/next/no-html-link-for-pages */
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, Github, Globe, ShieldCheck } from 'lucide-react';
 import faktaCover from '@/src/assets/images/yukmain_fakta_cover_1795115894333.jpg';
@@ -62,12 +63,12 @@ export function AboutCreatorView() {
       {/* 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-[#0B1018]/90 backdrop-blur-md border-b border-slate-800/80">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          <Link
+          <a
             href="/"
             className="font-display text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0"
           >
             Yuk Main
-          </Link>
+          </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
             <a
@@ -88,28 +89,28 @@ export function AboutCreatorView() {
             >
               Lisensi
             </a>
-            <Link
+            <a
               href="/download"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Unduh APK
-            </Link>
-            <Link
+            </a>
+            <a
               href="/"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Katalog Game
-            </Link>
+            </a>
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
-            <Link
+            <a
               href="/"
               className="min-h-[42px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-semibold text-slate-950 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Main Sekarang</span>
-            </Link>
+            </a>
           </div>
         </div>
       </header>
@@ -179,12 +180,12 @@ export function AboutCreatorView() {
 
                 <ApkDownloadAction variant="button" />
 
-                <Link
+                <a
                   href="/"
                   className="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
                   <span>Buka Katalog Game</span>
-                </Link>
+                </a>
               </div>
             </motion.div>
 
@@ -344,18 +345,18 @@ export function AboutCreatorView() {
             Noncommercial 1.0.0)
           </span>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link
+            <a
               href="/"
               className="text-amber-300 hover:text-amber-200 font-medium transition-colors whitespace-nowrap shrink-0"
             >
               Beranda
-            </Link>
-            <Link
+            </a>
+            <a
               href="/download"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Unduh APK
-            </Link>
+            </a>
             <a
               href={CREATOR_GITHUB_URL}
               target="_blank"

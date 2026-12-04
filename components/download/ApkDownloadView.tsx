@@ -1,7 +1,8 @@
 'use client';
 
+// Standard <a> links avoid Next.js 15 static-export .txt RSC fallback on static hosts
+/* eslint-disable @next/next/no-html-link-for-pages */
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -133,36 +134,36 @@ export function ApkDownloadView() {
       {/* 3-Zone Top Bar */}
       <header className="sticky top-0 z-30 bg-[#0B1018]/90 backdrop-blur-md border-b border-slate-800/80">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          <Link
+          <a
             href="/"
             className="font-display text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0"
           >
             Yuk Main
-          </Link>
+          </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-            <Link
+            <a
               href="/"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Katalog Game
-            </Link>
-            <Link
+            </a>
+            <a
               href="/about"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Tentang Kreator
-            </Link>
+            </a>
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
-            <Link
+            <a
               href="/"
               className="min-h-[42px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-semibold text-slate-950 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Kembali ke Hub</span>
-            </Link>
+            </a>
           </div>
         </div>
       </header>
@@ -407,11 +408,15 @@ export function ApkDownloadView() {
               <strong className="text-white">Jadi Host</strong> di satu HP dan{' '}
               <strong className="text-white">Gabung sebagai Pemain</strong> di HP lainnya.
             </p>
+            <p className="text-xs text-amber-200/90 leading-relaxed">
+              Memperbarui dari APK uji coba lama sebelum rilis penandatanganan persisten? Copot (uninstall) versi
+              lama sekali terlebih dahulu bila Android menolak pembaruan karena konflik paket.
+            </p>
             <p className="text-xs text-slate-400">
               Dirilis di bawah lisensi non-komersial{' '}
-              <Link href="/about#lisensi" className="text-amber-300 hover:text-amber-200 underline underline-offset-4">
+              <a href="/about#lisensi" className="text-amber-300 hover:text-amber-200 underline underline-offset-4">
                 PolyForm Noncommercial 1.0.0
-              </Link>
+              </a>
               .
             </p>
           </div>
@@ -422,12 +427,12 @@ export function ApkDownloadView() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>Yuk Main · Android Edition</p>
           <div className="flex items-center gap-4">
-            <Link href="/" className="hover:text-white transition-colors">
+            <a href="/" className="hover:text-white transition-colors">
               Beranda
-            </Link>
-            <Link href="/about" className="hover:text-white transition-colors">
+            </a>
+            <a href="/about" className="hover:text-white transition-colors">
               Tentang Kreator
-            </Link>
+            </a>
           </div>
         </div>
       </footer>

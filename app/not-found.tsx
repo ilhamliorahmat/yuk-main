@@ -1,5 +1,5 @@
-import Link from 'next/link';
-
+// Standard <a> prevents Next.js 15 static export from falling back to /index.txt on MPA navigation
+/* eslint-disable @next/next/no-html-link-for-pages */
 export default function NotFound() {
   return (
     <main className="min-h-screen bg-[#0B1018] text-slate-100 flex items-center justify-center p-6">
@@ -9,12 +9,12 @@ export default function NotFound() {
         <p className="text-sm text-slate-400">
           Tautan yang kamu buka tidak tersedia atau ruang permainan sudah ditutup.
         </p>
-        <Link
+        <a
           href="/"
           className="inline-flex items-center justify-center w-full min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition-colors"
         >
           Kembali ke Beranda Yuk Main
-        </Link>
+        </a>
       </div>
     </main>
   );

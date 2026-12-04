@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image, { type StaticImageData } from 'next/image';
-import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -264,12 +263,12 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
             >
               Cara Bermain
             </button>
-            <Link
+            <a
               href="/about"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Tentang
-            </Link>
+            </a>
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -348,7 +347,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                     transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                     className="mt-4 inline-grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full max-w-2xl mx-auto text-left"
                   >
-                    <Link
+                    <a
                       href="/about"
                       className="group min-h-[56px] px-3.5 py-2.5 rounded-xl bg-[#131A24] border border-slate-700/90 hover:border-amber-400/60 flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
                     >
@@ -364,7 +363,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                         </div>
                       </div>
                       <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-amber-300 shrink-0 transition-colors" />
-                    </Link>
+                    </a>
 
                     <a
                       href={CREATOR_GITHUB_URL}
@@ -769,12 +768,12 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
               Yuk Main — Hub Permainan Pesta Indonesia
             </span>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link
+              <a
                 href="/about"
                 className="text-amber-300 hover:text-amber-200 font-medium transition-colors whitespace-nowrap shrink-0"
               >
                 Tentang Kreator (About Me)
-              </Link>
+              </a>
               <a
                 href={CREATOR_GITHUB_URL}
                 target="_blank"
@@ -802,12 +801,12 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
               sendiri secara gratis untuk keperluan pribadi, edukasi, riset, maupun acara komunitas
               non-komersial. Penggunaan komersial atau monetisasi oleh pihak lain memerlukan izin
               tertulis dari{' '}
-              <Link
+              <a
                 href="/about"
                 className="text-amber-300 hover:text-amber-200 underline decoration-amber-400/50 underline-offset-4 transition-colors"
               >
                 Ilham Liorahmat
-              </Link>
+              </a>
               .
             </p>
           </div>

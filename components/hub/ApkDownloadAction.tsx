@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useSyncExternalStore } from 'react';
-import Link from 'next/link';
 import { ArrowRight, Smartphone } from 'lucide-react';
 import { useOnlineStatus } from '@/hooks/use-pwa';
 
@@ -36,14 +35,14 @@ export function ApkDownloadAction({ variant }: ApkDownloadActionProps) {
 
   if (variant === 'button') {
     return (
-      <Link
+      <a
         href="/download"
         className="min-h-[44px] px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
       >
         <Smartphone className="w-4 h-4 shrink-0" />
         <span>Unduh yuk-main.apk</span>
         <ArrowRight className="w-4 h-4 shrink-0" />
-      </Link>
+      </a>
     );
   }
 
@@ -63,13 +62,13 @@ export function ApkDownloadAction({ variant }: ApkDownloadActionProps) {
         </div>
       </div>
 
-      <Link
+      <a
         href="/download"
         className="min-h-[44px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
       >
         <span>Unduh APK</span>
         <ArrowRight className="w-4 h-4 shrink-0" />
-      </Link>
+      </a>
     </div>
   );
 }

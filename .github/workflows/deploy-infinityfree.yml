@@ -89,19 +89,25 @@ jobs:
         env:
           RAW_ANDROID_KEYSTORE: ${{ secrets.YUK_MAIN_ANDROID_KEYSTORE }}
           RAW_DEPLOY_SECRETS: ${{ secrets.YUK_MAIN_DEPLOY_SECRETS }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           node - <<'EOF'
           const fs = require('node:fs');
           const path = require('node:path');
 
           const outFile = process.env.GITHUB_OUTPUT;
+          const summaryFile = process.env.GITHUB_STEP_SUMMARY;
           const appendOutput = (k, v) => fs.appendFileSync(outFile, `${k}=${v}\n`, 'utf8');
+          const appendSummary = (md) => {
+            if (summaryFile) fs.appendFileSync(summaryFile, `${md}\n`, 'utf8');
+          };
 
           const runNum = Number.parseInt(process.env.GITHUB_RUN_NUMBER || '1', 10) || 1;
           const versionCode = 100 + runNum;
           appendOutput('version_code', String(versionCode));
 
           let ks = null;
+          let parseFailureReason = '';
           const rawStandalone = (process.env.RAW_ANDROID_KEYSTORE || '').trim();
           const rawDeploy = (process.env.RAW_DEPLOY_SECRETS || '').trim();
 
@@ -109,7 +115,7 @@ jobs:
             try {
               ks = JSON.parse(rawStandalone);
             } catch (err) {
-              console.warn('YUK_MAIN_ANDROID_KEYSTORE is not valid JSON:', err.message);
+              parseFailureReason = `YUK_MAIN_ANDROID_KEYSTORE is not valid JSON: ${err.message}`;
             }
           }
           if (!ks && rawDeploy) {
@@ -119,26 +125,44 @@ jobs:
                 ks = parsed.androidKeystore;
               }
             } catch {
-              // Ignore here; deploy step validates FTP block later
+              // Deploy step validates FTP JSON separately
             }
           }
 
-          if (ks && ks.base64 && ks.storePassword && ks.keyAlias && ks.keyPassword) {
-            for (const s of [ks.storePassword, ks.keyAlias, ks.keyPassword]) {
+          const base64Val = ks ? String(ks.base64 || ks.keystoreBase64 || ks.jksBase64 || '').trim() : '';
+          const storePasswordVal = ks ? String(ks.storePassword || ks.keystorePassword || ks.password || '') : '';
+          const keyAliasVal = ks ? String(ks.keyAlias || ks.alias || '') : '';
+          const keyPasswordVal = ks ? String(ks.keyPassword || storePasswordVal) : '';
+
+          if (base64Val && storePasswordVal && keyAliasVal && keyPasswordVal) {
+            for (const s of [storePasswordVal, keyAliasVal, keyPasswordVal]) {
               console.log(`::add-mask::${s}`);
             }
             const tempDir = process.env.RUNNER_TEMP || '/tmp';
             const jksPath = path.join(tempDir, 'yukmain-release.jks');
-            fs.writeFileSync(jksPath, Buffer.from(String(ks.base64).trim(), 'base64'));
+            const jksBytes = Buffer.from(base64Val, 'base64');
+            if (jksBytes.length < 64) {
+              console.error('::error::Decoded keystore file is unexpectedly small or invalid base64.');
+              process.exit(1);
+            }
+            fs.writeFileSync(jksPath, jksBytes);
             appendOutput('has_keystore', 'true');
             appendOutput('keystore_path', jksPath);
-            appendOutput('store_password', String(ks.storePassword));
-            appendOutput('key_alias', String(ks.keyAlias));
-            appendOutput('key_password', String(ks.keyPassword));
+            appendOutput('store_password', storePasswordVal);
+            appendOutput('key_alias', keyAliasVal);
+            appendOutput('key_password', keyPasswordVal);
             console.log(`Configured persistent APK release keystore at ${jksPath} (versionCode=${versionCode}).`);
           } else {
             appendOutput('has_keystore', 'false');
-            console.log(`No persistent APK keystore secret configured; falling back to debug signing key (versionCode=${versionCode}).`);
+            const isReleaseBuild = process.env.GITHUB_EVENT_NAME !== 'pull_request';
+            const detail = parseFailureReason ||
+              'Missing YUK_MAIN_ANDROID_KEYSTORE (or androidKeystore in YUK_MAIN_DEPLOY_SECRETS). Run "npm run android:keystore" locally and add the JSON output to GitHub Repository Secrets so APK updates always share the same signing certificate.';
+            if (isReleaseBuild) {
+              console.error(`::error::${detail}`);
+              appendSummary(`### Android Release Signing Blocked\n${detail}`);
+              process.exit(1);
+            }
+            console.log(`::warning::${detail} Using ephemeral debug key for PR verification only (versionCode=${versionCode}).`);
           }
           EOF
 
@@ -152,7 +176,7 @@ jobs:
         run: |
           gradle testDebugUnitTest assembleRelease -PyukmainVersionCode=${{ steps.android_sign.outputs.version_code }} --stacktrace
 
-      - name: Stage yuk-main.apk outside ./out/
+      - name: Stage & verify yuk-main.apk signature outside ./out/
         run: |
           APK_SRC=$(find android-host/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
           test -n "$APK_SRC" && test -f "$APK_SRC"
@@ -161,6 +185,20 @@ jobs:
           jar tf "$APK_SRC" | grep -q '^assets/engines\.js$'
           jar tf "$APK_SRC" | grep -q '^assets/game-packs\.json$'
           jar tf "$APK_SRC" | grep -q '^assets/art/spyfall_cover\.jpg$'
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$APKSIGNER" && test -x "$APKSIGNER"
+          CERT_OUTPUT=$("$APKSIGNER" verify --print-certs "$APK_SRC")
+          echo "$CERT_OUTPUT"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "### Android APK Signature & Build Info"
+              echo "- **versionCode:** \`${{ steps.android_sign.outputs.version_code }}\`"
+              echo "- **persistentKeystore:** \`${{ steps.android_sign.outputs.has_keystore }}\`"
+              echo '```'
+              echo "$CERT_OUTPUT"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           mkdir -p dist-apk
           cp "$APK_SRC" dist-apk/yuk-main.apk
           rm -f out/downloads/yuk-main.apk
@@ -173,7 +211,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           RELEASE_TAG="yuk-main-latest"
-          NOTES="Automatic Yuk Main Android APK (Host + Client Dual Mode) from commit ${GITHUB_SHA}."
+          NOTES="Automatic Yuk Main Android APK (v1.1.0 Native LAN Host + Client) from commit ${GITHUB_SHA}."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" dist-apk/yuk-main.apk --clobber
             gh release edit "$RELEASE_TAG" --target "$GITHUB_SHA" --title "Yuk Main Android APK (Latest)" --notes "$NOTES"
