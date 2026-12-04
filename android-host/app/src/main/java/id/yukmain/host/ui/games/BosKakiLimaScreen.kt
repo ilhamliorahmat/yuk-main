@@ -59,11 +59,13 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,10 +96,9 @@ import id.yukmain.host.ui.YukColors
 import id.yukmain.host.ui.YukPillTag
 import id.yukmain.host.ui.parseHexColor
 import id.yukmain.host.ui.yukMainTextFieldColors
-import kotlinx.coroutines.delay
 import org.json.JSONObject
+import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.max
 import kotlin.math.sin
 
 private const val BOS_CORNER_WEIGHT = 1.35f
@@ -122,6 +123,13 @@ private fun bosTileGridColRow(tileIndex: Int): Pair<Int, Int> {
         idx <= 30 -> (idx - 20) to 0
         else -> 10 to (idx - 30)
     }
+}
+
+private fun bosTileCenterNorm(tileIndex: Int): Offset {
+    val (col, row) = bosTileGridColRow(tileIndex)
+    val (x0, x1) = bosTrackBounds(col)
+    val (y0, y1) = bosTrackBounds(row)
+    return Offset((x0 + x1) * 0.5f, (y0 + y1) * 0.5f)
 }
 
 private fun bosNormToTrack(norm: Float): Int {
@@ -949,19 +957,30 @@ fun BosKakiLimaRoomScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
-                        Text(
-                            text = "${me.displayName} | ${YukMainPhase2bMeta.BOS_PAWNS[me.pawnId ?: ""]?.name ?: "Juragan"}",
-                            color = YukColors.TextPrimary,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        BosVendorStandeePreview(
+                            pawnId = me.pawnId,
+                            avatarColorHex = me.avatarColor,
+                            size = 48.dp,
                         )
-                        Text(
-                            text = "Kas: ${YukMainPhase2bMeta.formatRupiahFull(me.cash)} | $myTilesCount Lapak",
-                            color = YukColors.EmeraldLight,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        Column {
+                            Text(
+                                text = "${me.displayName} | ${YukMainPhase2bMeta.BOS_PAWNS[me.pawnId ?: ""]?.name ?: "Juragan"}",
+                                color = YukColors.TextPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                            Text(
+                                text = "Kas: ${YukMainPhase2bMeta.formatRupiahFull(me.cash)} | $myTilesCount Lapak",
+                                color = YukColors.EmeraldLight,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
                     }
                     me.kartuSakti?.let { sk ->
                         YukPillTag(sk.title, Color(0xFF3B0764), Color(0xFFE9D5FF))
@@ -1029,11 +1048,10 @@ fun BosKakiLimaRoomScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(parseHexColor(p.avatarColor)),
+                    BosVendorStandeePreview(
+                        pawnId = p.pawnId,
+                        avatarColorHex = p.avatarColor,
+                        size = 34.dp,
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -1127,35 +1145,89 @@ internal fun BosKakiLimaBoardCanvas(
     onTileTapped: ((Int) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    // Animate step-by-step pawn movement along lastRoll.pathTiles
+    // Smooth 60fps XY step-by-step hop choreography along lastRoll.pathTiles
     var animActorUid by remember { mutableStateOf<String?>(null) }
-    var animTileIdx by remember { mutableIntStateOf(0) }
-    LaunchedEffect(state.lastRoll?.rollId) {
-        val roll = state.lastRoll ?: return@LaunchedEffect
-        val path = roll.pathTiles
-        if (path.isEmpty()) return@LaunchedEffect
-        animActorUid = roll.actorUid
-        for (idx in path) {
-            animTileIdx = idx
-            delay(130L)
+    var animXNorm by remember { mutableFloatStateOf(0.92f) }
+    var animYNorm by remember { mutableFloatStateOf(0.92f) }
+    var animHopArc by remember { mutableFloatStateOf(0f) }
+    var animTiltDeg by remember { mutableFloatStateOf(0f) }
+    var animScale by remember { mutableFloatStateOf(1f) }
+    var lastHandledRollId by remember { mutableStateOf<String?>(null) }
+
+    val rollId = state.lastRoll?.rollId.orEmpty()
+    LaunchedEffect(rollId) {
+        val roll = state.lastRoll
+        if (roll == null || rollId.isBlank()) return@LaunchedEffect
+        if (lastHandledRollId == rollId) return@LaunchedEffect
+        lastHandledRollId = rollId
+
+        val steps = buildList {
+            addAll(roll.pathTiles)
+            if (isEmpty() && roll.toPos != roll.fromPos) {
+                add(roll.toPos)
+            } else if (isNotEmpty() && last() != roll.toPos) {
+                add(roll.toPos)
+            }
         }
-        delay(200L)
+        if (steps.isEmpty()) return@LaunchedEffect
+
+        animActorUid = roll.actorUid
+        var prevCoord = bosTileCenterNorm(roll.fromPos)
+        animXNorm = prevCoord.x
+        animYNorm = prevCoord.y
+
+        val stepDurationMs = if (steps.size > 8) 140f else 165f
+        steps.forEachIndexed { stepIdx, tileIdx ->
+            val targetCoord = bosTileCenterNorm(tileIdx)
+            val tiltSign = if (stepIdx % 2 == 0) 1f else -1f
+            val startNanos = withFrameNanos { it }
+            while (true) {
+                val nowNanos = withFrameNanos { it }
+                val t = ((nowNanos - startNanos) / 1_000_000f / stepDurationMs).coerceIn(0f, 1f)
+                val smooth = t * t * (3f - 2f * t)
+                val arc = sin(t * PI).toFloat()
+                animXNorm = prevCoord.x + (targetCoord.x - prevCoord.x) * smooth
+                animYNorm = prevCoord.y + (targetCoord.y - prevCoord.y) * smooth
+                animHopArc = arc
+                animTiltDeg = tiltSign * arc * 8f
+                animScale = 1f + arc * 0.14f
+                if (t >= 1f) break
+            }
+            prevCoord = targetCoord
+        }
+
+        animHopArc = 0f
+        animTiltDeg = 0f
+        animScale = 1f
         animActorUid = null
     }
 
     val focusActor = state.playersByUid[state.currentTurnUid]
-    val focusTile = if (animActorUid != null) animTileIdx else (focusActor?.position ?: 0)
-    val (focusCol, focusRow) = bosTileGridColRow(focusTile)
-    val (fc0, fc1) = bosTrackBounds(focusCol)
-    val (fr0, fr1) = bosTrackBounds(focusRow)
-    val focusXNorm = (fc0 + fc1) * 0.5f
-    val focusYNorm = (fr0 + fr1) * 0.5f
-
+    val targetFocusCoord = if (animActorUid != null) {
+        Offset(animXNorm, animYNorm)
+    } else {
+        bosTileCenterNorm(focusActor?.position ?: 0)
+    }
+    val focusXNorm by animateFloatAsState(
+        targetValue = targetFocusCoord.x,
+        animationSpec = tween(if (animActorUid != null) 60 else 280),
+        label = "bosFocusX",
+    )
+    val focusYNorm by animateFloatAsState(
+        targetValue = targetFocusCoord.y,
+        animationSpec = tween(if (animActorUid != null) 60 else 280),
+        label = "bosFocusY",
+    )
     val scaleAnim by animateFloatAsState(
         targetValue = if (zoomFollow) 2.05f else 1.0f,
         animationSpec = tween(320),
         label = "bosZoomScale",
     )
+
+    val latestScale by rememberUpdatedState(scaleAnim)
+    val latestFocusX by rememberUpdatedState(focusXNorm)
+    val latestFocusY by rememberUpdatedState(focusYNorm)
+    val latestOnTileTapped by rememberUpdatedState(onTileTapped)
 
     val labelPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1179,24 +1251,27 @@ internal fun BosKakiLimaBoardCanvas(
             .border(1.5.dp, Color(0xFF334155), RoundedCornerShape(14.dp))
             .then(
                 if (onTileTapped != null) {
-                    Modifier.pointerInput(scaleAnim, focusXNorm, focusYNorm) {
+                    Modifier.pointerInput(Unit) {
                         detectTapGestures { offset ->
                             val w = size.width.toFloat()
                             val h = size.height.toFloat()
                             if (w <= 0f || h <= 0f) return@detectTapGestures
-                            val tx = ((0.5f - focusXNorm) * w * (scaleAnim - 1f)).coerceIn(
-                                -(scaleAnim - 1f) * w * 0.5f,
-                                (scaleAnim - 1f) * w * 0.5f,
+                            val s = latestScale
+                            val fx = latestFocusX
+                            val fy = latestFocusY
+                            val tx = ((0.5f - fx) * w * (s - 1f)).coerceIn(
+                                -(s - 1f) * w * 0.5f,
+                                (s - 1f) * w * 0.5f,
                             )
-                            val ty = ((0.5f - focusYNorm) * h * (scaleAnim - 1f)).coerceIn(
-                                -(scaleAnim - 1f) * h * 0.5f,
-                                (scaleAnim - 1f) * h * 0.5f,
+                            val ty = ((0.5f - fy) * h * (s - 1f)).coerceIn(
+                                -(s - 1f) * h * 0.5f,
+                                (s - 1f) * h * 0.5f,
                             )
-                            val bx = ((offset.x - w * 0.5f - tx) / scaleAnim + w * 0.5f) / w
-                            val by = ((offset.y - h * 0.5f - ty) / scaleAnim + h * 0.5f) / h
+                            val bx = ((offset.x - w * 0.5f - tx) / s + w * 0.5f) / w
+                            val by = ((offset.y - h * 0.5f - ty) / s + h * 0.5f) / h
                             val col = bosNormToTrack(bx)
                             val row = bosNormToTrack(by)
-                            bosColRowToTileIndex(col, row)?.let { idx -> onTileTapped(idx) }
+                            bosColRowToTileIndex(col, row)?.let { idx -> latestOnTileTapped?.invoke(idx) }
                         }
                     }
                 } else Modifier
@@ -1346,16 +1421,20 @@ internal fun BosKakiLimaBoardCanvas(
             }
         }
 
-        // 3. Clustered Active Pawns
+        // 3. Static Clustered Vendor Standees + Moving Standee On Top
         val byTile = LinkedHashMap<Int, MutableList<BosPlayerStateItem>>()
+        var movingPlayer: BosPlayerStateItem? = null
         state.turnOrder.forEach { uid ->
             val p = state.playersByUid[uid] ?: return@forEach
             if (p.isBankrupt) return@forEach
-            val pos = if (animActorUid == uid) animTileIdx else p.position
-            byTile.getOrPut(pos) { mutableListOf() }.add(p)
+            if (animActorUid == uid) {
+                movingPlayer = p
+            } else {
+                byTile.getOrPut(p.position) { mutableListOf() }.add(p)
+            }
         }
 
-        labelPaint.color = android.graphics.Color.WHITE
+        val unitCellMin = (1f / BOS_TOTAL_UNITS) * w.coerceAtMost(h)
         byTile.forEach { (tileIdx, group) ->
             val (col, row) = bosTileGridColRow(tileIdx)
             val (x0, x1) = bosTrackBounds(col)
@@ -1364,37 +1443,56 @@ internal fun BosKakiLimaBoardCanvas(
             val cyBase = ((y0 + y1) * 0.5f) * h
             val cellMin = ((x1 - x0) * w).coerceAtMost((y1 - y0) * h)
             val total = group.size
+            val standeeSize = cellMin * (if (total <= 1) 0.78f else 0.60f)
 
             group.forEachIndexed { i, player ->
                 val (dx, dy) = if (total <= 1) 0f to 0f else {
-                    val angle = (i.toFloat() / total.toFloat()) * Math.PI * 2.0 - Math.PI / 2.0
-                    val rad = cellMin * 0.22f
-                    (cos(angle).toFloat() * rad) to (sin(angle).toFloat() * rad)
+                    val angle = (i.toFloat() / total.toFloat()) * PI * 2.0 - PI / 2.0
+                    val rad = cellMin * (if (total <= 4) 0.22f else 0.26f)
+                    (cos(angle).toFloat() * rad) to (sin(angle).toFloat() * rad * 0.72f)
                 }
-                val px = cxBase + dx
-                val py = cyBase + dy
-                val isCurrent = player.uid == state.currentTurnUid
+                val isCurrent = player.uid == state.currentTurnUid && state.phase != "GAME_OVER"
                 val colorHex = YukMainPhase2bMeta.BOS_PAWNS[player.pawnId ?: ""]?.accentHex ?: player.avatarColor
-                if (isCurrent) {
-                    drawCircle(
-                        color = Color.White,
-                        radius = cellMin * 0.27f,
-                        center = Offset(px, py),
-                    )
-                }
-                drawCircle(
-                    color = parseHexColor(colorHex),
-                    radius = cellMin * 0.22f,
-                    center = Offset(px, py),
+                val standeeBmp = NativePawnArtRenderer.getBosStandee(
+                    pawnId = player.pawnId,
+                    avatarColorHex = colorHex,
                 )
-                labelPaint.textSize = cellMin * 0.22f
-                drawContext.canvas.nativeCanvas.drawText(
-                    player.displayName.trim().take(1).uppercase().ifEmpty { "B" },
-                    px,
-                    py + cellMin * 0.08f,
-                    labelPaint,
+                drawBoardPawnStandee(
+                    bitmap = standeeBmp,
+                    centerX = cxBase + dx,
+                    baseY = cyBase + cellMin * 0.34f + dy,
+                    standeeSize = standeeSize,
+                    accentColor = parseHexColor(colorHex),
+                    initial = player.displayName.trim().take(1).uppercase().ifEmpty { "B" },
+                    badgePaint = labelPaint,
+                    isCurrentTurn = isCurrent,
+                    hopHeightPx = if (isCurrent) cellMin * 0.04f else 0f,
+                    hopScale = if (isCurrent) 1.05f else 1f,
+                    detained = player.detention != null,
                 )
             }
+        }
+
+        movingPlayer?.let { player ->
+            val colorHex = YukMainPhase2bMeta.BOS_PAWNS[player.pawnId ?: ""]?.accentHex ?: player.avatarColor
+            val standeeBmp = NativePawnArtRenderer.getBosStandee(
+                pawnId = player.pawnId,
+                avatarColorHex = colorHex,
+            )
+            drawBoardPawnStandee(
+                bitmap = standeeBmp,
+                centerX = animXNorm * w,
+                baseY = animYNorm * h + unitCellMin * 0.34f,
+                standeeSize = unitCellMin * 0.82f,
+                accentColor = parseHexColor(colorHex),
+                initial = player.displayName.trim().take(1).uppercase().ifEmpty { "B" },
+                badgePaint = labelPaint,
+                isCurrentTurn = true,
+                hopHeightPx = animHopArc * unitCellMin * 0.44f,
+                hopTiltDeg = animTiltDeg,
+                hopScale = animScale,
+                detained = player.detention != null,
+            )
         }
 
         drawContext.canvas.restore()
@@ -1580,12 +1678,24 @@ private fun BosKakiLimaLobbyView(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(14.dp)
-                            .clip(CircleShape)
-                            .background(parseHexColor(meta?.accentHex ?: "#F59E0B")),
-                    )
+                    if (pid == "acak") {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(YukColors.SurfaceElevated)
+                                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(10.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.Casino, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(22.dp))
+                        }
+                    } else {
+                        BosVendorStandeePreview(
+                            pawnId = pid,
+                            avatarColorHex = meta?.accentHex ?: "#F59E0B",
+                            size = 42.dp,
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = meta?.name ?: "Acak Otomatis",

@@ -55,14 +55,15 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -73,7 +74,6 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,12 +92,11 @@ import id.yukmain.host.ui.StatusBanner
 import id.yukmain.host.ui.YukColors
 import id.yukmain.host.ui.YukPillTag
 import id.yukmain.host.ui.parseHexColor
-import kotlinx.coroutines.delay
 import org.json.JSONObject
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
-import kotlin.math.max
-import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
 
 private data class UlarBoardPalette(
@@ -172,6 +171,70 @@ private fun ularGridToTile(col: Int, rowFromTop: Int): Int {
     val rowFromBottom = 9 - safeRow
     val colRaw = if (rowFromBottom % 2 == 0) safeCol else 9 - safeCol
     return (rowFromBottom * 10 + colRaw + 1).coerceIn(1, 100)
+}
+
+private fun ularTileCenterNorm(tile: Int): Offset {
+    val (c, r) = ularTileGridCoord(tile)
+    return Offset((c + 0.5f) / 10f, (r + 0.5f) / 10f)
+}
+
+private fun ularEvaluateSnakeNorm(
+    fromTile: Int,
+    toTile: Int,
+    snakeIdx: Int,
+    t: Float,
+): Offset {
+    val clamped = t.coerceIn(0f, 1f)
+    val head = ularTileCenterNorm(fromTile)
+    val tail = ularTileCenterNorm(toTile)
+    val dx = tail.x - head.x
+    val dy = tail.y - head.y
+    val len = hypot(dx, dy).coerceAtLeast(0.001f)
+    val sway = (if (snakeIdx % 2 == 0) 1f else -1f) * 0.042f
+    val c1x = head.x + dx * 0.25f + (-dy / len) * sway
+    val c1y = head.y + dy * 0.25f + (dx / len) * sway
+    val c2x = head.x + dx * 0.75f - (-dy / len) * sway
+    val c2y = head.y + dy * 0.75f - (dx / len) * sway
+    val u = 1f - clamped
+    val x = u * u * u * head.x +
+        3f * u * u * clamped * c1x +
+        3f * u * clamped * clamped * c2x +
+        clamped * clamped * clamped * tail.x
+    val y = u * u * u * head.y +
+        3f * u * u * clamped * c1y +
+        3f * u * clamped * clamped * c2y +
+        clamped * clamped * clamped * tail.y
+    return Offset(x, y)
+}
+
+private fun ularBuildHopTiles(
+    fromTile: Int,
+    dice: Int,
+    bonus: Int,
+    exactFinishBounce: Boolean,
+): List<Int> {
+    val totalSteps = (dice + bonus.coerceAtLeast(0)).coerceAtLeast(1)
+    val hops = mutableListOf<Int>()
+    var cursor = fromTile.coerceIn(1, 100)
+    var direction = 1
+    for (i in 0 until totalSteps) {
+        if (cursor == 100 && exactFinishBounce) {
+            direction = -1
+        }
+        val next = cursor + direction
+        if (next >= 100) {
+            cursor = 100
+            hops.add(cursor)
+            if (!exactFinishBounce) break
+        } else if (next < 1) {
+            cursor = 1
+            hops.add(cursor)
+        } else {
+            cursor = next
+            hops.add(cursor)
+        }
+    }
+    return hops
 }
 
 @Composable
@@ -559,6 +622,11 @@ fun UlarTanggaRoomScreen(
         // My Hero Stats & Action Dock
         myHero?.let { hero ->
             val heroMeta = catalog.ularHeroClasses[hero.heroClass]
+            val artStyle = scenario?.artStyle ?: when (state.scenarioId) {
+                "distrik_neon" -> "cyber"
+                "pasar_mistis" -> "mistis"
+                else -> "nusantara"
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -573,18 +641,30 @@ fun UlarTanggaRoomScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
-                        Text(
-                            text = "${hero.displayName} (${heroMeta?.name ?: hero.heroClass})",
-                            color = YukColors.TextPrimary,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        UlarHeroStandeePreview(
+                            heroClass = hero.heroClass,
+                            avatarColorHex = hero.avatarColor,
+                            artStyle = artStyle,
+                            size = 48.dp,
                         )
-                        Text(
-                            text = "Petak #${hero.tile} | ${hero.gold}G | KO: ${hero.koCount}",
-                            color = YukColors.TextMuted,
-                            fontSize = 12.sp,
-                        )
+                        Column {
+                            Text(
+                                text = "${hero.displayName} (${heroMeta?.name ?: hero.heroClass})",
+                                color = YukColors.TextPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                            Text(
+                                text = "Petak #${hero.tile} | ${hero.gold}G | KO: ${hero.koCount}",
+                                color = YukColors.TextMuted,
+                                fontSize = 12.sp,
+                            )
+                        }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         YukPillTag(
@@ -686,6 +766,11 @@ fun UlarTanggaRoomScreen(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
             )
+            val rosterArtStyle = scenario?.artStyle ?: when (state.scenarioId) {
+                "distrik_neon" -> "cyber"
+                "pasar_mistis" -> "mistis"
+                else -> "nusantara"
+            }
             state.turnOrder.forEach { uid ->
                 val h = state.heroesByUid[uid] ?: return@forEach
                 val active = uid == state.currentTurnUid && room.status == "playing"
@@ -704,11 +789,11 @@ fun UlarTanggaRoomScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(parseHexColor(h.avatarColor)),
+                    UlarHeroStandeePreview(
+                        heroClass = h.heroClass,
+                        avatarColorHex = h.avatarColor,
+                        artStyle = rosterArtStyle,
+                        size = 34.dp,
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -789,11 +874,12 @@ internal fun UlarTanggaBoardCanvas(
     onTileTapped: ((Int) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val palette = ularPaletteForStyle(scenario?.artStyle ?: when (state.scenarioId) {
+    val artStyle = scenario?.artStyle ?: when (state.scenarioId) {
         "distrik_neon" -> "cyber"
         "pasar_mistis" -> "mistis"
         else -> "nusantara"
-    })
+    }
+    val palette = ularPaletteForStyle(artStyle)
 
     val snakes = remember(scenario, state.boardMode) {
         if (scenario == null) emptyList()
@@ -802,36 +888,139 @@ internal fun UlarTanggaBoardCanvas(
     }
     val ladders = scenario?.ladders ?: emptyList()
 
-    // Simple animated hop tracker when lastRoll changes
+    // Smooth 60fps XY hop, ladder climb, and cubic Bezier snake slide choreography
     var animActorUid by remember { mutableStateOf<String?>(null) }
-    var animTile by remember { mutableIntStateOf(1) }
-    LaunchedEffect(state.lastRoll?.uid, state.lastRoll?.fromTile, state.lastRoll?.toTile, state.turnNumber) {
-        val roll = state.lastRoll ?: return@LaunchedEffect
+    var animXNorm by remember { mutableFloatStateOf(0.05f) }
+    var animYNorm by remember { mutableFloatStateOf(0.95f) }
+    var animHopArc by remember { mutableFloatStateOf(0f) }
+    var animTiltDeg by remember { mutableFloatStateOf(0f) }
+    var animScale by remember { mutableFloatStateOf(1f) }
+    var lastHandledRollSig by remember { mutableStateOf<String?>(null) }
+
+    val rollSig = state.lastRoll?.let { r ->
+        "${state.turnNumber}:${r.uid}:${r.dice}:${r.fromTile}:${r.toTile}"
+    }.orEmpty()
+
+    LaunchedEffect(rollSig) {
+        val roll = state.lastRoll
+        if (roll == null || rollSig.isBlank()) return@LaunchedEffect
+        if (lastHandledRollSig == rollSig) return@LaunchedEffect
+        lastHandledRollSig = rollSig
+
+        val hopTiles = ularBuildHopTiles(
+            fromTile = roll.fromTile,
+            dice = roll.dice,
+            bonus = roll.bonus,
+            exactFinishBounce = state.exactFinishBounce,
+        )
+        if (hopTiles.isEmpty()) return@LaunchedEffect
+
         animActorUid = roll.uid
-        val steps = (roll.dice + roll.bonus).coerceAtLeast(1)
-        val rawEnd = (roll.fromTile + steps).coerceAtMost(100)
-        for (t in (roll.fromTile + 1)..rawEnd) {
-            animTile = t
-            delay(110L)
+        var prevCoord = ularTileCenterNorm(roll.fromTile)
+        animXNorm = prevCoord.x
+        animYNorm = prevCoord.y
+
+        val hopDurationMs = if (hopTiles.size > 6) 100f else 125f
+        hopTiles.forEachIndexed { stepIdx, nextTile ->
+            val targetCoord = ularTileCenterNorm(nextTile)
+            val tiltSign = if (stepIdx % 2 == 0) 1f else -1f
+            val startNanos = withFrameNanos { it }
+            while (true) {
+                val nowNanos = withFrameNanos { it }
+                val t = ((nowNanos - startNanos) / 1_000_000f / hopDurationMs).coerceIn(0f, 1f)
+                val smooth = t * t * (3f - 2f * t)
+                val arc = sin(t * PI).toFloat()
+                animXNorm = prevCoord.x + (targetCoord.x - prevCoord.x) * smooth
+                animYNorm = prevCoord.y + (targetCoord.y - prevCoord.y) * smooth
+                animHopArc = arc
+                animTiltDeg = tiltSign * arc * 7f
+                animScale = 1f + arc * 0.14f
+                if (t >= 1f) break
+            }
+            prevCoord = targetCoord
         }
-        if (roll.toTile != rawEnd) {
-            delay(130L)
-            animTile = roll.toTile
+
+        val rawLanding = hopTiles.last()
+        val ladderMatch = ladders.firstOrNull { it.from == rawLanding && it.to == roll.toTile }
+        val snakeMatchIdx = snakes.indexOfFirst { it.from == rawLanding && it.to == roll.toTile }
+
+        if (ladderMatch != null) {
+            val endCoord = ularTileCenterNorm(ladderMatch.to)
+            val startNanos = withFrameNanos { it }
+            while (true) {
+                val nowNanos = withFrameNanos { it }
+                val t = ((nowNanos - startNanos) / 1_000_000f / 460f).coerceIn(0f, 1f)
+                val ease = 1f - (1f - t).pow(2.5f)
+                animXNorm = prevCoord.x + (endCoord.x - prevCoord.x) * ease
+                animYNorm = prevCoord.y + (endCoord.y - prevCoord.y) * ease
+                animHopArc = sin(t * PI).toFloat() * 0.7f
+                animTiltDeg = sin(t * PI * 3f).toFloat() * 4f
+                animScale = 1.08f
+                if (t >= 1f) break
+            }
+        } else if (snakeMatchIdx >= 0) {
+            val startNanos = withFrameNanos { it }
+            while (true) {
+                val nowNanos = withFrameNanos { it }
+                val t = ((nowNanos - startNanos) / 1_000_000f / 600f).coerceIn(0f, 1f)
+                val ease = 1f - (1f - t).pow(2.5f)
+                val pt = ularEvaluateSnakeNorm(rawLanding, roll.toTile, snakeMatchIdx, ease)
+                animXNorm = pt.x
+                animYNorm = pt.y
+                animHopArc = 0.2f * (1f - t)
+                animTiltDeg = sin(t * PI * 4f).toFloat() * 9f
+                animScale = 0.96f
+                if (t >= 1f) break
+            }
+        } else if (roll.toTile != rawLanding) {
+            val endCoord = ularTileCenterNorm(roll.toTile)
+            val startNanos = withFrameNanos { it }
+            while (true) {
+                val nowNanos = withFrameNanos { it }
+                val t = ((nowNanos - startNanos) / 1_000_000f / 260f).coerceIn(0f, 1f)
+                val smooth = t * t * (3f - 2f * t)
+                val arc = sin(t * PI).toFloat()
+                animXNorm = prevCoord.x + (endCoord.x - prevCoord.x) * smooth
+                animYNorm = prevCoord.y + (endCoord.y - prevCoord.y) * smooth
+                animHopArc = arc
+                animTiltDeg = 0f
+                animScale = 1f + arc * 0.1f
+                if (t >= 1f) break
+            }
         }
-        delay(220L)
+
+        animHopArc = 0f
+        animTiltDeg = 0f
+        animScale = 1f
         animActorUid = null
     }
 
     val focusHero = state.heroesByUid[state.currentTurnUid]
-    val focusTile = if (animActorUid != null) animTile else (focusHero?.tile ?: 1)
-    val (focusCol, focusRow) = ularTileGridCoord(focusTile)
+    val targetFocusCoord = if (animActorUid != null) {
+        Offset(animXNorm, animYNorm)
+    } else {
+        ularTileCenterNorm(focusHero?.tile ?: 1)
+    }
+    val focusXNorm by animateFloatAsState(
+        targetValue = targetFocusCoord.x,
+        animationSpec = tween(if (animActorUid != null) 60 else 280),
+        label = "ularFocusX",
+    )
+    val focusYNorm by animateFloatAsState(
+        targetValue = targetFocusCoord.y,
+        animationSpec = tween(if (animActorUid != null) 60 else 280),
+        label = "ularFocusY",
+    )
     val scaleAnim by animateFloatAsState(
         targetValue = if (zoomFollow) 2.0f else 1.0f,
         animationSpec = tween(320),
         label = "ularZoomScale",
     )
-    val focusXNorm = (focusCol + 0.5f) / 10f
-    val focusYNorm = (focusRow + 0.5f) / 10f
+
+    val latestScale by rememberUpdatedState(scaleAnim)
+    val latestFocusX by rememberUpdatedState(focusXNorm)
+    val latestFocusY by rememberUpdatedState(focusYNorm)
+    val latestOnTileTapped by rememberUpdatedState(onTileTapped)
 
     val numPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -854,24 +1043,27 @@ internal fun UlarTanggaBoardCanvas(
             .border(1.5.dp, palette.accent.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
             .then(
                 if (onTileTapped != null) {
-                    Modifier.pointerInput(scaleAnim, focusXNorm, focusYNorm) {
+                    Modifier.pointerInput(Unit) {
                         detectTapGestures { offset ->
                             val w = size.width.toFloat()
                             val h = size.height.toFloat()
                             if (w <= 0f || h <= 0f) return@detectTapGestures
-                            val tx = ((0.5f - focusXNorm) * w * (scaleAnim - 1f)).coerceIn(
-                                -(scaleAnim - 1f) * w * 0.5f,
-                                (scaleAnim - 1f) * w * 0.5f,
+                            val s = latestScale
+                            val fx = latestFocusX
+                            val fy = latestFocusY
+                            val tx = ((0.5f - fx) * w * (s - 1f)).coerceIn(
+                                -(s - 1f) * w * 0.5f,
+                                (s - 1f) * w * 0.5f,
                             )
-                            val ty = ((0.5f - focusYNorm) * h * (scaleAnim - 1f)).coerceIn(
-                                -(scaleAnim - 1f) * h * 0.5f,
-                                (scaleAnim - 1f) * h * 0.5f,
+                            val ty = ((0.5f - fy) * h * (s - 1f)).coerceIn(
+                                -(s - 1f) * h * 0.5f,
+                                (s - 1f) * h * 0.5f,
                             )
-                            val boardX = ((offset.x - w * 0.5f - tx) / scaleAnim + w * 0.5f).coerceIn(0f, w - 1f)
-                            val boardY = ((offset.y - h * 0.5f - ty) / scaleAnim + h * 0.5f).coerceIn(0f, h - 1f)
+                            val boardX = ((offset.x - w * 0.5f - tx) / s + w * 0.5f).coerceIn(0f, w - 1f)
+                            val boardY = ((offset.y - h * 0.5f - ty) / s + h * 0.5f).coerceIn(0f, h - 1f)
                             val col = ((boardX / w) * 10f).toInt().coerceIn(0, 9)
                             val row = ((boardY / h) * 10f).toInt().coerceIn(0, 9)
-                            onTileTapped(ularGridToTile(col, row))
+                            latestOnTileTapped?.invoke(ularGridToTile(col, row))
                         }
                     }
                 } else Modifier
@@ -1027,51 +1219,72 @@ internal fun UlarTanggaBoardCanvas(
             )
         }
 
-        // 4. Clustered Hero Tokens
-        val heroesByTile = LinkedHashMap<Int, MutableList<UlarHeroStateItem>>()
+        // 4. Static Clustered Hero Standees + Moving Standee On Top
+        val staticByTile = LinkedHashMap<Int, MutableList<UlarHeroStateItem>>()
+        var movingHero: UlarHeroStateItem? = null
         state.turnOrder.forEach { uid ->
             val h = state.heroesByUid[uid] ?: return@forEach
-            val effectiveTile = if (animActorUid == uid) animTile else h.tile
-            heroesByTile.getOrPut(effectiveTile) { mutableListOf() }.add(h)
+            if (animActorUid == uid) {
+                movingHero = h
+            } else {
+                staticByTile.getOrPut(h.tile) { mutableListOf() }.add(h)
+            }
         }
 
-        tokenPaint.textSize = cellH * 0.26f
-        heroesByTile.forEach { (tileNum, group) ->
+        staticByTile.forEach { (tileNum, group) ->
             val base = tileCenter(tileNum)
             val total = group.size
+            val standeeSize = cellW * (if (total <= 1) 0.78f else 0.60f)
             group.forEachIndexed { idx, hero ->
                 val (dx, dy) = if (total <= 1) {
                     0f to 0f
                 } else {
-                    val angle = (idx.toFloat() / total.toFloat()) * Math.PI * 2.0 - Math.PI / 2.0
-                    val rad = cellW * (if (total <= 4) 0.18f else 0.24f)
-                    (cos(angle).toFloat() * rad) to (sin(angle).toFloat() * rad * 0.75f)
+                    val angle = (idx.toFloat() / total.toFloat()) * PI * 2.0 - PI / 2.0
+                    val rad = cellW * (if (total <= 4) 0.22f else 0.26f)
+                    (cos(angle).toFloat() * rad) to (sin(angle).toFloat() * rad * 0.72f)
                 }
-                val cx = base.x + dx
-                val cy = base.y + dy
                 val isCurrent = hero.uid == state.currentTurnUid
-                val heroColor = parseHexColor(hero.avatarColor)
-
-                if (isCurrent) {
-                    drawCircle(
-                        color = Color.White.copy(alpha = 0.9f),
-                        radius = cellW * 0.27f,
-                        center = Offset(cx, cy),
-                    )
-                }
-                drawCircle(
-                    color = heroColor,
-                    radius = cellW * 0.22f,
-                    center = Offset(cx, cy),
+                val standeeBmp = NativePawnArtRenderer.getUlarStandee(
+                    heroClass = hero.heroClass,
+                    avatarColorHex = hero.avatarColor,
+                    artStyle = artStyle,
                 )
-                val initial = hero.displayName.trim().take(1).uppercase().ifEmpty { "H" }
-                drawContext.canvas.nativeCanvas.drawText(
-                    initial,
-                    cx,
-                    cy + cellH * 0.09f,
-                    tokenPaint,
+                drawBoardPawnStandee(
+                    bitmap = standeeBmp,
+                    centerX = base.x + dx,
+                    baseY = base.y + cellH * 0.34f + dy,
+                    standeeSize = standeeSize,
+                    accentColor = parseHexColor(hero.avatarColor),
+                    initial = hero.displayName.trim().take(1).uppercase().ifEmpty { "H" },
+                    badgePaint = tokenPaint,
+                    isCurrentTurn = isCurrent,
+                    hopHeightPx = if (isCurrent) cellH * 0.04f else 0f,
+                    hopScale = if (isCurrent) 1.05f else 1f,
+                    shielded = hero.shielded,
                 )
             }
+        }
+
+        movingHero?.let { hero ->
+            val standeeBmp = NativePawnArtRenderer.getUlarStandee(
+                heroClass = hero.heroClass,
+                avatarColorHex = hero.avatarColor,
+                artStyle = artStyle,
+            )
+            drawBoardPawnStandee(
+                bitmap = standeeBmp,
+                centerX = animXNorm * w,
+                baseY = animYNorm * h + cellH * 0.34f,
+                standeeSize = cellW * 0.80f,
+                accentColor = parseHexColor(hero.avatarColor),
+                initial = hero.displayName.trim().take(1).uppercase().ifEmpty { "H" },
+                badgePaint = tokenPaint,
+                isCurrentTurn = true,
+                hopHeightPx = animHopArc * cellH * 0.42f,
+                hopTiltDeg = animTiltDeg,
+                hopScale = animScale,
+                shielded = hero.shielded,
+            )
         }
 
         drawContext.canvas.restore()
@@ -1240,6 +1453,7 @@ private fun UlarTanggaLobbyView(
                 fontWeight = FontWeight.Bold,
             )
 
+            val lobbyArtStyle = catalog.ularScenarios[settings.scenarioId]?.artStyle ?: "nusantara"
             val classOptions = listOf("acak") + YukMainPhase2bMeta.ULAR_HERO_ORDER
             classOptions.forEach { classId ->
                 val selected = mySelectedClass == classId
@@ -1261,8 +1475,27 @@ private fun UlarTanggaLobbyView(
                         }
                         .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    if (classId == "acak") {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(YukColors.SurfaceElevated)
+                                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(10.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.Casino, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(22.dp))
+                        }
+                    } else {
+                        UlarHeroStandeePreview(
+                            heroClass = classId,
+                            avatarColorHex = meta?.accentHex ?: extra?.third ?: "#F59E0B",
+                            artStyle = lobbyArtStyle,
+                            size = 42.dp,
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(title, color = YukColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text(desc, color = YukColors.TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
