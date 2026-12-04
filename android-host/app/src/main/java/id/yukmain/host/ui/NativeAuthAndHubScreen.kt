@@ -481,7 +481,7 @@ fun NativeHubScreen(
                 fontWeight = FontWeight.ExtraBold,
             )
             Text(
-                text = "Game #1 sampai #4 sudah berjalan 100% native di v1.1.0. Game #5 sampai #10 berstatus Segera Hadir (tetap dapat dimainkan lewat browser HP jika dibutuhkan).",
+                text = "Game #1 sampai #6 serta #8 dan #9 sudah berjalan 100% native di v1.2.0. Game #7 dan #10 dijadwalkan hadir di Phase 2B (tetap dapat dimainkan lewat browser HP jika dibutuhkan).",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
@@ -808,7 +808,7 @@ private fun GameRulesBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = if (game.isNativePlayable) "Aturan Main" else "Status Rilis Native v1.1.0",
+                    text = if (game.isNativePlayable) "Aturan Main" else "Status Rilis Native v1.2.0",
                     color = YukColors.AmberSoft,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,

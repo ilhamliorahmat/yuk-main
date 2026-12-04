@@ -141,7 +141,7 @@ fun ModeChooserScreen(
                     fontWeight = FontWeight.ExtraBold,
                 )
                 YukPillTag(
-                    text = "v1.1.0 Native LAN",
+                    text = "v1.2.0 Native LAN",
                     bgColor = Color(0xFF1E293B),
                     textColor = Color(0xFFFBBF24),
                 )

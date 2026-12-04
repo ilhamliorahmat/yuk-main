@@ -204,7 +204,7 @@ class NativeSessionController(
     fun createRoom(gameType: String) {
         if (gameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
             _state.value = _state.value.copy(
-                bannerInfo = "Game ini berstatus Segera Hadir untuk tampilan native Android v1.1.0.",
+                bannerInfo = "Game ini berstatus Segera Hadir (Phase 2B) untuk tampilan native Android v1.2.0.",
             )
             return
         }
@@ -270,7 +270,7 @@ class NativeSessionController(
     fun switchGameType(nextGameType: String) {
         if (nextGameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
             _state.value = _state.value.copy(
-                bannerInfo = "Game ini berstatus Segera Hadir di tampilan native Android v1.1.0.",
+                bannerInfo = "Game ini berstatus Segera Hadir (Phase 2B) di tampilan native Android v1.2.0.",
             )
             return
         }

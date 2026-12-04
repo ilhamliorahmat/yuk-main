@@ -73,8 +73,12 @@ import id.yukmain.host.client.NativeSessionController
 import id.yukmain.host.client.NativeSessionUiState
 import id.yukmain.host.client.RoomPlayerItem
 import id.yukmain.host.client.RoomSnapshot
+import id.yukmain.host.ui.games.CumaBercandaRoomScreen
 import id.yukmain.host.ui.games.FaktaHariIniRoomScreen
 import id.yukmain.host.ui.games.KataKataRoomScreen
+import id.yukmain.host.ui.games.MalamSilumanRoomScreen
+import id.yukmain.host.ui.games.MejaPembohongRoomScreen
+import id.yukmain.host.ui.games.PelukisGadunganRoomScreen
 import id.yukmain.host.ui.games.SatuFrekuensiRoomScreen
 import id.yukmain.host.ui.games.SpyfallRoomScreen
 import kotlinx.coroutines.delay
@@ -379,6 +383,42 @@ fun NativeRoomShell(
                         controller = controller,
                         ownedSeatUids = ownedSeats.map { it.uid },
                     )
+                    "pelukis_gadungan" -> PelukisGadunganRoomScreen(
+                        snapshot = snapshot,
+                        myUid = myUid,
+                        activeSeatUid = activeSeatUid,
+                        secret = activeSecret,
+                        uiState = uiState,
+                        controller = controller,
+                        ownedSeatUids = ownedSeats.map { it.uid },
+                    )
+                    "malam_siluman" -> MalamSilumanRoomScreen(
+                        snapshot = snapshot,
+                        myUid = myUid,
+                        activeSeatUid = activeSeatUid,
+                        secret = activeSecret,
+                        uiState = uiState,
+                        controller = controller,
+                        ownedSeatUids = ownedSeats.map { it.uid },
+                    )
+                    "cuma_bercanda" -> CumaBercandaRoomScreen(
+                        snapshot = snapshot,
+                        myUid = myUid,
+                        activeSeatUid = activeSeatUid,
+                        secret = activeSecret,
+                        uiState = uiState,
+                        controller = controller,
+                        ownedSeatUids = ownedSeats.map { it.uid },
+                    )
+                    "meja_pembohong" -> MejaPembohongRoomScreen(
+                        snapshot = snapshot,
+                        myUid = myUid,
+                        activeSeatUid = activeSeatUid,
+                        secret = activeSecret,
+                        uiState = uiState,
+                        controller = controller,
+                        ownedSeatUids = ownedSeats.map { it.uid },
+                    )
                     else -> {
                         Column(
                             modifier = Modifier
@@ -396,7 +436,7 @@ fun NativeRoomShell(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Host dapat mengganti permainan ke Game #1 sampai #4 agar seluruh fitur berjalan 100% native.",
+                                text = "Host dapat mengganti permainan ke Game #1-#6, #8, atau #9 agar seluruh fitur berjalan 100% native (Game #7 & #10 dijadwalkan di Phase 2B).",
                                 color = YukColors.TextMuted,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center,
@@ -407,7 +447,7 @@ fun NativeRoomShell(
                                     onClick = { showGameSwitcher = true },
                                     colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
                                 ) {
-                                    Text("Pilih Game Native (#1-#4)", fontWeight = FontWeight.Bold)
+                                    Text("Pilih Game Native", fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1285,6 +1325,58 @@ fun LayarPanggungScreen(
                         text = "Pembawa Fakta Asli: ${fa.revealedTruthTellerName}",
                         color = YukColors.EmeraldLight,
                         fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            room.lukisanState?.let { luk ->
+                Text(
+                    text = "Tema Kanvas: ${luk.category} | Putaran ${luk.strokeRound}/${luk.totalStrokeRounds} | Giliran: ${luk.currentTurnName}",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                if (!luk.revealedWord.isNullOrBlank()) {
+                    Text(
+                        text = "Kata Rahasia Terbuka: ${luk.revealedWord}",
+                        color = YukColors.EmeraldLight,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            room.malamSilumanState?.let { ms ->
+                Text(
+                    text = "Fase: ${ms.phase.uppercase()} | Warga Hidup: ${ms.livingUids.size}/${ms.participantUids.size}",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                ms.lastNightSummary?.let {
+                    Text(text = it, color = YukColors.Cyan, fontSize = 13.sp)
+                }
+            }
+
+            room.cumaBercandaState?.let { cb ->
+                Text(
+                    text = "Kartu Soal: ${cb.promptCard.prompt}",
+                    color = YukColors.Cyan,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+
+            room.mejaPembohongState?.let { mp ->
+                Text(
+                    text = "Tangan #${mp.subRoundNumber} | Kartu Wajib: ${mp.tableRank.uppercase()} | Tumpukan: ${mp.pileCardCount} kartu",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                mp.lastClaim?.let { cl ->
+                    Text(
+                        text = "Klaim terakhir: ${cl.byName} (${cl.cardCount} kartu)",
+                        color = YukColors.AmberSoft,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                     )
                 }

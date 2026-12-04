@@ -53,7 +53,20 @@ for (const [gameId, relSrc] of Object.entries(COVER_MAP)) {
   }
 }
 
+const mejaSrcDir = path.resolve(rootDir, 'src/assets/images/meja_cards');
+const mejaOutDir = path.resolve(rootDir, 'android-host/app/src/main/assets/meja_cards');
+let mejaCopied = 0;
+if (fs.existsSync(mejaSrcDir)) {
+  fs.mkdirSync(mejaOutDir, { recursive: true });
+  for (const fileName of fs.readdirSync(mejaSrcDir)) {
+    if (fileName.endsWith('.jpg') || fileName.endsWith('.png')) {
+      fs.copyFileSync(path.resolve(mejaSrcDir, fileName), path.resolve(mejaOutDir, fileName));
+      mejaCopied += 1;
+    }
+  }
+}
+
 const stat = fs.statSync(outFile);
 console.log(
-  `Bundled ${path.relative(rootDir, outFile)} (${(stat.size / 1024).toFixed(1)} KB) + game-packs.json + 10 covers`,
+  `Bundled ${path.relative(rootDir, outFile)} (${(stat.size / 1024).toFixed(1)} KB) + game-packs.json + 10 covers + ${mejaCopied} meja_cards`,
 );

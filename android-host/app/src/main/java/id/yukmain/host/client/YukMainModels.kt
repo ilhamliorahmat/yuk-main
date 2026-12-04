@@ -90,10 +90,24 @@ data class GamePackCatalog(
     val wordPairs: List<WordPairPackItem> = emptyList(),
     val spectrums: List<SpectrumPackItem> = emptyList(),
     val facts: List<FactPackItem> = emptyList(),
+    val drawingPrompts: List<DrawingPromptPackItem> = emptyList(),
+    val malamSilumanRoles: Map<String, MalamSilumanRoleMetaItem> = emptyMap(),
+    val bercandaPrompts: List<BercandaPromptPackItem> = emptyList(),
+    val bercandaWords: List<BercandaWordPackItem> = emptyList(),
+    val mejaDecks: Map<String, MejaDeckMetaItem> = emptyMap(),
 )
 
 object GameCatalog {
-    val NATIVE_PLAYABLE_IDS = setOf("spyfall", "kata_kata", "satu_frekuensi", "fakta_hari_ini")
+    val NATIVE_PLAYABLE_IDS = setOf(
+        "spyfall",
+        "kata_kata",
+        "satu_frekuensi",
+        "fakta_hari_ini",
+        "pelukis_gadungan",
+        "malam_siluman",
+        "cuma_bercanda",
+        "meja_pembohong",
+    )
 
     val CATEGORY_TABS = listOf(
         "all" to "Semua",
@@ -193,11 +207,14 @@ object GameCatalog {
             description = "Semua pemain tahu kata rahasia yang sama kecuali sang Pelukis Gadungan yang hanya melihat Tema umum! Bergiliran menggambar 1 garis lalu bongkar peniru.",
             minPlayers = 3,
             maxPlayers = 12,
-            durationLabel = "Segera Hadir (Native)",
-            isNativePlayable = false,
+            durationLabel = "4-6 Menit | Tanpa Timer",
+            isNativePlayable = true,
             rulesSummary = listOf(
-                "Tampilan native Android untuk Pelukis Gadungan sedang disiapkan untuk pembaruan berikutnya.",
-                "Sementara ini, permainan dapat dimainkan melalui browser HP atau langsung memilih Game #1 sampai #4 di aplikasi native.",
+                "Minimal 3 pemain berkumpul di satu ruang. Host menentukan 1 atau 2 putaran garis per pemain serta mode 1 atau 2 Pelukis Gadungan.",
+                "Pelukis Asli melihat Tema umum beserta Kata Rahasia. Pelukis Gadungan hanya melihat Tema umum tanpa tahu Kata Rahasia.",
+                "Sesuai urutan giliran, tiap pemain menggambar tepat 1 garis kontinu dengan warna masing-masing di kanvas bersama.",
+                "Setelah semua garis selesai, semua pemain berdiskusi lalu memilih 1 tersangka Pelukis Gadungan secara serentak.",
+                "Jika Gadungan lolos dari suara terbanyak, Gadungan menang (+3 poin). Jika tertangkap, ia mendapat 1 Kesempatan Terakhir menebak Kata Rahasia.",
             ),
         ),
         GameCatalogItem(
@@ -210,11 +227,14 @@ object GameCatalog {
             description = "Desa mendadak diteror Siluman di balik malam! Gunakan peran spesial seperti Penerawang, Tabib, Pemburu, hingga Siluman Bayangan & Tumbal.",
             minPlayers = 4,
             maxPlayers = 12,
-            durationLabel = "Segera Hadir (Native)",
-            isNativePlayable = false,
+            durationLabel = "8-15 Menit | Tanpa Moderator",
+            isNativePlayable = true,
             rulesSummary = listOf(
-                "Tampilan native Android untuk Malam Siluman sedang disiapkan untuk pembaruan berikutnya.",
-                "Sementara ini, pilih Game #1 sampai #4 untuk bermain 100% native langsung dari aplikasi Android.",
+                "Minimal 4 pemain berkumpul di satu ruang. Siluman & Warga selalu aktif, sementara 6 peran opsional bisa diatur Host.",
+                "Setiap fase Malam, semua pemain hidup mengetuk aksi malam (Warga mengirim Ronda Malam) agar peran tetap rahasia.",
+                "Siluman memangsa 1 warga, Penerawang meneropong aura 1 pemain, dan Tabib menjaga 1 pemain (tidak boleh sama 2 malam berturut-turut).",
+                "Saat Fajar & Siang, desa berdiskusi lalu voting eksekusi rahasia. Suara Pak RT bernilai 2x dan Pemburu yang gugur melepaskan Tembakan Terakhir.",
+                "Warga menang jika semua Siluman gugur; Siluman menang bila menyamai/melebihi non-Siluman; Tumbal menang solo jika dieksekusi di siang hari.",
             ),
         ),
         GameCatalogItem(
@@ -227,11 +247,11 @@ object GameCatalog {
             description = "Ular Tangga klasik disulap jadi petualangan RPG meja dengan kelas Hero, koin, item rahasia, monster, dan paket skenario menuju Petak 100.",
             minPlayers = 2,
             maxPlayers = 12,
-            durationLabel = "Segera Hadir (Native)",
+            durationLabel = "Segera Hadir (Phase 2B)",
             isNativePlayable = false,
             rulesSummary = listOf(
-                "Papan petualangan native untuk Ular Tangga RP sedang disiapkan untuk rilis native berikutnya.",
-                "Silakan pilih Game #1 sampai #4 yang sudah siap penuh secara native di v1.1.0.",
+                "Papan petualangan 100 petak native untuk Ular Tangga RP dijadwalkan pada pembaruan Phase 2B berikutnya.",
+                "Saat ini Game #1 sampai #6 serta #8 dan #9 sudah siap dimainkan langsung secara native di v1.2.0.",
             ),
         ),
         GameCatalogItem(
@@ -244,11 +264,14 @@ object GameCatalog {
             description = "Satu Kartu Soal rumpang muncul di semua layar. Lengkapi dengan kartu kata di tangan atau Kartu Kosong DIY, lalu upvote jawaban paling kocak!",
             minPlayers = 2,
             maxPlayers = 12,
-            durationLabel = "Segera Hadir (Native)",
-            isNativePlayable = false,
+            durationLabel = "5-8 Menit | Tanpa Timer",
+            isNativePlayable = true,
             rulesSummary = listOf(
-                "Tampilan kartu native untuk Cuma Bercanda sedang disiapkan untuk pembaruan berikutnya.",
-                "Silakan nikmati Game #1 sampai #4 secara native di rilis v1.1.0 ini.",
+                "Minimal 2 pemain berkumpul di satu ruang. Setiap ronde membuka 1 Kartu Soal rumpang (_____) di semua layar.",
+                "Host memilih 3 mode dek: Standar (5 Sistem + 3 DIY), Cepat (5 Sistem), atau Gila (8 DIY).",
+                "Pemain berhak menukar kartu sistem (Mulligan) maksimal 1 kali per ronde sebelum mengirim jawaban.",
+                "Semua kalimat tampil anonim di fase voting agar Kartu Sistem dan DIY tidak mudah dibedakan.",
+                "Setiap pemain memilih Upvote Biasa (+1), Lewati, atau Golden Upvote (+3 sekali per sesi) dan dilarang vote diri sendiri.",
             ),
         ),
         GameCatalogItem(
@@ -261,11 +284,14 @@ object GameCatalog {
             description = "Taruh 1 sampai 3 kartu tertutup dengan muka datar sambil mengklaim cocok dengan Kartu Wajib meja. Siapa saja bebas teriak BOHONG kapan saja!",
             minPlayers = 2,
             maxPlayers = 12,
-            durationLabel = "Segera Hadir (Native)",
-            isNativePlayable = false,
+            durationLabel = "5-8 Menit | Tanpa Timer",
+            isNativePlayable = true,
             rulesSummary = listOf(
-                "Tampilan kartu & silinder native untuk Meja Pembohong sedang disiapkan untuk pembaruan berikutnya.",
-                "Pilih Game #1 sampai #4 untuk bermain bersama lewat Wi-Fi lokal.",
+                "Minimal 2 pemain berkumpul. Host memilih 1 dari 5 dek kartu berilustrasi (Kartu Remi hingga Jajanan SD).",
+                "Setiap sub-ronde menentukan 1 Kartu Wajib meja dan membagikan 5 kartu rahasia (+ Wild) ke tiap pemain bertahan.",
+                "Saat giliranmu, taruh 1-3 kartu tertutup dengan klaim semuanya cocok. Pemain lain bebas menekan TERIAK BOHONG kapan pun.",
+                "Jika klaim terbukti bohong, penaruh kartu kalah tantangan; jika jujur, si penuduh yang kalah.",
+                "Di mode Silinder 1/6, pihak kalah menarik pelatuk revolver rahasia hingga tersisa 1 juara. Di mode Cepat, main 5 tangan.",
             ),
         ),
         GameCatalogItem(
@@ -278,11 +304,11 @@ object GameCatalog {
             description = "Kuasai 22 lapak kuliner Nusantara dari Pasar Baru hingga Senayan, hadapi Satpol-PP dan Lapas, kelola Dana Patungan, dan menangkan lelang Kartu Sakti!",
             minPlayers = 2,
             maxPlayers = 8,
-            durationLabel = "Segera Hadir (Native)",
+            durationLabel = "Segera Hadir (Phase 2B)",
             isNativePlayable = false,
             rulesSummary = listOf(
-                "Papan 40 petak native untuk Bos Kaki Lima sedang disiapkan untuk fase native berikutnya.",
-                "Saat ini Game #1 sampai #4 siap dimainkan langsung secara native di rilis v1.1.0.",
+                "Papan 40 petak native untuk Bos Kaki Lima dijadwalkan pada pembaruan Phase 2B berikutnya.",
+                "Saat ini Game #1 sampai #6 serta #8 dan #9 siap dimainkan langsung secara native di v1.2.0.",
             ),
         ),
     )
@@ -374,6 +400,11 @@ object GameCatalog {
             wordPairs = kataItems,
             spectrums = freqItems,
             facts = faktaItems,
+            drawingPrompts = YukMainPhase2JsonParser.parseDrawingPromptPack(root),
+            malamSilumanRoles = YukMainPhase2JsonParser.parseMalamSilumanRoles(root),
+            bercandaPrompts = YukMainPhase2JsonParser.parseBercandaPrompts(root),
+            bercandaWords = YukMainPhase2JsonParser.parseBercandaWords(root),
+            mejaDecks = YukMainPhase2JsonParser.parseMejaDecks(root),
         )
     }
 }
@@ -433,6 +464,8 @@ data class RoundResultItem(
     val citizenWord: String?,
     val spyWord: String?,
     val guessedWord: String?,
+    val drawingCategory: String? = null,
+    val drawingWord: String? = null,
     val spyUids: List<String>,
     val spyNames: List<String>,
     val resolvedAtMs: Long,
@@ -551,6 +584,19 @@ data class PlayerSecretItem(
     val factTwist: String? = null,
     val factSuffix: String? = null,
     val factCategory: String? = null,
+    val isGadungan: Boolean = false,
+    val drawingCategory: String? = null,
+    val drawingWord: String? = null,
+    val playerInkColor: String? = null,
+    val wolfRole: String? = null,
+    val wolfTeam: String? = null,
+    val fellowWolves: List<MalamSilumanFellowWolfItem> = emptyList(),
+    val peekHistory: List<MalamSilumanPeekRecordItem> = emptyList(),
+    val lastProtectedUid: String? = null,
+    val bercandaHand: List<BercandaAnswerCardItem> = emptyList(),
+    val bercandaOwnedEntryId: String? = null,
+    val bercandaSubmittedCardId: String? = null,
+    val mejaHand: List<MejaCardItem> = emptyList(),
 )
 
 data class ChatMessageItem(
@@ -589,10 +635,21 @@ data class RoomStateDoc(
     val customWordPairs: List<CustomWordPairInput>,
     val customSpectrums: List<CustomSpectrumInput>,
     val customFacts: List<CustomFactInput>,
+    val customDrawingPrompts: List<CustomDrawingPromptInput> = emptyList(),
+    val customBercandaCards: List<CustomBercandaCardInput> = emptyList(),
+    val customBercandaPrompts: List<CustomBercandaPromptInput> = emptyList(),
+    val pelukisStrokeRounds: Int = 2,
+    val malamSilumanSettings: MalamSilumanSettingsItem? = null,
+    val cumaBercandaSettings: CumaBercandaSettingsItem? = null,
+    val mejaPembohongSettings: MejaPembohongSettingsItem? = null,
     val eliminatedUids: List<String>,
     val eliminationLog: List<EliminationEntryItem>,
     val frequencyState: FrequencyStateItem?,
     val faktaState: FaktaStateItem?,
+    val lukisanState: LukisanStateItem? = null,
+    val malamSilumanState: MalamSilumanStateItem? = null,
+    val cumaBercandaState: CumaBercandaStateItem? = null,
+    val mejaPembohongState: MejaPembohongStateItem? = null,
     val activeVote: VoteStateItem?,
     val pendingSpyGuess: PendingSpyGuessItem?,
     val lastRoundResult: RoundResultItem?,
@@ -784,10 +841,21 @@ object YukMainJsonParser {
             customWordPairs = customWords,
             customSpectrums = customSpecs,
             customFacts = customFacts,
+            customDrawingPrompts = YukMainPhase2JsonParser.parseCustomDrawingPrompts(obj.optJSONArray("customDrawingPrompts")),
+            customBercandaCards = YukMainPhase2JsonParser.parseCustomBercandaCards(obj.optJSONArray("customBercandaCards")),
+            customBercandaPrompts = YukMainPhase2JsonParser.parseCustomBercandaPrompts(obj.optJSONArray("customBercandaPrompts")),
+            pelukisStrokeRounds = obj.optInt("pelukisStrokeRounds", 2),
+            malamSilumanSettings = YukMainPhase2JsonParser.parseMalamSilumanSettings(obj.optJSONObject("malamSilumanSettings")),
+            cumaBercandaSettings = YukMainPhase2JsonParser.parseCumaBercandaSettings(obj.optJSONObject("cumaBercandaSettings")),
+            mejaPembohongSettings = YukMainPhase2JsonParser.parseMejaPembohongSettings(obj.optJSONObject("mejaPembohongSettings")),
             eliminatedUids = jsonArrayToStrings(obj.optJSONArray("eliminatedUids")),
             eliminationLog = elimLog,
             frequencyState = parseFrequencyState(obj.optJSONObject("frequencyState")),
             faktaState = parseFaktaState(obj.optJSONObject("faktaState")),
+            lukisanState = YukMainPhase2JsonParser.parseLukisanState(obj.optJSONObject("lukisanState")),
+            malamSilumanState = YukMainPhase2JsonParser.parseMalamSilumanState(obj.optJSONObject("malamSilumanState")),
+            cumaBercandaState = YukMainPhase2JsonParser.parseCumaBercandaState(obj.optJSONObject("cumaBercandaState")),
+            mejaPembohongState = YukMainPhase2JsonParser.parseMejaPembohongState(obj.optJSONObject("mejaPembohongState")),
             activeVote = parseVoteState(obj.optJSONObject("activeVote")),
             pendingSpyGuess = parsePendingSpyGuess(obj.optJSONObject("pendingSpyGuess")),
             lastRoundResult = parseRoundResult(obj.optJSONObject("lastRoundResult")),
@@ -895,6 +963,8 @@ object YukMainJsonParser {
             citizenWord = obj.optStringOrNull("citizenWord"),
             spyWord = obj.optStringOrNull("spyWord"),
             guessedWord = obj.optStringOrNull("guessedWord"),
+            drawingCategory = obj.optStringOrNull("drawingCategory"),
+            drawingWord = obj.optStringOrNull("drawingWord"),
             spyUids = jsonArrayToStrings(obj.optJSONArray("spyUids")),
             spyNames = jsonArrayToStrings(obj.optJSONArray("spyNames")),
             resolvedAtMs = obj.optLong("resolvedAtMs", 0L),
@@ -1008,6 +1078,19 @@ object YukMainJsonParser {
                 factTwist = sec.optStringOrNull("factTwist"),
                 factSuffix = sec.optStringOrNull("factSuffix"),
                 factCategory = sec.optStringOrNull("factCategory"),
+                isGadungan = sec.optBoolean("isGadungan", false),
+                drawingCategory = sec.optStringOrNull("drawingCategory"),
+                drawingWord = sec.optStringOrNull("drawingWord"),
+                playerInkColor = sec.optStringOrNull("playerInkColor"),
+                wolfRole = sec.optStringOrNull("wolfRole"),
+                wolfTeam = sec.optStringOrNull("wolfTeam"),
+                fellowWolves = YukMainPhase2JsonParser.parseFellowWolves(sec.optJSONArray("fellowWolves")),
+                peekHistory = YukMainPhase2JsonParser.parsePeekHistory(sec.optJSONArray("peekHistory")),
+                lastProtectedUid = sec.optStringOrNull("lastProtectedUid"),
+                bercandaHand = YukMainPhase2JsonParser.parseBercandaAnswerCards(sec.optJSONArray("bercandaHand")),
+                bercandaOwnedEntryId = sec.optStringOrNull("bercandaOwnedEntryId"),
+                bercandaSubmittedCardId = sec.optStringOrNull("bercandaSubmittedCardId"),
+                mejaHand = YukMainPhase2JsonParser.parseMejaCards(sec.optJSONArray("mejaHand")),
             )
         }
         return map
@@ -1033,13 +1116,13 @@ object YukMainJsonParser {
     }
 }
 
-private fun JSONObject.optStringOrNull(key: String): String? {
+internal fun JSONObject.optStringOrNull(key: String): String? {
     if (!has(key) || isNull(key)) return null
     val raw = optString(key, "")
     return raw.ifEmpty { null }
 }
 
-private fun jsonArrayToStrings(arr: JSONArray?): List<String> {
+internal fun jsonArrayToStrings(arr: JSONArray?): List<String> {
     if (arr == null) return emptyList()
     return buildList {
         for (i in 0 until arr.length()) {
@@ -1049,7 +1132,7 @@ private fun jsonArrayToStrings(arr: JSONArray?): List<String> {
     }
 }
 
-private fun jsonObjectToIntMap(obj: JSONObject?): Map<String, Int> {
+internal fun jsonObjectToIntMap(obj: JSONObject?): Map<String, Int> {
     if (obj == null) return emptyMap()
     val map = LinkedHashMap<String, Int>()
     val keys = obj.keys()
@@ -1060,7 +1143,7 @@ private fun jsonObjectToIntMap(obj: JSONObject?): Map<String, Int> {
     return map
 }
 
-private fun jsonObjectToStringMap(obj: JSONObject?): Map<String, String> {
+internal fun jsonObjectToStringMap(obj: JSONObject?): Map<String, String> {
     if (obj == null) return emptyMap()
     val map = LinkedHashMap<String, String>()
     val keys = obj.keys()

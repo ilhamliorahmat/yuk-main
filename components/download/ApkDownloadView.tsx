@@ -90,7 +90,7 @@ export function ApkDownloadView() {
         if (!cancelled) {
           setMeta({
             fileName: parsed.fileName,
-            versionName: typeof parsed.versionName === 'string' ? parsed.versionName : '1.1.0',
+            versionName: typeof parsed.versionName === 'string' ? parsed.versionName : '1.2.0',
             sizeBytes: parsed.sizeBytes,
             downloadUrl: resolveDownloadUrl(parsed.downloadUrl),
           });
