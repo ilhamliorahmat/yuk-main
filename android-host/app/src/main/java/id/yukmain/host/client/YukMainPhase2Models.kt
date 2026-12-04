@@ -356,34 +356,50 @@ object YukMainPhase2JsonParser {
         }
     }
 
+    private fun parseSingleMejaDeck(deckIdFallback: String, obj: JSONObject): MejaDeckMetaItem {
+        val deckId = obj.optString("id", deckIdFallback).ifEmpty { deckIdFallback }
+        val cardsObj = obj.optJSONObject("cards")
+        val cardsMap = LinkedHashMap<String, MejaCardFaceMeta>()
+        if (cardsObj != null) {
+            val cKeys = cardsObj.keys()
+            while (cKeys.hasNext()) {
+                val rank = cKeys.next()
+                val c = cardsObj.optJSONObject(rank) ?: continue
+                cardsMap[rank] = MejaCardFaceMeta(
+                    rank = c.optString("rank", rank),
+                    label = c.optString("label", rank),
+                    shortCode = c.optString("shortCode", rank.take(1).uppercase()),
+                    tone = c.optString("tone", "amber"),
+                )
+            }
+        }
+        return MejaDeckMetaItem(
+            id = deckId,
+            title = obj.optString("title", deckId),
+            tagline = obj.optString("tagline", ""),
+            cards = cardsMap,
+        )
+    }
+
     fun parseMejaDecks(root: JSONObject): Map<String, MejaDeckMetaItem> {
-        val decksObj = root.optJSONObject("meja_pembohong")?.optJSONObject("decks") ?: return emptyMap()
+        val mejaObj = root.optJSONObject("meja_pembohong") ?: return emptyMap()
         val map = LinkedHashMap<String, MejaDeckMetaItem>()
+        val decksArr = mejaObj.optJSONArray("decks")
+        if (decksArr != null) {
+            for (i in 0 until decksArr.length()) {
+                val obj = decksArr.optJSONObject(i) ?: continue
+                val deck = parseSingleMejaDeck("deck_$i", obj)
+                map[deck.id] = deck
+            }
+            return map
+        }
+        val decksObj = mejaObj.optJSONObject("decks") ?: return emptyMap()
         val keys = decksObj.keys()
         while (keys.hasNext()) {
             val deckId = keys.next()
             val obj = decksObj.optJSONObject(deckId) ?: continue
-            val cardsObj = obj.optJSONObject("cards")
-            val cardsMap = LinkedHashMap<String, MejaCardFaceMeta>()
-            if (cardsObj != null) {
-                val cKeys = cardsObj.keys()
-                while (cKeys.hasNext()) {
-                    val rank = cKeys.next()
-                    val c = cardsObj.optJSONObject(rank) ?: continue
-                    cardsMap[rank] = MejaCardFaceMeta(
-                        rank = c.optString("rank", rank),
-                        label = c.optString("label", rank),
-                        shortCode = c.optString("shortCode", rank.take(1).uppercase()),
-                        tone = c.optString("tone", "amber"),
-                    )
-                }
-            }
-            map[deckId] = MejaDeckMetaItem(
-                id = obj.optString("id", deckId),
-                title = obj.optString("title", deckId),
-                tagline = obj.optString("tagline", ""),
-                cards = cardsMap,
-            )
+            val deck = parseSingleMejaDeck(deckId, obj)
+            map[deck.id] = deck
         }
         return map
     }

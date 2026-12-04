@@ -406,7 +406,7 @@ class EngineBridgeTest {
     fun bridgeMejaPembohongPlayAndCallLiarParseCleanly() = runTest {
         QuickJsEngineBridge(loadEngineScript()).use { bridge ->
             var room = bridge.buildDefaultRoom("rm_mp", "MP1234", "meja_pembohong", "u_1", 1000L)
-            val players = makePlayers(2, "rm_mp")
+            val players = makePlayers(3, "rm_mp")
             val started = bridge.dispatchRoomAction(JSONObject().apply {
                 put("room", room)
                 put("players", players)
@@ -421,7 +421,7 @@ class EngineBridgeTest {
             val secrets = started.getJSONObject("replaceRoundSecrets").getJSONObject("secretsByUid")
 
             val turnUid = room.getJSONObject("mejaPembohongState").getString("currentTurnUid")
-            val otherUid = if (turnUid == "u_1") "u_2" else "u_1"
+            val otherUid = listOf("u_1", "u_2", "u_3").first { it != turnUid }
             val cardId = secrets.getJSONObject(turnUid).getJSONArray("mejaHand").getJSONObject(0).getString("id")
 
             val played = bridge.dispatchRoomAction(JSONObject().apply {
