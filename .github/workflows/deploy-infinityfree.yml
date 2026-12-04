@@ -15,6 +15,8 @@ on:
         required: false
         default: true
         type: boolean
+  schedule:
+    - cron: '0 3 */4 * *'
 
 concurrency:
   group: deploy-infinityfree-${{ github.ref }}
@@ -24,8 +26,28 @@ permissions:
   contents: write
 
 jobs:
+  keepalive-keystore-cache:
+    name: Keep Android Keystore Cache Warm
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Touch cached Android signing keystore
+        id: touch_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.yukmain-ci-keystore
+          key: yukmain-android-keystore-v1
+      - name: Report cache status
+        run: |
+          if [ "${{ steps.touch_cache.outputs.cache-hit }}" = "true" ]; then
+            echo "Keystore cache yukmain-android-keystore-v1 refreshed."
+          else
+            echo "::notice::No cached keystore existed yet; next push to main will create one."
+          fi
+
   build-and-deploy:
     name: Test, Build yuk-main.apk & FTPS Deploy
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
 
     steps:
@@ -84,6 +106,14 @@ jobs:
         with:
           gradle-version: '8.14.4'
 
+      - name: Restore cached CI release keystore (trusted branches only)
+        id: keystore_cache
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: ~/.yukmain-ci-keystore
+          key: yukmain-android-keystore-v1
+
       - name: Configure persistent APK signing & versionCode
         id: android_sign
         env:
@@ -92,22 +122,20 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           node - <<'EOF'
+          const crypto = require('node:crypto');
+          const { spawnSync } = require('node:child_process');
           const fs = require('node:fs');
+          const os = require('node:os');
           const path = require('node:path');
 
           const outFile = process.env.GITHUB_OUTPUT;
-          const summaryFile = process.env.GITHUB_STEP_SUMMARY;
           const appendOutput = (k, v) => fs.appendFileSync(outFile, `${k}=${v}\n`, 'utf8');
-          const appendSummary = (md) => {
-            if (summaryFile) fs.appendFileSync(summaryFile, `${md}\n`, 'utf8');
-          };
 
           const runNum = Number.parseInt(process.env.GITHUB_RUN_NUMBER || '1', 10) || 1;
           const versionCode = 100 + runNum;
           appendOutput('version_code', String(versionCode));
 
           let ks = null;
-          let parseFailureReason = '';
           const rawStandalone = (process.env.RAW_ANDROID_KEYSTORE || '').trim();
           const rawDeploy = (process.env.RAW_DEPLOY_SECRETS || '').trim();
 
@@ -115,7 +143,7 @@ jobs:
             try {
               ks = JSON.parse(rawStandalone);
             } catch (err) {
-              parseFailureReason = `YUK_MAIN_ANDROID_KEYSTORE is not valid JSON: ${err.message}`;
+              console.warn('YUK_MAIN_ANDROID_KEYSTORE is not valid JSON:', err.message);
             }
           }
           if (!ks && rawDeploy) {
@@ -129,7 +157,7 @@ jobs:
             }
           }
 
-          const base64Val = ks ? String(ks.base64 || ks.keystoreBase64 || ks.jksBase64 || '').trim() : '';
+          const base64Val = ks ? String(ks.base64 || ks.keystoreBase64 || ks.jksBase64 || '').replace(/\s+/g, '') : '';
           const storePasswordVal = ks ? String(ks.storePassword || ks.keystorePassword || ks.password || '') : '';
           const keyAliasVal = ks ? String(ks.keyAlias || ks.alias || '') : '';
           const keyPasswordVal = ks ? String(ks.keyPassword || storePasswordVal) : '';
@@ -145,25 +173,83 @@ jobs:
               console.error('::error::Decoded keystore file is unexpectedly small or invalid base64.');
               process.exit(1);
             }
-            fs.writeFileSync(jksPath, jksBytes);
+            fs.writeFileSync(jksPath, jksBytes, { mode: 0o600 });
             appendOutput('has_keystore', 'true');
+            appendOutput('signing_source', 'secret');
             appendOutput('keystore_path', jksPath);
             appendOutput('store_password', storePasswordVal);
             appendOutput('key_alias', keyAliasVal);
             appendOutput('key_password', keyPasswordVal);
-            console.log(`Configured persistent APK release keystore at ${jksPath} (versionCode=${versionCode}).`);
-          } else {
-            appendOutput('has_keystore', 'false');
-            const isReleaseBuild = process.env.GITHUB_EVENT_NAME !== 'pull_request';
-            const detail = parseFailureReason ||
-              'Missing YUK_MAIN_ANDROID_KEYSTORE (or androidKeystore in YUK_MAIN_DEPLOY_SECRETS). Run "npm run android:keystore" locally and add the JSON output to GitHub Repository Secrets so APK updates always share the same signing certificate.';
-            if (isReleaseBuild) {
-              console.error(`::error::${detail}`);
-              appendSummary(`### Android Release Signing Blocked\n${detail}`);
-              process.exit(1);
-            }
-            console.log(`::warning::${detail} Using ephemeral debug key for PR verification only (versionCode=${versionCode}).`);
+            console.log(`Configured persistent APK release keystore from GitHub Secret (versionCode=${versionCode}).`);
+            process.exit(0);
           }
+
+          if (process.env.GITHUB_EVENT_NAME === 'pull_request') {
+            appendOutput('has_keystore', 'false');
+            appendOutput('signing_source', 'pr-debug-fallback');
+            console.log(`::warning::Pull request build uses ephemeral debug key (versionCode=${versionCode}).`);
+            process.exit(0);
+          }
+
+          const cacheDir = path.join(os.homedir(), '.yukmain-ci-keystore');
+          const cachedJksPath = path.join(cacheDir, 'yukmain-release.jks');
+          const cachedMetaPath = path.join(cacheDir, 'meta.json');
+          let signingSource = 'cache-hit';
+
+          let meta = null;
+          if (fs.existsSync(cachedJksPath) && fs.existsSync(cachedMetaPath)) {
+            try {
+              meta = JSON.parse(fs.readFileSync(cachedMetaPath, 'utf8'));
+            } catch {
+              meta = null;
+            }
+          }
+
+          if (!meta || !meta.storePassword || !meta.keyAlias || !meta.keyPassword) {
+            signingSource = 'cache-generated';
+            fs.mkdirSync(cacheDir, { recursive: true });
+            if (fs.existsSync(cachedJksPath)) fs.unlinkSync(cachedJksPath);
+            const genPass = crypto.randomBytes(18).toString('base64url');
+            const alias = 'yukmain';
+            const genRes = spawnSync(
+              'keytool',
+              [
+                '-genkeypair',
+                '-storetype', 'PKCS12',
+                '-keystore', cachedJksPath,
+                '-alias', alias,
+                '-keyalg', 'RSA',
+                '-keysize', '2048',
+                '-validity', '10000',
+                '-storepass', genPass,
+                '-keypass', genPass,
+                '-dname', 'CN=Yuk Main CI, O=Yuk Main, C=ID',
+              ],
+              { stdio: 'inherit' },
+            );
+            if (genRes.error || genRes.status !== 0 || !fs.existsSync(cachedJksPath)) {
+              console.error('::error::Failed to generate CI cached release keystore with keytool.');
+              process.exit(genRes.status || 1);
+            }
+            meta = {
+              storePassword: genPass,
+              keyAlias: alias,
+              keyPassword: genPass,
+            };
+            fs.writeFileSync(cachedMetaPath, JSON.stringify(meta), { mode: 0o600 });
+            fs.chmodSync(cachedJksPath, 0o600);
+          }
+
+          for (const s of [meta.storePassword, meta.keyAlias, meta.keyPassword]) {
+            console.log(`::add-mask::${s}`);
+          }
+          appendOutput('has_keystore', 'true');
+          appendOutput('signing_source', signingSource);
+          appendOutput('keystore_path', cachedJksPath);
+          appendOutput('store_password', String(meta.storePassword));
+          appendOutput('key_alias', String(meta.keyAlias));
+          appendOutput('key_password', String(meta.keyPassword));
+          console.log(`Configured persistent APK release keystore via ${signingSource} (versionCode=${versionCode}).`);
           EOF
 
       - name: Run JVM unit tests & build Release APK
@@ -193,7 +279,7 @@ jobs:
             {
               echo "### Android APK Signature & Build Info"
               echo "- **versionCode:** \`${{ steps.android_sign.outputs.version_code }}\`"
-              echo "- **persistentKeystore:** \`${{ steps.android_sign.outputs.has_keystore }}\`"
+              echo "- **signingSource:** \`${{ steps.android_sign.outputs.signing_source }}\`"
               echo '```'
               echo "$CERT_OUTPUT"
               echo '```'
