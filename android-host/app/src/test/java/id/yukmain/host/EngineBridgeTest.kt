@@ -1,5 +1,6 @@
 package id.yukmain.host
 
+import id.yukmain.host.engine.BridgeException
 import id.yukmain.host.engine.QuickJsEngineBridge
 import kotlinx.coroutines.test.runTest
 import org.json.JSONArray
@@ -141,11 +142,12 @@ class EngineBridgeTest {
                 put("randomHex", "aa11bb22")
             })
             val playingRoom = started.getJSONObject("room")
+            val serverState = started.getJSONObject("saveServerState")
             val psychicUid = playingRoom.getJSONObject("frequencyState").getString("psychicUid")
             assertEquals("u_1", psychicUid)
 
-            // Non-psychic should be rejected
-            var nonPsychicRejected = false
+            // Non-psychic should be rejected with 403
+            var rejectedStatus: Int? = null
             try {
                 bridge.dispatchRoomAction(JSONObject().apply {
                     put("room", playingRoom)
@@ -153,13 +155,14 @@ class EngineBridgeTest {
                     put("senderUid", "u_2")
                     put("action", "advanceSatuFrekuensiPhase")
                     put("payload", JSONObject().put("direction", "next"))
+                    put("serverState", serverState)
                     put("nowMs", 3000L)
                     put("randomHex", "cc33dd44")
                 })
-            } catch (_: Throwable) {
-                nonPsychicRejected = true
+            } catch (e: BridgeException) {
+                rejectedStatus = e.status
             }
-            assertTrue(nonPsychicRejected)
+            assertEquals(403, rejectedStatus)
 
             // Psychic succeeds advancing to dialing
             val advanced = bridge.dispatchRoomAction(JSONObject().apply {
@@ -168,6 +171,7 @@ class EngineBridgeTest {
                 put("senderUid", psychicUid)
                 put("action", "advanceSatuFrekuensiPhase")
                 put("payload", JSONObject().put("direction", "next"))
+                put("serverState", serverState)
                 put("nowMs", 3100L)
                 put("randomHex", "ee55ff66")
             })
