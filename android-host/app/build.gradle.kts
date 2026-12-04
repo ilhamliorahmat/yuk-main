@@ -43,6 +43,10 @@ android {
         versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     signingConfigs {
@@ -61,7 +65,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.findByName("yukmainRelease")
                 ?: signingConfigs.getByName("debug")
             proguardFiles(
@@ -83,15 +88,18 @@ android {
     androidResources {
         // Retain AGP defaults except <dir>_* so Next.js _next/ and _not-found/ assets are packaged into the APK
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
-        noCompress += listOf("html", "js", "css", "json", "txt", "webmanifest", "svg", "wasm")
     }
 
     packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
         resources {
             excludes += setOf(
                 "/META-INF/{AL2.0,LGPL2.1}",
                 "META-INF/INDEX.LIST",
-                "META-INF/io.netty.versions.properties"
+                "META-INF/io.netty.versions.properties",
+                "DebugProbesKt.bin"
             )
         }
     }

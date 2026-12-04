@@ -84,10 +84,26 @@ jobs:
           rm -rf android-host/app/src/main/assets/web
           mkdir -p android-host/app/src/main/assets/web
           cp -R out/. android-host/app/src/main/assets/web/
-          rm -rf android-host/app/src/main/assets/web/api android-host/app/src/main/assets/web/.htaccess
+          rm -rf \
+            android-host/app/src/main/assets/web/api \
+            android-host/app/src/main/assets/web/.htaccess \
+            android-host/app/src/main/assets/web/about \
+            android-host/app/src/main/assets/web/about.html \
+            android-host/app/src/main/assets/web/about.txt \
+            android-host/app/src/main/assets/web/download \
+            android-host/app/src/main/assets/web/download.html \
+            android-host/app/src/main/assets/web/download.txt \
+            android-host/app/src/main/assets/web/downloads \
+            android-host/app/src/main/assets/web/__next.about* \
+            android-host/app/src/main/assets/web/__next.download* \
+            android-host/app/src/main/assets/web/pwa-512x512.png \
+            android-host/app/src/main/assets/web/pwa-maskable-512x512.png \
+            android-host/app/src/main/assets/web/apple-touch-icon.png \
+            android-host/app/src/main/assets/web/sw.js \
+            android-host/app/src/main/assets/web/manifest.webmanifest
           test -f android-host/app/src/main/assets/engines.js
           test -f android-host/app/src/main/assets/game-packs.json
-          test -f android-host/app/src/main/assets/art/spyfall_cover.jpg
+          test -f android-host/app/src/main/assets/art/spyfall_cover.webp
           test -f android-host/app/src/main/assets/web/index.html
 
       - name: Setup JDK 17
@@ -270,7 +286,11 @@ jobs:
           jar tf "$APK_SRC" | grep -q '^assets/web/_next/static/chunks/'
           jar tf "$APK_SRC" | grep -q '^assets/engines\.js$'
           jar tf "$APK_SRC" | grep -q '^assets/game-packs\.json$'
-          jar tf "$APK_SRC" | grep -q '^assets/art/spyfall_cover\.jpg$'
+          jar tf "$APK_SRC" | grep -q '^assets/art/spyfall_cover\.webp$'
+          if jar tf "$APK_SRC" | grep -qE '^lib/(armeabi-v7a|armeabi|x86|x86_64)/'; then
+            echo "::error::Unexpected 32-bit or x86 native library packaged inside slim arm64-v8a APK."
+            exit 1
+          fi
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
           test -n "$APKSIGNER" && test -x "$APKSIGNER"
           CERT_OUTPUT=$("$APKSIGNER" verify --print-certs "$APK_SRC")

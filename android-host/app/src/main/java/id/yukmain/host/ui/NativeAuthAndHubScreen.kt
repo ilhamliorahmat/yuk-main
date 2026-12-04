@@ -602,7 +602,7 @@ private fun GameCatalogCard(
     onShowRules: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val coverBitmap = rememberAssetImage("art/${game.id}_cover.jpg")
+    val coverBitmap = rememberAssetImage("art/${game.id}_cover.webp")
     val cardAlpha = if (game.isNativePlayable) 1f else 0.78f
 
     Column(

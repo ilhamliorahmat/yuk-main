@@ -82,34 +82,34 @@ private val MEJA_RANK_FALLBACK = mapOf(
 
 private fun mejaCardAssetPath(deckId: String, rank: String): String = when (deckId) {
     "jajanan_pasar" -> when (rank) {
-        "raja" -> "meja_cards/pasar_klepon.jpg"
-        "ratu" -> "meja_cards/pasar_lemper.jpg"
-        "as" -> "meja_cards/pasar_risoles.jpg"
-        else -> "meja_cards/pasar_tampah.jpg"
+        "raja" -> "meja_cards/pasar_klepon.webp"
+        "ratu" -> "meja_cards/pasar_lemper.webp"
+        "as" -> "meja_cards/pasar_risoles.webp"
+        else -> "meja_cards/pasar_tampah.webp"
     }
     "jajanan_sd" -> when (rank) {
-        "raja" -> "meja_cards/sd_telur.jpg"
-        "ratu" -> "meja_cards/sd_cimol.jpg"
-        "as" -> "meja_cards/sd_esmambo.jpg"
-        else -> "meja_cards/sd_gerobak.jpg"
+        "raja" -> "meja_cards/sd_telur.webp"
+        "ratu" -> "meja_cards/sd_cimol.webp"
+        "as" -> "meja_cards/sd_esmambo.webp"
+        else -> "meja_cards/sd_gerobak.webp"
     }
     "kota_indonesia" -> when (rank) {
-        "raja" -> "meja_cards/kota_jakarta.jpg"
-        "ratu" -> "meja_cards/kota_bandung.jpg"
-        "as" -> "meja_cards/kota_yogya.jpg"
-        else -> "meja_cards/kota_mudik.jpg"
+        "raja" -> "meja_cards/kota_jakarta.webp"
+        "ratu" -> "meja_cards/kota_bandung.webp"
+        "as" -> "meja_cards/kota_yogya.webp"
+        else -> "meja_cards/kota_mudik.webp"
     }
     "kerjaan_rumah" -> when (rank) {
-        "raja" -> "meja_cards/rumah_piring.jpg"
-        "ratu" -> "meja_cards/rumah_ngepel.jpg"
-        "as" -> "meja_cards/rumah_nyapu.jpg"
-        else -> "meja_cards/rumah_libur.jpg"
+        "raja" -> "meja_cards/rumah_piring.webp"
+        "ratu" -> "meja_cards/rumah_ngepel.webp"
+        "as" -> "meja_cards/rumah_nyapu.webp"
+        else -> "meja_cards/rumah_libur.webp"
     }
     else -> when (rank) {
-        "raja" -> "meja_cards/remi_raja.jpg"
-        "ratu" -> "meja_cards/remi_ratu.jpg"
-        "as" -> "meja_cards/remi_as.jpg"
-        else -> "meja_cards/remi_joker.jpg"
+        "raja" -> "meja_cards/remi_raja.webp"
+        "ratu" -> "meja_cards/remi_ratu.webp"
+        "as" -> "meja_cards/remi_as.webp"
+        else -> "meja_cards/remi_joker.webp"
     }
 }
 
@@ -151,7 +151,7 @@ fun MejaPembohongRoomScreen(
     val currentTurnEmpty = mp.phase == "playing" && (mp.handCountByUid[mp.currentTurnUid] ?: 0) == 0
     val tableRankLabel = resolveRankLabel(uiState, deckId, mp.tableRank)
     val tableRankArt = rememberAssetImage(mejaCardAssetPath(deckId, mp.tableRank))
-    val cardBackArt = rememberAssetImage("meja_cards/card_back.jpg")
+    val cardBackArt = rememberAssetImage("meja_cards/card_back.webp")
 
     val lastClaim = mp.lastClaim
     val canCallLiar = mp.phase == "playing" && isLiving && lastClaim != null && lastClaim.byUid != activeSeatUid
