@@ -204,19 +204,19 @@ export function BosTradeModal({
         className={`w-full text-left p-2 rounded-lg border text-[11px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
           selected
             ? tone === 'amber'
-              ? 'bg-amber-500/20 border-amber-400 text-amber-100'
-              : 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
-            : 'bg-[#0B121D] border-slate-800 text-slate-300 hover:border-slate-700'
+              ? 'bg-[#6E514A]/15 border-[#6E514A] text-[#3D2C2E]'
+              : 'bg-[#2C5968]/15 border-[#2C5968] text-[#3D2C2E]'
+            : 'bg-[#F5EDF0] border-[#886F68]/45 text-[#424C55] hover:border-[#3D2C2E]'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
           <span
-            style={{ backgroundColor: district?.borderHex ?? '#94A3B8' }}
-            className="w-2.5 h-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: district?.borderHex ?? '#886F68' }}
+            className="w-2.5 h-2.5 rounded-full shrink-0 border border-[#3D2C2E]/25"
           />
           <div className="min-w-0">
-            <span className="font-semibold truncate block">{t?.name}</span>
-            <span className="text-[10px] text-slate-400 truncate block">
+            <span className="font-semibold truncate block text-[#3D2C2E]">{t?.name}</span>
+            <span className="text-[10px] text-[#564B4D] truncate block">
               {t?.price ? formatRupiahShort(t.price) : t?.city}
               {levelLabel ? ` · ${levelLabel}` : ''}
             </span>
@@ -225,7 +225,7 @@ export function BosTradeModal({
         {selected && (
           <Check
             className={`w-3.5 h-3.5 shrink-0 ${
-              tone === 'amber' ? 'text-amber-300' : 'text-cyan-300'
+              tone === 'amber' ? 'text-[#6E514A]' : 'text-[#2C5968]'
             }`}
           />
         )}
@@ -236,7 +236,7 @@ export function BosTradeModal({
   return createPortal(
     <div
       data-no-pan="true"
-      className="fixed inset-0 z-[70] pointer-events-auto flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] pointer-events-auto flex items-center justify-center p-3 sm:p-4 bg-[#3D2C2E]/55 backdrop-blur-sm"
       onClick={() => {
         if (!busy) onClose();
       }}
@@ -247,33 +247,33 @@ export function BosTradeModal({
         aria-label="Bursa Dagang Antar Boss"
         data-no-pan="true"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-2xl bg-[#0B121DFB] border border-slate-700/90 p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-xl rounded-2xl bg-[#F5EDF0] border border-[#886F68]/60 p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="flex items-center justify-between border-b border-[#886F68]/40 pb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <ArrowLeftRight className="w-5 h-5 text-amber-400 shrink-0" />
-            <h3 className="text-base font-bold text-white truncate">Bursa Dagang Antar Boss</h3>
+            <ArrowLeftRight className="w-5 h-5 text-[#6E514A] shrink-0" />
+            <h3 className="text-base font-bold text-[#3D2C2E] truncate">Bursa Dagang Antar Boss</h3>
           </div>
           <button
             type="button"
             disabled={busy}
             onClick={onClose}
             aria-label="Tutup bursa dagang"
-            className="min-w-[36px] min-h-[36px] p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+            className="min-w-[36px] min-h-[36px] p-1.5 rounded-lg text-[#564B4D] hover:text-[#3D2C2E] hover:bg-[#D1CCDC] flex items-center justify-center cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs">
+          <div className="p-3 rounded-lg bg-[#9F1239]/10 border border-[#9F1239]/40 text-[#9F1239] font-medium text-xs">
             {errorMsg}
           </div>
         )}
 
         <div className="space-y-3 text-xs">
           <div>
-            <label htmlFor="bos-trade-target" className="block text-slate-300 mb-1.5 font-semibold">
+            <label htmlFor="bos-trade-target" className="block text-[#3D2C2E] mb-1.5 font-semibold">
               Pilih Rekan Dagang
             </label>
             <select
@@ -284,7 +284,7 @@ export function BosTradeModal({
                 setRequestedTiles([]);
                 setErrorMsg(null);
               }}
-              className="w-full min-h-[40px] bg-[#070C14] border border-slate-700 rounded-lg px-3 py-2 text-white font-medium cursor-pointer"
+              className="w-full min-h-[40px] bg-white/85 border border-[#886F68]/60 rounded-lg px-3 py-2 text-[#3D2C2E] font-medium cursor-pointer focus:outline-none focus:border-[#3D2C2E]"
             >
               <option value="">-- Pilih Pemain Lain --</option>
               {otherPlayers.map((p) => (
@@ -297,19 +297,19 @@ export function BosTradeModal({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
             {/* My Offer */}
-            <div className="space-y-2.5 rounded-xl bg-[#070C14] border border-slate-800 p-3">
+            <div className="space-y-2.5 rounded-xl bg-[#D1CCDC]/55 border border-[#886F68]/45 p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-amber-400">Tawaran Kamu</span>
-                <span className="text-[10px] font-mono-tabular text-slate-400">
+                <span className="font-bold text-[#6E514A]">Tawaran Kamu</span>
+                <span className="text-[10px] font-mono-tabular text-[#564B4D]">
                   Saldo: {formatRupiahShort(myPlayer?.cash ?? 0)}
                 </span>
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="bos-offer-cash" className="text-[10px] text-slate-400">
+                  <label htmlFor="bos-offer-cash" className="text-[10px] text-[#564B4D]">
                     Tawaran Kas (Rp)
                   </label>
-                  <span className="text-[10px] font-mono-tabular font-semibold text-amber-300">
+                  <span className="text-[10px] font-mono-tabular font-semibold text-[#6E514A]">
                     {formatRupiahFull(offeredCash)}
                   </span>
                 </div>
@@ -323,7 +323,7 @@ export function BosTradeModal({
                     setErrorMsg(null);
                     setOfferedCashStr(e.target.value.replace(/[^0-9]/g, ''));
                   }}
-                  className="w-full min-h-[36px] bg-[#0B121D] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono-tabular text-xs focus:outline-none focus:border-amber-400"
+                  className="w-full min-h-[36px] bg-white/85 border border-[#886F68]/60 rounded-lg px-2.5 py-1.5 text-[#3D2C2E] font-mono-tabular text-xs focus:outline-none focus:border-[#3D2C2E]"
                 />
                 <div className="flex flex-wrap gap-1">
                   {[
@@ -335,7 +335,7 @@ export function BosTradeModal({
                       key={chip.label}
                       type="button"
                       onClick={() => addOfferedCash(chip.val)}
-                      className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-amber-200 cursor-pointer transition-colors"
+                      className="px-2 py-1 rounded bg-[#F5EDF0] border border-[#886F68]/45 hover:bg-[#D1CCDC] text-[10px] font-semibold text-[#6E514A] cursor-pointer transition-colors"
                     >
                       {chip.label}
                     </button>
@@ -344,25 +344,25 @@ export function BosTradeModal({
                     <button
                       type="button"
                       onClick={() => setOfferedCashStr('')}
-                      className="px-2 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer transition-colors"
+                      className="px-2 py-1 rounded bg-[#D1CCDC] hover:bg-[#886F68]/30 text-[10px] text-[#3D2C2E] cursor-pointer transition-colors"
                     >
                       Reset
                     </button>
                   )}
                 </div>
                 {myCashExceed && (
-                  <p className="text-[10px] text-rose-300">
+                  <p className="text-[10px] text-[#9F1239] font-medium">
                     Melebihi saldo kamu ({formatRupiahShort(myPlayer?.cash ?? 0)}).
                   </p>
                 )}
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block mb-1">
+                <span className="text-[10px] text-[#564B4D] block mb-1">
                   Lapak Kamu yang Ditawarkan ({validOfferedTiles.length})
                 </span>
                 <div className="max-h-36 overflow-y-auto space-y-1 pr-0.5">
                   {myTiles.length === 0 ? (
-                    <p className="text-[10px] text-slate-400 py-1">Tidak ada lapak aktif.</p>
+                    <p className="text-[10px] text-[#564B4D] py-1">Tidak ada lapak aktif.</p>
                   ) : (
                     myTiles.map((idx) =>
                       renderTileButton(
@@ -378,23 +378,23 @@ export function BosTradeModal({
             </div>
 
             {/* Requested from Partner */}
-            <div className="space-y-2.5 rounded-xl bg-[#070C14] border border-slate-800 p-3">
+            <div className="space-y-2.5 rounded-xl bg-[#D1CCDC]/55 border border-[#886F68]/45 p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-cyan-400 truncate">
+                <span className="font-bold text-[#2C5968] truncate">
                   Minta dari {targetPlayer?.displayName ?? 'Rekan'}
                 </span>
                 {targetPlayer && (
-                  <span className="text-[10px] font-mono-tabular text-slate-400 shrink-0">
+                  <span className="text-[10px] font-mono-tabular text-[#564B4D] shrink-0">
                     Kas: {formatRupiahShort(targetPlayer.cash)}
                   </span>
                 )}
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="bos-req-cash" className="text-[10px] text-slate-400">
+                  <label htmlFor="bos-req-cash" className="text-[10px] text-[#564B4D]">
                     Minta Kas (Rp)
                   </label>
-                  <span className="text-[10px] font-mono-tabular font-semibold text-cyan-300">
+                  <span className="text-[10px] font-mono-tabular font-semibold text-[#2C5968]">
                     {formatRupiahFull(requestedCash)}
                   </span>
                 </div>
@@ -409,7 +409,7 @@ export function BosTradeModal({
                     setErrorMsg(null);
                     setRequestedCashStr(e.target.value.replace(/[^0-9]/g, ''));
                   }}
-                  className="w-full min-h-[36px] bg-[#0B121D] border border-slate-700 disabled:opacity-50 rounded-lg px-2.5 py-1.5 text-white font-mono-tabular text-xs focus:outline-none focus:border-cyan-400"
+                  className="w-full min-h-[36px] bg-white/85 border border-[#886F68]/60 disabled:opacity-50 rounded-lg px-2.5 py-1.5 text-[#3D2C2E] font-mono-tabular text-xs focus:outline-none focus:border-[#2C5968]"
                 />
                 <div className="flex flex-wrap gap-1">
                   {[
@@ -422,7 +422,7 @@ export function BosTradeModal({
                       type="button"
                       disabled={!targetPlayer}
                       onClick={() => addRequestedCash(chip.val)}
-                      className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-[10px] font-semibold text-cyan-200 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                      className="px-2 py-1 rounded bg-[#F5EDF0] border border-[#886F68]/45 hover:bg-[#D1CCDC] disabled:opacity-40 text-[10px] font-semibold text-[#2C5968] cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       {chip.label}
                     </button>
@@ -431,27 +431,27 @@ export function BosTradeModal({
                     <button
                       type="button"
                       onClick={() => setRequestedCashStr('')}
-                      className="px-2 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer transition-colors"
+                      className="px-2 py-1 rounded bg-[#D1CCDC] hover:bg-[#886F68]/30 text-[10px] text-[#3D2C2E] cursor-pointer transition-colors"
                     >
                       Reset
                     </button>
                   )}
                 </div>
                 {targetCashExceed && targetPlayer && (
-                  <p className="text-[10px] text-rose-300">
+                  <p className="text-[10px] text-[#9F1239] font-medium">
                     Melebihi kas {targetPlayer.displayName} ({formatRupiahShort(targetPlayer.cash)}).
                   </p>
                 )}
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block mb-1">
+                <span className="text-[10px] text-[#564B4D] block mb-1">
                   Lapak yang Diminta ({validRequestedTiles.length})
                 </span>
                 <div className="max-h-36 overflow-y-auto space-y-1 pr-0.5">
                   {!targetPlayer ? (
-                    <p className="text-[10px] text-slate-400 py-1">Pilih pemain terlebih dahulu.</p>
+                    <p className="text-[10px] text-[#564B4D] py-1">Pilih pemain terlebih dahulu.</p>
                   ) : targetTiles.length === 0 ? (
-                    <p className="text-[10px] text-slate-400 py-1">
+                    <p className="text-[10px] text-[#564B4D] py-1">
                       Rekan dagang belum memiliki lapak aktif.
                     </p>
                   ) : (
@@ -470,12 +470,12 @@ export function BosTradeModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#886F68]/40">
           <button
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#D1CCDC] hover:bg-[#886F68]/30 text-[#3D2C2E] font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
           >
             Batal
           </button>
@@ -485,7 +485,7 @@ export function BosTradeModal({
               busy || !targetPlayer || !hasNonEmptyTerms || myCashExceed || targetCashExceed
             }
             onClick={() => void handleSubmit()}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-40 text-[#F5EDF0] font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
           >
             <Store className="w-4 h-4" />
             <span>{busy ? 'Mengirim...' : 'Kirim Tawaran Dagang'}</span>

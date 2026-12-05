@@ -11,6 +11,7 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -122,7 +123,7 @@ fun ModeChooserScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B1018))
+            .background(YukColors.BgDeep)
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -136,19 +137,19 @@ fun ModeChooserScreen(
             ) {
                 Text(
                     text = "Yuk Main",
-                    color = Color.White,
+                    color = YukColors.TextPrimary,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
                 YukPillTag(
                     text = "v1.3.0 Native LAN",
-                    bgColor = Color(0xFF1E293B),
-                    textColor = Color(0xFFFBBF24),
+                    bgColor = YukColors.SurfaceCard,
+                    textColor = YukColors.AmberSoft,
                 )
             }
             Text(
                 text = "Aplikasi Android 100% native khusus jaringan LAN / Hotspot lokal (tanpa kuota internet & server eksternal).",
-                color = Color(0xFF94A3B8),
+                color = YukColors.TextSecondary,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
             )
@@ -159,8 +160,8 @@ fun ModeChooserScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF131A24))
-                .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(18.dp))
+                .background(YukColors.SurfaceCard)
+                .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -172,27 +173,27 @@ fun ModeChooserScreen(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF0B1018))
-                        .border(1.dp, Color(0xFF334155), RoundedCornerShape(12.dp)),
+                        .background(YukColors.BgDeep)
+                        .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.WifiTethering,
                         contentDescription = null,
-                        tint = Color(0xFFF59E0B),
+                        tint = YukColors.Amber,
                         modifier = Modifier.size(22.dp),
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Jadi Host (Server LAN)",
-                        color = Color.White,
+                        color = YukColors.TextPrimary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = "Menjalankan server lokal + bermain langsung secara native. Teman tanpa APK tetap bisa ikut lewat browser.",
-                        color = Color(0xFF94A3B8),
+                        color = YukColors.TextSecondary,
                         fontSize = 12.sp,
                     )
                 }
@@ -205,8 +206,8 @@ fun ModeChooserScreen(
                     .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF59E0B),
-                    contentColor = Color(0xFF0B1018),
+                    containerColor = YukColors.Amber,
+                    contentColor = YukColors.BgDeep,
                 ),
             ) {
                 Text(
@@ -228,8 +229,8 @@ fun ModeChooserScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF131A24))
-                .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(18.dp))
+                .background(YukColors.SurfaceCard)
+                .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -241,27 +242,27 @@ fun ModeChooserScreen(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF0B1018))
-                        .border(1.dp, Color(0xFF334155), RoundedCornerShape(12.dp)),
+                        .background(YukColors.BgDeep)
+                        .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Smartphone,
                         contentDescription = null,
-                        tint = Color(0xFF38BDF8),
+                        tint = YukColors.Cyan,
                         modifier = Modifier.size(22.dp),
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Gabung Host LAN (Client Native)",
-                        color = Color.White,
+                        color = YukColors.TextPrimary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = "Terhubung ke HP Host di Wi-Fi atau Hotspot yang sama (eksklusif LAN).",
-                        color = Color(0xFF94A3B8),
+                        color = YukColors.TextSecondary,
                         fontSize = 12.sp,
                     )
                 }
@@ -284,9 +285,10 @@ fun ModeChooserScreen(
                     .fillMaxWidth()
                     .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, YukColors.BorderStrong),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color(0xFF0B1018),
-                    contentColor = Color(0xFFFBBF24),
+                    containerColor = YukColors.BgDeep,
+                    contentColor = YukColors.TextPrimary,
                 ),
             ) {
                 Icon(
@@ -313,16 +315,7 @@ fun ModeChooserScreen(
                     placeholder = { Text("Contoh: 192.168.43.1", fontSize = 13.sp) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFFF59E0B),
-                        unfocusedBorderColor = Color(0xFF334155),
-                        focusedContainerColor = Color(0xFF0B1018),
-                        unfocusedContainerColor = Color(0xFF0B1018),
-                        focusedLabelColor = Color(0xFFFBBF24),
-                        unfocusedLabelColor = Color(0xFF94A3B8),
-                    ),
+                    colors = yukMainTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
 
@@ -339,32 +332,13 @@ fun ModeChooserScreen(
                         capitalization = KeyboardCapitalization.Characters,
                         imeAction = ImeAction.Done,
                     ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFFF59E0B),
-                        unfocusedBorderColor = Color(0xFF334155),
-                        focusedContainerColor = Color(0xFF0B1018),
-                        unfocusedContainerColor = Color(0xFF0B1018),
-                        focusedLabelColor = Color(0xFFFBBF24),
-                        unfocusedLabelColor = Color(0xFF94A3B8),
-                    ),
+                    colors = yukMainTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
             errorMsg?.let { err ->
-                Text(
-                    text = err,
-                    color = Color(0xFFFCA5A5),
-                    fontSize = 12.sp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFF450A0A))
-                        .border(1.dp, Color(0xFF7F1D1D), RoundedCornerShape(10.dp))
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                )
+                StatusBanner(text = err, isError = true)
             }
 
             Button(
@@ -375,10 +349,10 @@ fun ModeChooserScreen(
                     .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF38BDF8),
-                    contentColor = Color(0xFF0B1018),
-                    disabledContainerColor = Color(0xFF1E293B),
-                    disabledContentColor = Color(0xFF64748B),
+                    containerColor = YukColors.Cyan,
+                    contentColor = YukColors.BgDeep,
+                    disabledContainerColor = YukColors.SurfaceElevated,
+                    disabledContentColor = YukColors.TextMuted,
                 ),
             ) {
                 Text(
@@ -397,12 +371,12 @@ fun ModeChooserScreen(
                         Icon(
                             imageVector = Icons.Rounded.History,
                             contentDescription = null,
-                            tint = Color(0xFF94A3B8),
+                            tint = YukColors.TextMuted,
                             modifier = Modifier.size(15.dp),
                         )
                         Text(
                             text = "Host Terakhir",
-                            color = Color(0xFF94A3B8),
+                            color = YukColors.TextMuted,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -413,8 +387,8 @@ fun ModeChooserScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFF0B1018))
-                                .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(10.dp))
+                                .background(YukColors.BgDeep)
+                                .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                                 .clickable {
                                     hostInput = savedUrl
                                     tryConnect(savedUrl, "")
@@ -425,7 +399,7 @@ fun ModeChooserScreen(
                         ) {
                             Text(
                                 text = savedUrl,
-                                color = Color(0xFFE2E8F0),
+                                color = YukColors.TextPrimary,
                                 fontSize = 12.sp,
                                 fontFamily = FontFamily.Monospace,
                                 maxLines = 1,
@@ -435,7 +409,7 @@ fun ModeChooserScreen(
                             Spacer(modifier = Modifier.size(8.dp))
                             Text(
                                 text = "Masuk",
-                                color = Color(0xFFFBBF24),
+                                color = YukColors.AmberSoft,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -552,26 +526,31 @@ private fun QrScannerDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xEEF5EDF0))
+                        .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "Scan QR Undangan Host",
-                        color = Color.White,
-                        fontSize = 17.sp,
+                        color = YukColors.TextPrimary,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xAA0B1018)),
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(YukColors.SurfaceCard),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = "Tutup kamera",
-                            tint = Color.White,
+                            tint = YukColors.TextPrimary,
                         )
                     }
                 }
@@ -579,22 +558,24 @@ private fun QrScannerDialog(
                 Box(
                     modifier = Modifier
                         .size(240.dp)
-                        .border(3.dp, Color(0xFFF59E0B), RoundedCornerShape(20.dp)),
+                        .border(3.dp, Color(0xFFF5EDF0), RoundedCornerShape(20.dp)),
                 )
 
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xCC0B1018))
+                        .background(Color(0xEEF5EDF0))
+                        .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(14.dp))
                         .padding(PaddingValues(horizontal = 16.dp, vertical = 12.dp)),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
                         text = scannerError ?: "Arahkan kamera ke QR tab Pemain di HP Host.",
-                        color = if (scannerError != null) Color(0xFFFCA5A5) else Color(0xFFE2E8F0),
+                        color = if (scannerError != null) YukColors.Rose else YukColors.TextPrimary,
                         fontSize = 13.sp,
                         textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.Medium,
                     )
                 }
             }

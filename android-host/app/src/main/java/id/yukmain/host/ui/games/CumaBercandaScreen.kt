@@ -131,7 +131,7 @@ fun CumaBercandaRoomScreen(
                         "voting" -> "Upvote Anonim (${cb.votedUids.size}/${cb.participantUids.size})"
                         else -> "Hasil Terbuka"
                     },
-                    Color(0xFF1E3A5F),
+                    YukColors.BgDeep,
                     YukColors.Cyan,
                 )
             }
@@ -142,20 +142,20 @@ fun CumaBercandaRoomScreen(
             )
         }
 
-        // Public Prompt Card
+        // Public Prompt Card (Deep Espresso tabletop prompt card)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xFF172554))
-                .border(1.5.dp, YukColors.Cyan, RoundedCornerShape(16.dp))
+                .background(YukColors.TextPrimary)
+                .border(1.5.dp, YukColors.BorderStrong, RoundedCornerShape(16.dp))
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text("KARTU SOAL RUMPANG", color = YukColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+            Text("KARTU SOAL RUMPANG", color = YukColors.SurfaceCard, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
             Text(
                 text = cb.promptCard.prompt,
-                color = Color.White,
+                color = YukColors.BgDeep,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.ExtraBold,
                 lineHeight = 24.sp,
@@ -171,14 +171,14 @@ fun CumaBercandaRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF064E3B))
+                    .background(Color(0x18166534))
                     .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = if (winnerNames.isNotEmpty()) "KOMEDI TERBAIK: ${winnerNames.joinToString(" & ")}" else "HASIL RONDE SELESAI",
-                    color = Color.White,
+                    color = YukColors.Emerald,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -284,8 +284,8 @@ fun CumaBercandaRoomScreen(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
                                     when {
-                                        isSelected -> Color(0xFF422006)
-                                        isDiy -> Color(0xFF1E1B4B)
+                                        isSelected -> Color(0x1F6E514A)
+                                        isDiy -> Color(0x185B4670)
                                         else -> YukColors.BgDeep
                                     },
                                 )
@@ -312,7 +312,7 @@ fun CumaBercandaRoomScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (isDiy) "Kartu Kosong DIY (Tulis Bebas)" else card.text,
-                                    color = if (disabledForMulligan) YukColors.TextDim else Color.White,
+                                    color = if (disabledForMulligan) YukColors.TextDim else YukColors.TextPrimary,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -419,7 +419,7 @@ fun CumaBercandaRoomScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(if (isWinner) Color(0xFF422006) else YukColors.BgDeep)
+                            .background(if (isWinner) Color(0x1F6E514A) else YukColors.BgDeep)
                             .border(
                                 1.5.dp,
                                 when {
@@ -435,12 +435,12 @@ fun CumaBercandaRoomScreen(
                         Text(
                             text = buildAnnotatedString {
                                 append(entry.completedParts.before)
-                                withStyle(SpanStyle(color = YukColors.AmberSoft, fontWeight = FontWeight.ExtraBold)) {
+                                withStyle(SpanStyle(color = YukColors.Cyan, fontWeight = FontWeight.ExtraBold)) {
                                     append(entry.completedParts.blank)
                                 }
                                 append(entry.completedParts.after)
                             },
-                            color = Color.White,
+                            color = YukColors.TextPrimary,
                             fontSize = 14.sp,
                             lineHeight = 20.sp,
                         )
@@ -476,7 +476,7 @@ fun CumaBercandaRoomScreen(
                                         },
                                         enabled = !uiState.actionPending,
                                         modifier = Modifier.weight(1f).height(44.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = Color.White),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = YukColors.TextPrimary),
                                     ) {
                                         Icon(Icons.Rounded.ThumbUp, contentDescription = null, modifier = Modifier.size(15.dp))
                                         Spacer(modifier = Modifier.size(4.dp))
@@ -551,8 +551,7 @@ private fun CumaBercandaLobbyView(
 ) {
     val room = snapshot.room
     val activePlayers = snapshot.players.filter { !it.isBrb }
-    val allNonHostReady = activePlayers.filter { !it.isHost }.all { it.isReady }
-    val canStart = isHost && activePlayers.size >= 2 && allNonHostReady
+    val canStart = isHost && activePlayers.size >= 2
 
     val currentSettings = room.cumaBercandaSettings ?: CumaBercandaSettingsItem()
     var selectedPacks by remember(room.enabledPacks) { mutableStateOf(room.enabledPacks.ifEmpty { listOf("tongkrongan", "kantor_kampus") }) }
@@ -650,7 +649,13 @@ private fun CumaBercandaLobbyView(
                     checked = allowGolden,
                     onCheckedChange = { v -> if (isHost) { allowGolden = v; pushSettings(golden = v) } },
                     enabled = isHost,
-                    colors = SwitchDefaults.colors(checkedThumbColor = YukColors.BgDeep, checkedTrackColor = YukColors.Amber),
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = YukColors.BgDeep,
+                        checkedTrackColor = YukColors.Amber,
+                        uncheckedThumbColor = YukColors.BorderStrong,
+                        uncheckedTrackColor = YukColors.BgDeep,
+                        uncheckedBorderColor = YukColors.BorderStrong,
+                    ),
                 )
             }
 
@@ -667,7 +672,13 @@ private fun CumaBercandaLobbyView(
                     checked = allowGhost,
                     onCheckedChange = { v -> if (isHost) { allowGhost = v; pushSettings(ghost = v) } },
                     enabled = isHost,
-                    colors = SwitchDefaults.colors(checkedThumbColor = YukColors.BgDeep, checkedTrackColor = YukColors.Cyan),
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = YukColors.BgDeep,
+                        checkedTrackColor = YukColors.Cyan,
+                        uncheckedThumbColor = YukColors.BorderStrong,
+                        uncheckedTrackColor = YukColors.BgDeep,
+                        uncheckedBorderColor = YukColors.BorderStrong,
+                    ),
                 )
             }
 
@@ -678,7 +689,7 @@ private fun CumaBercandaLobbyView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (enabled) Color(0xFF0F293A) else YukColors.BgDeep)
+                        .background(if (enabled) Color(0x182C5968) else YukColors.BgDeep)
                         .border(1.dp, if (enabled) YukColors.Cyan else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                         .clickable(enabled = isHost) {
                             val next = if (enabled && selectedPacks.size > 1) selectedPacks - packId else if (!enabled) selectedPacks + packId else selectedPacks
@@ -759,11 +770,7 @@ private fun CumaBercandaLobbyView(
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))
                 Text(
-                    text = when {
-                        activePlayers.size < 2 -> "Butuh Min. 2 Pemain Aktif"
-                        !allNonHostReady -> "Menunggu Semua Pemain Siap"
-                        else -> "Mulai Cuma Bercanda"
-                    },
+                    text = if (activePlayers.size < 2) "Butuh Min. 2 Pemain Aktif" else "Mulai Cuma Bercanda",
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 15.sp,
                 )

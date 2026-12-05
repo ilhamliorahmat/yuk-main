@@ -1,5 +1,6 @@
 package id.yukmain.host.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -108,7 +109,7 @@ fun NativeAuthScreen(
                 )
                 YukPillTag(
                     text = "Native LAN",
-                    bgColor = Color(0xFF1E293B),
+                    bgColor = YukColors.SurfaceCard,
                     textColor = YukColors.AmberSoft,
                 )
             }
@@ -311,8 +312,8 @@ private fun AuthTabBtn(
         shape = RoundedCornerShape(9.dp),
         contentPadding = PaddingValues(horizontal = 6.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) YukColors.SurfaceElevated else Color.Transparent,
-            contentColor = if (selected) YukColors.TextPrimary else YukColors.TextMuted,
+            containerColor = if (selected) YukColors.Amber else Color.Transparent,
+            contentColor = if (selected) YukColors.BgDeep else YukColors.TextSecondary,
         ),
         elevation = null,
     ) {
@@ -392,7 +393,7 @@ fun NativeHubScreen(
                     .background(YukColors.BgDeep)
                     .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(10.dp)),
             ) {
-                Icon(Icons.Rounded.ExitToApp, contentDescription = "Keluar Akun", tint = YukColors.RoseLight, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.ExitToApp, contentDescription = "Keluar Akun", tint = YukColors.Rose, modifier = Modifier.size(18.dp))
             }
         }
 
@@ -633,7 +634,7 @@ private fun GameCatalogCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0x660B1018)),
+                    .background(Color(0x333D2C2E)),
             )
             Row(
                 modifier = Modifier
@@ -644,14 +645,14 @@ private fun GameCatalogCard(
             ) {
                 YukPillTag(
                     text = "#${game.number}",
-                    bgColor = Color(0xCC0B1018),
-                    textColor = YukColors.AmberSoft,
+                    bgColor = Color(0xEE3D2C2E),
+                    textColor = Color(0xFFF5EDF0),
                 )
                 if (!game.isNativePlayable) {
                     YukPillTag(
                         text = "Segera Hadir",
-                        bgColor = Color(0xCC312E81),
-                        textColor = Color(0xFFE0E7FF),
+                        bgColor = Color(0xEE5B4670),
+                        textColor = Color(0xFFF5EDF0),
                     )
                 }
             }
@@ -719,9 +720,10 @@ private fun GameCatalogCard(
                         .height(42.dp),
                     shape = RoundedCornerShape(10.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp),
+                    border = BorderStroke(1.dp, YukColors.BorderStrong),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = YukColors.BgDeep,
-                        contentColor = Color(0xFFC4B5FD),
+                        contentColor = YukColors.Violet,
                     ),
                 ) {
                     Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(15.dp))

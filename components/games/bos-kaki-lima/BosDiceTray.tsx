@@ -55,37 +55,37 @@ const SPECIAL_META: Record<
   RETHROW: {
     label: 'Lempar Ulang',
     short: 'RETHROW',
-    color: 'border-cyan-400/75 bg-cyan-950/80 text-cyan-200',
+    color: 'border-[#2C5968]/60 bg-[#2C5968]/15 text-[#2C5968]',
     icon: RotateCcw,
   },
   NEXT_PLOT: {
     label: 'Lapak Kosong',
     short: 'NEXT PLOT',
-    color: 'border-emerald-400/75 bg-emerald-950/80 text-emerald-200',
+    color: 'border-[#166534]/60 bg-[#166534]/15 text-[#166534]',
     icon: FastForward,
   },
   STOP_MOVE: {
     label: 'Berhenti (0)',
     short: 'STOP',
-    color: 'border-rose-400/75 bg-rose-950/85 text-rose-200',
+    color: 'border-[#9F1239]/60 bg-[#9F1239]/15 text-[#9F1239]',
     icon: Ban,
   },
   MULTIPLIER: {
     label: 'Pengali ×',
     short: 'KALI ×',
-    color: 'border-amber-400/75 bg-amber-950/80 text-amber-200',
+    color: 'border-[#6E514A]/60 bg-[#6E514A]/15 text-[#6E514A]',
     icon: MultiplyIcon,
   },
   PLUS_3: {
     label: 'Maju +3',
     short: '+3',
-    color: 'border-emerald-400/75 bg-emerald-950/80 text-emerald-200',
+    color: 'border-[#166534]/60 bg-[#166534]/15 text-[#166534]',
     icon: Plus,
   },
   MINUS_3: {
     label: 'Mundur -3',
     short: '-3',
-    color: 'border-orange-400/75 bg-orange-950/80 text-orange-200',
+    color: 'border-[#9F1239]/60 bg-[#9F1239]/15 text-[#9F1239]',
     icon: Minus,
   },
 };
@@ -97,7 +97,7 @@ function renderStickPips(val: number) {
       {Array.from({ length: count }).map((_, i) => (
         <span
           key={i}
-          className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-amber-200"
+          className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#F5EDF0]"
         />
       ))}
     </div>
@@ -229,40 +229,40 @@ export function BosDiceTray({
     <div
       className={`w-full rounded-xl border ${
         inBoard
-          ? 'bg-[#101A28]/95 border-amber-500/35 px-2 py-1.5 sm:px-3.5 sm:py-2.5'
-          : 'bg-[#0D141F] border-slate-800/90 p-3'
+          ? 'bg-[#D1CCDC]/80 border-[#886F68]/70 px-2 py-1.5 sm:px-3.5 sm:py-2.5'
+          : 'bg-[#D1CCDC]/75 border-[#886F68]/60 p-3'
       } space-y-1.5 sm:space-y-2`}
     >
-      <div className="flex items-center justify-between gap-1.5 text-[8.5px] sm:text-[11px] text-slate-400">
-        <span className="truncate font-semibold text-amber-200/90">
+      <div className="flex items-center justify-between gap-1.5 text-[8.5px] sm:text-[11px] text-[#564B4D]">
+        <span className="truncate font-bold text-[#3D2C2E]">
           {VARIANT_SHORT[diceVariant]} · {diceCount} Batang
         </span>
         {tahananRumahYears > 0 ? (
-          <span className="truncate font-semibold text-amber-300">
+          <span className="truncate font-semibold text-[#6E514A]">
             Tahanan Rumah ({tahananRumahYears} Thn)
           </span>
         ) : (
-          <span className="truncate text-slate-400">
+          <span className="truncate text-[#564B4D] font-medium">
             {activeScramble ? 'Melempar...' : lastRoll ? `Total ${lastRoll.netSteps} Petak` : 'Meja Dadu'}
           </span>
         )}
       </div>
 
       {/* Felt/Wood Dice Throw Arena inside Monas Courtyard */}
-      <div className="rounded-lg bg-[#080F18] border border-slate-800/90 px-2 py-2 sm:px-3 sm:py-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <div className="rounded-lg bg-[#F5EDF0]/90 border border-[#886F68]/55 px-2 py-2 sm:px-3 sm:py-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
         {/* Stick Die #1 */}
         <div className="relative flex flex-col items-center">
           <div
             key={`s1-${rollKey}`}
-            className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-black/70 pointer-events-none`}
+            className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-[#3D2C2E]/30 pointer-events-none`}
           />
           <div
             key={`d1-${rollKey}`}
-            className={`${lastRoll ? 'bos-dice-toss-a' : ''} relative h-7 sm:h-9 min-w-[58px] sm:min-w-[80px] px-2 sm:px-2.5 rounded-md bg-gradient-to-b from-[#8E5A34] via-[#6F4222] to-[#4F2D15] border border-amber-400/60 shadow-[inset_0_1px_0_rgba(255,235,190,0.3)] flex items-center justify-between gap-1 sm:gap-1.5 will-change-transform`}
+            className={`${lastRoll ? 'bos-dice-toss-a' : ''} relative h-7 sm:h-9 min-w-[58px] sm:min-w-[80px] px-2 sm:px-2.5 rounded-md bg-gradient-to-b from-[#8E5A34] via-[#6F4222] to-[#4F2D15] border border-[#3D2C2E]/70 shadow-[inset_0_1px_0_rgba(255,235,190,0.3)] flex items-center justify-between gap-1 sm:gap-1.5 will-change-transform`}
           >
-            <span className="text-[8px] sm:text-[10px] font-semibold text-amber-200/80">B1</span>
-            {d1 !== null ? renderStickPips(d1) : <span className="text-[10px] text-amber-200/40">-</span>}
-            <span className="font-mono-tabular text-[11px] sm:text-sm font-bold text-white">
+            <span className="text-[8px] sm:text-[10px] font-semibold text-[#F5EDF0]/85">B1</span>
+            {d1 !== null ? renderStickPips(d1) : <span className="text-[10px] text-[#F5EDF0]/60">-</span>}
+            <span className="font-mono-tabular text-[11px] sm:text-sm font-bold text-[#F5EDF0]">
               {d1 !== null ? d1 : '?'}
             </span>
           </div>
@@ -273,15 +273,15 @@ export function BosDiceTray({
           <div className="relative flex flex-col items-center">
             <div
               key={`s2-${rollKey}`}
-              className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-black/70 pointer-events-none`}
+              className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-[#3D2C2E]/30 pointer-events-none`}
             />
             <div
               key={`d2-${rollKey}`}
-              className={`${lastRoll ? 'bos-dice-toss-b' : ''} relative h-7 sm:h-9 min-w-[58px] sm:min-w-[80px] px-2 sm:px-2.5 rounded-md bg-gradient-to-b from-[#8E5A34] via-[#6F4222] to-[#4F2D15] border border-amber-400/60 shadow-[inset_0_1px_0_rgba(255,235,190,0.3)] flex items-center justify-between gap-1 sm:gap-1.5 will-change-transform`}
+              className={`${lastRoll ? 'bos-dice-toss-b' : ''} relative h-7 sm:h-9 min-w-[58px] sm:min-w-[80px] px-2 sm:px-2.5 rounded-md bg-gradient-to-b from-[#8E5A34] via-[#6F4222] to-[#4F2D15] border border-[#3D2C2E]/70 shadow-[inset_0_1px_0_rgba(255,235,190,0.3)] flex items-center justify-between gap-1 sm:gap-1.5 will-change-transform`}
             >
-              <span className="text-[8px] sm:text-[10px] font-semibold text-amber-200/80">B2</span>
-              {d2 !== null ? renderStickPips(d2) : <span className="text-[10px] text-amber-200/40">-</span>}
-              <span className="font-mono-tabular text-[11px] sm:text-sm font-bold text-white">
+              <span className="text-[8px] sm:text-[10px] font-semibold text-[#F5EDF0]/85">B2</span>
+              {d2 !== null ? renderStickPips(d2) : <span className="text-[10px] text-[#F5EDF0]/60">-</span>}
+              <span className="font-mono-tabular text-[11px] sm:text-sm font-bold text-[#F5EDF0]">
                 {d2 !== null ? d2 : '?'}
               </span>
             </div>
@@ -293,14 +293,14 @@ export function BosDiceTray({
           <div className="relative flex flex-col items-center">
             <div
               key={`ssp-${rollKey}`}
-              className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-black/70 pointer-events-none`}
+              className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-[#3D2C2E]/30 pointer-events-none`}
             />
             <div
               key={`sp-${rollKey}`}
               className={`${lastRoll ? 'bos-dice-cube-toss' : ''} relative h-7 sm:h-9 min-w-[66px] sm:min-w-[94px] px-2 sm:px-2.5 rounded-md border flex items-center justify-center gap-1 will-change-transform ${
                 spMeta
                   ? spMeta.color
-                  : 'border-slate-700 bg-slate-900/90 text-slate-400'
+                  : 'border-[#886F68]/60 bg-[#D1CCDC]/75 text-[#564B4D]'
               }`}
             >
               <SpIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />

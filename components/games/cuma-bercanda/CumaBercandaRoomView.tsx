@@ -215,19 +215,19 @@ export function CumaBercandaRoomView({
     });
 
   return (
-    <div className="min-h-screen bg-[#0B1018] text-slate-100 pb-10">
+    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] pb-10">
       {/* Top Room Header */}
-      <header className="border-b border-slate-800/80 bg-[#101722]/95">
+      <header className="border-b border-[#886F68]/40 bg-[#D1CCDC]/85">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="font-mono-tabular text-sm font-black tracking-wider text-amber-300">
+            <span className="font-mono-tabular text-sm font-black tracking-wider text-[#6E514A]">
               {room.code}
             </span>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-extrabold text-white truncate">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#3D2C2E] truncate">
                 Cuma Bercanda
               </h1>
-              <p className="text-xs text-slate-400 tabular-nums">
+              <p className="text-xs text-[#564B4D] tabular-nums">
                 {room.status === 'lobby'
                   ? `Lobi · ${activeModeMeta.label} · ${activePlayers.length} pemain aktif`
                   : `Ronde #${room.roundNumber} · ${activeModeMeta.label} · ${
@@ -245,7 +245,7 @@ export function CumaBercandaRoomView({
             type="button"
             onClick={handleLeave}
             disabled={busy}
-            className="min-h-[44px] px-3.5 rounded-xl bg-[#151D2B] hover:bg-rose-500/15 border border-slate-700 hover:border-rose-500/40 text-xs font-bold text-slate-300 hover:text-rose-200 inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] hover:bg-[#9F1239]/10 border border-[#886F68]/50 hover:border-[#9F1239]/60 text-xs font-bold text-[#3D2C2E] hover:text-[#9F1239] inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
           >
             <LogOut className="w-4 h-4" />
             Keluar
@@ -253,14 +253,14 @@ export function CumaBercandaRoomView({
         </div>
 
         {/* Mobile Tab Switcher */}
-        <div className="xl:hidden border-t border-slate-800/80 grid grid-cols-3">
+        <div className="xl:hidden border-t border-[#886F68]/35 grid grid-cols-3 bg-[#F5EDF0]/70">
           <button
             type="button"
             onClick={() => setMobileTab('play')}
-            className={`min-h-[44px] text-xs font-bold inline-flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
+            className={`min-h-[44px] text-xs font-bold inline-flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
               mobileTab === 'play'
-                ? 'border-amber-400 text-amber-300 bg-amber-500/5'
-                : 'border-transparent text-slate-400'
+                ? 'border-[#3D2C2E] text-[#3D2C2E] bg-[#D1CCDC]/60'
+                : 'border-transparent text-[#564B4D]'
             }`}
           >
             <Hand className="w-4 h-4" /> Mainkan
@@ -268,10 +268,10 @@ export function CumaBercandaRoomView({
           <button
             type="button"
             onClick={() => setMobileTab('players')}
-            className={`min-h-[44px] text-xs font-bold inline-flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
+            className={`min-h-[44px] text-xs font-bold inline-flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
               mobileTab === 'players'
-                ? 'border-amber-400 text-amber-300 bg-amber-500/5'
-                : 'border-transparent text-slate-400'
+                ? 'border-[#3D2C2E] text-[#3D2C2E] bg-[#D1CCDC]/60'
+                : 'border-transparent text-[#564B4D]'
             }`}
           >
             <Users className="w-4 h-4" /> Pemain ({players.length})
@@ -279,10 +279,10 @@ export function CumaBercandaRoomView({
           <button
             type="button"
             onClick={() => setMobileTab('chat')}
-            className={`min-h-[44px] text-xs font-bold inline-flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
+            className={`min-h-[44px] text-xs font-bold inline-flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
               mobileTab === 'chat'
-                ? 'border-amber-400 text-amber-300 bg-amber-500/5'
-                : 'border-transparent text-slate-400'
+                ? 'border-[#3D2C2E] text-[#3D2C2E] bg-[#D1CCDC]/60'
+                : 'border-transparent text-[#564B4D]'
             }`}
           >
             <MessageSquare className="w-4 h-4" /> Obrolan ({messages.length})
@@ -292,7 +292,7 @@ export function CumaBercandaRoomView({
 
       {error && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
-          <div className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-2.5 text-xs font-semibold text-rose-200">
+          <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/40 px-4 py-2.5 text-xs font-semibold text-[#9F1239]">
             {error}
           </div>
         </div>
@@ -309,14 +309,14 @@ export function CumaBercandaRoomView({
           {/* LOBBY */}
           {room.status === 'lobby' && (
             <div className="space-y-4">
-              <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-4">
+              <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-5 space-y-4">
                 <div className="space-y-1.5">
-                  <h2 className="text-lg font-extrabold text-white">
+                  <h2 className="text-lg font-extrabold text-[#3D2C2E]">
                     Kartu Kalimat Rumpang + Kartu DIY + Upvote Anonim
                   </h2>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    Semua layar langsung melihat 1 <strong className="text-amber-300">Kartu Soal berlubang (_____)</strong>.
-                    Pilih kartu kata sistem dari dek atau tulis bebas di <strong className="text-emerald-300">Kartu DIY</strong>—lalu semua kalimat diacak dan tampil <strong className="text-sky-300">seragam tanpa nama</strong> untuk di-upvote!
+                  <p className="text-sm text-[#424C55] leading-relaxed">
+                    Semua layar langsung melihat 1 <strong className="text-[#3D2C2E]">Kartu Soal berlubang (_____)</strong>.
+                    Pilih kartu kata sistem dari dek atau tulis bebas di <strong className="text-[#166534]">Kartu DIY</strong>, lalu semua kalimat diacak dan tampil <strong className="text-[#2C5968]">seragam tanpa nama</strong> untuk di-upvote!
                   </p>
                 </div>
 
@@ -325,7 +325,7 @@ export function CumaBercandaRoomView({
                     type="button"
                     disabled={busy || activePlayers.length < 2}
                     onClick={handleStartRound}
-                    className="w-full min-h-[48px] rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                    className="w-full min-h-[48px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-50 text-[#F5EDF0] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     {activePlayers.length < 2
@@ -333,7 +333,7 @@ export function CumaBercandaRoomView({
                       : `Mulai Ronde (${activeModeMeta.label})`}
                   </button>
                 ) : (
-                  <div className="rounded-xl bg-[#0B1018] border border-slate-800 px-4 py-3 text-xs font-semibold text-slate-400">
+                  <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 px-4 py-3 text-xs font-semibold text-[#564B4D]">
                     Menunggu Host ({players.find((p) => p.uid === room.hostUid)?.displayName ?? 'Host'}) memulai ronde...
                   </div>
                 )}
@@ -351,7 +351,7 @@ export function CumaBercandaRoomView({
               className="space-y-5"
             >
               {/* Public Sentence Prompt Card (visible on ALL screens) */}
-              <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 sm:p-5 space-y-4">
+              <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-4 sm:p-5 space-y-4">
                 <BercandaPromptCardView
                   promptCard={cb.promptCard}
                   roundNumber={room.roundNumber}
@@ -361,13 +361,13 @@ export function CumaBercandaRoomView({
                 />
 
                 {hasSubmitted && (
-                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/35 px-4 py-3 flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                  <div className="rounded-xl bg-[#166534]/10 border border-[#166534]/40 px-4 py-3 flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-[#166534] shrink-0" />
                     <div>
-                      <p className="text-sm font-bold text-emerald-200">
+                      <p className="text-sm font-bold text-[#166534]">
                         Jawaban kamu sudah terkirim!
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#424C55]">
                         Menunggu pemain lain selesai memilih kata atau menulis Kartu DIY...
                       </p>
                     </div>
@@ -375,19 +375,19 @@ export function CumaBercandaRoomView({
                 )}
 
                 {!isParticipant && (
-                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 text-xs font-semibold text-amber-200">
+                  <div className="rounded-xl bg-[#6E514A]/12 border border-[#6E514A]/40 px-4 py-3 text-xs font-semibold text-[#6E514A]">
                     Kamu sedang mode BRB untuk ronde ini dan hanya menyaksikan jalannya permainan.
                   </div>
                 )}
 
                 {/* DIY Inline Composer when a DIY Blank Card is selected */}
                 {isParticipant && !hasSubmitted && !mulliganMode && selectedCard?.kind === 'diy' && (
-                  <div className="rounded-xl bg-[#0B1018] border border-amber-400/50 p-4 space-y-2.5">
+                  <div className="rounded-xl bg-[#F5EDF0] border border-[#6E514A] p-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                      <span className="text-amber-300 inline-flex items-center gap-1.5">
+                      <span className="text-[#6E514A] inline-flex items-center gap-1.5">
                         <PencilLine className="w-4 h-4" /> Isi Kartu Kosong (DIY)
                       </span>
-                      <span className="font-mono text-slate-400 tabular-nums">
+                      <span className="font-mono text-[#564B4D] tabular-nums">
                         {cleanDiyLength}/60
                       </span>
                     </div>
@@ -403,9 +403,9 @@ export function CumaBercandaRoomView({
                       maxLength={60}
                       autoFocus
                       placeholder="Tulis kata atau frasa terlucumu (2–60 karakter)..."
-                      className="w-full min-h-[46px] rounded-xl bg-[#131A24] border border-slate-700 px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                      className="w-full min-h-[46px] rounded-xl bg-white/80 border border-[#886F68]/60 px-3.5 text-sm text-[#3D2C2E] placeholder:text-[#886F68] focus:outline-none focus:border-[#3D2C2E]"
                     />
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-[#564B4D]">
                       Saat voting nanti, tampilan tulisan DIY kamu akan dibuat persis sama dengan Kartu Sistem agar tidak ketahuan!
                     </p>
                   </div>
@@ -418,7 +418,7 @@ export function CumaBercandaRoomView({
                       type="button"
                       disabled={busy || !canSubmitSelected}
                       onClick={handleSubmitCard}
-                      className="min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 text-slate-950 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                      className="min-h-[44px] px-5 rounded-xl bg-[#166534] hover:bg-[#14532D] disabled:opacity-45 text-[#F5EDF0] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                     >
                       <Send className="w-4 h-4" />
                       {selectedCard?.kind === 'diy'
@@ -438,9 +438,9 @@ export function CumaBercandaRoomView({
                       onClick={() =>
                         runAction(() => advanceCumaBercandaToVoting({ roomId: room.id }))
                       }
-                      className="ml-auto min-h-[44px] px-4 rounded-xl bg-[#0B1018] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-2 whitespace-nowrap"
+                      className="ml-auto min-h-[44px] px-4 rounded-xl bg-[#F5EDF0] hover:bg-white border border-[#886F68]/50 text-xs font-bold text-[#3D2C2E] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                     >
-                      <Eye className="w-4 h-4 text-sky-400" />
+                      <Eye className="w-4 h-4 text-[#2C5968]" />
                       Buka Voting Sekarang ({cb.submittedUids.length})
                     </button>
                   )}
@@ -449,13 +449,13 @@ export function CumaBercandaRoomView({
 
               {/* Player's Private Deck Hand */}
               {isParticipant && !hasSubmitted && (
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 sm:p-5 space-y-3.5">
+                <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-4 sm:p-5 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-bold text-white">
+                      <h3 className="text-sm font-bold text-[#3D2C2E]">
                         Dek Tanganmu ({hand.length} Kartu)
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#424C55]">
                         {cb.playMode === 'gila'
                           ? 'Mode Gila: Semua kartu kosong DIY tulis bebas tiap ronde.'
                           : cb.playMode === 'cepat'
@@ -474,7 +474,7 @@ export function CumaBercandaRoomView({
                           setMulliganSwapIds([]);
                           setMulliganMode(true);
                         }}
-                        className="min-h-[40px] px-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-xs font-bold text-amber-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                        className="min-h-[40px] px-3.5 rounded-xl bg-[#6E514A]/12 hover:bg-[#6E514A]/20 border border-[#6E514A]/50 text-xs font-bold text-[#6E514A] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         Tukar Kartu Sistem (1x)
@@ -482,15 +482,15 @@ export function CumaBercandaRoomView({
                     )}
 
                     {hasUsedMulligan && cb.playMode !== 'gila' && (
-                      <span className="text-[11px] font-semibold text-slate-500">
+                      <span className="text-[11px] font-semibold text-[#564B4D]">
                         Jatah Tukar 1x Terpakai
                       </span>
                     )}
                   </div>
 
                   {mulliganMode && (
-                    <div className="rounded-xl bg-amber-500/10 border border-amber-400/50 p-3 flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-amber-200">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#6E514A]/50 p-3 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-[#3D2C2E]">
                         Klik 1 atau lebih Kartu Sistem di bawah yang ingin diganti baru ({mulliganSwapIds.length} terpilih).
                       </p>
                       <div className="flex items-center gap-2 ml-auto">
@@ -500,7 +500,7 @@ export function CumaBercandaRoomView({
                             setMulliganMode(false);
                             setMulliganSwapIds([]);
                           }}
-                          className="min-h-[38px] px-3 rounded-lg bg-[#0B1018] border border-slate-700 text-xs font-bold text-slate-300 inline-flex items-center gap-1"
+                          className="min-h-[38px] px-3 rounded-lg bg-[#D1CCDC] border border-[#886F68]/50 text-xs font-bold text-[#3D2C2E] inline-flex items-center gap-1 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" /> Batal
                         </button>
@@ -508,7 +508,7 @@ export function CumaBercandaRoomView({
                           type="button"
                           disabled={busy || mulliganSwapIds.length === 0}
                           onClick={handleConfirmMulligan}
-                          className="min-h-[38px] px-3.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5"
+                          className="min-h-[38px] px-3.5 rounded-lg bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-50 text-[#F5EDF0] font-extrabold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                           Tukar {mulliganSwapIds.length} Kartu
@@ -529,7 +529,7 @@ export function CumaBercandaRoomView({
                           type="button"
                           disabled={disabledInMulligan}
                           onClick={() => handleCardClick(card.id, card.kind)}
-                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-2xl transition-transform active:scale-[0.99] h-full"
+                          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D2C2E] rounded-2xl transition-transform active:scale-[0.99] h-full cursor-pointer disabled:cursor-not-allowed"
                         >
                           <BercandaHandCard
                             card={card}
@@ -562,13 +562,13 @@ export function CumaBercandaRoomView({
               />
 
               {/* Anonymous Completed Sentence Candidates (100% uniform styling!) */}
-              <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 sm:p-5 space-y-4">
+              <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-extrabold text-white">
+                    <h3 className="text-base font-extrabold text-[#3D2C2E]">
                       Pilih Kalimat Terlucu (Anonim!)
                     </h3>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#564B4D]">
                       Kartu Sistem, DIY, dan Sistem Acak tampil seragam · Dilarang upvote karya sendiri · Golden (+3) 1x per sesi.
                     </p>
                   </div>
@@ -579,7 +579,7 @@ export function CumaBercandaRoomView({
                       onClick={() =>
                         runAction(() => revealCumaBercandaRound({ roomId: room.id }))
                       }
-                      className="min-h-[44px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[44px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-extrabold text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <Eye className="w-4 h-4" /> Tutup Voting &amp; Buka Hasil
                     </button>
@@ -608,7 +608,7 @@ export function CumaBercandaRoomView({
                               type="button"
                               disabled={busy}
                               onClick={() => handleUpvote('standard', entry.entryId)}
-                              className="flex-1 min-h-[44px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                              className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#166534] hover:bg-[#14532D] disabled:opacity-50 text-[#F5EDF0] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                             >
                               <ThumbsUp className="w-4 h-4" /> Upvote (+1)
                             </button>
@@ -617,7 +617,7 @@ export function CumaBercandaRoomView({
                                 type="button"
                                 disabled={busy}
                                 onClick={() => handleUpvote('golden', entry.entryId)}
-                                className="flex-1 min-h-[44px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                                className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] disabled:opacity-50 text-[#F5EDF0] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                               >
                                 <Star className="w-4 h-4" /> Golden (+3 · 1x)
                               </button>
@@ -635,7 +635,7 @@ export function CumaBercandaRoomView({
                       type="button"
                       disabled={busy}
                       onClick={() => handleUpvote('skip', null)}
-                      className="min-h-[44px] px-4 rounded-xl bg-[#0B1018] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 inline-flex items-center gap-2 whitespace-nowrap"
+                      className="min-h-[44px] px-4 rounded-xl bg-[#F5EDF0] hover:bg-white border border-[#886F68]/50 text-xs font-bold text-[#3D2C2E] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                     >
                       <SkipForward className="w-4 h-4" /> Lewati Voting Ronde Ini (+0)
                     </button>
@@ -643,7 +643,7 @@ export function CumaBercandaRoomView({
                 )}
 
                 {hasVoted && (
-                  <p className="text-xs font-semibold text-emerald-300">
+                  <p className="text-xs font-semibold text-[#166534]">
                     Vote kamu sudah dikunci! Menunggu pemain lain selesai menilai...
                   </p>
                 )}
@@ -659,12 +659,12 @@ export function CumaBercandaRoomView({
               className="space-y-5"
             >
               {/* Winner Banner + Prompt Card */}
-              <div className="rounded-2xl bg-gradient-to-br from-amber-500/20 via-[#131A24] to-emerald-500/10 border border-amber-400/50 p-5 space-y-4">
+              <div className="rounded-2xl bg-[#D1CCDC] border border-[#6E514A]/65 p-5 space-y-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-amber-300 text-xs font-extrabold">
+                  <div className="flex items-center gap-2 text-[#6E514A] text-xs font-extrabold">
                     <Trophy className="w-4 h-4" /> Hasil Voting Ronde #{room.roundNumber}
                   </div>
-                  <h2 className="text-lg sm:text-xl font-black text-white">
+                  <h2 className="text-lg sm:text-xl font-black text-[#3D2C2E]">
                     {room.lastRoundResult?.reason ?? 'Ronde Selesai!'}
                   </h2>
                 </div>
@@ -688,8 +688,8 @@ export function CumaBercandaRoomView({
                       key={entry.entryId}
                       className={`rounded-2xl border p-3.5 space-y-3 ${
                         isWin
-                          ? 'bg-amber-500/10 border-amber-400/60'
-                          : 'bg-[#131A24] border-slate-800'
+                          ? 'bg-[#6E514A]/12 border-[#6E514A]'
+                          : 'bg-[#D1CCDC] border-[#886F68]/45'
                       }`}
                     >
                       <BercandaCompletedSentenceCard
@@ -709,9 +709,9 @@ export function CumaBercandaRoomView({
                       />
 
                       {(stdNames || goldNames) && (
-                        <div className="text-[11px] text-slate-300 space-y-0.5 border-t border-slate-800 pt-2">
+                        <div className="text-[11px] text-[#424C55] space-y-0.5 border-t border-[#886F68]/35 pt-2">
                           {goldNames && (
-                            <p className="text-amber-300 font-semibold">
+                            <p className="text-[#6E514A] font-semibold">
                               Golden (+3): {goldNames}
                             </p>
                           )}
@@ -729,7 +729,7 @@ export function CumaBercandaRoomView({
                     type="button"
                     disabled={busy || activePlayers.length < 2}
                     onClick={handleStartRound}
-                    className="flex-1 min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center gap-2"
+                    className="flex-1 min-h-[48px] px-5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-50 text-[#F5EDF0] font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <RotateCcw className="w-4 h-4" /> Ronde Berikutnya ({activeModeMeta.label})
                   </button>
@@ -739,13 +739,13 @@ export function CumaBercandaRoomView({
                     onClick={() =>
                       runAction(() => returnCumaBercandaToLobby({ roomId: room.id }))
                     }
-                    className="min-h-[48px] px-4 rounded-xl bg-[#131A24] hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm inline-flex items-center justify-center gap-2"
+                    className="min-h-[48px] px-4 rounded-xl bg-[#F5EDF0] hover:bg-white border border-[#886F68]/50 text-[#3D2C2E] font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <ArrowLeft className="w-4 h-4" /> Kembali ke Lobi
                   </button>
                 </div>
               ) : (
-                <p className="text-xs font-semibold text-slate-400 text-center">
+                <p className="text-xs font-semibold text-[#564B4D] text-center">
                   Menunggu Host memulai ronde berikutnya atau kembali ke lobi...
                 </p>
               )}

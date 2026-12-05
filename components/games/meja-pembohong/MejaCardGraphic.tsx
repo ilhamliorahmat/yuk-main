@@ -235,7 +235,7 @@ export function MejaCardGraphic({
   const interactiveClasses = onClick
     ? `cursor-pointer transition-all duration-150 ${
         selected
-          ? '-translate-y-3 ring-4 ring-emerald-400 shadow-emerald-500/35 shadow-xl'
+          ? '-translate-y-3 ring-4 ring-[#166534] shadow-xl'
           : 'hover:-translate-y-1.5 hover:shadow-xl'
       } disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:translate-y-0`
     : '';
@@ -261,8 +261,8 @@ export function MejaCardGraphic({
 
         {isValidForTable && (
           <span
-            className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-emerald-500 text-slate-950 shadow-sm"
-            title={isWild ? 'Kartu Wild — Cocok di semua meja!' : 'Cocok dengan meja'}
+            className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#166534] text-[#F5EDF0] shadow-sm"
+            title={isWild ? 'Kartu Wild: Cocok di semua meja!' : 'Cocok dengan meja'}
           >
             <ShieldCheck className="w-2.5 h-2.5 stroke-[2.6]" />
           </span>
@@ -312,10 +312,12 @@ export function MejaCardGraphic({
         <span
           className={`text-[8px] font-bold ${
             isWild
-              ? 'text-amber-300'
+              ? theme.isDarkVelvet
+                ? 'text-amber-300'
+                : 'text-[#6E514A]'
               : theme.isDarkVelvet
                 ? 'text-slate-300'
-                : 'text-slate-500/80'
+                : 'text-[#564B4D]'
           }`}
         >
           {isWild ? 'Wild' : ''}
@@ -377,15 +379,15 @@ export function MejaChamberIndicator({
             key={idx}
             className={`${dotSize} rounded-full border ${
               lethalSlot
-                ? 'bg-rose-500 border-rose-300'
+                ? 'bg-[#9F1239] border-[#3D2C2E]'
                 : spent
-                  ? 'bg-amber-400 border-amber-300'
-                  : 'bg-slate-800 border-slate-600'
+                  ? 'bg-[#6E514A] border-[#3D2C2E]'
+                  : 'bg-[#D1CCDC] border-[#886F68]'
             }`}
           />
         );
       })}
-      <span className="ml-1 font-mono text-[11px] font-bold text-slate-300 tabular-nums">
+      <span className="ml-1 font-mono text-[11px] font-bold text-[#3D2C2E] tabular-nums">
         {safeShots}/6
       </span>
     </div>

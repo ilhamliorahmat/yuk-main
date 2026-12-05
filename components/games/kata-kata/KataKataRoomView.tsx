@@ -277,9 +277,9 @@ export function KataKataRoomView({
   const spyUidSet = new Set(roundResult?.spyUids ?? []);
 
   return (
-    <div className="min-h-screen bg-[#0B1018] text-slate-100 flex flex-col pb-20 lg:pb-8">
+    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col pb-20 lg:pb-8">
       {/* Compact Sticky Top HUD */}
-      <header className="sticky top-0 z-30 h-14 bg-[#0B1018]/95 backdrop-blur-md border-b border-slate-800">
+      <header className="sticky top-0 z-30 h-14 bg-[#F5EDF0]/95 backdrop-blur-md border-b border-[#886F68]/35">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -287,7 +287,7 @@ export function KataKataRoomView({
               disabled={actionBusy}
               onClick={handleLeave}
               aria-label="Keluar dari ruang"
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#131A24] border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white shrink-0 transition-colors"
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -295,20 +295,20 @@ export function KataKataRoomView({
             <button
               type="button"
               onClick={handleCopyCode}
-              className="min-h-[40px] px-3 rounded-xl bg-[#131A24] border border-slate-800 hover:border-slate-700 inline-flex items-center gap-2 shrink-0 transition-colors"
+              className="min-h-[40px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
               title="Salin kode ruang"
             >
-              <span className="font-mono-tabular text-sm font-bold tracking-wider text-white">
+              <span className="font-mono-tabular text-sm font-bold tracking-wider text-[#3D2C2E]">
                 {room.code}
               </span>
               {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-[#166534]" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-slate-400" />
+                <Copy className="w-3.5 h-3.5 text-[#564B4D]" />
               )}
             </button>
 
-            <span className="hidden sm:inline text-xs text-slate-400 whitespace-nowrap">
+            <span className="hidden sm:inline text-xs font-medium text-[#424C55] whitespace-nowrap">
               Yuk Main · Kata-Kata Hari Ini · Ronde #{room.roundNumber}
             </span>
           </div>
@@ -316,10 +316,10 @@ export function KataKataRoomView({
           <div className="flex items-center gap-2 shrink-0">
             {room.status !== 'lobby' && (
               <div
-                className={`min-h-[38px] px-3 rounded-xl border inline-flex items-center gap-1.5 font-mono-tabular text-sm font-semibold ${
+                className={`min-h-[38px] px-3 rounded-xl border inline-flex items-center gap-1.5 font-mono-tabular text-sm font-bold ${
                   remainingSec <= 60 && room.status !== 'round_end'
-                    ? 'bg-rose-950/60 border-rose-700 text-rose-200'
-                    : 'bg-[#131A24] border-slate-800 text-amber-300'
+                    ? 'bg-[#9F1239]/12 border-[#9F1239] text-[#9F1239]'
+                    : 'bg-[#D1CCDC] border-[#886F68]/50 text-[#6E514A]'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
@@ -330,7 +330,7 @@ export function KataKataRoomView({
             <button
               type="button"
               onClick={handleCopyInviteLink}
-              className="min-h-[40px] px-3 rounded-xl bg-slate-100 hover:bg-white text-slate-900 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+              className="min-h-[40px] px-3 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               {copiedLink ? 'Tersalin!' : 'Salin Tautan'}
             </button>
@@ -340,7 +340,7 @@ export function KataKataRoomView({
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
         {actionError && (
-          <div className="rounded-xl bg-rose-950/60 border border-rose-800/70 px-4 py-3 text-xs text-rose-200">
+          <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/45 px-4 py-3 text-xs font-medium text-[#9F1239]">
             {actionError}
           </div>
         )}
@@ -358,7 +358,7 @@ export function KataKataRoomView({
             title={`Voting Eliminasi: Apakah ${activeVote.targetName} Penyusup?`}
             yesButtonLabel="Setuju, Eliminasi Dia"
             yesRecordedLabel="Setuju Eliminasi"
-            accentBorderClassName="border-amber-500/60"
+            accentBorderClassName="border-[#6E514A]"
             onCastVote={(choice) => void handleCastVote(choice)}
             onCancelVote={() => void handleCancelVote()}
           />
@@ -366,17 +366,17 @@ export function KataKataRoomView({
 
         {/* Final Caught Spy Last-Chance Word Guess */}
         {room.status === 'spy_guess' && room.pendingSpyGuess && (
-          <section className="bg-[#131A24] border border-rose-500/70 rounded-2xl p-4 sm:p-5 space-y-4">
+          <section className="bg-[#D1CCDC] border border-[#9F1239]/60 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <Target className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                <Target className="w-5 h-5 text-[#9F1239] shrink-0 mt-0.5" />
                 <div>
-                  <h2 className="text-sm sm:text-base font-bold text-white">
+                  <h2 className="font-display text-sm sm:text-base font-bold text-[#3D2C2E]">
                     {isCaughtFinalSpy
-                      ? 'Terbongkar! Kamu Adalah Penyusup Terakhir — Kesempatan Terakhir!'
+                      ? 'Terbongkar! Kamu Penyusup Terakhir: Kesempatan Terakhir!'
                       : `${room.pendingSpyGuess.spyName} adalah Penyusup Terakhir!`}
                   </h2>
-                  <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#424C55] mt-0.5 leading-relaxed">
                     {isCaughtFinalSpy
                       ? 'Ketik Kata Warga yang menurutmu benar untuk membalikkan keadaan dan merebut kemenangan (+4 Poin)!'
                       : `Menunggu ${room.pendingSpyGuess.spyName} menebak Kata Warga pada Kesempatan Terakhir...`}
@@ -388,7 +388,7 @@ export function KataKataRoomView({
                   type="button"
                   disabled={actionBusy}
                   onClick={handleTimeoutResolve}
-                  className="min-h-[40px] px-3 rounded-xl bg-[#0B1018] border border-slate-700 text-xs text-slate-300 hover:text-white whitespace-nowrap shrink-0"
+                  className="min-h-[40px] px-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-xs font-semibold text-[#3D2C2E] hover:border-[#3D2C2E] whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
                 >
                   Akhiri Paksa
                 </button>
@@ -406,12 +406,12 @@ export function KataKataRoomView({
                   value={guessInput}
                   onChange={(e) => setGuessInput(e.target.value)}
                   placeholder="Ketik tebakan Kata Warga..."
-                  className="flex-1 min-h-[46px] px-4 rounded-xl bg-[#0B1018] border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-500"
+                  className="flex-1 min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
                 />
                 <button
                   type="submit"
                   disabled={actionBusy || !guessInput.trim()}
-                  className="min-h-[46px] px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
+                  className="min-h-[46px] px-5 rounded-xl bg-[#9F1239] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Send className="w-4 h-4" />
                   <span>Kirim Tebakan</span>
@@ -420,7 +420,7 @@ export function KataKataRoomView({
                   type="button"
                   disabled={actionBusy}
                   onClick={() => void handleLastChanceSurrender()}
-                  className="min-h-[46px] px-4 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white font-medium text-xs whitespace-nowrap shrink-0 transition-colors"
+                  className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
                   Menyerah
                 </button>
@@ -431,12 +431,12 @@ export function KataKataRoomView({
 
         {/* Timer Expired Notice */}
         {isTimerExpired && (
-          <section className="bg-[#131A24] border border-amber-500/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <section className="bg-[#D1CCDC] border border-[#6E514A]/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div className="flex items-center gap-3">
-              <Flag className="w-5 h-5 text-amber-400 shrink-0" />
+              <Flag className="w-5 h-5 text-[#6E514A] shrink-0" />
               <div>
-                <h2 className="text-sm font-bold text-white">Waktu Diskusi Habis!</h2>
-                <p className="text-xs text-slate-300">
+                <h2 className="text-sm font-bold text-[#3D2C2E]">Waktu Diskusi Habis!</h2>
+                <p className="text-xs text-[#424C55]">
                   Selesaikan ronde untuk membuka Kata Warga, Kata Penyusup, dan menghitung poin.
                 </p>
               </div>
@@ -445,7 +445,7 @@ export function KataKataRoomView({
               type="button"
               disabled={actionBusy}
               onClick={handleTimeoutResolve}
-              className="min-h-[44px] px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs whitespace-nowrap shrink-0 transition-colors"
+              className="min-h-[44px] px-4 rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               Selesaikan Ronde
             </button>
@@ -463,15 +463,17 @@ export function KataKataRoomView({
             {/* LOBBY */}
             {room.status === 'lobby' && (
               <>
-                <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-5 space-y-4">
+                <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-4 shadow-sm">
                   <div className="space-y-1">
-                    <h1 className="text-lg font-bold text-white">Lobi Kata-Kata Hari Ini</h1>
-                    <p className="text-xs text-slate-400">
+                    <h1 className="font-display text-lg font-bold text-[#3D2C2E]">
+                      Lobi Kata-Kata Hari Ini
+                    </h1>
+                    <p className="text-xs text-[#424C55]">
                       Bagikan kode{' '}
-                      <span className="font-mono-tabular text-white font-semibold">
+                      <span className="font-mono-tabular text-[#3D2C2E] font-bold">
                         {room.code}
                       </span>{' '}
-                      kepada teman. Minimal 3 pemain untuk memulai (≥5 pemain untuk mode 2 Penyusup).
+                      kepada teman. Minimal 3 pemain untuk memulai (minimal 5 pemain untuk mode 2 Penyusup).
                     </p>
                   </div>
 
@@ -480,7 +482,7 @@ export function KataKataRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 3}
                       onClick={handleStartRound}
-                      className="w-full min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-40"
+                      className="w-full min-h-[48px] rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>
@@ -492,7 +494,7 @@ export function KataKataRoomView({
                       </span>
                     </button>
                   ) : (
-                    <div className="rounded-xl bg-[#0B1018] border border-slate-800 px-4 py-3 text-xs text-slate-300 text-center">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 px-4 py-3 text-xs font-medium text-[#424C55] text-center">
                       Menunggu Host memulai ronde...
                     </div>
                   )}
@@ -507,9 +509,11 @@ export function KataKataRoomView({
               room.status === 'voting' ||
               room.status === 'spy_guess') && (
               <>
-                <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-5 space-y-4">
+                <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-sm font-bold text-white">Kartu Kata Rahasiamu</h2>
+                    <h2 className="font-display text-sm font-bold text-[#3D2C2E]">
+                      Kartu Kata Rahasiamu
+                    </h2>
                     <button
                       type="button"
                       onClick={() =>
@@ -517,7 +521,7 @@ export function KataKataRoomView({
                           prev === roundStateKey ? null : roundStateKey,
                         )
                       }
-                      className="min-h-[40px] px-3 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      className="min-h-[40px] px-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                     >
                       {cardRevealed ? (
                         <>
@@ -534,7 +538,7 @@ export function KataKataRoomView({
                   </div>
 
                   {amIEliminated && !isCaughtFinalSpy && (
-                    <div className="rounded-xl bg-slate-900/80 border border-slate-700 px-3.5 py-2.5 text-xs text-slate-300">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 px-3.5 py-2.5 text-xs font-medium text-[#424C55]">
                       Kamu telah tereliminasi di ronde ini. Tetap rahasiakan katamu dan saksikan sisa permainan!
                     </div>
                   )}
@@ -543,60 +547,62 @@ export function KataKataRoomView({
                     <button
                       type="button"
                       onClick={() => setRevealedRoundKey(roundStateKey)}
-                      className="w-full min-h-[148px] rounded-xl bg-[#0B1018] border border-dashed border-slate-700 hover:border-amber-400/70 p-5 flex flex-col items-center justify-center gap-2 text-center transition-colors"
+                      className="w-full min-h-[148px] rounded-xl bg-[#F5EDF0] border border-dashed border-[#886F68] hover:border-[#6E514A] p-5 flex flex-col items-center justify-center gap-2 text-center transition-colors cursor-pointer"
                     >
-                      <Eye className="w-6 h-6 text-amber-400" />
-                      <span className="text-sm font-semibold text-white">
+                      <Eye className="w-6 h-6 text-[#6E514A]" />
+                      <span className="text-sm font-bold text-[#3D2C2E]">
                         Ketuk untuk Melihat Kata Rahasiamu
                       </span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-[#424C55]">
                         Pastikan tidak ada teman yang mengintip layar ponselmu.
                       </span>
                     </button>
                   ) : !mySecret || !mySecret.secretWord ? (
-                    <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-5 text-center text-xs text-slate-400">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-5 text-center text-xs text-[#564B4D]">
                       Memuat kata rahasia milikmu...
                     </div>
                   ) : (
-                    /* IDENTICAL styling for every single player — zero visual hint of Spy status! */
-                    <div className="rounded-xl bg-indigo-950/35 border border-indigo-500/50 p-5 space-y-3 text-center">
-                      <div className="inline-flex items-center gap-2 text-indigo-300">
+                    /* IDENTICAL styling for every single player: zero visual hint of Spy status! */
+                    <div className="rounded-xl bg-[#F5EDF0] border-2 border-[#5B4670] p-5 space-y-3 text-center">
+                      <div className="inline-flex items-center gap-2 text-[#5B4670]">
                         <MessageSquareQuote className="w-4 h-4 shrink-0" />
-                        <span className="text-xs font-semibold">
+                        <span className="text-xs font-bold">
                           Kata Rahasiamu Ronde Ini
                         </span>
                       </div>
-                      <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                      <p className="font-display text-2xl sm:text-3xl font-bold text-[#3D2C2E] tracking-tight">
                         {mySecret.secretWord}
                       </p>
-                      <p className="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
-                        Berikan petunjuk singkat yang cocok tanpa menyebut kata ini. Ingat—kamu tidak tahu apakah katamu milik Warga atau kamu adalah Penyusup!
+                      <p className="text-xs text-[#424C55] leading-relaxed max-w-sm mx-auto">
+                        Berikan petunjuk singkat yang cocok tanpa menyebut kata ini. Ingat, kamu tidak tahu apakah katamu milik Warga atau kamu adalah Penyusup!
                       </p>
                     </div>
                   )}
                 </section>
 
-                {/* Elimination Log (visible once at least 1 player has been voted out) */}
+                {/* Elimination Log */}
                 {eliminationLog.length > 0 && (
-                  <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-5 space-y-3">
+                  <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-3 shadow-sm">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-sm font-bold text-white">Riwayat Eliminasi Ronde Ini</h2>
-                      <span className="text-xs text-slate-400 font-mono-tabular">
+                      <h2 className="font-display text-sm font-bold text-[#3D2C2E]">
+                        Riwayat Eliminasi Ronde Ini
+                      </h2>
+                      <span className="text-xs text-[#564B4D] font-mono-tabular font-semibold">
                         {eliminationLog.length} Tereliminasi
                       </span>
                     </div>
-                    <div className="divide-y divide-slate-800 rounded-xl bg-[#0B1018] border border-slate-800">
+                    <div className="divide-y divide-[#886F68]/30 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45">
                       {eliminationLog.map((entry, idx) => (
                         <div
                           key={`${entry.uid}-${idx}`}
                           className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs"
                         >
-                          <span className="font-medium text-white truncate">
+                          <span className="font-semibold text-[#3D2C2E] truncate">
                             {idx + 1}. {entry.displayName}
                           </span>
                           <span
-                            className={`font-semibold inline-flex items-center gap-1 shrink-0 ${
-                              entry.wasSpy ? 'text-rose-400' : 'text-emerald-300'
+                            className={`font-bold inline-flex items-center gap-1 shrink-0 ${
+                              entry.wasSpy ? 'text-[#9F1239]' : 'text-[#166534]'
                             }`}
                           >
                             {entry.wasSpy && <ShieldAlert className="w-3.5 h-3.5" />}
@@ -609,16 +615,16 @@ export function KataKataRoomView({
                 )}
 
                 {/* Compact Gameplay Guide Card */}
-                <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-4 space-y-2 text-xs text-slate-300 leading-relaxed">
-                  <p className="font-semibold text-white">Alur Permainan Kata-Kata Hari Ini</p>
+                <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-4 space-y-2 text-xs text-[#424C55] leading-relaxed shadow-sm">
+                  <p className="font-bold text-[#3D2C2E]">Alur Permainan Kata-Kata Hari Ini</p>
                   <p>
                     1. Bergantian sebutkan 1 petunjuk singkat di obrolan atau langsung di meja.
                   </p>
                   <p>
-                    2. Jika petunjuk seseorang terasa janggal, tekan <strong className="text-white">Tuduh</strong> di daftar pemain untuk voting eliminasi.
+                    2. Jika petunjuk seseorang terasa janggal, tekan <strong className="text-[#3D2C2E]">Tuduh</strong> di daftar pemain untuk voting eliminasi.
                   </p>
                   <p>
-                    3. Saat Penyusup terakhir tertangkap, ia mendapat <strong className="text-amber-300">1 Kesempatan Terakhir</strong> menebak Kata Warga!
+                    3. Saat Penyusup terakhir tertangkap, ia mendapat <strong className="text-[#6E514A]">1 Kesempatan Terakhir</strong> menebak Kata Warga!
                   </p>
                 </section>
               </>
@@ -626,59 +632,59 @@ export function KataKataRoomView({
 
             {/* ROUND END SUMMARY & FULL WORD REVEAL */}
             {room.status === 'round_end' && roundResult && (
-              <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-5 space-y-5">
+              <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-5 shadow-sm">
                 <div className="flex items-start gap-3">
                   <Trophy
                     className={`w-6 h-6 shrink-0 mt-0.5 ${
-                      roundResult.winnerTeam === 'warga' ? 'text-emerald-400' : 'text-rose-400'
+                      roundResult.winnerTeam === 'warga' ? 'text-[#166534]' : 'text-[#9F1239]'
                     }`}
                   />
                   <div>
-                    <p className="text-xs font-semibold text-slate-400">
+                    <p className="text-xs font-semibold text-[#564B4D]">
                       Hasil Ronde #{roundResult.roundNumber}
                     </p>
-                    <h2 className="text-xl font-bold text-white mt-0.5">
+                    <h2 className="font-display text-xl font-bold text-[#3D2C2E] mt-0.5">
                       {roundResult.winnerTeam === 'warga'
                         ? 'Tim Warga Menang!'
                         : 'Tim Penyusup Menang!'}
                     </h2>
-                    <p className="text-sm text-slate-300 mt-1 leading-relaxed">
+                    <p className="text-sm text-[#424C55] mt-1 leading-relaxed">
                       {roundResult.reason}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="bg-[#0B1018] border border-emerald-800/60 rounded-xl p-3.5">
-                    <span className="text-xs text-emerald-300 block">Kata Warga</span>
-                    <span className="text-base font-bold text-white mt-0.5 block">
-                      {roundResult.citizenWord || roundResult.locationName || '—'}
+                  <div className="bg-[#F5EDF0] border border-[#166534]/50 rounded-xl p-3.5">
+                    <span className="text-xs font-bold text-[#166534] block">Kata Warga</span>
+                    <span className="text-base font-bold text-[#3D2C2E] mt-0.5 block">
+                      {roundResult.citizenWord || roundResult.locationName || '-'}
                     </span>
                   </div>
-                  <div className="bg-[#0B1018] border border-rose-800/60 rounded-xl p-3.5">
-                    <span className="text-xs text-rose-300 block">Kata Penyusup</span>
-                    <span className="text-base font-bold text-white mt-0.5 block">
-                      {roundResult.spyWord || '—'}
+                  <div className="bg-[#F5EDF0] border border-[#9F1239]/50 rounded-xl p-3.5">
+                    <span className="text-xs font-bold text-[#9F1239] block">Kata Penyusup</span>
+                    <span className="text-base font-bold text-[#3D2C2E] mt-0.5 block">
+                      {roundResult.spyWord || '-'}
                     </span>
                   </div>
                 </div>
 
-                <div className="bg-[#0B1018] border border-slate-800 rounded-xl p-3.5">
-                  <span className="text-xs text-slate-400 block">Identitas Penyusup</span>
-                  <span className="text-base font-bold text-rose-400 mt-0.5 block">
+                <div className="bg-[#F5EDF0] border border-[#886F68]/45 rounded-xl p-3.5">
+                  <span className="text-xs font-medium text-[#564B4D] block">Identitas Penyusup</span>
+                  <span className="text-base font-bold text-[#9F1239] mt-0.5 block">
                     {roundResult.spyNames.length > 0
                       ? roundResult.spyNames.join(', ')
-                      : '—'}
+                      : '-'}
                   </span>
                 </div>
 
                 {/* Per-player Secret Word & True Role Reveal */}
                 {Object.keys(revealedSecrets).length > 0 && (
                   <div className="space-y-2">
-                    <h3 className="text-xs font-semibold text-slate-300">
-                      Pembukaan Kata & Peran Pemain
+                    <h3 className="text-xs font-bold text-[#3D2C2E]">
+                      Pembukaan Kata &amp; Peran Pemain
                     </h3>
-                    <div className="divide-y divide-slate-800 rounded-xl bg-[#0B1018] border border-slate-800">
+                    <div className="divide-y divide-[#886F68]/30 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45">
                       {players.map((p) => {
                         const sec = revealedSecrets[p.uid];
                         const isPlayerSpy = spyUidSet.has(p.uid);
@@ -687,16 +693,16 @@ export function KataKataRoomView({
                             key={p.uid}
                             className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs"
                           >
-                            <span className="font-medium text-white truncate">
+                            <span className="font-semibold text-[#3D2C2E] truncate">
                               {p.displayName}
                             </span>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-slate-300">
-                                {sec?.secretWord ?? '—'}
+                              <span className="text-[#424C55]">
+                                {sec?.secretWord ?? '-'}
                               </span>
                               <span
-                                className={`font-semibold ${
-                                  isPlayerSpy ? 'text-rose-400' : 'text-emerald-300'
+                                className={`font-bold ${
+                                  isPlayerSpy ? 'text-[#9F1239]' : 'text-[#166534]'
                                 }`}
                               >
                                 ({isPlayerSpy ? 'Penyusup' : 'Warga'})
@@ -715,7 +721,7 @@ export function KataKataRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 3}
                       onClick={handleStartRound}
-                      className="flex-1 min-h-[46px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-40"
+                      className="flex-1 min-h-[46px] rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>{actionBusy ? 'Menyiapkan...' : 'Ronde Berikutnya'}</span>
@@ -724,14 +730,14 @@ export function KataKataRoomView({
                       type="button"
                       disabled={actionBusy}
                       onClick={() => void handleReturnLobby()}
-                      className="min-h-[46px] px-4 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-slate-200 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                      className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Ubah Pengaturan</span>
                     </button>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 text-center">
+                  <p className="text-xs text-[#564B4D] text-center">
                     Menunggu Host memulai ronde berikutnya atau kembali ke lobi.
                   </p>
                 )}
@@ -776,13 +782,13 @@ export function KataKataRoomView({
       {/* Mobile Bottom Thumb-Zone Navigation */}
       <nav
         aria-label="Navigasi ruang Kata-Kata Hari Ini"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#0B1018]/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-3"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#F5EDF0]/95 backdrop-blur-md border-t border-[#886F68]/40 grid grid-cols-3"
       >
         <button
           type="button"
           onClick={() => setMobileTab('kartu')}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            mobileTab === 'kartu' ? 'text-amber-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+            mobileTab === 'kartu' ? 'text-[#6E514A]' : 'text-[#564B4D]'
           }`}
         >
           <MessageSquareQuote className="w-5 h-5" />
@@ -792,8 +798,8 @@ export function KataKataRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('obrolan')}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            mobileTab === 'obrolan' ? 'text-amber-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+            mobileTab === 'obrolan' ? 'text-[#6E514A]' : 'text-[#564B4D]'
           }`}
         >
           <MessageSquare className="w-5 h-5" />
@@ -803,8 +809,8 @@ export function KataKataRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('pemain')}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            mobileTab === 'pemain' ? 'text-amber-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+            mobileTab === 'pemain' ? 'text-[#6E514A]' : 'text-[#564B4D]'
           }`}
         >
           <Users className="w-5 h-5" />

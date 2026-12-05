@@ -3,6 +3,7 @@ package id.yukmain.host.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -92,13 +93,13 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 private val AVATAR_PALETTE = listOf(
-    "#F59E0B",
-    "#38BDF8",
-    "#F43F5E",
-    "#10B981",
-    "#A78BFA",
-    "#FB7185",
-    "#2DD4BF",
+    "#3D2C2E",
+    "#2C5968",
+    "#9F1239",
+    "#166534",
+    "#5B4670",
+    "#6E514A",
+    "#424C55",
 )
 
 @Composable
@@ -226,9 +227,10 @@ fun NativeRoomShell(
                             modifier = Modifier.height(38.dp),
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp),
+                            border = BorderStroke(1.dp, YukColors.BorderStrong),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = YukColors.BgDeep,
-                                contentColor = YukColors.AmberSoft,
+                                contentColor = YukColors.TextPrimary,
                             ),
                         ) {
                             Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -486,7 +488,7 @@ fun NativeRoomShell(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xF80B1018))
+                    .background(Color(0xFAF5EDF0))
                     .padding(28.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -591,8 +593,8 @@ fun NativeRoomShell(
                                     .clip(CircleShape)
                                     .background(c)
                                     .border(
-                                        if (idx == colorIdx) 2.5.dp else 0.dp,
-                                        Color.White,
+                                        if (idx == colorIdx) 2.5.dp else 1.dp,
+                                        if (idx == colorIdx) YukColors.BgDeep else YukColors.BorderSubtle,
                                         CircleShape,
                                     )
                                     .clickable { colorIdx = idx },
@@ -709,6 +711,11 @@ fun LobbyPlayersSection(
                         modifier = Modifier.height(34.dp),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp),
+                        border = BorderStroke(1.dp, YukColors.BorderStrong),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = YukColors.BgDeep,
+                            contentColor = if (mePlayer.isBrb) YukColors.AmberSoft else YukColors.TextMuted,
+                        ),
                     ) {
                         Icon(Icons.Rounded.PauseCircle, contentDescription = null, tint = if (mePlayer.isBrb) YukColors.AmberSoft else YukColors.TextMuted, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.size(4.dp))
@@ -784,7 +791,7 @@ fun LobbyPlayersSection(
                         if (player.isNumpang) add("Numpang")
                         if (player.isBrb) add("BRB")
                         else if (player.isReady || player.isHost) add("Siap")
-                        else add("Menunggu")
+                        else add("Aktif")
                     }
                     Text(
                         text = tags.joinToString(" | "),
@@ -880,7 +887,7 @@ private fun RoomChatBottomSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF1E293B))
+                                    .background(YukColors.SurfaceElevated)
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                             )
                         } else {
@@ -889,7 +896,12 @@ private fun RoomChatBottomSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isMine) Color(0xFF1E3A5F) else YukColors.SurfaceCard)
+                                    .background(if (isMine) Color(0x222C5968) else YukColors.SurfaceCard)
+                                    .border(
+                                        1.dp,
+                                        if (isMine) Color(0x552C5968) else YukColors.BorderSubtle,
+                                        RoundedCornerShape(10.dp),
+                                    )
                                     .padding(horizontal = 10.dp, vertical = 7.dp),
                             ) {
                                 Text(
@@ -980,7 +992,7 @@ private fun GameSwitcherBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isCurrent) Color(0xFF1E293B) else YukColors.BgDeep)
+                        .background(if (isCurrent) YukColors.SurfaceElevated else YukColors.BgDeep)
                         .border(
                             1.dp,
                             when {
@@ -1013,7 +1025,7 @@ private fun GameSwitcherBottomSheet(
                     when {
                         isCurrent -> YukPillTag("Aktif", YukColors.Amber, YukColors.BgDeep)
                         g.isNativePlayable -> YukPillTag("Pilih", YukColors.SurfaceElevated, YukColors.Cyan)
-                        else -> YukPillTag("Segera Hadir", Color(0xFF312E81), Color(0xFFE0E7FF))
+                        else -> YukPillTag("Segera Hadir", Color(0xFF5B4670), Color(0xFFF5EDF0))
                     }
                 }
             }
@@ -1091,21 +1103,21 @@ private fun SessionRecapBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF422006))
-                            .border(1.dp, YukColors.Amber, RoundedCornerShape(14.dp))
+                            .background(YukColors.Amber)
+                            .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(14.dp))
                             .padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
                             text = "JUARA SESI YUK MAIN",
-                            color = YukColors.AmberSoft,
+                            color = YukColors.SurfaceCard,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.2.sp,
                         )
                         Text(
                             text = recap.mvpNames.joinToString(" & "),
-                            color = Color.White,
+                            color = YukColors.BgDeep,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = TextAlign.Center,
@@ -1177,7 +1189,7 @@ private fun SessionRecapBottomSheet(
                                                 .weight(1f)
                                                 .height(44.dp),
                                             shape = RoundedCornerShape(10.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = Color.White),
+                                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = YukColors.TextPrimary),
                                         ) {
                                             Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }

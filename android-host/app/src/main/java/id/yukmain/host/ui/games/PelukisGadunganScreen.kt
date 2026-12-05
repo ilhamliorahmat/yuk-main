@@ -145,7 +145,7 @@ fun PelukisGadunganRoomScreen(
                         "gadungan_guess" -> "Tebakan Terakhir"
                         else -> "Hasil Ronde"
                     },
-                    Color(0xFF1E3A5F),
+                    Color(0x1A2C5968),
                     YukColors.Cyan,
                 )
             }
@@ -173,14 +173,14 @@ fun PelukisGadunganRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (pelukisWon) Color(0xFF064E3B) else Color(0xFF4C0519))
+                    .background(if (pelukisWon) Color(0x14166534) else Color(0x149F1239))
                     .border(1.5.dp, if (pelukisWon) YukColors.Emerald else YukColors.Rose, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = if (pelukisWon) "PELUKIS ASLI MENANG!" else "PELUKIS GADUNGAN MENANG!",
-                    color = Color.White,
+                    color = if (pelukisWon) YukColors.Emerald else YukColors.Rose,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -291,13 +291,13 @@ fun PelukisGadunganRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF4C0519))
+                        .background(Color(0x1A9F1239))
                         .border(1.dp, YukColors.Rose, RoundedCornerShape(12.dp))
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text("KAMU ADALAH PELUKIS GADUNGAN", color = YukColors.RoseLight, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Tema: ${secret.drawingCategory ?: lukisan.category}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("KAMU ADALAH PELUKIS GADUNGAN", color = YukColors.Rose, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Tema: ${secret.drawingCategory ?: lukisan.category}", color = YukColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         "Amati goresan pemain lain dan buat garis yang nyambung dengan tema tanpa ketahuan!",
                         color = YukColors.TextSecondary,
@@ -309,13 +309,13 @@ fun PelukisGadunganRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF064E3B))
+                        .background(Color(0x14166534))
                         .border(1.dp, YukColors.Emerald, RoundedCornerShape(12.dp))
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text("PELUKIS ASLI", color = YukColors.EmeraldLight, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(secret.drawingWord ?: "-", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("PELUKIS ASLI", color = YukColors.Emerald, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(secret.drawingWord ?: "-", color = YukColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Tema: ${secret.drawingCategory ?: lukisan.category}", color = YukColors.TextSecondary, fontSize = 12.sp)
                 }
             }
@@ -340,7 +340,7 @@ fun PelukisGadunganRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (active) Color(0xFF1E293B) else YukColors.BgDeep)
+                        .background(if (active) YukColors.SurfaceElevated else YukColors.BgDeep)
                         .border(1.dp, if (active) YukColors.Amber else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                         .padding(horizontal = 10.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -350,7 +350,7 @@ fun PelukisGadunganRoomScreen(
                         Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(color))
                         Text(
                             text = "${idx + 1}. $name",
-                            color = if (active) Color.White else YukColors.TextSecondary,
+                            color = if (active) YukColors.TextPrimary else YukColors.TextSecondary,
                             fontSize = 12.sp,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         )
@@ -358,7 +358,7 @@ fun PelukisGadunganRoomScreen(
                     if (active) {
                         YukPillTag("Menggambar", YukColors.Amber, YukColors.BgDeep)
                     } else if (uid in lukisan.submittedVoteUids && lukisan.phase == "voting") {
-                        YukPillTag("Sudah Vote", Color(0xFF064E3B), YukColors.EmeraldLight)
+                        YukPillTag("Sudah Vote", Color(0x1A166534), YukColors.Emerald)
                     }
                 }
             }
@@ -391,7 +391,7 @@ fun PelukisGadunganRoomScreen(
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFFF8FAFC))
+                    .background(Color(0xFFFAF6F8))
                     .border(2.dp, if (isMyTurn) myInkColor else YukColors.BorderStrong, RoundedCornerShape(14.dp))
                     .pointerInput(isMyTurn, lukisan.currentTurnIndex, lukisan.strokeRound) {
                         if (!isMyTurn) return@pointerInput
@@ -439,8 +439,8 @@ fun PelukisGadunganRoomScreen(
                     while (gx < 1000f) {
                         val px = (gx / 1000f) * size.width
                         val py = (gx / 1000f) * size.height
-                        drawLine(Color(0xFFE2E8F0), Offset(px, 0f), Offset(px, size.height), strokeWidth = 1f)
-                        drawLine(Color(0xFFE2E8F0), Offset(0f, py), Offset(size.width, py), strokeWidth = 1f)
+                        drawLine(Color(0x28886F68), Offset(px, 0f), Offset(px, size.height), strokeWidth = 1f)
+                        drawLine(Color(0x28886F68), Offset(0f, py), Offset(size.width, py), strokeWidth = 1f)
                         gx += gridStep
                     }
 
@@ -484,7 +484,7 @@ fun PelukisGadunganRoomScreen(
                 if (lukisan.strokes.isEmpty() && draftPoints.isEmpty()) {
                     Text(
                         text = if (isMyTurn) "Tarik jari di sini untuk 1 garis kontinu" else "Belum ada goresan di kanvas",
-                        color = Color(0xFF64748B),
+                        color = YukColors.TextMuted,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
@@ -579,7 +579,7 @@ fun PelukisGadunganRoomScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (selected) Color(0xFF422006) else YukColors.BgDeep)
+                                .background(if (selected) Color(0x1F3D2C2E) else YukColors.BgDeep)
                                 .border(1.5.dp, if (selected) YukColors.Amber else YukColors.BorderStrong, RoundedCornerShape(12.dp))
                                 .clickable { selectedSuspectUid = targetUid }
                                 .padding(horizontal = 12.dp, vertical = 11.dp),
@@ -632,15 +632,15 @@ fun PelukisGadunganRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF4C0519))
+                    .background(Color(0x1A9F1239))
                     .border(1.5.dp, YukColors.Rose, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("PELUKIS GADUNGAN TERTANGKAP!", color = YukColors.RoseLight, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Text("PELUKIS GADUNGAN TERTANGKAP!", color = YukColors.Rose, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                 Text(
                     text = "${lukisan.accusedName ?: "Tersangka"} mendapat 1 Kesempatan Terakhir menebak Kata Rahasia di balik tema ${lukisan.category}.",
-                    color = Color.White,
+                    color = YukColors.TextPrimary,
                     fontSize = 13.sp,
                 )
                 if (isAccused) {
@@ -677,7 +677,7 @@ fun PelukisGadunganRoomScreen(
                         enabled = !uiState.actionPending,
                         modifier = Modifier.fillMaxWidth().height(44.dp),
                     ) {
-                        Text("Menyerah & Buka Hasil", color = Color.White)
+                        Text("Menyerah & Buka Hasil", color = YukColors.Rose)
                     }
                 }
             }
@@ -696,8 +696,7 @@ private fun PelukisGadunganLobbyView(
 ) {
     val room = snapshot.room
     val activePlayers = snapshot.players.filter { !it.isBrb }
-    val allNonHostReady = activePlayers.filter { !it.isHost }.all { it.isReady }
-    val canStart = isHost && activePlayers.size >= 3 && allNonHostReady
+    val canStart = isHost && activePlayers.size >= 3
 
     var selectedPacks by remember(room.enabledPacks) { mutableStateOf(room.enabledPacks.ifEmpty { listOf("kuliner", "tongkrongan", "hewan_alam") }) }
     var spyMode by remember(room.spyMode) { mutableStateOf(room.spyMode) }
@@ -800,7 +799,7 @@ private fun PelukisGadunganLobbyView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (enabled) Color(0xFF0F293A) else YukColors.BgDeep)
+                        .background(if (enabled) Color(0x1A2C5968) else YukColors.BgDeep)
                         .border(1.dp, if (enabled) YukColors.Cyan else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                         .clickable(enabled = isHost) {
                             val next = if (enabled && selectedPacks.size > 1) selectedPacks - packId else if (!enabled) selectedPacks + packId else selectedPacks
@@ -867,11 +866,7 @@ private fun PelukisGadunganLobbyView(
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))
                 Text(
-                    text = when {
-                        activePlayers.size < 3 -> "Butuh Min. 3 Pemain Aktif"
-                        !allNonHostReady -> "Menunggu Semua Pemain Siap"
-                        else -> "Mulai Pelukis Gadungan"
-                    },
+                    text = if (activePlayers.size < 3) "Butuh Min. 3 Pemain Aktif" else "Mulai Pelukis Gadungan",
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 15.sp,
                 )

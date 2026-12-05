@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -125,8 +126,8 @@ fun QrShareSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color(0xFF131A24),
-        contentColor = Color.White,
+        containerColor = YukColors.SurfaceCard,
+        contentColor = YukColors.TextPrimary,
     ) {
         Column(
             modifier = Modifier
@@ -144,13 +145,13 @@ fun QrShareSheet(
                 Column {
                     Text(
                         text = "Undang Teman di Wi-Fi Lokal",
-                        color = Color.White,
+                        color = YukColors.TextPrimary,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = "Scan lewat app Yuk Main (Mode Pemain) atau browser HP teman",
-                        color = Color(0xFF94A3B8),
+                        color = YukColors.TextMuted,
                         fontSize = 12.sp,
                     )
                 }
@@ -158,7 +159,7 @@ fun QrShareSheet(
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = "Tutup",
-                        tint = Color(0xFF94A3B8),
+                        tint = YukColors.TextMuted,
                     )
                 }
             }
@@ -167,8 +168,8 @@ fun QrShareSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF0B1018))
-                    .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(12.dp))
+                    .background(YukColors.BgDeep)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(12.dp))
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -202,8 +203,8 @@ fun QrShareSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF0B1018))
-                    .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(16.dp))
+                    .background(YukColors.BgDeep)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -212,7 +213,8 @@ fun QrShareSheet(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFF8FAFC))
+                            .background(Color(0xFFF5EDF0))
+                            .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(12.dp))
                             .padding(10.dp),
                     ) {
                         Image(
@@ -228,7 +230,7 @@ fun QrShareSheet(
                         if (!activeRoomCode.isNullOrBlank()) {
                             Text(
                                 text = "KODE RUANG: $activeRoomCode",
-                                color = Color(0xFFF59E0B),
+                                color = YukColors.AmberSoft,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 letterSpacing = 1.8.sp,
@@ -236,14 +238,14 @@ fun QrShareSheet(
                         }
                         Text(
                             text = guestUrl,
-                            color = Color(0xFFE2E8F0),
+                            color = YukColors.TextPrimary,
                             fontSize = 13.sp,
                             fontFamily = FontFamily.Monospace,
                             textAlign = TextAlign.Center,
                         )
                         Text(
                             text = "Pastikan teman terhubung ke Hotspot atau jaringan Wi-Fi yang sama.",
-                            color = Color(0xFF94A3B8),
+                            color = YukColors.TextMuted,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center,
                         )
@@ -252,14 +254,14 @@ fun QrShareSheet(
                     ShareTab.STAGE -> {
                         Text(
                             text = stageUrl ?: "Buat ruang dulu untuk membuka Layar TV.",
-                            color = Color(0xFFE2E8F0),
+                            color = YukColors.TextPrimary,
                             fontSize = 13.sp,
                             fontFamily = FontFamily.Monospace,
                             textAlign = TextAlign.Center,
                         )
                         Text(
                             text = "Tampilkan papan skor dan stage di TV atau laptop tanpa membocorkan peran pemain.",
-                            color = Color(0xFF94A3B8),
+                            color = YukColors.TextMuted,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center,
                         )
@@ -269,20 +271,20 @@ fun QrShareSheet(
                         hotspotCredentials?.let { creds ->
                             Text(
                                 text = "Nama Wi-Fi: ${creds.ssid}",
-                                color = Color.White,
+                                color = YukColors.TextPrimary,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = "Sandi: ${creds.passphrase}",
-                                color = Color(0xFFF59E0B),
+                                color = YukColors.AmberSoft,
                                 fontSize = 14.sp,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = "Scan QR ini dari kamera teman untuk otomatis masuk Wi-Fi Hotspot Cepat.",
-                                color = Color(0xFF94A3B8),
+                                color = YukColors.TextMuted,
                                 fontSize = 12.sp,
                                 textAlign = TextAlign.Center,
                             )
@@ -294,7 +296,7 @@ fun QrShareSheet(
             if (lanUrl.contains("127.0.0.1")) {
                 Text(
                     text = "IP masih 127.0.0.1. Nyalakan Wi-Fi, Hotspot Pribadi Android, atau Hotspot Cepat lalu tekan Refresh IP.",
-                    color = Color(0xFFFBBF24),
+                    color = YukColors.AmberSoft,
                     fontSize = 12.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
@@ -310,7 +312,11 @@ fun QrShareSheet(
                     modifier = Modifier
                         .height(46.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFE2E8F0)),
+                    border = BorderStroke(1.dp, YukColors.BorderStrong),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = YukColors.BgDeep,
+                        contentColor = YukColors.TextPrimary,
+                    ),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
@@ -336,8 +342,8 @@ fun QrShareSheet(
                         .height(46.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFF59E0B),
-                        contentColor = Color(0xFF0B1018),
+                        containerColor = YukColors.Amber,
+                        contentColor = YukColors.BgDeep,
                     ),
                 ) {
                     Icon(
@@ -373,10 +379,10 @@ private fun ShareTabButton(
         shape = RoundedCornerShape(9.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) Color(0xFF1E293B) else Color.Transparent,
-            contentColor = if (selected) Color.White else Color(0xFF94A3B8),
+            containerColor = if (selected) YukColors.Amber else Color.Transparent,
+            contentColor = if (selected) YukColors.BgDeep else YukColors.TextSecondary,
             disabledContainerColor = Color.Transparent,
-            disabledContentColor = Color(0xFF475569),
+            disabledContentColor = Color(0x88564B4D),
         ),
         elevation = null,
     ) {
@@ -399,8 +405,8 @@ private fun generateQrBitmap(content: String, sizePx: Int): ImageBitmap? {
         val hints = mapOf(EncodeHintType.MARGIN to 1)
         val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
         val pixels = IntArray(sizePx * sizePx)
-        val dark: Int = AndroidColor.rgb(11, 16, 24)
-        val light: Int = AndroidColor.rgb(248, 250, 252)
+        val dark: Int = AndroidColor.rgb(61, 44, 46)
+        val light: Int = AndroidColor.rgb(245, 237, 240)
         for (y in 0 until sizePx) {
             val rowOffset: Int = y * sizePx
             for (x in 0 until sizePx) {

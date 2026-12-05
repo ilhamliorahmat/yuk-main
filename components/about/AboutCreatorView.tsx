@@ -59,45 +59,45 @@ const DESIGN_PRINCIPLES = [
 
 export function AboutCreatorView() {
   return (
-    <div className="min-h-screen bg-[#0B1018] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col">
       {/* 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 bg-[#0B1018]/90 backdrop-blur-md border-b border-slate-800/80">
+      <header className="sticky top-0 z-30 bg-[#F5EDF0]/95 backdrop-blur-md border-b border-[#886F68]/30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <a
             href="/"
-            className="font-display text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+            className="font-display text-xl font-extrabold tracking-tight text-[#3D2C2E] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Yuk Main
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#424C55]">
             <a
               href="#kreator"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Kreator
             </a>
             <a
               href="#prinsip"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Prinsip Desain
             </a>
             <a
               href="#lisensi"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Lisensi
             </a>
             <a
               href="/download"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Unduh APK
             </a>
             <a
               href="/"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Katalog Game
             </a>
@@ -106,7 +106,7 @@ export function AboutCreatorView() {
           <div className="flex items-center gap-3 shrink-0">
             <a
               href="/"
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-semibold text-slate-950 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-xs sm:text-sm font-semibold text-[#F5EDF0] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Main Sekarang</span>
@@ -126,28 +126,28 @@ export function AboutCreatorView() {
               className="lg:col-span-7 flex flex-col justify-between space-y-6"
             >
               <div className="space-y-4">
-                <p className="text-xs sm:text-sm font-medium text-amber-300/90 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span>Ilham Liorahmat</span>
-                  <span aria-hidden="true" className="text-slate-600">·</span>
+                <p className="text-xs sm:text-sm font-semibold text-[#424C55] flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-[#3D2C2E]">Ilham Liorahmat</span>
+                  <span aria-hidden="true" className="text-[#886F68]">·</span>
                   <span>Kreator Yuk Main</span>
-                  <span aria-hidden="true" className="text-slate-600">·</span>
+                  <span aria-hidden="true" className="text-[#886F68]">·</span>
                   <span>100% Source Available*</span>
                 </p>
 
-                <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12] text-balance">
+                <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#3D2C2E] leading-[1.12] text-balance">
                   Membangun permainan tongkrongan yang langsung hidup di browser.
                 </h1>
 
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                  Halo, saya <strong className="text-white font-semibold">Ilham Liorahmat</strong>{' '}
-                  (<span className="text-amber-300 font-medium">Liorahmat</span>).{' '}
-                  <strong className="text-white font-semibold">Yuk Main</strong> lahir dari
+                <p className="text-sm sm:text-base text-[#424C55] leading-relaxed max-w-2xl">
+                  Halo, saya <strong className="text-[#3D2C2E] font-semibold">Ilham Liorahmat</strong>{' '}
+                  (<span className="text-[#3D2C2E] font-semibold">Liorahmat</span>).{' '}
+                  <strong className="text-[#3D2C2E] font-semibold">Yuk Main</strong> lahir dari
                   kebutuhan sederhana saat kumpul bareng teman: ingin langsung main game sosial
                   berbahasa Indonesia tanpa perlu semua orang mengunduh aplikasi, bikin akun rumit,
                   atau menunjuk satu orang jadi moderator yang tidak ikut bermain.
                 </p>
 
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                <p className="text-sm sm:text-base text-[#424C55] leading-relaxed max-w-2xl">
                   Dari ruang kos, kafe, sampai kumpul keluarga akhir pekan, seluruh permainan di
                   sini dibuat ringan di browser. Cukup buat ruang Online, bagikan kode 6 huruf atau
                   QR, lalu mulai main bareng. Saat sinyal internet susah, 1 HP Android bisa
@@ -160,29 +160,29 @@ export function AboutCreatorView() {
                   href={CREATOR_GITHUB_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#131A24] border border-slate-700 hover:border-amber-400/60 text-sm font-medium text-white inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 hover:border-[#3D2C2E] text-sm font-semibold text-[#3D2C2E] inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  <Github className="w-4 h-4 text-slate-200" />
+                  <Github className="w-4 h-4 text-[#424C55]" />
                   <span>GitHub</span>
-                  <ArrowUpRight className="w-4 h-4 text-slate-400" />
+                  <ArrowUpRight className="w-4 h-4 text-[#886F68]" />
                 </a>
 
                 <a
                   href={CREATOR_WEBSITE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#131A24] border border-slate-700 hover:border-amber-400/60 text-sm font-medium text-white inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 hover:border-[#3D2C2E] text-sm font-semibold text-[#3D2C2E] inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  <Globe className="w-4 h-4 text-slate-200" />
+                  <Globe className="w-4 h-4 text-[#424C55]" />
                   <span>liorahmat.xo.je</span>
-                  <ArrowUpRight className="w-4 h-4 text-slate-400" />
+                  <ArrowUpRight className="w-4 h-4 text-[#886F68]" />
                 </a>
 
                 <ApkDownloadAction variant="button" />
 
                 <a
                   href="/"
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-[#424C55] hover:text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
                   <span>Buka Katalog Game</span>
                 </a>
@@ -194,13 +194,13 @@ export function AboutCreatorView() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 bg-[#131A24] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3"
+              className="lg:col-span-5 bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-4 flex flex-col justify-between gap-3"
             >
               <div className="grid grid-cols-2 gap-2.5 flex-1">
                 {GAME_SHOWCASE.map((item) => (
                   <div
                     key={item.id}
-                    className="relative aspect-video rounded-xl overflow-hidden bg-[#0B1018] border border-slate-800/80"
+                    className="relative aspect-video rounded-xl overflow-hidden bg-[#F5EDF0] border border-[#886F68]/35"
                   >
                     <Image
                       src={item.cover}
@@ -210,16 +210,16 @@ export function AboutCreatorView() {
                       sizes="(max-width: 1024px) 50vw, 240px"
                       className="object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B1018]/90 via-[#0B1018]/20 to-transparent" />
-                    <span className="absolute bottom-2 left-2.5 right-2.5 text-[11px] font-medium text-slate-100 truncate">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#3D2C2E]/90 via-[#3D2C2E]/25 to-transparent" />
+                    <span className="absolute bottom-2 left-2.5 right-2.5 text-[11px] font-semibold text-[#F5EDF0] truncate">
                       {item.title}
                     </span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-slate-400 flex items-center justify-between gap-2 pt-1">
+              <p className="text-xs text-[#424C55] font-medium flex items-center justify-between gap-2 pt-1">
                 <span>Karya Ilham Liorahmat</span>
-                <span className="font-mono-tabular text-slate-300">
+                <span className="font-mono-tabular text-[#3D2C2E] font-semibold">
                   {PARTY_GAMES.length} Game Aktif
                 </span>
               </p>
@@ -227,30 +227,30 @@ export function AboutCreatorView() {
           </div>
 
           {/* Full-width Key Metrics Row Below Hero Split */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-6 border-y border-slate-800/80">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-6 border-y border-[#886F68]/30">
             <div className="space-y-1">
-              <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">
+              <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-extrabold text-[#3D2C2E]">
                 {PARTY_GAMES.length}
               </p>
-              <p className="text-xs text-slate-400">Permainan Pesta Indonesia</p>
+              <p className="text-xs text-[#424C55]">Permainan Pesta Indonesia</p>
             </div>
             <div className="space-y-1">
-              <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">
+              <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-extrabold text-[#3D2C2E]">
                 TV + HP
               </p>
-              <p className="text-xs text-slate-400">Layar Panggung &amp; Numpang</p>
+              <p className="text-xs text-[#424C55]">Layar Panggung &amp; Numpang</p>
             </div>
             <div className="space-y-1">
-              <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">
+              <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-extrabold text-[#3D2C2E]">
                 589
               </p>
-              <p className="text-xs text-slate-400">Lokasi, Kata, Fakta, Petak &amp; Kartu Bawaan</p>
+              <p className="text-xs text-[#424C55]">Lokasi, Kata, Fakta, Petak &amp; Kartu Bawaan</p>
             </div>
             <div className="space-y-1">
-              <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-bold text-white">
+              <p className="font-display font-mono-tabular text-2xl sm:text-3xl font-extrabold text-[#3D2C2E]">
                 Web + APK
               </p>
-              <p className="text-xs text-slate-400">Langsung di Browser atau Host Wi-Fi Lokal</p>
+              <p className="text-xs text-[#424C55]">Langsung di Browser atau Host Wi-Fi Lokal</p>
             </div>
           </div>
         </section>
@@ -258,10 +258,10 @@ export function AboutCreatorView() {
         {/* Design Principles */}
         <section id="prinsip" className="scroll-mt-24 space-y-6">
           <div className="space-y-2 max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#3D2C2E] tracking-tight">
               Prinsip di Balik Yuk Main
             </h2>
-            <p className="text-sm text-slate-400 leading-relaxed">
+            <p className="text-sm text-[#424C55] leading-relaxed">
               Tiga pegangan utama saat merancang pengalaman bermain untuk tongkrongan Indonesia.
             </p>
           </div>
@@ -270,13 +270,13 @@ export function AboutCreatorView() {
             {DESIGN_PRINCIPLES.map((item) => (
               <article
                 key={item.number}
-                className="bg-[#131A24] border border-slate-800 rounded-2xl p-6 space-y-3"
+                className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-6 space-y-3"
               >
-                <h3 className="font-display text-lg font-bold text-white">
-                  <span className="font-mono-tabular text-amber-300 mr-2">{item.number}</span>
+                <h3 className="font-display text-lg font-bold text-[#3D2C2E]">
+                  <span className="font-mono-tabular text-[#6E514A] mr-2">{item.number}</span>
                   {item.title}
                 </h3>
-                <p className="text-sm text-slate-300 leading-relaxed">{item.description}</p>
+                <p className="text-sm text-[#424C55] leading-relaxed">{item.description}</p>
               </article>
             ))}
           </div>
@@ -285,15 +285,15 @@ export function AboutCreatorView() {
         {/* Source Available & License Explanation */}
         <section
           id="lisensi"
-          className="scroll-mt-24 pt-10 border-t border-slate-800/80 space-y-6"
+          className="scroll-mt-24 pt-10 border-t border-[#886F68]/30 space-y-6"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold">
+              <div className="flex items-center gap-2 text-[#6E514A] text-xs font-semibold">
                 <ShieldCheck className="w-4 h-4" />
                 <span>PolyForm Noncommercial License 1.0.0</span>
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#3D2C2E] tracking-tight">
                 Kenapa &ldquo;100% Source Available*&rdquo;?
               </h2>
             </div>
@@ -302,7 +302,7 @@ export function AboutCreatorView() {
               href={LICENSE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#131A24] border border-slate-700 hover:border-amber-400/60 text-xs sm:text-sm font-medium text-slate-200 hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors self-start sm:self-auto"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 hover:border-[#3D2C2E] text-xs sm:text-sm font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors self-start sm:self-auto cursor-pointer"
             >
               <span>Baca Teks Lisensi Resmi</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -310,11 +310,11 @@ export function AboutCreatorView() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-[#131A24] border border-slate-800 rounded-2xl p-6 space-y-3">
-              <h3 className="text-base font-bold text-white">
+            <div className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-6 space-y-3">
+              <h3 className="text-base font-bold text-[#3D2C2E]">
                 Terbuka &amp; Gratis untuk Pemakaian Non-Komersial
               </h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#424C55] leading-relaxed">
                 Seluruh kode sumber Yuk Main dipublikasikan secara terbuka. Siapa pun bebas
                 membaca, mempelajari arsitekturnya, membuat fork, memodifikasi, hingga melakukan
                 self-hosting untuk keperluan pribadi, edukasi, riset, maupun nongkrong bersama
@@ -322,24 +322,24 @@ export function AboutCreatorView() {
               </p>
             </div>
 
-            <div className="bg-[#131A24] border border-slate-800 rounded-2xl p-6 space-y-3">
-              <h3 className="text-base font-bold text-white">
+            <div className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-6 space-y-3">
+              <h3 className="text-base font-bold text-[#3D2C2E]">
                 Bukan Open-Source Komersial Tanpa Batas
               </h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#424C55] leading-relaxed">
                 Berbeda dengan lisensi MIT/Apache, lisensi{' '}
-                <strong className="text-white font-medium">PolyForm Noncommercial 1.0.0</strong>{' '}
+                <strong className="text-[#3D2C2E] font-semibold">PolyForm Noncommercial 1.0.0</strong>{' '}
                 tidak mengizinkan pihak lain memonetisasi, menjual ulang, memasang iklan, atau
                 menghadirkan layanan komersial berbayar dari kode sumber Yuk Main tanpa izin
-                tertulis dari <strong className="text-white font-medium">Ilham Liorahmat</strong>.
+                tertulis dari <strong className="text-[#3D2C2E] font-semibold">Ilham Liorahmat</strong>.
               </p>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-800/80 py-8 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-400">
+      <footer className="border-t border-[#886F68]/30 py-8 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#424C55]">
           <span>
             Yuk Main · Hak Cipta &copy; 2026 Ilham Liorahmat (100% Source Available: PolyForm
             Noncommercial 1.0.0)
@@ -347,13 +347,13 @@ export function AboutCreatorView() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a
               href="/"
-              className="text-amber-300 hover:text-amber-200 font-medium transition-colors whitespace-nowrap shrink-0"
+              className="text-[#3D2C2E] hover:text-[#424C55] font-semibold underline decoration-[#886F68]/60 underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Beranda
             </a>
             <a
               href="/download"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Unduh APK
             </a>
@@ -361,7 +361,7 @@ export function AboutCreatorView() {
               href={CREATOR_GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               GitHub
             </a>
@@ -369,7 +369,7 @@ export function AboutCreatorView() {
               href={CREATOR_WEBSITE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               liorahmat.xo.je
             </a>

@@ -36,43 +36,43 @@ const STORAGE_BOARD_3D_KEY = 'yukmain:ular:board3d';
 
 const ART_STYLES = {
   nusantara: {
-    frame: 'border-amber-500/35 bg-[#12100E]',
-    boardSlab: 'shadow-[0_20px_38px_rgba(0,0,0,0.65),0_8px_0_#451A03]',
-    evenTile: 'bg-[#1B1712] border-amber-900/40 shadow-[inset_0_-2px_0_rgba(120,53,15,0.35)]',
-    oddTile: 'bg-[#14120E] border-amber-950/55 shadow-[inset_0_-2px_0_rgba(69,26,3,0.45)]',
-    tileNum: 'text-amber-200/75',
-    ladderStroke: '#34D399',
-    ladderRung: '#A7F3D0',
-    snakeStroke: '#FB7185',
-    snakeGlow: '#9F1239',
-    finishTile: 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-[inset_0_0_16px_rgba(251,191,36,0.28)]',
-    legendAccent: 'text-amber-300',
+    frame: 'border-[#886F68]/55 bg-[#D1CCDC]',
+    boardSlab: 'shadow-[0_18px_34px_rgba(61,44,46,0.28),0_8px_0_#6E514A]',
+    evenTile: 'bg-[#F5EDF0] border-[#886F68]/40 shadow-[inset_0_-2px_0_rgba(136,111,104,0.22)]',
+    oddTile: 'bg-[#E9DFEA] border-[#886F68]/50 shadow-[inset_0_-2px_0_rgba(110,81,74,0.22)]',
+    tileNum: 'text-[#3D2C2E]',
+    ladderStroke: '#166534',
+    ladderRung: '#15803D',
+    snakeStroke: '#9F1239',
+    snakeGlow: '#F5EDF0',
+    finishTile: 'bg-[#3D2C2E] border-[#6E514A] text-[#F5EDF0] shadow-[inset_0_0_16px_rgba(110,81,74,0.45)]',
+    legendAccent: 'text-[#3D2C2E]',
   },
   cyber: {
-    frame: 'border-cyan-500/35 bg-[#090E18]',
-    boardSlab: 'shadow-[0_20px_38px_rgba(0,0,0,0.7),0_8px_0_#083344]',
-    evenTile: 'bg-[#0F172A] border-cyan-900/45 shadow-[inset_0_-2px_0_rgba(8,145,178,0.28)]',
-    oddTile: 'bg-[#0B1120] border-slate-800/85 shadow-[inset_0_-2px_0_rgba(15,23,42,0.5)]',
-    tileNum: 'text-cyan-200/75',
-    ladderStroke: '#22D3EE',
-    ladderRung: '#A5F3FC',
-    snakeStroke: '#F43F5E',
-    snakeGlow: '#881337',
-    finishTile: 'bg-cyan-500/20 border-cyan-300 text-cyan-100 shadow-[inset_0_0_16px_rgba(34,211,238,0.28)]',
-    legendAccent: 'text-cyan-300',
+    frame: 'border-[#2C5968]/50 bg-[#D1CCDC]',
+    boardSlab: 'shadow-[0_18px_34px_rgba(61,44,46,0.28),0_8px_0_#2C5968]',
+    evenTile: 'bg-[#F5EDF0] border-[#2C5968]/35 shadow-[inset_0_-2px_0_rgba(44,89,104,0.2)]',
+    oddTile: 'bg-[#DCE5EC] border-[#2C5968]/45 shadow-[inset_0_-2px_0_rgba(44,89,104,0.25)]',
+    tileNum: 'text-[#2C5968]',
+    ladderStroke: '#2C5968',
+    ladderRung: '#0F766E',
+    snakeStroke: '#9F1239',
+    snakeGlow: '#F5EDF0',
+    finishTile: 'bg-[#2C5968] border-[#3D2C2E] text-[#F5EDF0] shadow-[inset_0_0_16px_rgba(44,89,104,0.4)]',
+    legendAccent: 'text-[#2C5968]',
   },
   mistis: {
-    frame: 'border-violet-500/35 bg-[#0F0B18]',
-    boardSlab: 'shadow-[0_20px_38px_rgba(0,0,0,0.7),0_8px_0_#2E1065]',
-    evenTile: 'bg-[#19132B] border-violet-900/45 shadow-[inset_0_-2px_0_rgba(91,33,182,0.3)]',
-    oddTile: 'bg-[#120D20] border-purple-950/65 shadow-[inset_0_-2px_0_rgba(46,16,101,0.45)]',
-    tileNum: 'text-violet-200/75',
-    ladderStroke: '#FBBF24',
-    ladderRung: '#FDE68A',
-    snakeStroke: '#E879F9',
-    snakeGlow: '#701A75',
-    finishTile: 'bg-violet-500/25 border-amber-300 text-amber-200 shadow-[inset_0_0_16px_rgba(192,132,252,0.3)]',
-    legendAccent: 'text-violet-300',
+    frame: 'border-[#5B4670]/50 bg-[#D1CCDC]',
+    boardSlab: 'shadow-[0_18px_34px_rgba(61,44,46,0.28),0_8px_0_#5B4670]',
+    evenTile: 'bg-[#F5EDF0] border-[#5B4670]/35 shadow-[inset_0_-2px_0_rgba(91,70,112,0.22)]',
+    oddTile: 'bg-[#E3DAE8] border-[#5B4670]/45 shadow-[inset_0_-2px_0_rgba(91,70,112,0.25)]',
+    tileNum: 'text-[#5B4670]',
+    ladderStroke: '#6E514A',
+    ladderRung: '#92400E',
+    snakeStroke: '#9F1239',
+    snakeGlow: '#F5EDF0',
+    finishTile: 'bg-[#5B4670] border-[#3D2C2E] text-[#F5EDF0] shadow-[inset_0_0_16px_rgba(91,70,112,0.45)]',
+    legendAccent: 'text-[#5B4670]',
   },
 } as const;
 
@@ -403,32 +403,32 @@ export function UlarTanggaBoard({
       : [];
 
     let badge = 'Petak Biasa';
-    let badgeColor = 'text-slate-300';
+    let badgeColor = 'text-[#424C55]';
     let detail = 'Petak aman untuk berhenti sebelum giliran berikutnya.';
 
     if (tile === 100) {
       badge = 'Puncak Juara';
-      badgeColor = 'text-amber-300';
+      badgeColor = 'text-[#6E514A]';
       detail = 'Petualang pertama yang menapak tepat di Petak 100 memenangkan ronde.';
     } else if (tile === 1) {
       badge = 'Titik Awal';
-      badgeColor = 'text-emerald-300';
+      badgeColor = 'text-[#166534]';
       detail = 'Semua petualang memulai pendakian dari petak ini.';
     } else if (ladderDest !== undefined) {
       badge = pack.ladderLabel;
-      badgeColor = 'text-emerald-300';
+      badgeColor = 'text-[#166534]';
       detail = `Naik cepat ke Petak ${ladderDest} (+5 HP & bonus kelas Tabib jika ada).`;
     } else if (snakeDest !== undefined) {
       badge = `${pack.snakeLabel}${snakeIndex >= pack.snakesStandard.length ? ' (Brutal)' : ''}`;
-      badgeColor = 'text-rose-300';
+      badgeColor = 'text-[#9F1239]';
       detail = `Terseret turun ke Petak ${snakeDest} (-2 HP, dapat ditangkis Perisai).`;
     } else if (isChest) {
       badge = 'Peti Harta';
-      badgeColor = 'text-amber-300';
+      badgeColor = 'text-[#6E514A]';
       detail = 'Beri tambahan Koin acak atau peluang mendapat item rahasia.';
     } else if (isMonster) {
       badge = 'Sarang Monster';
-      badgeColor = 'text-orange-300';
+      badgeColor = 'text-[#9F1239]';
       const activeHere =
         state?.phase === 'encounter' &&
         state.activeEncounter?.type === 'monster' &&
@@ -442,7 +442,7 @@ export function UlarTanggaBoard({
             .join(', ')}.`;
     } else if (isShop) {
       badge = pack.merchantLabel;
-      badgeColor = 'text-cyan-300';
+      badgeColor = 'text-[#2C5968]';
       detail = 'Kesempatan membeli 1 item taktis ke Tas Rahasia (maks. 3 slot).';
     }
 
@@ -468,10 +468,10 @@ export function UlarTanggaBoard({
             <button
               type="button"
               onClick={handleToggle3D}
-              className={`min-h-[28px] px-2 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[28px] px-2 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 effective3D
-                  ? 'bg-amber-400/15 border-amber-400/50 text-amber-200'
-                  : 'bg-[#0B1018] border-slate-700 text-slate-300 hover:text-white'
+                  ? 'bg-[#3D2C2E] border-[#3D2C2E] text-[#F5EDF0]'
+                  : 'bg-[#F5EDF0] border-[#886F68]/50 text-[#3D2C2E] hover:border-[#3D2C2E]'
               }`}
             >
               {effective3D ? <Box className="w-3 h-3" /> : <Square className="w-3 h-3" />}
@@ -480,25 +480,25 @@ export function UlarTanggaBoard({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-[11px] text-slate-300">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-[11px] text-[#3D2C2E] font-medium">
           <span className="inline-flex items-center gap-1" title={pack.ladderLabel}>
-            <ArrowUpRight className="w-3 h-3 text-emerald-400" />
+            <ArrowUpRight className="w-3 h-3 text-[#166534]" />
             <span>Tangga</span>
           </span>
           <span className="inline-flex items-center gap-1" title={pack.snakeLabel}>
-            <TriangleAlert className="w-3 h-3 text-rose-400" />
+            <TriangleAlert className="w-3 h-3 text-[#9F1239]" />
             <span>Ular</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Coins className="w-3 h-3 text-amber-400" />
+            <Coins className="w-3 h-3 text-[#6E514A]" />
             <span>Peti</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Swords className="w-3 h-3 text-orange-400" />
+            <Swords className="w-3 h-3 text-[#9F1239]" />
             <span>Monster</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <Store className="w-3 h-3 text-cyan-400" />
+            <Store className="w-3 h-3 text-[#2C5968]" />
             <span>Kedai</span>
           </span>
         </div>
@@ -549,13 +549,13 @@ export function UlarTanggaBoard({
                   : theme.oddTile;
 
               const highlightRing = isSelected
-                ? 'ring-2 ring-white brightness-125 z-10'
+                ? 'ring-2 ring-[#3D2C2E] brightness-95 z-10'
                 : isLinkedDest
                   ? selectedTileInfo?.jumpKind === 'ladder'
-                    ? 'ring-2 ring-emerald-400 brightness-125 z-10'
-                    : 'ring-2 ring-rose-400 brightness-125 z-10'
+                    ? 'ring-2 ring-[#166534] z-10'
+                    : 'ring-2 ring-[#9F1239] z-10'
                   : isHighlighted
-                    ? 'ring-2 ring-amber-300/90 brightness-125'
+                    ? 'ring-2 ring-[#6E514A] z-10'
                     : '';
 
               const inner = (
@@ -563,28 +563,28 @@ export function UlarTanggaBoard({
                   <span
                     className={`font-mono-tabular leading-none font-bold ${
                       compact ? 'text-[8px] sm:text-[10px]' : 'text-[9px] sm:text-[11px]'
-                    } ${isFinish ? 'text-amber-300 font-black' : theme.tileNum}`}
+                    } ${isFinish ? 'text-[#F5EDF0] font-black' : theme.tileNum}`}
                   >
                     {cell.tile}
                   </span>
 
                   <div className="flex items-end justify-end">
-                    {isFinish && <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />}
+                    {isFinish && <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F5EDF0]" />}
                     {isStart && !isFinish && (
-                      <span className="text-[7px] sm:text-[9px] font-bold text-emerald-300">
+                      <span className="text-[7px] sm:text-[9px] font-bold text-[#166534]">
                         Start
                       </span>
                     )}
-                    {isChest && <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400/90" />}
-                    {isMonster && <Swords className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-400/90" />}
-                    {isShop && <Store className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-400/90" />}
+                    {isChest && <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#6E514A]" />}
+                    {isMonster && <Swords className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#9F1239]" />}
+                    {isShop && <Store className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#2C5968]" />}
                     {ladderDest && (
-                      <span className="text-[7px] sm:text-[9px] font-mono-tabular font-bold text-emerald-300">
+                      <span className="text-[7px] sm:text-[9px] font-mono-tabular font-bold text-[#166534]">
                         ↑{ladderDest}
                       </span>
                     )}
                     {snakeDest && (
-                      <span className="text-[7px] sm:text-[9px] font-mono-tabular font-bold text-rose-300">
+                      <span className="text-[7px] sm:text-[9px] font-mono-tabular font-bold text-[#9F1239]">
                         ↓{snakeDest}
                       </span>
                     )}
@@ -611,7 +611,7 @@ export function UlarTanggaBoard({
                     setSelectedTile((prev) => (prev === cell.tile ? null : cell.tile))
                   }
                   aria-label={`Periksa Petak ${cell.tile}`}
-                  className={`relative text-left rounded-[4px] sm:rounded-md border p-0.5 sm:p-1 flex flex-col justify-between overflow-hidden transition-colors duration-150 hover:brightness-125 focus:outline-none ${tileClass} ${highlightRing}`}
+                  className={`relative text-left rounded-[4px] sm:rounded-md border p-0.5 sm:p-1 flex flex-col justify-between overflow-hidden transition-colors duration-150 hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D2C2E] cursor-pointer ${tileClass} ${highlightRing}`}
                 >
                   {inner}
                 </button>
@@ -713,10 +713,10 @@ export function UlarTanggaBoard({
                     cy={head.cy}
                     r={10}
                     fill={theme.snakeStroke}
-                    stroke="#0B1018"
+                    stroke="#F5EDF0"
                     strokeWidth={2.5}
                   />
-                  <circle cx={mx} cy={my} r={2} fill="#FFF1F2" opacity={0.45} />
+                  <circle cx={mx} cy={my} r={2} fill="#FFF1F2" opacity={0.65} />
                 </g>
               );
             })}
@@ -809,7 +809,7 @@ export function UlarTanggaBoard({
                       top: `${callout.topPct}%`,
                       transform: 'translate(-50%, -100%)',
                     }}
-                    className="absolute z-50 px-2.5 py-1 rounded-lg bg-slate-950/95 border border-amber-400/70 text-[11px] font-black text-amber-200 whitespace-nowrap shadow-xl"
+                    className="absolute z-50 px-2.5 py-1 rounded-lg bg-[#3D2C2E] border border-[#6E514A] text-[11px] font-black text-[#F5EDF0] whitespace-nowrap shadow-xl"
                   >
                     {callout.text}
                   </motion.div>
@@ -822,21 +822,21 @@ export function UlarTanggaBoard({
 
       {/* Interactive Tile Inspector */}
       {selectedTileInfo && (
-        <div className="rounded-xl bg-[#0B1018]/95 border border-slate-700/80 px-3 py-2.5 flex items-start justify-between gap-3">
+        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 px-3 py-2.5 flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono-tabular font-black text-white">
+              <span className="font-mono-tabular font-black text-[#3D2C2E]">
                 Petak {selectedTileInfo.tile}
               </span>
               <span className={`font-bold ${selectedTileInfo.badgeColor}`}>
                 · {selectedTileInfo.badge}
               </span>
             </div>
-            <p className="text-[11px] sm:text-xs text-slate-300 leading-snug">
+            <p className="text-[11px] sm:text-xs text-[#424C55] leading-snug">
               {selectedTileInfo.detail}
             </p>
             {selectedTileInfo.heroesHere.length > 0 && (
-              <p className="text-[11px] text-amber-200 font-mono-tabular">
+              <p className="text-[11px] text-[#6E514A] font-semibold font-mono-tabular">
                 Di petak ini:{' '}
                 {selectedTileInfo.heroesHere
                   .map((h) => `${h.displayName} (${h.hp} HP · ${h.gold}G)`)
@@ -847,7 +847,7 @@ export function UlarTanggaBoard({
           <button
             type="button"
             onClick={() => setSelectedTile(null)}
-            className="text-[11px] font-semibold text-slate-400 hover:text-white px-2 py-1 rounded-lg border border-slate-800 bg-[#131A24] shrink-0"
+            className="text-[11px] font-semibold text-[#3D2C2E] hover:bg-[#D1CCDC] px-2.5 py-1 rounded-lg border border-[#886F68]/50 bg-[#D1CCDC]/60 shrink-0 cursor-pointer"
           >
             Tutup
           </button>

@@ -133,8 +133,8 @@ fun MalamSilumanRoomScreen(
                         "hunter_revenge" -> "Tembakan Pemburu"
                         else -> "Akhir Desa"
                     },
-                    if (ms.phase == "night") Color(0xFF312E81) else Color(0xFF1E3A5F),
-                    if (ms.phase == "night") Color(0xFFE0E7FF) else YukColors.Cyan,
+                    if (ms.phase == "night") Color(0x1F5B4670) else YukColors.BgDeep,
+                    if (ms.phase == "night") YukColors.Violet else YukColors.Cyan,
                 )
             }
             Text(
@@ -157,9 +157,9 @@ fun MalamSilumanRoomScreen(
         if (room.status == "round_end" && room.lastRoundResult != null) {
             val res = room.lastRoundResult
             val bannerBg = when (res.winnerTeam) {
-                "warga" -> Color(0xFF064E3B)
-                "tumbal" -> Color(0xFF4C1D95)
-                else -> Color(0xFF4C0519)
+                "warga" -> Color(0x1A166534)
+                "tumbal" -> Color(0x1A5B4670)
+                else -> Color(0x1A9F1239)
             }
             val bannerBorder = when (res.winnerTeam) {
                 "warga" -> YukColors.Emerald
@@ -181,7 +181,7 @@ fun MalamSilumanRoomScreen(
                         "tumbal" -> "TUMBAL MENANG SOLO!"
                         else -> "TIM SILUMAN MENANG!"
                     },
-                    color = Color.White,
+                    color = bannerBorder,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -193,7 +193,7 @@ fun MalamSilumanRoomScreen(
                         val rId = ms.revealedRolesByUid[uid] ?: "warga"
                         val rLabel = ROLE_DISPLAY_NAMES[rId] ?: rId
                         val aliveTag = if (uid in ms.livingUids) "Hidup" else "Gugur"
-                        Text("  $pName: $rLabel ($aliveTag)", color = Color.White, fontSize = 12.sp)
+                        Text("  $pName: $rLabel ($aliveTag)", color = YukColors.TextPrimary, fontSize = 12.sp)
                     }
                 }
                 if (isHost) {
@@ -267,9 +267,9 @@ fun MalamSilumanRoomScreen(
                 Text("Kamu menjadi penonton pada ronde ini.", color = YukColors.TextMuted, fontSize = 12.sp)
             } else {
                 val cardBg = when (myTeam) {
-                    "siluman" -> Color(0xFF4C0519)
-                    "netral" -> Color(0xFF4C1D95)
-                    else -> Color(0xFF064E3B)
+                    "siluman" -> Color(0x1A9F1239)
+                    "netral" -> Color(0x1A5B4670)
+                    else -> Color(0x1A166534)
                 }
                 val cardBorder = when (myTeam) {
                     "siluman" -> YukColors.Rose
@@ -280,6 +280,7 @@ fun MalamSilumanRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
+                        .background(YukColors.BgDeep)
                         .background(cardBg)
                         .border(1.dp, cardBorder, RoundedCornerShape(12.dp))
                         .padding(14.dp),
@@ -291,7 +292,7 @@ fun MalamSilumanRoomScreen(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
                     )
-                    Text(text = myRoleName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(text = myRoleName, color = cardBorder, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     if (!myRoleMeta?.summary.isNullOrBlank()) {
                         Text(text = myRoleMeta!!.summary, color = YukColors.TextSecondary, fontSize = 12.sp)
                     }
@@ -299,13 +300,13 @@ fun MalamSilumanRoomScreen(
                         val mates = secret.fellowWolves.joinToString(", ") {
                             "${it.displayName} (${ROLE_DISPLAY_NAMES[it.role] ?: it.role})"
                         }
-                        Text("Rekan Siluman: $mates", color = YukColors.RoseLight, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Rekan Siluman: $mates", color = YukColors.Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     if (secret.peekHistory.isNotEmpty()) {
                         Text("Catatan Teropong Penerawang:", color = YukColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         secret.peekHistory.forEach { p ->
                             val auraLabel = if (p.apparentTeam == "siluman") "Aura SILUMAN" else "Aura WARGA"
-                            Text("  Malam #${p.night} - ${p.targetName}: $auraLabel", color = Color.White, fontSize = 12.sp)
+                            Text("  Malam #${p.night} - ${p.targetName}: $auraLabel", color = YukColors.TextPrimary, fontSize = 12.sp)
                         }
                     }
                 }
@@ -337,16 +338,17 @@ fun MalamSilumanRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF1E1B4B))
-                        .border(1.5.dp, Color(0xFF6366F1), RoundedCornerShape(16.dp))
+                        .background(YukColors.SurfaceElevated)
+                        .background(Color(0x1F5B4670))
+                        .border(1.5.dp, YukColors.Violet, RoundedCornerShape(16.dp))
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.NightsStay, contentDescription = null, tint = YukColors.AmberSoft)
+                        Icon(Icons.Rounded.NightsStay, contentDescription = null, tint = YukColors.Violet)
                         Text(
                             text = "Aksi Malam #${ms.nightNumber} (${ms.submittedNightUids.size}/${ms.livingUids.size})",
-                            color = Color.White,
+                            color = YukColors.Violet,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -377,8 +379,8 @@ fun MalamSilumanRoomScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(if (selected) Color(0xFF312E81) else YukColors.BgDeep)
-                                        .border(1.5.dp, if (selected) YukColors.Amber else YukColors.BorderStrong, RoundedCornerShape(10.dp))
+                                        .background(if (selected) Color(0x285B4670) else YukColors.BgDeep)
+                                        .border(1.5.dp, if (selected) YukColors.Violet else YukColors.BorderStrong, RoundedCornerShape(10.dp))
                                         .clickable { selectedNightTarget = tUid }
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -386,11 +388,11 @@ fun MalamSilumanRoomScreen(
                                 ) {
                                     Text(
                                         text = if (tUid == activeSeatUid) "$tName (Diri Sendiri)" else tName,
-                                        color = Color.White,
+                                        color = YukColors.TextPrimary,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
                                     )
-                                    if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = YukColors.Amber)
+                                    if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = YukColors.Violet)
                                 }
                             }
                             Button(
@@ -405,7 +407,7 @@ fun MalamSilumanRoomScreen(
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isWolf) YukColors.Rose else YukColors.Emerald,
-                                    contentColor = if (isWolf) Color.White else YukColors.BgDeep,
+                                    contentColor = YukColors.BgDeep,
                                 ),
                             ) {
                                 Text(myRoleMeta?.nightActionTitle ?: "Kirim Aksi Malam", fontWeight = FontWeight.Bold)
@@ -420,7 +422,7 @@ fun MalamSilumanRoomScreen(
                                 },
                                 enabled = !uiState.actionPending,
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4F46E5), contentColor = Color.White),
+                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.BgDeep),
                             ) {
                                 Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.size(6.dp))
@@ -536,15 +538,15 @@ fun MalamSilumanRoomScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) Color(0xFF4C0519) else YukColors.BgDeep)
+                                    .background(if (selected) Color(0x1F9F1239) else YukColors.BgDeep)
                                     .border(1.5.dp, if (selected) YukColors.Rose else YukColors.BorderStrong, RoundedCornerShape(10.dp))
                                     .clickable { selectedVoteTarget = tUid }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("Eksekusi $tName", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = YukColors.RoseLight)
+                                Text("Eksekusi $tName", color = YukColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = YukColors.Rose)
                             }
                         }
                         val skipSelected = selectedVoteTarget == "skip"
@@ -552,7 +554,7 @@ fun MalamSilumanRoomScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (skipSelected) Color(0xFF1E293B) else YukColors.BgDeep)
+                                .background(if (skipSelected) Color(0x1A2C5968) else YukColors.BgDeep)
                                 .border(1.5.dp, if (skipSelected) YukColors.Cyan else YukColors.BorderStrong, RoundedCornerShape(10.dp))
                                 .clickable { selectedVoteTarget = "skip" }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -572,7 +574,7 @@ fun MalamSilumanRoomScreen(
                             },
                             enabled = selectedVoteTarget != null && !uiState.actionPending,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.BgDeep),
                         ) {
                             Text("Kirim Suara Eksekusi", fontWeight = FontWeight.ExtraBold)
                         }
@@ -596,7 +598,7 @@ fun MalamSilumanRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF422006))
+                        .background(Color(0x1A6E514A))
                         .border(1.5.dp, YukColors.Amber, RoundedCornerShape(16.dp))
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -604,7 +606,7 @@ fun MalamSilumanRoomScreen(
                     Text("TEMBAKAN TERAKHIR PEMBURU!", color = YukColors.AmberSoft, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Text(
                         text = "${ms.pendingHunterName ?: "Pemburu"} gugur dan berhak menembak 1 pemain hidup sebelum pergi!",
-                        color = Color.White,
+                        color = YukColors.TextPrimary,
                         fontSize = 13.sp,
                     )
                     if (isHunter || hunterOwned) {
@@ -616,15 +618,15 @@ fun MalamSilumanRoomScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) Color(0xFF4C0519) else YukColors.BgDeep)
+                                    .background(if (selected) Color(0x1F9F1239) else YukColors.BgDeep)
                                     .border(1.5.dp, if (selected) YukColors.Rose else YukColors.BorderStrong, RoundedCornerShape(10.dp))
                                     .clickable { selectedHunterTarget = tUid }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("Tembak $tName", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = YukColors.RoseLight)
+                                Text("Tembak $tName", color = YukColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = YukColors.Rose)
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -638,7 +640,7 @@ fun MalamSilumanRoomScreen(
                                 },
                                 enabled = selectedHunterTarget != null && !uiState.actionPending,
                                 modifier = Modifier.weight(1f).height(46.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = Color.White),
+                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.BgDeep),
                             ) {
                                 Text("Lepaskan Tembakan!", fontWeight = FontWeight.Bold)
                             }
@@ -652,7 +654,7 @@ fun MalamSilumanRoomScreen(
                                 enabled = !uiState.actionPending,
                                 modifier = Modifier.height(46.dp),
                             ) {
-                                Text("Tahan", color = Color.White)
+                                Text("Tahan", color = YukColors.TextPrimary)
                             }
                         }
                     } else if (isHost) {
@@ -704,10 +706,10 @@ fun MalamSilumanRoomScreen(
                         fontWeight = if (alive) FontWeight.SemiBold else FontWeight.Normal,
                     )
                     if (alive) {
-                        YukPillTag("Hidup", Color(0xFF064E3B), YukColors.EmeraldLight)
+                        YukPillTag("Hidup", Color(0x1A166534), YukColors.Emerald)
                     } else {
                         val roleSuffix = deadEntry?.revealedRole?.let { " | ${ROLE_DISPLAY_NAMES[it] ?: it}" } ?: ""
-                        YukPillTag("Gugur$roleSuffix", Color(0xFF450A0A), YukColors.RoseLight)
+                        YukPillTag("Gugur$roleSuffix", Color(0x1A9F1239), YukColors.Rose)
                     }
                 }
             }
@@ -726,8 +728,7 @@ private fun MalamSilumanLobbyView(
 ) {
     val room = snapshot.room
     val activePlayers = snapshot.players.filter { !it.isBrb }
-    val allNonHostReady = activePlayers.filter { !it.isHost }.all { it.isReady }
-    val canStart = isHost && activePlayers.size >= 4 && allNonHostReady
+    val canStart = isHost && activePlayers.size >= 4
 
     val currentSettings = room.malamSilumanSettings ?: MalamSilumanSettingsItem()
     var wolfMode by remember(currentSettings.wolfCountMode) { mutableStateOf(currentSettings.wolfCountMode) }
@@ -819,7 +820,13 @@ private fun MalamSilumanLobbyView(
                         }
                     },
                     enabled = isHost,
-                    colors = SwitchDefaults.colors(checkedThumbColor = YukColors.BgDeep, checkedTrackColor = YukColors.Amber),
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = YukColors.BgDeep,
+                        checkedTrackColor = YukColors.Amber,
+                        uncheckedThumbColor = YukColors.BorderStrong,
+                        uncheckedTrackColor = YukColors.BgDeep,
+                        uncheckedBorderColor = YukColors.BorderStrong,
+                    ),
                 )
             }
 
@@ -857,7 +864,13 @@ private fun MalamSilumanLobbyView(
                             }
                         },
                         enabled = isHost,
-                        colors = SwitchDefaults.colors(checkedThumbColor = YukColors.BgDeep, checkedTrackColor = YukColors.Cyan),
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = YukColors.BgDeep,
+                            checkedTrackColor = YukColors.Cyan,
+                            uncheckedThumbColor = YukColors.BorderStrong,
+                            uncheckedTrackColor = YukColors.SurfaceElevated,
+                            uncheckedBorderColor = YukColors.BorderStrong,
+                        ),
                     )
                 }
             }
@@ -874,11 +887,7 @@ private fun MalamSilumanLobbyView(
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))
                 Text(
-                    text = when {
-                        activePlayers.size < 4 -> "Butuh Min. 4 Pemain Aktif"
-                        !allNonHostReady -> "Menunggu Semua Pemain Siap"
-                        else -> "Mulai Malam Siluman"
-                    },
+                    text = if (activePlayers.size < 4) "Butuh Min. 4 Pemain Aktif" else "Mulai Malam Siluman",
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 15.sp,
                 )

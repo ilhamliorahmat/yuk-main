@@ -151,15 +151,15 @@ private fun bosColRowToTileIndex(col: Int, row: Int): Int? = when {
 }
 
 private fun bosTileSurfaceColor(kind: String): Color = when (kind) {
-    "cfd" -> Color(0xFF064E3B)
-    "lapas" -> Color(0xFF1E293B)
-    "parkir_gratis" -> Color(0xFF78350F)
-    "satpol_pp" -> Color(0xFF881337)
-    "kena_palak", "pajak_penghasilan" -> Color(0xFF4C0519)
-    "nasib" -> Color(0xFF3B0764)
-    "rejeki" -> Color(0xFF164E63)
-    "transport" -> Color(0xFF1E293B)
-    else -> Color(0xFF141E2C)
+    "cfd" -> Color(0xFFE3EFE8)
+    "lapas" -> Color(0xFFDFDADF)
+    "parkir_gratis" -> Color(0xFFEFE4D6)
+    "satpol_pp" -> Color(0xFFF3DFE4)
+    "kena_palak", "pajak_penghasilan" -> Color(0xFFF1E2E6)
+    "nasib" -> Color(0xFFE8DFEF)
+    "rejeki" -> Color(0xFFDEE9EC)
+    "transport" -> Color(0xFFE3E4EA)
+    else -> Color(0xFFF5EDF0)
 }
 
 private fun bosKindShortLabel(tile: BosTileDefItem): String = when (tile.kind) {
@@ -275,11 +275,15 @@ fun BosKakiLimaRoomScreen(
                         else -> state.currentTurnName
                     },
                     bgColor = when {
-                        state.phase == "GAME_OVER" -> Color(0xFF064E3B)
+                        state.phase == "GAME_OVER" || room.status == "round_end" -> Color(0x1A166534)
                         isMyTurn -> YukColors.Amber
                         else -> YukColors.SurfaceElevated
                     },
-                    textColor = if (isMyTurn && state.phase != "GAME_OVER") YukColors.BgDeep else YukColors.TextPrimary,
+                    textColor = when {
+                        state.phase == "GAME_OVER" || room.status == "round_end" -> YukColors.Emerald
+                        isMyTurn -> YukColors.BgDeep
+                        else -> YukColors.TextPrimary
+                    },
                 )
             }
 
@@ -305,7 +309,8 @@ fun BosKakiLimaRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (card.deck == "rejeki") Color(0xFF0E293B) else Color(0xFF2D1638))
+                        .background(YukColors.BgDeep)
+                        .background(if (card.deck == "rejeki") Color(0x182C5968) else Color(0x185B4670))
                         .border(1.dp, if (card.deck == "rejeki") YukColors.Cyan else YukColors.Violet, RoundedCornerShape(10.dp))
                         .padding(10.dp),
                 ) {
@@ -326,7 +331,7 @@ fun BosKakiLimaRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF052E24))
+                    .background(Color(0x18166534))
                     .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -338,7 +343,7 @@ fun BosKakiLimaRoomScreen(
                     Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(22.dp))
                     Text(
                         text = "Juara Bos Kaki Lima: ${state.winnerNames.joinToString(" & ").ifEmpty { "Selesai" }}",
-                        color = YukColors.EmeraldLight,
+                        color = YukColors.Emerald,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
                     )
@@ -442,7 +447,7 @@ fun BosKakiLimaRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF172554))
+                    .background(Color(0x182C5968))
                     .border(1.5.dp, YukColors.Cyan, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -454,7 +459,7 @@ fun BosKakiLimaRoomScreen(
                     Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(20.dp))
                     Text(
                         text = "Tawaran Dagang: ${trade.proposerName} <-> ${trade.targetName}",
-                        color = Color.White,
+                        color = YukColors.TextPrimary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold,
                     )
@@ -463,7 +468,7 @@ fun BosKakiLimaRoomScreen(
                 val reqNames = trade.requestedTileIndices.mapNotNull { idx -> tiles.getOrNull(idx)?.name ?: "#${idx + 1}" }
                 Text(
                     text = "Menawarkan: ${YukMainPhase2bMeta.formatRupiahShort(trade.offeredCash)} + ${offeredNames.joinToString(", ").ifEmpty { "(tanpa lapak)" }}",
-                    color = YukColors.EmeraldLight,
+                    color = YukColors.Emerald,
                     fontSize = 12.sp,
                 )
                 Text(
@@ -490,7 +495,7 @@ fun BosKakiLimaRoomScreen(
                                 .weight(1f)
                                 .height(44.dp),
                         ) {
-                            Text("Tolak", color = YukColors.RoseLight, fontWeight = FontWeight.Bold)
+                            Text("Tolak", color = YukColors.Rose, fontWeight = FontWeight.Bold)
                         }
                     }
                 } else if (isProposer) {
@@ -543,7 +548,7 @@ fun BosKakiLimaRoomScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF172536))
+                            .background(Color(0x1A6E514A))
                             .border(1.5.dp, YukColors.Amber, RoundedCornerShape(16.dp))
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -602,7 +607,7 @@ fun BosKakiLimaRoomScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFF281912))
+                                .background(Color(0x1A6E514A))
                                 .border(1.5.dp, YukColors.Amber, RoundedCornerShape(16.dp))
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -691,14 +696,14 @@ fun BosKakiLimaRoomScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF2B1219))
+                            .background(Color(0x1A9F1239))
                             .border(1.5.dp, YukColors.Rose, RoundedCornerShape(16.dp))
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
                             text = if (isLapas) "Penahanan Lapas" else "Razia Satpol-PP",
-                            color = YukColors.RoseLight,
+                            color = YukColors.Rose,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.ExtraBold,
                         )
@@ -748,7 +753,7 @@ fun BosKakiLimaRoomScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(46.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = Color.White),
+                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.BgDeep),
                                 ) {
                                     Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.size(6.dp))
@@ -768,7 +773,7 @@ fun BosKakiLimaRoomScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFF231538))
+                                .background(Color(0x185B4670))
                                 .border(1.5.dp, YukColors.Violet, RoundedCornerShape(16.dp))
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -792,7 +797,7 @@ fun BosKakiLimaRoomScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(48.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = Color.White),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = YukColors.TextPrimary),
                                     ) {
                                         Text("Simpan Lama: ${sc.existingCard.title}", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -802,7 +807,7 @@ fun BosKakiLimaRoomScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(48.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = Color.White),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.BgDeep),
                                     ) {
                                         Text("Ambil Baru: ${sc.drawnCard.title}", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -824,7 +829,7 @@ fun BosKakiLimaRoomScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFF231538))
+                                .background(Color(0x185B4670))
                                 .border(1.5.dp, YukColors.Violet, RoundedCornerShape(16.dp))
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -848,7 +853,7 @@ fun BosKakiLimaRoomScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(46.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = Color.White),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.BgDeep),
                                     ) {
                                         Text("Tawar ${YukMainPhase2bMeta.formatRupiahShort(minBid)}", fontWeight = FontWeight.Bold)
                                     }
@@ -859,7 +864,7 @@ fun BosKakiLimaRoomScreen(
                                             .weight(0.7f)
                                             .height(46.dp),
                                     ) {
-                                        Text("Pass", color = YukColors.RoseLight, fontWeight = FontWeight.Bold)
+                                        Text("Pass", color = YukColors.Rose, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             } else if (isHighest) {
@@ -879,7 +884,7 @@ fun BosKakiLimaRoomScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFF3F1219))
+                                .background(Color(0x1A9F1239))
                                 .border(1.5.dp, YukColors.Rose, RoundedCornerShape(16.dp))
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -888,10 +893,10 @@ fun BosKakiLimaRoomScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Icon(Icons.Rounded.Warning, contentDescription = null, tint = YukColors.RoseLight, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.Warning, contentDescription = null, tint = YukColors.Rose, modifier = Modifier.size(20.dp))
                                 Text(
                                     text = "Pemulihan Hutang: ${YukMainPhase2bMeta.formatRupiahFull(debt.amount)}",
-                                    color = YukColors.RoseLight,
+                                    color = YukColors.Rose,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                 )
@@ -910,7 +915,7 @@ fun BosKakiLimaRoomScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(44.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = Color.White),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = YukColors.TextPrimary),
                                     ) {
                                         Text("Jual / Hipotek", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -932,7 +937,7 @@ fun BosKakiLimaRoomScreen(
                                         .fillMaxWidth()
                                         .height(42.dp),
                                 ) {
-                                    Text("Nyatakan Bangkrut", color = YukColors.RoseLight, fontWeight = FontWeight.Bold)
+                                    Text("Nyatakan Bangkrut", color = YukColors.Rose, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -977,14 +982,14 @@ fun BosKakiLimaRoomScreen(
                             )
                             Text(
                                 text = "Kas: ${YukMainPhase2bMeta.formatRupiahFull(me.cash)} | $myTilesCount Lapak",
-                                color = YukColors.EmeraldLight,
+                                color = YukColors.Emerald,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
                     }
                     me.kartuSakti?.let { sk ->
-                        YukPillTag(sk.title, Color(0xFF3B0764), Color(0xFFE9D5FF))
+                        YukPillTag(sk.title, Color(0x1A5B4670), YukColors.Violet)
                     }
                 }
 
@@ -1234,22 +1239,22 @@ internal fun BosKakiLimaBoardCanvas(
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
-            color = android.graphics.Color.WHITE
+            color = android.graphics.Color.parseColor("#3D2C2E")
         }
     }
     val subPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
             textAlign = Paint.Align.CENTER
-            color = android.graphics.Color.LTGRAY
+            color = android.graphics.Color.parseColor("#424C55")
         }
     }
 
     Canvas(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFF0B111A))
-            .border(1.5.dp, Color(0xFF334155), RoundedCornerShape(14.dp))
+            .background(Color(0xFFD1CCDC))
+            .border(1.5.dp, Color(0xFF886F68), RoundedCornerShape(14.dp))
             .then(
                 if (onTileTapped != null) {
                     Modifier.pointerInput(Unit) {
@@ -1302,18 +1307,18 @@ internal fun BosKakiLimaBoardCanvas(
         val centerR = inRightN * w
         val centerSize = centerR - centerL
         drawRect(
-            color = Color(0xFF0F172A),
+            color = Color(0xFFE7DFEA),
             topLeft = Offset(centerL, centerL),
             size = Size(centerSize, centerSize),
         )
         drawRect(
-            color = Color(0xFF1E293B),
+            color = Color(0xFF886F68),
             topLeft = Offset(centerL, centerL),
             size = Size(centerSize, centerSize),
             style = Stroke(width = 2f),
         )
 
-        labelPaint.color = Color(0xFFFBBF24).toArgb()
+        labelPaint.color = Color(0xFF3D2C2E).toArgb()
         labelPaint.textSize = w * 0.036f
         drawContext.canvas.nativeCanvas.drawText(
             "BOS KAKI LIMA",
@@ -1321,7 +1326,7 @@ internal fun BosKakiLimaBoardCanvas(
             centerL + centerSize * 0.24f,
             labelPaint,
         )
-        subPaint.color = Color(0xFF94A3B8).toArgb()
+        subPaint.color = Color(0xFF424C55).toArgb()
         subPaint.textSize = w * 0.025f
         drawContext.canvas.nativeCanvas.drawText(
             "Tahun ${state.currentYear}",
@@ -1329,7 +1334,7 @@ internal fun BosKakiLimaBoardCanvas(
             centerL + centerSize * 0.34f,
             subPaint,
         )
-        labelPaint.color = Color(0xFF34D399).toArgb()
+        labelPaint.color = Color(0xFF166534).toArgb()
         labelPaint.textSize = w * 0.032f
         drawContext.canvas.nativeCanvas.drawText(
             "Patungan: ${YukMainPhase2bMeta.formatRupiahShort(state.potDanaPatungan)}",
@@ -1337,7 +1342,7 @@ internal fun BosKakiLimaBoardCanvas(
             centerL + centerSize * 0.54f,
             labelPaint,
         )
-        subPaint.color = Color(0xFFE2E8F0).toArgb()
+        subPaint.color = Color(0xFF6E514A).toArgb()
         subPaint.textSize = w * 0.024f
         drawContext.canvas.nativeCanvas.drawText(
             "Giliran: ${state.currentTurnName.take(16)}",
@@ -1386,7 +1391,7 @@ internal fun BosKakiLimaBoardCanvas(
                     val starR = cw.coerceAtMost(ch) * 0.06f
                     for (lv in 0 until own.level.coerceAtMost(4)) {
                         drawCircle(
-                            color = Color(0xFFFBBF24),
+                            color = Color(0xFFB45309),
                             radius = starR,
                             center = Offset(left + cw * 0.2f + lv * starR * 2.4f, top + ch * 0.82f),
                         )
@@ -1394,7 +1399,7 @@ internal fun BosKakiLimaBoardCanvas(
                 }
                 if (own.mortgaged) {
                     drawLine(
-                        color = Color(0xFFF43F5E).copy(alpha = 0.7f),
+                        color = Color(0xFF9F1239).copy(alpha = 0.75f),
                         start = Offset(left + 3f, top + 3f),
                         end = Offset(left + cw - 3f, top + ch - 3f),
                         strokeWidth = 2.5f,
@@ -1403,7 +1408,7 @@ internal fun BosKakiLimaBoardCanvas(
             }
 
             drawRect(
-                color = Color(0xFF475569).copy(alpha = 0.65f),
+                color = Color(0xFF886F68).copy(alpha = 0.65f),
                 topLeft = Offset(left, top),
                 size = Size(cw, ch),
                 style = Stroke(width = 1.2f),
@@ -1411,7 +1416,7 @@ internal fun BosKakiLimaBoardCanvas(
 
             // Short label
             if (tile != null) {
-                labelPaint.color = Color.White.copy(alpha = 0.88f).toArgb()
+                labelPaint.color = Color(0xFF3D2C2E).copy(alpha = 0.92f).toArgb()
                 labelPaint.textSize = cw.coerceAtMost(ch) * 0.17f
                 drawContext.canvas.nativeCanvas.drawText(
                     bosKindShortLabel(tile),
@@ -1512,7 +1517,7 @@ private fun BosKakiLimaLobbyView(
     val room = snapshot.room
     val settings = room.bosKakiLimaSettings ?: BosKakiLimaSettingsItem()
     val myPawn = settings.pawnSelectionByUid[activeSeatUid] ?: "acak"
-    val canStart = snapshot.players.size >= 2
+    val canStart = snapshot.players.count { !it.isBrb } >= 2
 
     fun updateSettings(patch: JSONObject) {
         if (!isHost || uiState.actionPending) return
@@ -1612,7 +1617,13 @@ private fun BosKakiLimaLobbyView(
                     checked = settings.enableSpecialDice,
                     onCheckedChange = { updateSettings(JSONObject().put("enableSpecialDice", it)) },
                     enabled = isHost && !uiState.actionPending,
-                    colors = SwitchDefaults.colors(checkedThumbColor = YukColors.BgDeep, checkedTrackColor = YukColors.Amber),
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = YukColors.BgDeep,
+                        checkedTrackColor = YukColors.Amber,
+                        uncheckedThumbColor = YukColors.BorderStrong,
+                        uncheckedTrackColor = YukColors.BgDeep,
+                        uncheckedBorderColor = YukColors.BorderStrong,
+                    ),
                 )
             }
 
@@ -1638,7 +1649,7 @@ private fun BosKakiLimaLobbyView(
                     ) {
                         Text(
                             text = label,
-                            color = if (active) Color.White else YukColors.TextSecondary,
+                            color = if (active) YukColors.BgDeep else YukColors.TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -1667,8 +1678,8 @@ private fun BosKakiLimaLobbyView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) Color(0xFF1E293B) else YukColors.BgDeep)
-                        .border(1.dp, if (selected) YukColors.Cyan else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
+                        .background(if (selected) Color(0x182C5968) else YukColors.BgDeep)
+                        .border(1.5.dp, if (selected) YukColors.Cyan else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                         .clickable(enabled = !uiState.actionPending) {
                             controller.dispatchAction(
                                 "selectBosKakiLimaPawn",
@@ -1737,7 +1748,7 @@ private fun BosKakiLimaLobbyView(
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.size(6.dp))
                 Text(
-                    text = if (canStart) "Mulai Bos Kaki Lima" else "Minimal 2 Pemain di Ruang",
+                    text = if (canStart) "Mulai Bos Kaki Lima" else "Minimal 2 Pemain Aktif",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -2085,13 +2096,14 @@ private fun BosTradeBuilderSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (picked) Color(0xFF064E3B) else YukColors.BgDeep)
+                                .background(if (picked) Color(0x1A166534) else YukColors.BgDeep)
+                                .border(1.dp, if (picked) YukColors.Emerald else YukColors.BorderSubtle, RoundedCornerShape(8.dp))
                                 .clickable { if (picked) offeredTiles.remove(idx) else offeredTiles.add(idx) }
                                 .padding(horizontal = 10.dp, vertical = 7.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(tiles.getOrNull(idx)?.name ?: "#${idx + 1}", fontSize = 12.sp, color = YukColors.TextPrimary)
-                            Text(if (picked) "Dipilih ✓" else "Pilih", fontSize = 11.sp, color = YukColors.EmeraldLight)
+                            Text(if (picked) "Dipilih ✓" else "Pilih", fontSize = 11.sp, color = YukColors.Emerald)
                         }
                     }
                 }
@@ -2113,7 +2125,8 @@ private fun BosTradeBuilderSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (picked) Color(0xFF422006) else YukColors.BgDeep)
+                                .background(if (picked) Color(0x1A6E514A) else YukColors.BgDeep)
+                                .border(1.dp, if (picked) YukColors.Amber else YukColors.BorderSubtle, RoundedCornerShape(8.dp))
                                 .clickable { if (picked) reqTiles.remove(idx) else reqTiles.add(idx) }
                                 .padding(horizontal = 10.dp, vertical = 7.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,

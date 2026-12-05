@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.YukMainHost" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">#0B1018</item>
-        <item name="android:navigationBarColor">#0B1018</item>
+    <style name="Theme.YukMainHost" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F5EDF0</item>
+        <item name="android:statusBarColor">#D1CCDC</item>
+        <item name="android:navigationBarColor">#F5EDF0</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

@@ -61,16 +61,16 @@ const GAME_META: Record<
   GameType,
   { title: string; icon: typeof Search; accent: string }
 > = {
-  spyfall: { title: 'Yang Bener Yang Mana', icon: Search, accent: 'text-rose-400' },
-  kata_kata: { title: 'Kata-Kata Hari Ini', icon: MessageSquareQuote, accent: 'text-amber-400' },
-  satu_frekuensi: { title: 'Satu Frekuensi', icon: Radio, accent: 'text-cyan-400' },
-  fakta_hari_ini: { title: 'Fakta Hari Ini', icon: BookOpenCheck, accent: 'text-indigo-400' },
-  pelukis_gadungan: { title: 'Pelukis Gadungan', icon: Brush, accent: 'text-emerald-400' },
-  malam_siluman: { title: 'Malam Siluman', icon: Moon, accent: 'text-rose-400' },
-  ular_tangga: { title: 'Ular Tangga RP', icon: Dices, accent: 'text-amber-400' },
-  cuma_bercanda: { title: 'Cuma Bercanda', icon: SmilePlus, accent: 'text-amber-300' },
-  meja_pembohong: { title: 'Meja Pembohong', icon: Flame, accent: 'text-emerald-400' },
-  bos_kaki_lima: { title: 'Bos Kaki Lima', icon: Store, accent: 'text-amber-400' },
+  spyfall: { title: 'Yang Bener Yang Mana', icon: Search, accent: 'text-[#9F1239]' },
+  kata_kata: { title: 'Kata-Kata Hari Ini', icon: MessageSquareQuote, accent: 'text-[#6E514A]' },
+  satu_frekuensi: { title: 'Satu Frekuensi', icon: Radio, accent: 'text-[#2C5968]' },
+  fakta_hari_ini: { title: 'Fakta Hari Ini', icon: BookOpenCheck, accent: 'text-[#5B4670]' },
+  pelukis_gadungan: { title: 'Pelukis Gadungan', icon: Brush, accent: 'text-[#166534]' },
+  malam_siluman: { title: 'Malam Siluman', icon: Moon, accent: 'text-[#9F1239]' },
+  ular_tangga: { title: 'Ular Tangga RP', icon: Dices, accent: 'text-[#6E514A]' },
+  cuma_bercanda: { title: 'Cuma Bercanda', icon: SmilePlus, accent: 'text-[#6E514A]' },
+  meja_pembohong: { title: 'Meja Pembohong', icon: Flame, accent: 'text-[#166534]' },
+  bos_kaki_lima: { title: 'Bos Kaki Lima', icon: Store, accent: 'text-[#6E514A]' },
 };
 
 function formatClock(sec: number): string {
@@ -107,7 +107,7 @@ export function LayarPanggungView({
     void QRCode.toCanvas(canvas, joinUrl, {
       width: 240,
       margin: 2,
-      color: { dark: '#0B1018', light: '#F8FAFC' },
+      color: { dark: '#3D2C2E', light: '#F5EDF0' },
     }).catch(() => {});
   }, [room.status, joinUrl]);
 
@@ -137,7 +137,7 @@ export function LayarPanggungView({
       return res.winnerTeam === 'warga' ? 'Tim Warga Menang!' : 'Tim Penyusup Menang!';
     }
     if (room.gameType === 'satu_frekuensi') {
-      return `Target Asli: Titik ${room.frequencyState?.revealedTarget ?? '—'}`;
+      return `Target Asli: Titik ${room.frequencyState?.revealedTarget ?? '-'}`;
     }
     if (room.gameType === 'fakta_hari_ini') {
       return room.faktaState?.guesserWon
@@ -183,36 +183,36 @@ export function LayarPanggungView({
   }, [players, room.activeVote, room.eliminatedUids, room.gameType]);
 
   return (
-    <div className="min-h-screen bg-[#070B12] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col">
       {/* Stage Top Header */}
-      <header className="border-b border-slate-800/90 bg-[#0D131E] px-6 py-4">
+      <header className="border-b border-[#886F68]/40 bg-[#D1CCDC] px-6 py-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center">
-              <Monitor className="w-6 h-6 text-amber-400" />
+            <div className="w-11 h-11 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 flex items-center justify-center">
+              <Monitor className="w-6 h-6 text-[#3D2C2E]" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-amber-400">
+              <p className="text-[11px] font-bold text-[#6E514A]">
                 Layar Panggung · Mode Tanpa Rahasia
               </p>
               <div className="flex items-center gap-2.5 mt-0.5">
                 <GameIcon className={`w-5 h-5 ${meta.accent}`} />
-                <h1 className="text-xl sm:text-2xl font-black text-white">{meta.title}</h1>
+                <h1 className="font-display text-xl sm:text-2xl font-black text-[#3D2C2E]">{meta.title}</h1>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="text-right">
-              <p className="text-[11px] text-slate-400">Kode Ruang</p>
-              <p className="text-2xl font-black tracking-[0.22em] text-white tabular-nums">
+              <p className="text-[11px] text-[#424C55]">Kode Ruang</p>
+              <p className="font-mono-tabular text-2xl font-black tracking-[0.22em] text-[#3D2C2E]">
                 {room.code}
               </p>
             </div>
-            <div className="hidden sm:block h-9 w-px bg-slate-800" />
+            <div className="hidden sm:block h-9 w-px bg-[#886F68]/40" />
             <div className="hidden sm:block text-right">
-              <p className="text-[11px] text-slate-400">Pemain Aktif</p>
-              <p className="text-lg font-bold text-slate-200 tabular-nums">
+              <p className="text-[11px] text-[#424C55]">Pemain Aktif</p>
+              <p className="text-lg font-bold text-[#3D2C2E] tabular-nums">
                 {activeCount}
                 {brbCount > 0 ? ` (${brbCount} BRB)` : ''}
               </p>
@@ -220,7 +220,7 @@ export function LayarPanggungView({
             <button
               type="button"
               onClick={onExitStage}
-              className="min-h-[44px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-2 transition-colors"
+              className="min-h-[44px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Tutup Panggung</span>
@@ -234,34 +234,34 @@ export function LayarPanggungView({
         {room.status === 'lobby' ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: Giant Join QR */}
-            <div className="lg:col-span-5 rounded-2xl bg-[#131A24] border border-slate-800 p-6 sm:p-8 flex flex-col items-center text-center space-y-5">
-              <p className="text-xs font-bold text-amber-400">
+            <div className="lg:col-span-5 rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-6 sm:p-8 flex flex-col items-center text-center space-y-5">
+              <p className="text-xs font-bold text-[#6E514A]">
                 Scan untuk Gabung dari HP
               </p>
-              <div className="p-4 rounded-2xl bg-slate-50 shadow-xl">
+              <div className="p-4 rounded-2xl bg-[#F5EDF0] border border-[#886F68]/35">
                 <canvas ref={qrCanvasRef} className="block rounded-md" />
               </div>
               <div>
-                <p className="text-xs text-slate-400">Atau masukkan kode ruang</p>
-                <p className="text-4xl sm:text-5xl font-black tracking-[0.24em] text-white tabular-nums mt-1">
+                <p className="text-xs text-[#424C55]">Atau masukkan kode ruang</p>
+                <p className="font-mono-tabular text-4xl sm:text-5xl font-black tracking-[0.24em] text-[#3D2C2E] mt-1">
                   {room.code}
                 </p>
               </div>
-              <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
-                Menunggu Host memulai ronde <strong className="text-white">{meta.title}</strong>. Semua rahasia peran hanya muncul di layar HP masing-masing.
+              <p className="text-xs text-[#424C55] max-w-xs leading-relaxed">
+                Menunggu Host memulai ronde <strong className="text-[#3D2C2E]">{meta.title}</strong>. Semua rahasia peran hanya muncul di layar HP masing-masing.
               </p>
             </div>
 
             {/* Right: Live Roster & Current Match Scores */}
-            <div className="lg:col-span-7 rounded-2xl bg-[#131A24] border border-slate-800 p-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="lg:col-span-7 rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#886F68]/35 pb-3">
                 <div className="flex items-center gap-2">
-                  <Users className="w-5 h-5 text-cyan-400" />
-                  <h2 className="text-lg font-bold text-white">
+                  <Users className="w-5 h-5 text-[#2C5968]" />
+                  <h2 className="font-display text-lg font-bold text-[#3D2C2E]">
                     Pemain di Meja ({players.length}/12)
                   </h2>
                 </div>
-                <span className="text-xs text-slate-400 tabular-nums">
+                <span className="text-xs text-[#424C55] tabular-nums">
                   {room.completedGames?.length ?? 0} game terekap · {room.currentMatchRounds ?? 0} ronde
                 </span>
               </div>
@@ -275,8 +275,8 @@ export function LayarPanggungView({
                       key={p.uid}
                       className={`rounded-xl p-3.5 border flex items-center justify-between gap-3 ${
                         p.isBrb
-                          ? 'bg-[#0B1018]/60 border-amber-500/30 opacity-75'
-                          : 'bg-[#0B1018] border-slate-800'
+                          ? 'bg-[#F5EDF0]/60 border-[#6E514A]/40 opacity-75'
+                          : 'bg-[#F5EDF0] border-[#886F68]/40'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -288,25 +288,25 @@ export function LayarPanggungView({
                             {p.displayName.slice(0, 1).toUpperCase()}
                           </div>
                           <span
-                            className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#0B1018] ${
-                              isOnline ? 'bg-emerald-400' : 'bg-slate-600'
+                            className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#F5EDF0] ${
+                              isOnline ? 'bg-[#166534]' : 'bg-[#886F68]'
                             }`}
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-white truncate">
+                          <p className="text-sm font-bold text-[#3D2C2E] truncate">
                             {p.displayName}
                           </p>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                            {p.isHost && <span className="text-amber-400 font-semibold">Host</span>}
+                          <div className="flex items-center gap-2 text-[11px] text-[#424C55]">
+                            {p.isHost && <span className="text-[#6E514A] font-semibold">Host</span>}
                             {p.isNumpang && (
-                              <span className="inline-flex items-center gap-0.5 text-emerald-400">
+                              <span className="inline-flex items-center gap-0.5 text-[#166534] font-semibold">
                                 <Smartphone className="w-3 h-3" />
                                 Numpang
                               </span>
                             )}
                             {p.isBrb && (
-                              <span className="inline-flex items-center gap-0.5 text-amber-300 font-semibold">
+                              <span className="inline-flex items-center gap-0.5 text-[#6E514A] font-semibold">
                                 <Coffee className="w-3 h-3" />
                                 BRB
                               </span>
@@ -314,7 +314,7 @@ export function LayarPanggungView({
                           </div>
                         </div>
                       </div>
-                      <span className="font-mono text-base font-black text-slate-200 tabular-nums">
+                      <span className="font-mono-tabular text-base font-black text-[#3D2C2E]">
                         {p.score}
                       </span>
                     </div>
@@ -330,15 +330,15 @@ export function LayarPanggungView({
             <div className="lg:col-span-8 space-y-5">
               {/* Round End Banner */}
               {room.status === 'round_end' && room.lastRoundResult && (
-                <div className="rounded-2xl bg-gradient-to-br from-amber-500/15 via-[#131A24] to-[#131A24] border border-amber-400/50 p-6 space-y-3">
-                  <div className="flex items-center gap-2 text-amber-400 text-xs font-bold">
+                <div className="rounded-2xl bg-[#D1CCDC] border border-[#3D2C2E]/45 p-6 space-y-3">
+                  <div className="flex items-center gap-2 text-[#6E514A] text-xs font-bold">
                     <Trophy className="w-4 h-4" />
                     <span>Ronde #{room.roundNumber} Selesai</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black text-white">
+                  <h2 className="font-display text-2xl sm:text-3xl font-black text-[#3D2C2E]">
                     {roundEndHeadline}
                   </h2>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#424C55] leading-relaxed">
                     {room.lastRoundResult.reason}
                   </p>
                 </div>
@@ -346,20 +346,20 @@ export function LayarPanggungView({
 
               {/* GAME #1: SPYFALL STAGE */}
               {room.gameType === 'spyfall' && (
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-6 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-6 space-y-5 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#886F68]/35 pb-4">
                     <div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs font-semibold text-[#564B4D]">
                         Ronde #{room.roundNumber}
                       </p>
-                      <h2 className="text-xl font-black text-white mt-0.5">
+                      <h2 className="text-xl font-black text-[#3D2C2E] mt-0.5">
                         Daftar Kemungkinan Lokasi
                       </h2>
                     </div>
                     {room.status === 'playing' && (
-                      <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1018] border border-slate-800">
-                        <Timer className="w-5 h-5 text-rose-400" />
-                        <span className="text-2xl font-mono font-black text-white tabular-nums">
+                      <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50">
+                        <Timer className="w-5 h-5 text-[#9F1239]" />
+                        <span className="text-2xl font-mono font-black text-[#3D2C2E] tabular-nums">
                           {formatClock(remainingSec)}
                         </span>
                       </div>
@@ -367,25 +367,25 @@ export function LayarPanggungView({
                   </div>
 
                   {room.activeVote && stageVoteProgress && (
-                    <div className="rounded-xl bg-rose-500/15 border border-rose-400/50 p-4 text-center space-y-2.5">
-                      <p className="text-xs font-bold text-rose-300">
+                    <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/40 p-4 text-center space-y-2.5">
+                      <p className="text-xs font-bold text-[#9F1239]">
                         Voting Tuduhan Sedang Berlangsung · Mayoritas 50% + 1
                       </p>
-                      <p className="text-lg font-black text-white">
+                      <p className="text-lg font-black text-[#3D2C2E]">
                         {room.activeVote.initiatorName} menuduh {room.activeVote.targetName}!
                       </p>
                       <div className="max-w-md mx-auto space-y-1.5">
-                        <div className="flex items-center justify-between text-xs font-mono-tabular text-slate-200">
-                          <span className="font-bold text-rose-200">
+                        <div className="flex items-center justify-between text-xs font-mono-tabular text-[#424C55]">
+                          <span className="font-bold text-[#9F1239]">
                             Setuju {stageVoteProgress.yesCount}/{stageVoteProgress.requiredYes}
                           </span>
-                          <span className="text-slate-300">
+                          <span className="text-[#424C55]">
                             Tolak {stageVoteProgress.noCount} · Belum {stageVoteProgress.remainingCount}
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-slate-900/80 overflow-hidden">
+                        <div className="h-2 w-full rounded-full bg-[#F5EDF0] overflow-hidden border border-[#886F68]/30">
                           <div
-                            className="h-full rounded-full bg-rose-400 transition-all duration-300"
+                            className="h-full rounded-full bg-[#9F1239] transition-all duration-300"
                             style={{
                               width: `${
                                 stageVoteProgress.requiredYes > 0
@@ -415,8 +415,8 @@ export function LayarPanggungView({
                           key={loc}
                           className={`rounded-xl px-3.5 py-2.5 text-sm font-semibold border ${
                             isActual
-                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-black'
-                              : 'bg-[#0B1018] border-slate-800 text-slate-200'
+                              ? 'bg-[#166534]/15 border-[#166534] text-[#166534] font-black'
+                              : 'bg-[#F5EDF0] border-[#886F68]/45 text-[#3D2C2E]'
                           }`}
                         >
                           {loc}
@@ -429,20 +429,20 @@ export function LayarPanggungView({
 
               {/* GAME #2: KATA-KATA STAGE */}
               {room.gameType === 'kata_kata' && (
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-6 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-6 space-y-5 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#886F68]/35 pb-4">
                     <div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs font-semibold text-[#564B4D]">
                         Ronde #{room.roundNumber} · Eliminasi &amp; Deduksi
                       </p>
-                      <h2 className="text-xl font-black text-white mt-0.5">
+                      <h2 className="text-xl font-black text-[#3D2C2E] mt-0.5">
                         Status Meja Kata-Kata
                       </h2>
                     </div>
                     {room.status === 'playing' && (
-                      <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1018] border border-slate-800">
-                        <Timer className="w-5 h-5 text-amber-400" />
-                        <span className="text-2xl font-mono font-black text-white tabular-nums">
+                      <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50">
+                        <Timer className="w-5 h-5 text-[#6E514A]" />
+                        <span className="text-2xl font-mono font-black text-[#3D2C2E] tabular-nums">
                           {formatClock(remainingSec)}
                         </span>
                       </div>
@@ -450,25 +450,25 @@ export function LayarPanggungView({
                   </div>
 
                   {room.activeVote && stageVoteProgress && (
-                    <div className="rounded-xl bg-amber-500/15 border border-amber-400/50 p-4 text-center space-y-2.5">
-                      <p className="text-xs font-bold text-amber-300">
+                    <div className="rounded-xl bg-[#6E514A]/12 border border-[#6E514A]/45 p-4 text-center space-y-2.5">
+                      <p className="text-xs font-bold text-[#6E514A]">
                         Voting Eliminasi Berlangsung · Mayoritas 50% + 1
                       </p>
-                      <p className="text-lg font-black text-white">
+                      <p className="text-lg font-black text-[#3D2C2E]">
                         Apakah {room.activeVote.targetName} adalah Penyusup?
                       </p>
                       <div className="max-w-md mx-auto space-y-1.5">
-                        <div className="flex items-center justify-between text-xs font-mono-tabular text-slate-200">
-                          <span className="font-bold text-amber-200">
+                        <div className="flex items-center justify-between text-xs font-mono-tabular text-[#424C55]">
+                          <span className="font-bold text-[#6E514A]">
                             Setuju {stageVoteProgress.yesCount}/{stageVoteProgress.requiredYes}
                           </span>
-                          <span className="text-slate-300">
+                          <span className="text-[#424C55]">
                             Tolak {stageVoteProgress.noCount} · Belum {stageVoteProgress.remainingCount}
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-slate-900/80 overflow-hidden">
+                        <div className="h-2 w-full rounded-full bg-[#F5EDF0] overflow-hidden border border-[#886F68]/30">
                           <div
-                            className="h-full rounded-full bg-amber-400 transition-all duration-300"
+                            className="h-full rounded-full bg-[#6E514A] transition-all duration-300"
                             style={{
                               width: `${
                                 stageVoteProgress.requiredYes > 0
@@ -489,11 +489,11 @@ export function LayarPanggungView({
                   )}
 
                   {room.pendingSpyGuess && (
-                    <div className="rounded-xl bg-rose-500/15 border border-rose-400/50 p-4 text-center">
-                      <p className="text-xs font-bold text-rose-300">
+                    <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/40 p-4 text-center">
+                      <p className="text-xs font-bold text-[#9F1239]">
                         Kesempatan Terakhir Penyusup
                       </p>
-                      <p className="text-lg font-black text-white mt-1">
+                      <p className="text-lg font-black text-[#3D2C2E] mt-1">
                         {room.pendingSpyGuess.spyName} sedang menebak kata Warga!
                       </p>
                     </div>
@@ -501,18 +501,18 @@ export function LayarPanggungView({
 
                   {room.status === 'round_end' && room.lastRoundResult?.citizenWord && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/40 p-4">
-                        <p className="text-xs text-emerald-300 font-bold">Kata Warga</p>
-                        <p className="text-2xl font-black text-white mt-1">
+                      <div className="rounded-xl bg-[#F5EDF0] border border-[#166534]/50 p-4">
+                        <p className="text-xs text-[#166534] font-bold">Kata Warga</p>
+                        <p className="text-2xl font-black text-[#3D2C2E] mt-1">
                           {room.lastRoundResult.citizenWord}
                         </p>
                       </div>
-                      <div className="rounded-xl bg-rose-500/10 border border-rose-500/40 p-4">
-                        <p className="text-xs text-rose-300 font-bold">
+                      <div className="rounded-xl bg-[#F5EDF0] border border-[#9F1239]/45 p-4">
+                        <p className="text-xs text-[#9F1239] font-bold">
                           Kata Penyusup
                         </p>
-                        <p className="text-2xl font-black text-white mt-1">
-                          {room.lastRoundResult.spyWord || '—'}
+                        <p className="text-2xl font-black text-[#3D2C2E] mt-1">
+                          {room.lastRoundResult.spyWord || '-'}
                         </p>
                       </div>
                     </div>
@@ -522,22 +522,22 @@ export function LayarPanggungView({
 
               {/* GAME #3: SATU FREKUENSI STAGE */}
               {room.gameType === 'satu_frekuensi' && room.frequencyState && (
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-6 sm:p-8 space-y-6">
+                <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-6 sm:p-8 space-y-6 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs text-cyan-400 font-bold">
+                      <p className="text-xs text-[#2C5968] font-bold">
                         Ronde #{room.roundNumber} · Penerawang: {room.frequencyState.psychicName}
                       </p>
-                      <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                      <h2 className="text-2xl sm:text-3xl font-black text-[#3D2C2E] mt-1">
                         {room.frequencyState.clueText
                           ? `“${room.frequencyState.clueText}”`
                           : `${room.frequencyState.psychicName} sedang memikirkan petunjuk...`}
                       </h2>
                     </div>
                     {room.frequencyState.phase === 'dialing' && (
-                      <div className="px-4 py-2 rounded-xl bg-[#0B1018] border border-slate-800 text-right">
-                        <p className="text-[11px] text-slate-400">Terkunci</p>
-                        <p className="text-xl font-mono font-black text-cyan-300 tabular-nums">
+                      <div className="px-4 py-2 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-right">
+                        <p className="text-[11px] font-semibold text-[#564B4D]">Terkunci</p>
+                        <p className="text-xl font-mono font-black text-[#2C5968] tabular-nums">
                           {room.frequencyState.lockedUids.length} /{' '}
                           {Math.max(1, activeCount - 1)}
                         </p>
@@ -573,18 +573,18 @@ export function LayarPanggungView({
 
               {/* GAME #4: FAKTA HARI INI STAGE */}
               {room.gameType === 'fakta_hari_ini' && room.faktaState && (
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-6 sm:p-8 space-y-6">
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-6 sm:p-8 space-y-6 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#886F68]/35 pb-4">
                     <div>
-                      <p className="text-xs text-indigo-400 font-bold">
+                      <p className="text-xs text-[#5B4670] font-bold">
                         Ronde #{room.roundNumber} · Pengendali Fase:{' '}
                         {room.faktaState.phaseControllerName}
                       </p>
-                      <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                      <h2 className="text-2xl sm:text-3xl font-black text-[#3D2C2E] mt-1">
                         Penebak: {room.faktaState.guesserName}
                       </h2>
                     </div>
-                    <div className="px-4 py-2 rounded-xl bg-indigo-500/15 border border-indigo-400/40 text-sm font-bold text-indigo-200">
+                    <div className="px-4 py-2 rounded-xl bg-[#F5EDF0] border border-[#5B4670]/45 text-sm font-bold text-[#5B4670]">
                       {room.status === 'round_end'
                         ? 'Pengungkapan Fakta'
                         : room.faktaState.phase === 'guessing'
@@ -594,26 +594,26 @@ export function LayarPanggungView({
                   </div>
 
                   {room.status === 'round_end' && room.faktaState.revealedFactTwist ? (
-                    <div className="rounded-xl bg-indigo-500/10 border border-indigo-400/50 p-5 space-y-3">
-                      <p className="text-xs font-bold text-indigo-300">
-                        Pembawa Fakta Asli: {room.faktaState.revealedTruthTellerName ?? '—'}
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#5B4670]/45 p-5 space-y-3">
+                      <p className="text-xs font-bold text-[#5B4670]">
+                        Pembawa Fakta Asli: {room.faktaState.revealedTruthTellerName ?? '-'}
                       </p>
-                      <p className="text-lg sm:text-xl font-bold text-white leading-relaxed">
+                      <p className="text-lg sm:text-xl font-bold text-[#3D2C2E] leading-relaxed">
                         {room.faktaState.revealedFactPrefix}
-                        <span className="text-emerald-300 font-black">
+                        <span className="text-[#166534] font-black">
                           ({room.faktaState.revealedFactTwist})
                         </span>
                         {room.faktaState.revealedFactSuffix}
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-6 text-center space-y-2">
-                      <p className="text-lg font-bold text-white">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-6 text-center space-y-2">
+                      <p className="text-lg font-bold text-[#3D2C2E]">
                         {room.faktaState.phase === 'guessing'
                           ? `${room.faktaState.guesserName} sedang menunjuk siapa Pembawa Fakta Asli!`
                           : 'Tim Bluffer sedang membacakan fakta & karangan terbaik mereka.'}
                       </p>
-                      <p className="text-sm text-slate-400">
+                      <p className="text-sm text-[#424C55]">
                         Isi fakta rahasia tidak ditampilkan di Layar Panggung sampai ronde selesai.
                       </p>
                     </div>
@@ -623,15 +623,15 @@ export function LayarPanggungView({
 
               {/* GAME #5: PELUKIS GADUNGAN STAGE */}
               {room.gameType === 'pelukis_gadungan' && room.lukisanState && (
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-6 sm:p-8 space-y-6">
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-6 sm:p-8 space-y-6 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#886F68]/35 pb-4">
                     <div>
-                      <p className="text-xs text-emerald-400 font-bold">
+                      <p className="text-xs text-[#166534] font-bold">
                         Ronde #{room.roundNumber} · Tema Umum: {room.lukisanState.category}
                       </p>
-                      <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                      <h2 className="text-2xl sm:text-3xl font-black text-[#3D2C2E] mt-1">
                         {room.status === 'round_end'
-                          ? `Kata Rahasia: ${room.lukisanState.revealedWord ?? '—'}`
+                          ? `Kata Rahasia: ${room.lukisanState.revealedWord ?? '-'}`
                           : room.lukisanState.phase === 'drawing'
                             ? `Giliran Menggambar: ${room.lukisanState.currentTurnName}`
                             : room.lukisanState.phase === 'voting'
@@ -639,7 +639,7 @@ export function LayarPanggungView({
                               : `${room.lukisanState.accusedName} Menebak Kata Rahasia...`}
                       </h2>
                     </div>
-                    <div className="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-sm font-bold text-emerald-200 tabular-nums">
+                    <div className="px-4 py-2 rounded-xl bg-[#F5EDF0] border border-[#166534]/45 text-sm font-bold text-[#166534] tabular-nums">
                       {room.lukisanState.phase === 'drawing'
                         ? `Putaran ${room.lukisanState.strokeRound}/${room.lukisanState.totalStrokeRounds}`
                         : room.lukisanState.phase === 'voting'
@@ -651,19 +651,19 @@ export function LayarPanggungView({
                   </div>
 
                   {room.status === 'round_end' && (
-                    <div className="rounded-xl bg-rose-500/10 border border-rose-400/40 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#9F1239]/40 p-4 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="text-xs font-bold text-rose-300">
+                        <p className="text-xs font-bold text-[#9F1239]">
                           Pelukis Gadungan Ronde Ini
                         </p>
-                        <p className="text-xl font-black text-white mt-0.5">
-                          {room.lukisanState.gadunganNames?.join(', ') || '—'}
+                        <p className="text-xl font-black text-[#3D2C2E] mt-0.5">
+                          {room.lukisanState.gadunganNames?.join(', ') || '-'}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-slate-400">Kata Rahasia</p>
-                        <p className="text-xl font-black text-emerald-300">
-                          {room.lukisanState.revealedWord ?? '—'}
+                        <p className="text-xs text-[#564B4D]">Kata Rahasia</p>
+                        <p className="text-xl font-black text-[#166534]">
+                          {room.lukisanState.revealedWord ?? '-'}
                         </p>
                       </div>
                     </div>
@@ -692,7 +692,7 @@ export function LayarPanggungView({
                   room.status === 'round_end'
                     ? 'Pengungkapan Identitas Desa'
                     : ms.phase === 'night'
-                      ? `Malam #${ms.nightNumber} — Desa Tertidur`
+                      ? `Malam #${ms.nightNumber}: Desa Tertidur`
                       : ms.phase === 'dawn'
                         ? `Fajar Hari #${ms.dayNumber}`
                         : ms.phase === 'day_discussion'
@@ -708,17 +708,17 @@ export function LayarPanggungView({
                       : `${ms.livingUids.length}/${ms.participantUids.length} Hidup`;
 
                 return (
-                  <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-6 sm:p-8 space-y-6">
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                  <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-6 sm:p-8 space-y-6 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#886F68]/35 pb-4">
                       <div>
-                        <p className="text-xs text-rose-400 font-bold">
+                        <p className="text-xs text-[#9F1239] font-bold">
                           Ronde #{room.roundNumber} · Desa Malam Siluman
                         </p>
-                        <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                        <h2 className="text-2xl sm:text-3xl font-black text-[#3D2C2E] mt-1">
                           {stagePhaseTitle}
                         </h2>
                       </div>
-                      <div className="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-sm font-bold text-rose-200 tabular-nums">
+                      <div className="px-4 py-2 rounded-xl bg-[#F5EDF0] border border-[#9F1239]/40 text-sm font-bold text-[#9F1239] tabular-nums">
                         {stageProgressLabel}
                       </div>
                     </div>
@@ -726,24 +726,24 @@ export function LayarPanggungView({
                     {(ms.lastNightSummary || ms.lastDaySummary || ms.lastHunterSummary) && (
                       <div className="space-y-2.5">
                         {ms.lastNightSummary && (
-                          <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-4 text-sm text-slate-200 leading-relaxed">
-                            <span className="text-xs font-bold text-amber-400 block mb-1">
+                          <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-sm text-[#424C55] leading-relaxed">
+                            <span className="text-xs font-bold text-[#6E514A] block mb-1">
                               Berita Fajar
                             </span>
                             {ms.lastNightSummary}
                           </div>
                         )}
                         {ms.lastHunterSummary && (
-                          <div className="rounded-xl bg-rose-950/35 border border-rose-500/40 p-4 text-sm text-rose-200 leading-relaxed">
-                            <span className="text-xs font-bold text-rose-300 block mb-1">
+                          <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/40 p-4 text-sm text-[#3D2C2E] leading-relaxed">
+                            <span className="text-xs font-bold text-[#9F1239] block mb-1">
                               Tembakan Pemburu
                             </span>
                             {ms.lastHunterSummary}
                           </div>
                         )}
                         {ms.lastDaySummary && (
-                          <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-4 text-sm text-slate-200 leading-relaxed">
-                            <span className="text-xs font-bold text-cyan-400 block mb-1">
+                          <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-sm text-[#424C55] leading-relaxed">
+                            <span className="text-xs font-bold text-[#2C5968] block mb-1">
                               Hasil Voting Siang
                             </span>
                             {ms.lastDaySummary}
@@ -753,18 +753,18 @@ export function LayarPanggungView({
                     )}
 
                     {ms.phase === 'hunter_revenge' && ms.pendingHunterName && (
-                      <div className="rounded-xl bg-rose-500/15 border border-rose-400/50 p-4 text-center">
-                        <p className="text-xs font-bold text-rose-300">
+                      <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/45 p-4 text-center">
+                        <p className="text-xs font-bold text-[#9F1239]">
                           Fase Pembalasan Pemburu
                         </p>
-                        <p className="text-lg font-black text-white mt-1">
+                        <p className="text-lg font-black text-[#3D2C2E] mt-1">
                           {ms.pendingHunterName} sedang membidik 1 tersangka untuk ikut gugur!
                         </p>
                       </div>
                     )}
 
                     <div className="space-y-3">
-                      <p className="text-xs font-bold text-slate-400">
+                      <p className="text-xs font-bold text-[#564B4D]">
                         Status Penduduk Desa ({ms.livingUids.length} Hidup · {ms.deadPlayers.length} Gugur)
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -782,15 +782,15 @@ export function LayarPanggungView({
                               key={uid}
                               className={`rounded-xl px-4 py-3 border flex items-center justify-between gap-2 ${
                                 !isAlive
-                                  ? 'bg-[#0B1018]/60 border-rose-900/50 text-slate-400'
-                                  : 'bg-[#0B1018] border-slate-800 text-slate-100'
+                                  ? 'bg-[#F5EDF0]/65 border-[#9F1239]/35 text-[#564B4D]'
+                                  : 'bg-[#F5EDF0] border-[#886F68]/45 text-[#3D2C2E]'
                               }`}
                             >
                               <div className="min-w-0">
-                                <p className={`text-sm font-bold truncate ${!isAlive ? 'line-through' : 'text-white'}`}>
+                                <p className={`text-sm font-bold truncate ${!isAlive ? 'line-through text-[#564B4D]' : 'text-[#3D2C2E]'}`}>
                                   {ms.participantNamesByUid[uid] ?? 'Pemain'}
                                 </p>
-                                <p className="text-[11px] text-slate-400">
+                                <p className="text-[11px] text-[#564B4D]">
                                   {isAlive
                                     ? 'Masih Hidup'
                                     : dead?.cause === 'night_kill'
@@ -804,11 +804,11 @@ export function LayarPanggungView({
                                 className={`text-xs font-bold shrink-0 ${
                                   roleMeta
                                     ? roleMeta.team === 'siluman'
-                                      ? 'text-rose-400'
+                                      ? 'text-[#9F1239]'
                                       : roleMeta.team === 'netral'
-                                        ? 'text-amber-300'
-                                        : 'text-emerald-300'
-                                    : 'text-slate-500'
+                                        ? 'text-[#6E514A]'
+                                        : 'text-[#166534]'
+                                    : 'text-[#564B4D]'
                                 }`}
                               >
                                 {roleMeta ? roleMeta.name : isAlive ? 'Rahasia' : 'Tertutup'}
@@ -828,18 +828,18 @@ export function LayarPanggungView({
                 const scenarioPack = getUlarScenarioPack(uts.scenarioId);
                 return (
                   <div className="space-y-4">
-                    <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
                       <div className="space-y-1 min-w-0 flex-1">
-                        <p className="text-xs font-bold text-amber-400">
+                        <p className="text-xs font-bold text-[#6E514A]">
                           Giliran #{uts.turnNumber} · {uts.boardMode === 'brutal' ? 'Mode Brutal' : 'Mode Standar'}
                         </p>
-                        <h2 className="text-xl sm:text-2xl font-black text-white mt-0.5">
+                        <h2 className="text-xl sm:text-2xl font-black text-[#3D2C2E] mt-0.5">
                           {room.status === 'round_end'
                             ? `${uts.winnerName ?? 'Petualang'} Menang!`
                             : `Giliran: ${uts.currentTurnName}`}
                         </h2>
                         {uts.lastRoll && (
-                          <p className="text-xs sm:text-sm text-slate-300 leading-snug">
+                          <p className="text-xs sm:text-sm text-[#424C55] leading-snug">
                             {uts.lastRoll.summary}
                           </p>
                         )}
@@ -862,13 +862,13 @@ export function LayarPanggungView({
 
                     <UlarTanggaBoard state={uts} />
 
-                    <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-2">
-                      <p className="text-xs font-bold text-slate-400">
+                    <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-4 space-y-2 shadow-sm">
+                      <p className="text-xs font-bold text-[#564B4D]">
                         Log Petualangan Terbaru
                       </p>
-                      <ul className="space-y-1 text-xs sm:text-sm text-slate-300">
+                      <ul className="space-y-1 text-xs sm:text-sm text-[#424C55]">
                         {uts.eventLog.slice(0, 4).map((line, i) => (
-                          <li key={i} className={i === 0 ? 'text-white font-semibold' : 'text-slate-400'}>
+                          <li key={i} className={i === 0 ? 'text-[#3D2C2E] font-semibold' : 'text-[#564B4D]'}>
                             {line}
                           </li>
                         ))}
@@ -896,11 +896,11 @@ export function LayarPanggungView({
                     />
 
                     {cb.phase === 'picking' && (
-                      <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 text-center space-y-1.5">
-                        <p className="text-sm font-bold text-white">
+                      <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-5 text-center space-y-1.5 shadow-sm">
+                        <p className="text-sm font-bold text-[#3D2C2E]">
                           Pemain sedang memilih Kartu Kata atau menulis Kartu DIY di HP masing-masing...
                         </p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-[#424C55]">
                           Semua jawaban yang terkumpul akan tampil acak dan seragam secara anonim saat voting dibuka.
                         </p>
                       </div>
@@ -915,8 +915,8 @@ export function LayarPanggungView({
                               key={entry.entryId}
                               className={`rounded-2xl border p-3.5 space-y-3 ${
                                 isWin && cb.phase === 'reveal'
-                                  ? 'bg-amber-500/10 border-amber-400/60'
-                                  : 'bg-[#131A24] border-slate-800'
+                                  ? 'bg-[#6E514A]/12 border-[#6E514A]/60'
+                                  : 'bg-[#D1CCDC] border-[#886F68]/50'
                               }`}
                             >
                               <BercandaCompletedSentenceCard
@@ -951,54 +951,54 @@ export function LayarPanggungView({
                 const eliminatedSet = new Set(mp.eliminatedUids);
                 return (
                   <div className="space-y-4">
-                    <div className="rounded-2xl bg-gradient-to-br from-[#0F241C] via-[#131A24] to-[#111824] border border-emerald-500/35 p-6 space-y-5">
-                      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/90 pb-4">
+                    <div className="rounded-2xl bg-[#D1CCDC] border border-[#166534]/45 p-6 space-y-5 shadow-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#886F68]/35 pb-4">
                         <div>
-                          <p className="text-xs font-bold text-emerald-400">
+                          <p className="text-xs font-bold text-[#166534]">
                             {deckMeta.title} ·{' '}
                             {mp.mode === 'cepat'
                               ? `Tangan ${mp.subRoundNumber}/${mp.maxSubRounds ?? 5} · Mode Skor Cepat`
                               : `Tangan #${mp.subRoundNumber} · Silinder 1/6 Eliminasi`}
                           </p>
-                          <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                          <h2 className="text-2xl sm:text-3xl font-black text-[#3D2C2E] mt-1">
                             {mp.phase === 'reveal'
-                              ? `Pemenang: ${mp.winnerNames.join(' & ') || '—'}`
+                              ? `Pemenang: ${mp.winnerNames.join(' & ') || '-'}`
                               : mp.phase === 'challenge_reveal'
                                 ? 'Pembukaan Kartu Tantangan!'
                                 : `Giliran: ${mp.currentTurnName}`}
                           </h2>
                         </div>
-                        <div className="px-4 py-2 rounded-xl bg-[#0B1018] border border-emerald-500/40 text-right">
-                          <p className="text-[11px] text-slate-400">
+                        <div className="px-4 py-2 rounded-xl bg-[#F5EDF0] border border-[#166534]/45 text-right">
+                          <p className="text-[11px] font-semibold text-[#564B4D]">
                             Meja Wajib
                           </p>
-                          <p className="text-xl font-black text-emerald-300">
+                          <p className="text-xl font-black text-[#166534]">
                             Kartu {getMejaRankLabel(mp.deckId, mp.tableRank)}
                           </p>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                        <div className="md:col-span-4 flex flex-col items-center justify-center rounded-xl bg-[#0B1018]/80 border border-slate-800 p-4 gap-2">
-                          <span className="text-[11px] font-bold text-slate-400">
+                        <div className="md:col-span-4 flex flex-col items-center justify-center rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 gap-2">
+                          <span className="text-[11px] font-bold text-[#564B4D]">
                             Kartu Meja Ronde Ini
                           </span>
                           <MejaCardGraphic deckId={mp.deckId} rank={mp.tableRank} />
                         </div>
 
-                        <div className="md:col-span-8 rounded-xl bg-[#0B1018]/80 border border-slate-800 p-4 space-y-3">
+                        <div className="md:col-span-8 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 space-y-3">
                           {mp.phase === 'challenge_reveal' && mp.lastChallenge ? (
                             <div className="space-y-3">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-amber-300">
+                                <span className="text-xs font-bold text-[#6E514A]">
                                   {mp.lastChallenge.challengerName} Teriak BOHONG ke{' '}
                                   {mp.lastChallenge.accusedName}!
                                 </span>
                                 <span
-                                  className={`text-xs font-black px-2.5 py-1 rounded-lg ${
+                                  className={`text-xs font-black px-2.5 py-1 rounded-lg border ${
                                     mp.lastChallenge.wasLie
-                                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                      ? 'bg-[#9F1239]/12 text-[#9F1239] border-[#9F1239]/40'
+                                      : 'bg-[#166534]/12 text-[#166534] border-[#166534]/40'
                                   }`}
                                 >
                                   {mp.lastChallenge.wasLie ? 'TERBUKTI BOHONG!' : 'TERNYATA JUJUR!'}
@@ -1015,15 +1015,15 @@ export function LayarPanggungView({
                                   />
                                 ))}
                               </div>
-                              <p className="text-sm text-slate-200 leading-relaxed">
+                              <p className="text-sm text-[#424C55] leading-relaxed">
                                 {mp.lastChallenge.summary}
                               </p>
                             </div>
                           ) : mp.lastClaim ? (
                             <div className="space-y-3">
-                              <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+                              <div className="flex items-center justify-between text-xs font-bold text-[#424C55]">
                                 <span>Tumpukan Meja ({mp.pileCardCount} kartu)</span>
-                                <span className="text-amber-300">
+                                <span className="text-[#6E514A]">
                                   Klaim Terakhir: {mp.lastClaim.byName}
                                 </span>
                               </div>
@@ -1032,9 +1032,9 @@ export function LayarPanggungView({
                                   <MejaCardGraphic key={idx} faceDown compact />
                                 ))}
                               </div>
-                              <p className="text-sm font-bold text-white">
+                              <p className="text-sm font-bold text-[#3D2C2E]">
                                 “Saya menaruh {mp.lastClaim.cardCount} kartu{' '}
-                                <span className="text-emerald-300">
+                                <span className="text-[#166534]">
                                   {getMejaRankLabel(mp.deckId, mp.lastClaim.claimedRank)}
                                 </span>
                                 .”
@@ -1042,10 +1042,10 @@ export function LayarPanggungView({
                             </div>
                           ) : (
                             <div className="py-6 text-center space-y-1">
-                              <p className="text-base font-bold text-white">
-                                Meja Bersih — Menunggu Kartu Pembuka
+                              <p className="text-base font-bold text-[#3D2C2E]">
+                                Meja Bersih, Menunggu Kartu Pembuka
                               </p>
-                              <p className="text-xs text-slate-400">
+                              <p className="text-xs text-[#424C55]">
                                 Semua kartu rahasia hanya terlihat di HP pemain masing-masing.
                               </p>
                             </div>
@@ -1055,8 +1055,8 @@ export function LayarPanggungView({
                     </div>
 
                     {/* Player Seats & Chamber/Card Count Status */}
-                    <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-3">
-                      <p className="text-xs font-bold text-slate-400">
+                    <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-5 space-y-3 shadow-sm">
+                      <p className="text-xs font-bold text-[#564B4D]">
                         Status Kursi Meja ({mp.livingUids.length} Bertahan · {mp.eliminatedUids.length} Gugur)
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1070,17 +1070,17 @@ export function LayarPanggungView({
                               key={uid}
                               className={`rounded-xl px-4 py-3 border flex items-center justify-between gap-2 ${
                                 isElim
-                                  ? 'bg-[#0B1018]/60 border-rose-900/50 opacity-65'
+                                  ? 'bg-[#F5EDF0]/65 border-[#9F1239]/35 opacity-75'
                                   : isTurn
-                                    ? 'bg-emerald-500/10 border-emerald-400/60'
-                                    : 'bg-[#0B1018] border-slate-800'
+                                    ? 'bg-[#F5EDF0] border-[#166534] ring-1 ring-[#166534]/30'
+                                    : 'bg-[#F5EDF0] border-[#886F68]/45'
                               }`}
                             >
                               <div className="min-w-0">
-                                <p className={`text-sm font-bold truncate ${isElim ? 'line-through text-slate-400' : 'text-white'}`}>
+                                <p className={`text-sm font-bold truncate ${isElim ? 'line-through text-[#564B4D]' : 'text-[#3D2C2E]'}`}>
                                   {mp.participantNamesByUid[uid] ?? 'Pemain'}
                                 </p>
-                                <p className="text-[11px] text-slate-400 tabular-nums">
+                                <p className="text-[11px] text-[#564B4D] tabular-nums">
                                   {isElim ? 'Tersingkir' : `${cardsLeft} kartu di tangan`}
                                 </p>
                               </div>
@@ -1105,21 +1105,21 @@ export function LayarPanggungView({
                 const bos = room.bosKakiLimaState;
                 return (
                   <div className="space-y-4">
-                    <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
                       <div className="space-y-1 min-w-0 flex-1">
-                        <p className="text-xs font-bold text-amber-400">
+                        <p className="text-xs font-bold text-[#6E514A]">
                           Tahun Ke-{bos.currentYear} · Pot Dana Patungan:{' '}
-                          <span className="font-mono-tabular text-white">
+                          <span className="font-mono-tabular text-[#3D2C2E]">
                             {formatRupiahShort(bos.potDanaPatungan)}
                           </span>
                         </p>
-                        <h2 className="text-xl sm:text-2xl font-black text-white">
+                        <h2 className="text-xl sm:text-2xl font-black text-[#3D2C2E]">
                           {bos.phase === 'GAME_OVER'
                             ? `Pemenang: ${bos.winnerNames.join(' & ')}`
                             : `Giliran: ${bos.currentTurnName}`}
                         </h2>
                         {bos.lastRoll && (
-                          <p className="text-xs sm:text-sm text-slate-300 leading-snug">
+                          <p className="text-xs sm:text-sm text-[#424C55] leading-snug">
                             {bos.lastRoll.summary}
                           </p>
                         )}
@@ -1139,8 +1139,8 @@ export function LayarPanggungView({
               {room.status === 'round_end' &&
                 Object.keys(revealedSecrets).length > 0 &&
                 (room.gameType === 'spyfall' || room.gameType === 'kata_kata') && (
-                  <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-3">
-                    <h3 className="text-sm font-bold text-slate-400">
+                  <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-5 space-y-3 shadow-sm">
+                    <h3 className="text-sm font-bold text-[#3D2C2E]">
                       Identitas Terbongkar
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1153,7 +1153,7 @@ export function LayarPanggungView({
                             : Boolean(sec.isSpy);
                         const label =
                           room.gameType === 'kata_kata'
-                            ? `${sec.secretWord ?? '—'} (${isSuspect ? 'Penyusup' : 'Warga'})`
+                            ? `${sec.secretWord ?? '-'} (${isSuspect ? 'Penyusup' : 'Warga'})`
                             : sec.isSpy
                               ? 'Mata-Mata'
                               : sec.roleName || 'Warga';
@@ -1162,8 +1162,8 @@ export function LayarPanggungView({
                             key={p.uid}
                             className={`rounded-xl px-3.5 py-2.5 border flex items-center justify-between text-sm ${
                               isSuspect
-                                ? 'bg-rose-500/10 border-rose-500/40 text-rose-200'
-                                : 'bg-[#0B1018] border-slate-800 text-slate-200'
+                                ? 'bg-[#9F1239]/10 border-[#9F1239]/40 text-[#9F1239]'
+                                : 'bg-[#F5EDF0] border-[#886F68]/45 text-[#3D2C2E]'
                             }`}
                           >
                             <span className="font-bold truncate">{p.displayName}</span>
@@ -1177,12 +1177,12 @@ export function LayarPanggungView({
             </div>
 
             {/* Right Sidebar: Live Scoreboard */}
-            <aside className="lg:col-span-4 rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-bold text-slate-300">
+            <aside className="lg:col-span-4 rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-5 space-y-4 shadow-sm">
+              <div className="flex items-center justify-between border-b border-[#886F68]/35 pb-3">
+                <h3 className="text-sm font-bold text-[#3D2C2E]">
                   Skor Game Ini
                 </h3>
-                <span className="text-xs text-slate-500 tabular-nums">
+                <span className="text-xs font-semibold text-[#564B4D] tabular-nums">
                   {room.currentMatchRounds ?? 0} ronde
                 </span>
               </div>
@@ -1192,26 +1192,26 @@ export function LayarPanggungView({
                     key={p.uid}
                     className={`rounded-xl px-3.5 py-2.5 border flex items-center justify-between gap-2 ${
                       p.isBrb
-                        ? 'bg-[#0B1018]/60 border-amber-500/25 opacity-65'
-                        : 'bg-[#0B1018] border-slate-800'
+                        ? 'bg-[#F5EDF0]/60 border-[#6E514A]/40 opacity-75'
+                        : 'bg-[#F5EDF0] border-[#886F68]/45'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-xs font-mono text-slate-500 w-5 tabular-nums">
+                      <span className="text-xs font-mono text-[#564B4D] w-5 tabular-nums">
                         #{idx + 1}
                       </span>
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        className="w-2.5 h-2.5 rounded-full shrink-0 border border-[#3D2C2E]/20"
                         style={{ backgroundColor: p.avatarColor }}
                       />
-                      <span className="text-sm font-bold text-white truncate">
+                      <span className="text-sm font-bold text-[#3D2C2E] truncate">
                         {p.displayName}
                       </span>
                       {p.isBrb && (
-                        <span className="text-[10px] font-bold text-amber-400">BRB</span>
+                        <span className="text-[10px] font-bold text-[#6E514A]">BRB</span>
                       )}
                     </div>
-                    <span className="font-mono text-base font-black text-amber-300 tabular-nums">
+                    <span className="font-mono text-base font-black text-[#6E514A] tabular-nums">
                       {p.score}
                     </span>
                   </div>

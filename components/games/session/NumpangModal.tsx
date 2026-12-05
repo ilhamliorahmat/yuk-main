@@ -82,7 +82,7 @@ export function NumpangModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#3D2C2E]/50 backdrop-blur-sm flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="numpang-modal-title"
@@ -92,12 +92,12 @@ export function NumpangModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: 0.18 }}
-        className="w-full max-w-md rounded-2xl bg-[#131A24] border border-slate-700/80 shadow-2xl overflow-hidden"
+        className="w-full max-w-md rounded-2xl bg-[#F5EDF0] border border-[#886F68]/45 shadow-2xl overflow-hidden"
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#886F68]/30">
           <div className="flex items-center gap-2.5">
-            <Smartphone className="w-5 h-5 text-emerald-400" />
-            <h2 id="numpang-modal-title" className="text-base font-bold text-white">
+            <Smartphone className="w-5 h-5 text-[#166534]" />
+            <h2 id="numpang-modal-title" className="font-display text-base font-bold text-[#3D2C2E]">
               Mode Numpang (Berbagi HP)
             </h2>
           </div>
@@ -105,29 +105,29 @@ export function NumpangModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#D1CCDC] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <p className="text-xs text-slate-300 leading-relaxed">
-            Ada teman yang HP-nya lowbat? Tambahkan hingga <strong className="text-white">2 pemain Numpang</strong> di HP kamu. Hanya HP yang berbagi kursi yang akan memunculkan tombol pindah giliran &amp; tirai privasi anti-intip.
+          <p className="text-xs text-[#424C55] leading-relaxed">
+            Ada teman yang HP-nya lowbat? Tambahkan hingga <strong className="text-[#3D2C2E]">2 pemain Numpang</strong> di HP kamu. Hanya HP yang berbagi kursi yang akan memunculkan tombol pindah giliran &amp; tirai privasi anti-intip.
           </p>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-slate-400">
+            <p className="text-xs font-semibold text-[#3D2C2E]">
               Kursi di HP Ini ({1 + myNumpangSeats.length}/3)
             </p>
-            <div className="rounded-xl bg-[#0B1018] border border-slate-800 divide-y divide-slate-800/80">
+            <div className="rounded-xl bg-[#D1CCDC] border border-[#886F68]/40 divide-y divide-[#886F68]/30">
               <div className="px-3.5 py-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="text-sm font-semibold text-white truncate">
+                  <span className="text-sm font-semibold text-[#3D2C2E] truncate">
                     {hostDeviceName}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium text-slate-400">Pemilik HP</span>
+                <span className="text-[11px] font-medium text-[#424C55]">Pemilik HP</span>
               </div>
 
               {myNumpangSeats.map((seat) => (
@@ -140,7 +140,7 @@ export function NumpangModal({
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: seat.avatarColor }}
                     />
-                    <span className="text-sm font-semibold text-white truncate">
+                    <span className="text-sm font-semibold text-[#3D2C2E] truncate">
                       {seat.displayName}
                     </span>
                   </div>
@@ -148,7 +148,7 @@ export function NumpangModal({
                     type="button"
                     disabled={busy || room.status === 'playing'}
                     onClick={() => handleRemove(seat)}
-                    className="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold text-rose-300 hover:bg-rose-500/15 disabled:opacity-40 flex items-center gap-1 transition-colors"
+                    className="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold text-[#9F1239] hover:bg-[#F5EDF0]/80 disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Hapus
@@ -159,15 +159,15 @@ export function NumpangModal({
           </div>
 
           {room.status !== 'lobby' ? (
-            <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 flex items-start gap-2.5 text-xs text-amber-200">
-              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+            <div className="rounded-xl bg-[#D1CCDC] border border-[#6E514A]/45 p-3 flex items-start gap-2.5 text-xs text-[#6E514A] font-medium">
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[#6E514A]" />
               <span>Penambahan atau penghapusan kursi Numpang hanya bisa dilakukan saat berada di lobi.</span>
             </div>
           ) : (
             <form onSubmit={handleAdd} className="space-y-2.5">
               <label
                 htmlFor="numpang-name-input"
-                className="block text-xs font-semibold text-slate-300"
+                className="block text-xs font-semibold text-[#3D2C2E]"
               >
                 Tambah Teman Numpang
               </label>
@@ -180,12 +180,12 @@ export function NumpangModal({
                   disabled={!canAddNow || busy}
                   onChange={(e) => setNameInput(e.target.value)}
                   placeholder="Contoh: Bima"
-                  className="flex-1 min-h-[44px] rounded-xl bg-[#0B1018] border border-slate-700 px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+                  className="flex-1 min-h-[44px] rounded-xl bg-[#D1CCDC]/60 border border-[#886F68]/50 px-3.5 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
                 />
                 <button
                   type="submit"
                   disabled={!canAddNow || busy || nameInput.trim().length < 2}
-                  className="min-h-[44px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-bold text-sm flex items-center gap-1.5 transition-colors shrink-0"
+                  className="min-h-[44px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-40 text-[#F5EDF0] font-bold text-sm flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
                 >
                   <UserPlus className="w-4 h-4" />
                   Tambah
@@ -195,7 +195,7 @@ export function NumpangModal({
           )}
 
           {error && (
-            <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
+            <p className="text-xs text-[#9F1239] font-medium bg-[#D1CCDC] border border-[#9F1239]/50 rounded-xl px-3 py-2">
               {error}
             </p>
           )}

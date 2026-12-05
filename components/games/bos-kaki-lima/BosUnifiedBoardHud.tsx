@@ -159,16 +159,16 @@ export function BosUnifiedBoardHud({
       {pendingTrade && isTradeMinimized && selectedTileIndex === null && !isAnimating && (
         <div
           data-no-pan="true"
-          className="pointer-events-auto absolute top-2 sm:top-4 right-2 sm:right-4 z-40 rounded-xl bg-[#0B121DF7] border border-amber-400/70 px-3 py-1.5 shadow-xl flex items-center gap-2 max-w-[90%]"
+          className="pointer-events-auto absolute top-2 sm:top-4 right-2 sm:right-4 z-40 rounded-xl bg-[#F5EDF0] border border-[#6E514A] px-3 py-1.5 shadow-xl flex items-center gap-2 max-w-[90%]"
         >
-          <ArrowLeftRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span className="text-[11px] font-bold text-amber-200 truncate">
+          <ArrowLeftRight className="w-3.5 h-3.5 text-[#6E514A] shrink-0" />
+          <span className="text-[11px] font-bold text-[#3D2C2E] truncate">
             Dagang: {pendingTrade.proposerName} ke {pendingTrade.targetName}
           </span>
           <button
             type="button"
             onClick={() => setMinimizedTradeId(null)}
-            className="min-h-[28px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] cursor-pointer transition-colors shrink-0"
+            className="min-h-[28px] px-2.5 rounded-lg bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-black text-[11px] cursor-pointer transition-colors shrink-0"
           >
             Buka
           </button>
@@ -193,12 +193,12 @@ export function BosUnifiedBoardHud({
         return (
           <div
             data-no-pan="true"
-            className="pointer-events-auto absolute top-2 sm:top-4 inset-x-2.5 sm:inset-x-10 z-40 rounded-xl bg-[#0B121DF7] border border-amber-400/70 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xl space-y-2"
+            className="pointer-events-auto absolute top-2 sm:top-4 inset-x-2.5 sm:inset-x-10 z-40 rounded-xl bg-[#F5EDF0] border border-[#6E514A] px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xl space-y-2"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <ArrowLeftRight className="w-4 h-4 text-amber-400 shrink-0" />
-                <p className="text-xs font-bold text-white truncate">
+                <ArrowLeftRight className="w-4 h-4 text-[#6E514A] shrink-0" />
+                <p className="text-xs font-bold text-[#3D2C2E] truncate">
                   Tawaran Dagang: {pendingTrade.proposerName} ke {pendingTrade.targetName}
                 </p>
               </div>
@@ -206,7 +206,7 @@ export function BosUnifiedBoardHud({
                 type="button"
                 onClick={() => setMinimizedTradeId(pendingTrade.tradeId)}
                 aria-label="Tutup sementara kartu dagang"
-                className="min-h-[28px] px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                className="min-h-[28px] px-2 rounded-lg bg-[#D1CCDC] hover:bg-[#886F68]/30 text-[10px] sm:text-[11px] font-semibold text-[#3D2C2E] inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
               >
                 <Eye className="w-3 h-3" />
                 <span>Tutup</span>
@@ -214,21 +214,21 @@ export function BosUnifiedBoardHud({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
-                <span className="text-amber-300 font-semibold block">
+              <div className="rounded-lg bg-[#D1CCDC]/65 border border-[#886F68]/45 px-2.5 py-1.5">
+                <span className="text-[#6E514A] font-bold block">
                   {pendingTrade.proposerName} Menawarkan:
                 </span>
-                <span className="text-slate-200">
+                <span className="text-[#3D2C2E]">
                   {pendingTrade.offeredCash > 0 ? formatRupiahShort(pendingTrade.offeredCash) : ''}
                   {pendingTrade.offeredCash > 0 && offeredNames ? ' + ' : ''}
                   {offeredNames || (pendingTrade.offeredCash > 0 ? '' : 'Tidak ada')}
                 </span>
               </div>
-              <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1.5">
-                <span className="text-cyan-300 font-semibold block">
+              <div className="rounded-lg bg-[#D1CCDC]/65 border border-[#886F68]/45 px-2.5 py-1.5">
+                <span className="text-[#2C5968] font-bold block">
                   Meminta dari {pendingTrade.targetName}:
                 </span>
-                <span className="text-slate-200">
+                <span className="text-[#3D2C2E]">
                   {pendingTrade.requestedCash > 0 ? formatRupiahShort(pendingTrade.requestedCash) : ''}
                   {pendingTrade.requestedCash > 0 && requestedNames ? ' + ' : ''}
                   {requestedNames || (pendingTrade.requestedCash > 0 ? '' : 'Tidak ada')}
@@ -239,7 +239,7 @@ export function BosUnifiedBoardHud({
             {isTarget ? (
               <div className="space-y-1.5">
                 {!canAccept && (
-                  <p className="text-[11px] text-rose-300">
+                  <p className="text-[11px] text-[#9F1239] font-medium">
                     {blockedByPhase
                       ? 'Selesaikan fase lelang atau pemulihan hutang terlebih dahulu.'
                       : !hasEnoughCash
@@ -260,7 +260,7 @@ export function BosUnifiedBoardHud({
                         }),
                       )
                     }
-                    className="min-h-[34px] px-3 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-45 text-slate-200 font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
+                    className="min-h-[34px] px-3 rounded-lg bg-[#D1CCDC] hover:bg-[#886F68]/30 disabled:opacity-45 text-[#3D2C2E] font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
                   >
                     Tolak
                   </button>
@@ -276,7 +276,7 @@ export function BosUnifiedBoardHud({
                         }),
                       )
                     }
-                    className="min-h-[34px] px-3.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 text-slate-950 font-black text-xs inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                    className="min-h-[34px] px-3.5 rounded-lg bg-[#166534] hover:bg-[#14532D] disabled:opacity-45 text-[#F5EDF0] font-black text-xs inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Setujui Tukar</span>
@@ -284,7 +284,7 @@ export function BosUnifiedBoardHud({
                 </div>
               </div>
             ) : isProposer ? (
-              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#424C55]">
                 <span>Menunggu {pendingTrade.targetName} menyetujui tawaran...</span>
                 <button
                   type="button"
@@ -298,13 +298,13 @@ export function BosUnifiedBoardHud({
                       }),
                     )
                   }
-                  className="min-h-[32px] px-3 rounded-lg bg-rose-600/80 hover:bg-rose-500 disabled:opacity-45 text-white font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+                  className="min-h-[32px] px-3 rounded-lg bg-[#9F1239] hover:bg-[#881337] disabled:opacity-45 text-[#F5EDF0] font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
                 >
                   Batalkan
                 </button>
               </div>
             ) : (
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[11px] text-[#564B4D]">
                 Menunggu keputusan {pendingTrade.targetName}...
               </p>
             )}
@@ -314,16 +314,16 @@ export function BosUnifiedBoardHud({
 
       {/* 1. Dismissible Kartu Nasib / Kartu Rejeki Card inside top of board */}
       {showDrawnCard && (!pendingTrade || isTradeMinimized) && state.lastDrawnCard && cardKey && (
-        <div className="pointer-events-auto absolute top-2 sm:top-4 inset-x-2.5 sm:inset-x-10 rounded-xl bg-[#0B121DF5] border border-violet-400/55 px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xl">
+        <div className="pointer-events-auto absolute top-2 sm:top-4 inset-x-2.5 sm:inset-x-10 rounded-xl bg-[#F5EDF0] border border-[#5B4670] px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xl">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 space-y-0.5">
-              <p className="text-[10px] sm:text-xs font-bold text-violet-300">
+              <p className="text-[10px] sm:text-xs font-bold text-[#5B4670]">
                 {state.lastDrawnCard.deck === 'nasib' ? 'Kartu Nasib' : 'Kartu Rejeki'}
               </p>
-              <p className="text-xs sm:text-sm font-black text-white leading-snug">
+              <p className="text-xs sm:text-sm font-black text-[#3D2C2E] leading-snug">
                 {state.lastDrawnCard.title}
               </p>
-              <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+              <p className="text-[11px] sm:text-xs text-[#424C55] leading-relaxed">
                 {state.lastDrawnCard.description}
               </p>
             </div>
@@ -331,7 +331,7 @@ export function BosUnifiedBoardHud({
               type="button"
               onClick={() => setDismissedCardKey(cardKey)}
               aria-label="Tutup kartu"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-colors shrink-0"
+              className="p-1.5 rounded-lg text-[#564B4D] hover:text-[#3D2C2E] hover:bg-[#D1CCDC] cursor-pointer transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -354,7 +354,7 @@ export function BosUnifiedBoardHud({
               type="button"
               disabled={busy}
               onClick={onRollDice}
-              className="w-full min-h-[34px] sm:min-h-[40px] px-3 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-[0.98] disabled:opacity-45 text-slate-950 font-black text-[10.5px] sm:text-xs inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(0,0,0,0.45)] cursor-pointer disabled:cursor-not-allowed transition-all"
+              className="w-full min-h-[34px] sm:min-h-[40px] px-3 rounded-lg bg-[#3D2C2E] hover:bg-[#424C55] active:scale-[0.98] disabled:opacity-45 text-[#F5EDF0] font-black text-[10.5px] sm:text-xs inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(61,44,46,0.3)] cursor-pointer disabled:cursor-not-allowed transition-all"
             >
               <Dices className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="truncate">
@@ -368,15 +368,15 @@ export function BosUnifiedBoardHud({
       {isPhaseModal && isMinimized && selectedTileIndex === null && (
         <div
           data-no-pan="true"
-          className="pointer-events-auto absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-[380px] rounded-xl bg-[#0B121DF7] border border-amber-400/60 px-3 py-2 shadow-2xl flex items-center justify-between gap-2"
+          className="pointer-events-auto absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-[380px] rounded-xl bg-[#F5EDF0] border border-[#6E514A] px-3 py-2 shadow-2xl flex items-center justify-between gap-2"
         >
-          <span className="text-[11px] sm:text-xs font-bold text-amber-200 truncate">
+          <span className="text-[11px] sm:text-xs font-bold text-[#3D2C2E] truncate">
             {getMinimizedPhaseLabel()}
           </span>
           <button
             type="button"
             onClick={() => setMinimizedKey(null)}
-            className="min-h-[32px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] inline-flex items-center gap-1 shrink-0 transition-colors"
+            className="min-h-[32px] px-2.5 rounded-lg bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-black text-[11px] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
           >
             <Maximize2 className="w-3 h-3" />
             <span>Buka Aksi</span>
@@ -388,25 +388,25 @@ export function BosUnifiedBoardHud({
       {isPhaseModal && !isMinimized && selectedTileIndex === null && (
         <div
           data-no-pan="true"
-          className="pointer-events-auto absolute inset-x-2.5 sm:inset-x-10 top-1/2 -translate-y-1/2 max-h-[84%] overflow-y-auto rounded-2xl bg-[#0B121DF5] border border-slate-700/90 p-3 sm:p-4 shadow-2xl space-y-3"
+          className="pointer-events-auto absolute inset-x-2.5 sm:inset-x-10 top-1/2 -translate-y-1/2 max-h-[84%] overflow-y-auto rounded-2xl bg-[#F5EDF0] border border-[#886F68]/70 p-3 sm:p-4 shadow-2xl space-y-3"
         >
           {/* Header with Intip Papan toggle */}
-          <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <div className="flex items-center justify-between gap-2 border-b border-[#886F68]/40 pb-2">
             <div className="flex items-center gap-1.5 min-w-0">
               {state.phase === 'GAME_OVER' ? (
-                <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+                <Trophy className="w-4 h-4 text-[#6E514A] shrink-0" />
               ) : state.phase === 'PROPERTY_AUCTION' || state.phase === 'SAKTI_AUCTION' ? (
-                <Gavel className="w-4 h-4 text-amber-400 shrink-0" />
+                <Gavel className="w-4 h-4 text-[#6E514A] shrink-0" />
               ) : state.phase === 'DETENTION_CHOICE' ? (
-                <Lock className="w-4 h-4 text-rose-400 shrink-0" />
+                <Lock className="w-4 h-4 text-[#9F1239] shrink-0" />
               ) : state.phase === 'BANKRUPTCY_RECOVERY' ? (
-                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-[#9F1239] shrink-0" />
               ) : state.phase === 'SAKTI_CHOICE' ? (
-                <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#2C5968] shrink-0" />
               ) : (
-                <Landmark className="w-4 h-4 text-emerald-400 shrink-0" />
+                <Landmark className="w-4 h-4 text-[#166534] shrink-0" />
               )}
-              <span className="text-[11px] sm:text-xs font-bold text-slate-200 truncate">
+              <span className="text-[11px] sm:text-xs font-bold text-[#3D2C2E] truncate">
                 {getMinimizedPhaseLabel()}
               </span>
             </div>
@@ -414,7 +414,7 @@ export function BosUnifiedBoardHud({
             <button
               type="button"
               onClick={() => setMinimizedKey(currentPhaseKey)}
-              className="min-h-[28px] px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 inline-flex items-center gap-1 shrink-0 transition-colors"
+              className="min-h-[28px] px-2 rounded-lg bg-[#D1CCDC] hover:bg-[#886F68]/30 text-[10px] sm:text-[11px] font-semibold text-[#3D2C2E] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
             >
               <Eye className="w-3 h-3" />
               <span>Intip Papan</span>
@@ -429,12 +429,12 @@ export function BosUnifiedBoardHud({
             return (
               <div className="space-y-2.5">
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-emerald-300">
+                  <p className="text-xs sm:text-sm font-bold text-[#166534]">
                     #{tile.number} {tile.name}
                   </p>
-                  <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+                  <p className="text-[11px] sm:text-xs text-[#424C55] mt-0.5">
                     Harga:{' '}
-                    <strong className="text-white font-mono-tabular">
+                    <strong className="text-[#3D2C2E] font-mono-tabular">
                       {formatRupiahFull(prompt.price)}
                     </strong>{' '}
                     · Dasar sewa {formatRupiahShort(tile.baseRent ?? 0)}
@@ -454,7 +454,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="flex-1 min-h-[40px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs transition-colors"
+                      className="flex-1 min-h-[40px] px-3 rounded-xl bg-[#166534] hover:bg-[#14532D] disabled:opacity-40 text-[#F5EDF0] font-black text-xs transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       Beli Lapak
                     </button>
@@ -470,13 +470,13 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="min-h-[40px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition-colors"
+                      className="min-h-[40px] px-4 rounded-xl bg-[#D1CCDC] hover:bg-[#886F68]/30 text-[#3D2C2E] font-semibold text-xs transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       Lelang
                     </button>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#564B4D]">
                     Menunggu {state.currentTurnName} memutuskan beli atau lelang...
                   </p>
                 )}
@@ -493,14 +493,14 @@ export function BosUnifiedBoardHud({
             const customVal = Number(customBidInput.replace(/[^0-9]/g, ''));
             return (
               <div className="space-y-2.5">
-                <div className="rounded-xl bg-[#070C14] border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-400">
+                <div className="rounded-xl bg-[#D1CCDC]/65 border border-[#886F68]/45 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[#564B4D]">
                     Min berikutnya:{' '}
-                    <strong className="font-mono-tabular text-amber-300">
+                    <strong className="font-mono-tabular text-[#6E514A]">
                       {formatRupiahShort(auc.minNextBid)}
                     </strong>
                   </span>
-                  <span className="font-mono-tabular font-bold text-emerald-300">
+                  <span className="font-mono-tabular font-bold text-[#166534]">
                     {auc.highestBidderName
                       ? `${auc.highestBidderName} · ${formatRupiahShort(auc.highestBid)}`
                       : 'Belum ada penawar'}
@@ -528,7 +528,7 @@ export function BosUnifiedBoardHud({
                                 }),
                               )
                             }
-                            className="sm:flex-1 min-h-[38px] px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-black text-[11px] font-mono-tabular transition-colors"
+                            className="sm:flex-1 min-h-[38px] px-2.5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-40 text-[#F5EDF0] font-black text-[11px] font-mono-tabular transition-colors cursor-pointer disabled:cursor-not-allowed"
                           >
                             Bid {formatRupiahShort(bidAmt)}
                           </button>
@@ -546,7 +546,7 @@ export function BosUnifiedBoardHud({
                             }),
                           )
                         }
-                        className="min-h-[38px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-xs transition-colors"
+                        className="min-h-[38px] px-3 rounded-xl bg-[#D1CCDC] hover:bg-[#886F68]/30 disabled:opacity-40 text-[#3D2C2E] font-semibold text-xs transition-colors cursor-pointer disabled:cursor-not-allowed"
                       >
                         Mundur
                       </button>
@@ -559,7 +559,7 @@ export function BosUnifiedBoardHud({
                         placeholder={`Nominal (min ${auc.minNextBid})`}
                         value={customBidInput}
                         onChange={(e) => setCustomBidInput(e.target.value)}
-                        className="flex-1 min-w-0 min-h-[36px] rounded-xl bg-[#070C14] border border-slate-700 px-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                        className="flex-1 min-w-0 min-h-[36px] rounded-xl bg-white/85 border border-[#886F68]/60 px-2.5 text-xs text-[#3D2C2E] focus:outline-none focus:border-[#3D2C2E]"
                       />
                       <button
                         type="button"
@@ -581,14 +581,14 @@ export function BosUnifiedBoardHud({
                             setCustomBidInput('');
                           })
                         }
-                        className="min-h-[36px] px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs shrink-0"
+                        className="min-h-[36px] px-3.5 rounded-xl bg-[#166534] hover:bg-[#14532D] disabled:opacity-40 text-[#F5EDF0] font-black text-xs shrink-0 cursor-pointer disabled:cursor-not-allowed transition-colors"
                       >
                         Tawar
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#564B4D]">
                     {hasPassed
                       ? 'Kamu sudah mundur dari lelang ini. Menunggu peserta lain selesai.'
                       : 'Kamu tidak ikut lelang properti ini.'}
@@ -609,12 +609,12 @@ export function BosUnifiedBoardHud({
             return (
               <div className="space-y-2.5">
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-rose-300">
+                  <p className="text-xs sm:text-sm font-bold text-[#9F1239]">
                     {det?.type === 'lapas'
                       ? `Ditahan di Lapas (#11) · Sisa ${det.yearsRemaining} Tahun`
                       : `Ketangkep Satpol-PP (#31) · Sisa ${det?.yearsRemaining ?? 1} Tahun`}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-[#564B4D] mt-0.5">
                     {det?.type === 'lapas'
                       ? 'Pilih Lewati Tahun gratis, Bayar Tebusan, atau pakai Kartu Sakti.'
                       : 'Ketangkep Satpol-PP berlangsung 1 Tahun (Kartu Sakti hanya berlaku di Lapas).'}
@@ -635,7 +635,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="min-h-[38px] px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
+                      className="min-h-[38px] px-2.5 rounded-lg bg-[#D1CCDC] hover:bg-[#886F68]/30 text-xs font-semibold text-[#3D2C2E] cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       Lewati Tahun (Gratis)
                     </button>
@@ -651,7 +651,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="min-h-[38px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-xs font-black text-slate-950"
+                      className="min-h-[38px] px-2.5 rounded-lg bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-40 text-xs font-black text-[#F5EDF0] cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       Bayar {formatRupiahShort(fine)}
                     </button>
@@ -667,7 +667,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="sm:col-span-2 min-h-[36px] px-2.5 rounded-lg bg-indigo-500/20 border border-indigo-400/50 hover:bg-indigo-500/30 disabled:opacity-35 text-xs font-semibold text-indigo-200"
+                      className="sm:col-span-2 min-h-[36px] px-2.5 rounded-lg bg-[#5B4670]/15 border border-[#5B4670]/50 hover:bg-[#5B4670]/25 disabled:opacity-40 text-xs font-semibold text-[#5B4670] cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       {doubleAllowed
                         ? 'Lempar Dadu Cari Kembar'
@@ -690,7 +690,7 @@ export function BosUnifiedBoardHud({
                             }),
                           )
                         }
-                        className="sm:col-span-2 min-h-[38px] px-3 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs"
+                        className="sm:col-span-2 min-h-[38px] px-3 rounded-lg bg-[#2C5968] hover:bg-[#234754] text-[#F5EDF0] font-black text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
                       >
                         {detained.kartuSakti.type === 'cucu_presiden'
                           ? 'Pakai Kartu Sakti: Cucu Presiden (Keluar Gratis)'
@@ -699,7 +699,7 @@ export function BosUnifiedBoardHud({
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#564B4D]">
                     Menunggu {state.currentTurnName} menentukan pilihan tahanan...
                   </p>
                 )}
@@ -710,7 +710,7 @@ export function BosUnifiedBoardHud({
           {/* PHASE: SAKTI_CHOICE */}
           {state.phase === 'SAKTI_CHOICE' && state.pendingSaktiChoice && (
             <div className="space-y-2.5">
-              <p className="text-xs font-bold text-cyan-300">
+              <p className="text-xs font-bold text-[#2C5968]">
                 Maksimal 1 Kartu Sakti. Pilih kartu yang dipertahankan:
               </p>
               {state.pendingSaktiChoice.actorUid === myUid ? (
@@ -727,12 +727,12 @@ export function BosUnifiedBoardHud({
                         }),
                       )
                     }
-                    className="p-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/60 hover:bg-cyan-500/30 text-left text-xs"
+                    className="p-2.5 rounded-xl bg-[#2C5968]/15 border border-[#2C5968]/60 hover:bg-[#2C5968]/25 text-left text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
                   >
-                    <div className="font-bold text-white">
+                    <div className="font-bold text-[#3D2C2E]">
                       Simpan: {state.pendingSaktiChoice.existingCard.title}
                     </div>
-                    <div className="text-[10px] text-slate-300 mt-0.5">Lelang kartu baru</div>
+                    <div className="text-[10px] text-[#424C55] mt-0.5">Lelang kartu baru</div>
                   </button>
                   <button
                     type="button"
@@ -746,16 +746,16 @@ export function BosUnifiedBoardHud({
                         }),
                       )
                     }
-                    className="p-2.5 rounded-xl bg-amber-500/20 border border-amber-400/60 hover:bg-amber-500/30 text-left text-xs"
+                    className="p-2.5 rounded-xl bg-[#6E514A]/15 border border-[#6E514A]/60 hover:bg-[#6E514A]/25 text-left text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
                   >
-                    <div className="font-bold text-white">
+                    <div className="font-bold text-[#3D2C2E]">
                       Simpan: {state.pendingSaktiChoice.drawnCard.title}
                     </div>
-                    <div className="text-[10px] text-slate-300 mt-0.5">Lelang kartu lama</div>
+                    <div className="text-[10px] text-[#424C55] mt-0.5">Lelang kartu lama</div>
                   </button>
                 </div>
               ) : (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#564B4D]">
                   Menunggu {state.currentTurnName} memilih 1 Kartu Sakti...
                 </p>
               )}
@@ -773,14 +773,14 @@ export function BosUnifiedBoardHud({
 
             return (
               <div className="space-y-2.5">
-                <p className="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-                  Penjual: <strong>{auc.sellerName}</strong> · Pajak{' '}
-                  <strong className="text-rose-300">{auc.taxRatePercent}%</strong> masuk Dana Patungan.
+                <p className="text-[11px] sm:text-xs text-[#424C55] leading-relaxed">
+                  Penjual: <strong className="text-[#3D2C2E]">{auc.sellerName}</strong> · Pajak{' '}
+                  <strong className="text-[#9F1239]">{auc.taxRatePercent}%</strong> masuk Dana Patungan.
                 </p>
 
-                <div className="rounded-xl bg-[#070C14] border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-400">Tawaran Tertinggi</span>
-                  <span className="font-mono-tabular font-bold text-cyan-300">
+                <div className="rounded-xl bg-[#D1CCDC]/65 border border-[#886F68]/45 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[#564B4D]">Tawaran Tertinggi</span>
+                  <span className="font-mono-tabular font-bold text-[#2C5968]">
                     {auc.highestBidderName
                       ? `${auc.highestBidderName} · ${formatRupiahShort(auc.highestBid)}`
                       : `Mulai ${formatRupiahShort(minBid)}`}
@@ -808,7 +808,7 @@ export function BosUnifiedBoardHud({
                                 }),
                               )
                             }
-                            className="flex-1 min-w-[105px] min-h-[38px] px-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:opacity-40 text-slate-950 font-black text-[11px] font-mono-tabular transition-colors"
+                            className="flex-1 min-w-[105px] min-h-[38px] px-2.5 rounded-xl bg-[#2C5968] hover:bg-[#234754] disabled:opacity-40 text-[#F5EDF0] font-black text-[11px] font-mono-tabular transition-colors cursor-pointer disabled:cursor-not-allowed"
                           >
                             Bid {formatRupiahShort(bidAmt)}
                           </button>
@@ -826,7 +826,7 @@ export function BosUnifiedBoardHud({
                             }),
                           )
                         }
-                        className="min-h-[38px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-xs"
+                        className="min-h-[38px] px-3 rounded-xl bg-[#D1CCDC] hover:bg-[#886F68]/30 disabled:opacity-40 text-[#3D2C2E] font-semibold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
                       >
                         Pass
                       </button>
@@ -838,7 +838,7 @@ export function BosUnifiedBoardHud({
                         placeholder={`Nominal (min ${minBid})`}
                         value={customBidInput}
                         onChange={(e) => setCustomBidInput(e.target.value)}
-                        className="flex-1 min-w-0 min-h-[36px] rounded-xl bg-[#070C14] border border-slate-700 px-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                        className="flex-1 min-w-0 min-h-[36px] rounded-xl bg-white/85 border border-[#886F68]/60 px-2.5 text-xs text-[#3D2C2E] focus:outline-none focus:border-[#2C5968]"
                       />
                       <button
                         type="button"
@@ -860,14 +860,14 @@ export function BosUnifiedBoardHud({
                             setCustomBidInput('');
                           })
                         }
-                        className="min-h-[36px] px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs shrink-0"
+                        className="min-h-[36px] px-3.5 rounded-xl bg-[#166534] hover:bg-[#14532D] disabled:opacity-40 text-[#F5EDF0] font-black text-xs shrink-0 cursor-pointer disabled:cursor-not-allowed transition-colors"
                       >
                         Tawar
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#564B4D]">
                     {myUid === auc.sellerUid
                       ? 'Menunggu penawar dari pemain lain...'
                       : myPlayer?.kartuSakti
@@ -889,10 +889,10 @@ export function BosUnifiedBoardHud({
             return (
               <div className="space-y-2.5">
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-rose-300">
+                  <p className="text-xs sm:text-sm font-bold text-[#9F1239]">
                     Kekurangan Dana: {formatRupiahFull(debt.amount)}
                   </p>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
+                  <p className="text-[11px] text-[#424C55] mt-0.5">
                     {debt.reason}. Ketuk lapak milikmu langsung di papan untuk jual bangunan atau gadai.
                   </p>
                 </div>
@@ -901,7 +901,7 @@ export function BosUnifiedBoardHud({
                     <button
                       type="button"
                       onClick={() => setMinimizedKey(currentPhaseKey)}
-                      className="min-h-[38px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs"
+                      className="min-h-[38px] px-3 rounded-xl bg-[#D1CCDC] hover:bg-[#886F68]/30 text-[#3D2C2E] font-semibold text-xs cursor-pointer transition-colors"
                     >
                       Pilih Lapak di Papan
                     </button>
@@ -917,7 +917,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="flex-1 min-h-[38px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs"
+                      className="flex-1 min-h-[38px] px-3 rounded-xl bg-[#166534] hover:bg-[#14532D] disabled:opacity-40 text-[#F5EDF0] font-black text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       Lunasi Tagihan
                     </button>
@@ -933,13 +933,13 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="min-h-[38px] px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs"
+                      className="min-h-[38px] px-3 rounded-xl bg-[#9F1239] hover:bg-[#881337] text-[#F5EDF0] font-bold text-xs cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       Bangkrut
                     </button>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#564B4D]">
                     Menunggu {debtor?.displayName} melunasi hutang...
                   </p>
                 )}
@@ -950,14 +950,14 @@ export function BosUnifiedBoardHud({
           {/* PHASE: GAME_OVER */}
           {state.phase === 'GAME_OVER' && (
             <div className="space-y-2.5 text-center sm:text-left">
-              <p className="text-[11px] font-bold text-amber-300">
+              <p className="text-[11px] font-bold text-[#6E514A]">
                 Permainan Selesai · Tahun Ke-{state.currentYear}
               </p>
-              <h2 className="text-lg sm:text-2xl font-black text-white">
+              <h2 className="text-lg sm:text-2xl font-black text-[#3D2C2E]">
                 Juara: {state.winnerNames.join(' & ')}!
               </h2>
               {state.winReason && (
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#424C55] leading-relaxed">
                   {state.winReason}
                 </p>
               )}
@@ -966,7 +966,7 @@ export function BosUnifiedBoardHud({
                   type="button"
                   disabled={busy}
                   onClick={() => run(() => returnBosKakiLimaToLobby({ roomId }))}
-                  className="min-h-[40px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+                  className="min-h-[40px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-black text-xs sm:text-sm inline-flex items-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Kembali ke Lobi</span>
@@ -981,7 +981,7 @@ export function BosUnifiedBoardHud({
       {inspectedTile && (
         <div
           data-no-pan="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm pointer-events-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#3D2C2E]/55 backdrop-blur-sm pointer-events-auto"
           onClick={onCloseTileInspector}
         >
           <div
@@ -990,7 +990,7 @@ export function BosUnifiedBoardHud({
             aria-label={`Detail ${inspectedTile.name}`}
             data-no-pan="true"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-[#0B121DFB] border border-slate-700/90 p-4 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto"
+            className="w-full max-w-md rounded-2xl bg-[#F5EDF0] border border-[#886F68]/70 p-4 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -999,14 +999,14 @@ export function BosUnifiedBoardHud({
                     style={{
                       backgroundColor: BOS_DISTRICT_META[inspectedTile.district].headerBg,
                     }}
-                    className="w-4 h-4 rounded-full shrink-0 border border-white/30"
+                    className="w-4 h-4 rounded-full shrink-0 border border-[#3D2C2E]/40"
                   />
                 )}
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-white truncate">
+                  <h3 className="text-sm font-bold text-[#3D2C2E] truncate">
                     {inspectedTile.name}
                   </h3>
-                  <p className="text-xs text-slate-400 truncate">
+                  <p className="text-xs text-[#564B4D] truncate">
                     {inspectedTile.city}
                     {inspectedTile.districtLabel
                       ? ` · Kawasan ${inspectedTile.districtLabel}`
@@ -1024,7 +1024,7 @@ export function BosUnifiedBoardHud({
                   type="button"
                   onClick={onCloseTileInspector}
                   aria-label="Tutup detail petak"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer transition-colors shrink-0"
+                  className="p-1.5 rounded-lg text-[#564B4D] hover:text-[#3D2C2E] hover:bg-[#D1CCDC] cursor-pointer transition-colors shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1034,15 +1034,15 @@ export function BosUnifiedBoardHud({
             {(inspectedTile.kind === 'stall' || inspectedTile.kind === 'transport') && (
               <div className="space-y-1.5">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-                  <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1">
-                    <span className="text-slate-400 block text-[9px]">Harga Beli</span>
-                    <span className="font-mono-tabular font-bold text-white">
+                  <div className="rounded-lg bg-[#D1CCDC]/65 border border-[#886F68]/45 px-2.5 py-1">
+                    <span className="text-[#564B4D] block text-[9px]">Harga Beli</span>
+                    <span className="font-mono-tabular font-bold text-[#3D2C2E]">
                       {formatRupiahShort(inspectedTile.price ?? 0)}
                     </span>
                   </div>
-                  <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1">
-                    <span className="text-slate-400 block text-[9px]">Sewa Saat Ini</span>
-                    <span className="font-mono-tabular font-bold text-amber-300">
+                  <div className="rounded-lg bg-[#D1CCDC]/65 border border-[#886F68]/45 px-2.5 py-1">
+                    <span className="text-[#564B4D] block text-[9px]">Sewa Saat Ini</span>
+                    <span className="font-mono-tabular font-bold text-[#6E514A]">
                       {inspectedOwnership
                         ? formatRupiahShort(
                             computeTileRent(inspectedTile.index, state.ownersByTile),
@@ -1051,16 +1051,16 @@ export function BosUnifiedBoardHud({
                     </span>
                   </div>
                   {inspectedTile.upgradeCost && (
-                    <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1">
-                      <span className="text-slate-400 block text-[9px]">Biaya Upgrade</span>
-                      <span className="font-mono-tabular font-bold text-cyan-300">
+                    <div className="rounded-lg bg-[#D1CCDC]/65 border border-[#886F68]/45 px-2.5 py-1">
+                      <span className="text-[#564B4D] block text-[9px]">Biaya Upgrade</span>
+                      <span className="font-mono-tabular font-bold text-[#2C5968]">
                         {formatRupiahShort(inspectedTile.upgradeCost)}
                       </span>
                     </div>
                   )}
-                  <div className="rounded-lg bg-[#070C14] border border-slate-800 px-2.5 py-1">
-                    <span className="text-slate-400 block text-[9px]">Tingkat Lapak</span>
-                    <span className="font-semibold text-slate-200 truncate block">
+                  <div className="rounded-lg bg-[#D1CCDC]/65 border border-[#886F68]/45 px-2.5 py-1">
+                    <span className="text-[#564B4D] block text-[9px]">Tingkat Lapak</span>
+                    <span className="font-semibold text-[#3D2C2E] truncate block">
                       {inspectedOwnership
                         ? inspectedTile.kind === 'transport'
                           ? 'Hub Transport'
@@ -1072,17 +1072,17 @@ export function BosUnifiedBoardHud({
 
                 {/* Consistent Rent Rates by Level (Shown whether bought or not) */}
                 {inspectedTile.rentsByLevel && inspectedTile.rentsByLevel.length > 0 && (
-                  <div className="rounded-lg bg-[#070C14]/90 border border-slate-800/80 p-2 space-y-1">
-                    <span className="text-[9.5px] font-semibold text-slate-400 block">
+                  <div className="rounded-lg bg-[#D1CCDC]/55 border border-[#886F68]/45 p-2 space-y-1">
+                    <span className="text-[9.5px] font-semibold text-[#564B4D] block">
                       Tarif Sewa Berdasarkan Tingkat:
                     </span>
                     <div className="grid grid-cols-5 gap-1 text-[10px]">
                       {inspectedTile.rentsByLevel.map((rVal, rIdx) => (
-                        <div key={rIdx} className="rounded bg-[#0A101A] border border-slate-800 p-1 text-center">
-                          <span className="block text-[8px] text-slate-400 truncate">
+                        <div key={rIdx} className="rounded bg-[#F5EDF0] border border-[#886F68]/40 p-1 text-center">
+                          <span className="block text-[8px] text-[#564B4D] truncate">
                             {rIdx === 0 ? 'Dasar' : BOS_UPGRADE_LABELS[rIdx] ?? `Lvl ${rIdx}`}
                           </span>
-                          <span className="font-mono-tabular font-bold text-amber-300">
+                          <span className="font-mono-tabular font-bold text-[#6E514A]">
                             {formatRupiahShort(rVal)}
                           </span>
                         </div>
@@ -1093,7 +1093,7 @@ export function BosUnifiedBoardHud({
               </div>
             )}
 
-          {!stageMode &&
+            {!stageMode &&
             inspectedOwnership &&
             inspectedOwnership.ownerUid === myUid &&
             myPlayer &&
@@ -1134,7 +1134,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="min-h-[36px] px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-[11px] inline-flex items-center gap-1"
+                      className="min-h-[36px] px-2.5 rounded-lg bg-[#166534] hover:bg-[#14532D] disabled:opacity-40 text-[#F5EDF0] font-black text-[11px] inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       <ArrowUpCircle className="w-3.5 h-3.5" />
                       <span>Upgrade ({formatRupiahShort(upgradeCost)})</span>
@@ -1155,7 +1155,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="min-h-[36px] px-2.5 rounded-lg bg-amber-500/20 border border-amber-400/50 hover:bg-amber-500/30 text-amber-200 font-semibold text-[11px] inline-flex items-center gap-1"
+                      className="min-h-[36px] px-2.5 rounded-lg bg-[#6E514A]/15 border border-[#6E514A]/50 hover:bg-[#6E514A]/25 text-[#6E514A] font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       <ArrowDownCircle className="w-3.5 h-3.5" />
                       <span>Jual Bangunan</span>
@@ -1176,7 +1176,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="min-h-[36px] px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-[11px] inline-flex items-center gap-1"
+                      className="min-h-[36px] px-2.5 rounded-lg bg-[#D1CCDC] hover:bg-[#886F68]/30 disabled:opacity-40 text-[#3D2C2E] font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       <Landmark className="w-3.5 h-3.5" />
                       <span>
@@ -1197,7 +1197,7 @@ export function BosUnifiedBoardHud({
                           }),
                         )
                       }
-                      className="min-h-[36px] px-2.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 hover:bg-cyan-500/30 disabled:opacity-40 text-cyan-200 font-semibold text-[11px] inline-flex items-center gap-1"
+                      className="min-h-[36px] px-2.5 rounded-lg bg-[#2C5968]/15 border border-[#2C5968]/50 hover:bg-[#2C5968]/25 disabled:opacity-40 text-[#2C5968] font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
                     >
                       <Coins className="w-3.5 h-3.5" />
                       <span>Tebus ({formatRupiahShort(redeemCost)})</span>

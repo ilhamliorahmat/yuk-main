@@ -73,8 +73,8 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
       width: 240,
       margin: 2,
       color: {
-        dark: '#0B1018',
-        light: '#F8FAFC',
+        dark: '#3D2C2E',
+        light: '#F5EDF0',
       },
     }).catch(() => {});
   }, [targetUrl]);
@@ -92,7 +92,7 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#3D2C2E]/50 backdrop-blur-sm flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-modal-title"
@@ -102,27 +102,27 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: 0.18 }}
-        className="w-full max-w-md rounded-2xl bg-[#131A24] border border-slate-700/80 shadow-2xl overflow-hidden"
+        className="w-full max-w-md rounded-2xl bg-[#F5EDF0] border border-[#886F68]/45 shadow-2xl overflow-hidden"
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#886F68]/30">
           <div className="flex items-center gap-2.5">
-            <QrCode className="w-5 h-5 text-amber-400" />
-            <h2 id="qr-modal-title" className="text-base font-bold text-white">
-              Undangan Ruang & Layar Panggung
+            <QrCode className="w-5 h-5 text-[#3D2C2E]" />
+            <h2 id="qr-modal-title" className="font-display text-base font-bold text-[#3D2C2E]">
+              Undangan Ruang &amp; Layar Panggung
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#D1CCDC] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#0B1018] border border-slate-800">
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#D1CCDC] border border-[#886F68]/40">
             <button
               type="button"
               onClick={() => {
@@ -131,8 +131,8 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
               }}
               className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 tab === 'player'
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+                  : 'text-[#424C55] hover:text-[#3D2C2E]'
               }`}
             >
               <Smartphone className="w-4 h-4" />
@@ -146,8 +146,8 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
               }}
               className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 tab === 'stage'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+                  : 'text-[#424C55] hover:text-[#3D2C2E]'
               }`}
             >
               <Monitor className="w-4 h-4" />
@@ -155,16 +155,16 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
             </button>
           </div>
 
-          <div className="flex flex-col items-center gap-3 py-3 rounded-xl bg-[#0B1018] border border-slate-800/80">
-            <div className="p-3 rounded-xl bg-slate-50 shadow-inner">
+          <div className="flex flex-col items-center gap-3 py-4 rounded-xl bg-[#D1CCDC] border border-[#886F68]/40">
+            <div className="p-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/35">
               <canvas ref={canvasRef} className="block rounded-md" />
             </div>
             <div className="text-center px-4">
-              <p className="text-xs text-slate-400">Kode Ruang</p>
-              <p className="text-2xl font-black tracking-[0.22em] text-white tabular-nums mt-0.5">
+              <p className="text-xs text-[#424C55] font-medium">Kode Ruang</p>
+              <p className="font-mono-tabular text-2xl font-black tracking-[0.22em] text-[#3D2C2E] mt-0.5">
                 {roomCode}
               </p>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              <p className="text-xs text-[#424C55] mt-2 leading-relaxed">
                 {tab === 'player'
                   ? 'Scan dari HP teman untuk langsung masuk ke lobi tanpa ketik kode.'
                   : 'Buka tautan ini di TV atau laptop untuk menampilkan papan skor & stage tanpa membocorkan rahasia pemain.'}
@@ -175,7 +175,7 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
           <button
             type="button"
             onClick={handleCopy}
-            className="w-full min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full min-h-[44px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             {copied ? (
               <>
@@ -191,7 +191,7 @@ export function QrInviteModal({ roomCode, onClose }: QrInviteModalProps) {
           </button>
 
           {copyError && (
-            <p role="alert" className="text-xs text-rose-300 text-center">
+            <p role="alert" className="text-xs text-[#9F1239] font-medium text-center">
               {copyError}
             </p>
           )}

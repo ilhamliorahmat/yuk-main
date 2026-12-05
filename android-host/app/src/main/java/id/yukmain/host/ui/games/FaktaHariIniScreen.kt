@@ -115,7 +115,7 @@ fun FaktaHariIniRoomScreen(
                         "guessing" -> "Fase Menebak"
                         else -> "Hasil Terbuka"
                     },
-                    Color(0xFF1E3A5F),
+                    Color(0x1A2C5968),
                     YukColors.Cyan,
                 )
             }
@@ -130,7 +130,7 @@ fun FaktaHariIniRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF1E293B))
+                    .background(if (won) Color(0x14166534) else Color(0x149F1239))
                     .border(1.5.dp, if (won) YukColors.Emerald else YukColors.Rose, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -138,7 +138,7 @@ fun FaktaHariIniRoomScreen(
                 YukPillTag(
                     text = if (won) "PENEBAK BENAR!" else "TIM BLUFFER MENANG!",
                     bgColor = if (won) YukColors.Emerald else YukColors.Rose,
-                    textColor = Color.White,
+                    textColor = YukColors.BgDeep,
                 )
                 Text("Pembawa Fakta Asli: ${fa.revealedTruthTellerName ?: "-"}", color = YukColors.EmeraldLight, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text("Pilihan Penebak: ${fa.pickedName ?: "-"}", color = YukColors.TextSecondary, fontSize = 13.sp)
@@ -183,7 +183,7 @@ fun FaktaHariIniRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF0F2942))
+                    .background(Color(0x142C5968))
                     .border(1.5.dp, YukColors.Cyan, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),

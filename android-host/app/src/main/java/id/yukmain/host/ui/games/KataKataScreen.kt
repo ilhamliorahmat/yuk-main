@@ -141,7 +141,7 @@ fun KataKataRoomScreen(
             Button(
                 onClick = { controller.dispatchAction("resolveKataKataTimeout") },
                 modifier = Modifier.fillMaxWidth().height(46.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.BgDeep),
             ) {
                 Text("Waktu Habis! Selesaikan Ronde", fontWeight = FontWeight.Bold)
             }
@@ -154,7 +154,7 @@ fun KataKataRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF1E293B))
+                    .background(if (res.winnerTeam == "warga") Color(0x14166534) else Color(0x149F1239))
                     .border(1.5.dp, if (res.winnerTeam == "warga") YukColors.Emerald else YukColors.Rose, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -162,11 +162,11 @@ fun KataKataRoomScreen(
                 YukPillTag(
                     text = if (res.winnerTeam == "warga") "WARGA MENANG" else "PENYUSUP MENANG",
                     bgColor = if (res.winnerTeam == "warga") YukColors.Emerald else YukColors.Rose,
-                    textColor = Color.White,
+                    textColor = YukColors.BgDeep,
                 )
                 Text(res.reason, color = YukColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                res.citizenWord?.let { Text("Kata Warga: $it", color = YukColors.EmeraldLight, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
-                res.spyWord?.let { Text("Kata Penyusup: $it", color = YukColors.RoseLight, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                res.citizenWord?.let { Text("Kata Warga: $it", color = YukColors.Emerald, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                res.spyWord?.let { Text("Kata Penyusup: $it", color = YukColors.Rose, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                 Text("Penyusup: ${res.spyNames.joinToString(", ")}", color = YukColors.AmberSoft, fontSize = 12.sp)
 
                 if (isHost) {
@@ -234,7 +234,7 @@ fun KataKataRoomScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF0F2942))
+                            .background(Color(0x1A2C5968))
                             .border(1.dp, YukColors.Cyan, RoundedCornerShape(12.dp))
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -242,7 +242,7 @@ fun KataKataRoomScreen(
                     ) {
                         Text(
                             text = secret.secretWord ?: "-",
-                            color = Color.White,
+                            color = YukColors.TextPrimary,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold,
                         )
@@ -264,7 +264,7 @@ fun KataKataRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF422006))
+                    .background(Color(0x1A6E514A))
                     .border(1.5.dp, YukColors.Amber, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -335,7 +335,7 @@ fun KataKataRoomScreen(
                         YukPillTag(
                             text = if (el.wasSpy) "Penyusup" else "Warga",
                             bgColor = if (el.wasSpy) YukColors.Rose else YukColors.SurfaceElevated,
-                            textColor = Color.White,
+                            textColor = if (el.wasSpy) YukColors.BgDeep else YukColors.TextPrimary,
                         )
                     }
                 }
@@ -349,12 +349,12 @@ fun KataKataRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF450A0A))
+                    .background(Color(0x1A9F1239))
                     .border(1.5.dp, YukColors.Rose, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("VOTING ELIMINASI: ${vote.targetName}", color = YukColors.RoseLight, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Text("VOTING ELIMINASI: ${vote.targetName}", color = YukColors.Rose, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                 Text("Diajukan oleh ${vote.initiatorName}. Suara masuk: ${vote.votes.size}", color = YukColors.TextSecondary, fontSize = 12.sp)
                 if (!isEliminated && activeSeatUid != vote.targetUid) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -366,7 +366,10 @@ fun KataKataRoomScreen(
                                 )
                             },
                             modifier = Modifier.weight(1f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = if (myVote == "yes") YukColors.Rose else YukColors.SurfaceElevated, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (myVote == "yes") YukColors.Rose else YukColors.SurfaceElevated,
+                                contentColor = if (myVote == "yes") YukColors.BgDeep else YukColors.TextPrimary,
+                            ),
                         ) { Text("Setuju (${vote.votes.values.count { it == "yes" }})", fontWeight = FontWeight.Bold) }
                         Button(
                             onClick = {
@@ -376,7 +379,10 @@ fun KataKataRoomScreen(
                                 )
                             },
                             modifier = Modifier.weight(1f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = if (myVote == "no") YukColors.Emerald else YukColors.SurfaceElevated, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (myVote == "no") YukColors.Emerald else YukColors.SurfaceElevated,
+                                contentColor = if (myVote == "no") YukColors.BgDeep else YukColors.TextPrimary,
+                            ),
                         ) { Text("Tolak (${vote.votes.values.count { it == "no" }})", fontWeight = FontWeight.Bold) }
                     }
                 }

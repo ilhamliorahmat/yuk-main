@@ -204,15 +204,15 @@ export function BosKakiLimaRoomView({
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1018] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col">
       {/* Slim Game Header */}
-      <header className="bg-[#0B1018] border-b border-slate-800/80">
+      <header className="bg-[#D1CCDC]/80 border-b border-[#886F68]/45">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <p className="text-xs sm:text-sm font-bold text-white truncate">
-              <span className="text-amber-400">Bos Kaki Lima</span>
-              <span className="text-slate-500 mx-1.5">·</span>
-              <span className="text-slate-200">
+            <p className="text-xs sm:text-sm font-bold text-[#3D2C2E] truncate">
+              <span className="text-[#6E514A]">Bos Kaki Lima</span>
+              <span className="text-[#886F68] mx-1.5">·</span>
+              <span className="text-[#424C55]">
                 {bos ? `Tahun ${bos.currentYear}` : 'Lobi Nusantara'}
               </span>
             </p>
@@ -220,10 +220,10 @@ export function BosKakiLimaRoomView({
               type="button"
               onClick={handleCopyCode}
               title="Salin Kode Ruang"
-              className="min-h-[32px] px-2 rounded-lg bg-[#131A24] border border-slate-800 hover:border-slate-600 text-[11px] text-slate-300 inline-flex items-center gap-1 shrink-0 transition-colors"
+              className="min-h-[32px] px-2 rounded-lg bg-[#F5EDF0] border border-[#886F68]/55 hover:border-[#3D2C2E] text-[11px] text-[#3D2C2E] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
             >
               {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-[#166534]" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -232,10 +232,10 @@ export function BosKakiLimaRoomView({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="hidden sm:inline-flex min-h-[32px] px-2.5 rounded-lg bg-[#131A24] border border-slate-800 hover:border-slate-600 text-[11px] text-slate-300 items-center gap-1 shrink-0 transition-colors"
+              className="hidden sm:inline-flex min-h-[32px] px-2.5 rounded-lg bg-[#F5EDF0] border border-[#886F68]/55 hover:border-[#3D2C2E] text-[11px] text-[#3D2C2E] items-center gap-1 shrink-0 transition-colors cursor-pointer"
             >
               {copiedLink ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-[#166534]" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -247,9 +247,9 @@ export function BosKakiLimaRoomView({
             <button
               type="button"
               onClick={() => setGuideOpen((v) => !v)}
-              className="min-h-[36px] px-2.5 rounded-lg bg-[#131A24] border border-slate-800 hover:border-amber-400/60 text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 transition-colors"
+              className="min-h-[36px] px-2.5 rounded-lg bg-[#F5EDF0] border border-[#886F68]/55 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <BookOpen className="w-3.5 h-3.5 text-amber-400" />
+              <BookOpen className="w-3.5 h-3.5 text-[#6E514A]" />
               <span className="hidden sm:inline">Panduan & Aturan</span>
               <span className="sm:hidden">Aturan</span>
               {guideOpen ? (
@@ -262,7 +262,7 @@ export function BosKakiLimaRoomView({
             <button
               type="button"
               onClick={handleLeave}
-              className="min-h-[36px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-rose-600/20 border border-slate-700 hover:border-rose-500/40 text-xs font-semibold text-slate-200 hover:text-rose-200 inline-flex items-center gap-1.5 transition-colors"
+              className="min-h-[36px] px-2.5 rounded-lg bg-[#F5EDF0] hover:bg-[#9F1239]/10 border border-[#886F68]/55 hover:border-[#9F1239]/50 text-xs font-semibold text-[#3D2C2E] hover:text-[#9F1239] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Keluar</span>
@@ -273,22 +273,22 @@ export function BosKakiLimaRoomView({
 
       {/* Expandable Guide Drawer */}
       {guideOpen && (
-        <div className="border-b border-slate-800 bg-[#111824]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300 leading-relaxed">
+        <div className="border-b border-[#886F68]/45 bg-[#D1CCDC]/60">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#424C55] leading-relaxed">
             <div className="space-y-1">
-              <p className="font-bold text-amber-300">Dadu Batang & Dadu Spesial</p>
+              <p className="font-bold text-[#6E514A]">Dadu Batang & Dadu Spesial</p>
               <p>
                 Setiap giliran dihitung 1 Tahun. Jika Dadu Spesial 6-sisi aktif (Rethrow, Next Plot, Stop Move, Multiplier, +3, -3), seluruh aturan angka kembar dibatalkan termasuk opsi Cari Kembar di tahanan.
               </p>
             </div>
             <div className="space-y-1">
-              <p className="font-bold text-rose-300">Satpol-PP (#31) & Lapas (#11)</p>
+              <p className="font-bold text-[#9F1239]">Satpol-PP (#31) & Lapas (#11)</p>
               <p>
                 Mendarat di #11 aman (sekadar menengok). Penahanan Satpol-PP hanya 1 Tahun (pelanggaran ke-4 otomatis masuk Lapas 3 Tahun). Kartu Sakti hanya bisa dipakai di Lapas (#11), dan Cucu Presiden memberi kebal pasif Satpol-PP!
               </p>
             </div>
             <div className="space-y-1">
-              <p className="font-bold text-emerald-300">Dana Patungan & Pajak Penghasilan</p>
+              <p className="font-bold text-[#166534]">Dana Patungan & Pajak Penghasilan</p>
               <p>
                 Semua denda, Kena Palak, pajak 5% penghasilan 1 Tahun, serta pajak Bid War Kartu Sakti terkumpul di Monas (#21). Pot baru bisa diklaim setelah seluruh 22 lapak dimiliki (4 Hub Transport tidak dihitung).
               </p>
@@ -298,7 +298,7 @@ export function BosKakiLimaRoomView({
       )}
 
       {/* Mobile 3-Tab Bar */}
-      <div className="lg:hidden border-b border-slate-800 bg-[#0D131E] px-3 py-1.5 grid grid-cols-3 gap-1.5">
+      <div className="lg:hidden border-b border-[#886F68]/45 bg-[#D1CCDC]/55 px-3 py-1.5 grid grid-cols-3 gap-1.5">
         {(
           [
             {
@@ -317,10 +317,10 @@ export function BosKakiLimaRoomView({
               key={tab.id}
               type="button"
               onClick={() => setMobileTab(tab.id)}
-              className={`min-h-[38px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+              className={`min-h-[38px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'bg-[#131A24] text-slate-300 border border-slate-800'
+                  ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+                  : 'bg-[#F5EDF0] text-[#424C55] border border-[#886F68]/45'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -333,25 +333,25 @@ export function BosKakiLimaRoomView({
       {/* Main Content */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-2 sm:px-6 py-3 sm:py-5">
         {error && (
-          <div className="mb-3 rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-2.5 text-xs sm:text-sm text-rose-200">
+          <div className="mb-3 rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/40 px-4 py-2.5 text-xs sm:text-sm text-[#9F1239] font-medium">
             {error}
           </div>
         )}
 
         {ownedTurnCoSeat && (
-          <div className="mb-3 rounded-xl bg-cyan-500/15 border border-cyan-400/50 px-4 py-2.5 text-xs sm:text-sm text-cyan-100 flex items-center justify-between gap-2">
+          <div className="mb-3 rounded-xl bg-[#2C5968]/10 border border-[#2C5968]/45 px-4 py-2.5 text-xs sm:text-sm text-[#2C5968] flex items-center justify-between gap-2">
             <span>
               Sekarang giliran kursi Numpang milikmu:{' '}
-              <strong className="text-white">{ownedTurnCoSeat.displayName}</strong>. Ganti kursi di bar atas untuk bermain!
+              <strong className="text-[#3D2C2E]">{ownedTurnCoSeat.displayName}</strong>. Ganti kursi di bar atas untuk bermain!
             </span>
           </div>
         )}
 
         {ownedTradeCoSeat && (
-          <div className="mb-3 rounded-xl bg-amber-500/15 border border-amber-400/50 px-4 py-2.5 text-xs sm:text-sm text-amber-100 flex items-center justify-between gap-2">
+          <div className="mb-3 rounded-xl bg-[#6E514A]/15 border border-[#6E514A]/45 px-4 py-2.5 text-xs sm:text-sm text-[#6E514A] flex items-center justify-between gap-2">
             <span>
               Ada tawaran dagang masuk untuk kursi Numpang milikmu:{' '}
-              <strong className="text-white">{ownedTradeCoSeat.displayName}</strong>. Ganti kursi di bar atas untuk merespons!
+              <strong className="text-[#3D2C2E]">{ownedTradeCoSeat.displayName}</strong>. Ganti kursi di bar atas untuk merespons!
             </span>
           </div>
         )}
@@ -364,12 +364,12 @@ export function BosKakiLimaRoomView({
                 mobileTab !== 'papan' ? 'hidden lg:block' : ''
               }`}
             >
-              <div className="bg-[#131A24] border border-amber-500/35 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-[#D1CCDC]/75 border border-[#886F68]/50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-sm sm:text-base font-bold text-white truncate">
+                  <h2 className="text-sm sm:text-base font-bold text-[#3D2C2E] truncate">
                     Siap Buka Lapak di Papan Nusantara?
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#564B4D]">
                     {activeCount < 2
                       ? 'Minimal 2 pemain aktif (tidak BRB) untuk memulai.'
                       : activeCount > 8
@@ -383,13 +383,13 @@ export function BosKakiLimaRoomView({
                     type="button"
                     disabled={busy || activeCount < 2 || activeCount > 8}
                     onClick={() => runAction(() => startBosKakiLimaRound({ roomId: room.id }))}
-                    className="min-h-[44px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-slate-950 font-black text-sm inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+                    className="min-h-[44px] px-5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-45 text-[#F5EDF0] font-black text-sm inline-flex items-center justify-center gap-2 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     <span>Mulai Bos Kaki Lima</span>
                   </button>
                 ) : (
-                  <span className="text-xs font-semibold text-amber-300">
+                  <span className="text-xs font-semibold text-[#6E514A]">
                     Menunggu Host memulai...
                   </span>
                 )}
@@ -417,8 +417,8 @@ export function BosKakiLimaRoomView({
 
             <aside className="lg:col-span-4 space-y-4">
               <div className={mobileTab !== 'pemain' ? 'hidden lg:block' : ''}>
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-2.5">
-                  <h3 className="text-xs font-bold text-slate-400">
+                <div className="rounded-2xl bg-[#D1CCDC]/75 border border-[#886F68]/50 p-4 space-y-2.5">
+                  <h3 className="text-xs font-bold text-[#3D2C2E]">
                     Daftar Pemain ({players.length}/8 Aktif)
                   </h3>
                   <div className="space-y-2">
@@ -431,8 +431,8 @@ export function BosKakiLimaRoomView({
                           key={p.uid}
                           className={`rounded-xl border px-3 py-2 flex items-center justify-between text-xs ${
                             p.isBrb
-                              ? 'bg-[#0B1018]/60 border-amber-500/30 opacity-65'
-                              : 'bg-[#0B1018] border-slate-800'
+                              ? 'bg-[#F5EDF0]/65 border-[#6E514A]/45 opacity-65'
+                              : 'bg-[#F5EDF0] border-[#886F68]/45'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -447,19 +447,19 @@ export function BosKakiLimaRoomView({
                             ) : (
                               <span
                                 style={{ backgroundColor: p.avatarColor }}
-                                className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/50"
+                                className="w-3.5 h-3.5 rounded-full shrink-0 border border-[#3D2C2E]/40"
                               />
                             )}
                             <div className="min-w-0">
-                              <span className="font-bold text-white truncate block">
+                              <span className="font-bold text-[#3D2C2E] truncate block">
                                 {p.displayName}
                               </span>
-                              <span className="text-[10px] text-slate-400 truncate block">
+                              <span className="text-[10px] text-[#564B4D] truncate block">
                                 {pawnLabel}
                               </span>
                             </div>
                           </div>
-                          <span className="text-slate-400 shrink-0">
+                          <span className="text-[#564B4D] font-semibold shrink-0">
                             {p.isBrb ? 'BRB' : p.isHost ? 'Host' : 'Siap'}
                           </span>
                         </div>
@@ -513,7 +513,7 @@ export function BosKakiLimaRoomView({
             {/* Right Rail (Desktop Tabs + Mobile Tab Sections) */}
             <aside className="lg:col-span-4 space-y-4">
               {/* Desktop Rail Tabs */}
-              <div className="hidden lg:grid grid-cols-3 gap-1.5 bg-[#131A24] border border-slate-800 rounded-xl p-1.5">
+              <div className="hidden lg:grid grid-cols-3 gap-1.5 bg-[#D1CCDC]/75 border border-[#886F68]/50 rounded-xl p-1.5">
                 {(
                   [
                     { id: 'pemain', label: 'Pemain', icon: Users },
@@ -528,10 +528,10 @@ export function BosKakiLimaRoomView({
                       key={t.id}
                       type="button"
                       onClick={() => setDesktopRailTab(t.id)}
-                      className={`min-h-[36px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                      className={`min-h-[36px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         active
-                          ? 'bg-amber-400 text-slate-950'
-                          : 'text-slate-300 hover:bg-slate-800/70'
+                          ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+                          : 'text-[#424C55] hover:bg-[#F5EDF0]'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -547,12 +547,12 @@ export function BosKakiLimaRoomView({
                   desktopRailTab === 'pemain' ? 'lg:block' : 'lg:hidden'
                 }`}
               >
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-3">
+                <div className="rounded-2xl bg-[#D1CCDC]/75 border border-[#886F68]/50 p-4 space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-400">
+                    <span className="font-bold text-[#3D2C2E]">
                       Klasemen Bos ({bos.turnOrder.length})
                     </span>
-                    <span className="font-mono-tabular text-amber-300 font-semibold">
+                    <span className="font-mono-tabular text-[#6E514A] font-bold">
                       Pot: {formatRupiahShort(bos.potDanaPatungan)}
                     </span>
                   </div>
@@ -570,19 +570,19 @@ export function BosKakiLimaRoomView({
                   desktopRailTab === 'log' ? 'lg:block' : 'lg:hidden'
                 }`}
               >
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
-                    <Store className="w-3.5 h-3.5 text-amber-400" />
+                <div className="rounded-2xl bg-[#D1CCDC]/75 border border-[#886F68]/50 p-4 space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#3D2C2E]">
+                    <Store className="w-3.5 h-3.5 text-[#6E514A]" />
                     <span>Log Kejadian Nusantara</span>
                   </div>
-                  <ul className="space-y-2 text-xs text-slate-300 max-h-[420px] overflow-y-auto pr-1">
+                  <ul className="space-y-2 text-xs text-[#424C55] max-h-[420px] overflow-y-auto pr-1">
                     {bos.eventLog.map((line, i) => (
                       <li
                         key={i}
                         className={`rounded-lg p-2.5 border ${
                           i === 0
-                            ? 'bg-amber-500/10 border-amber-400/40 text-white font-semibold'
-                            : 'bg-[#0B1018] border-slate-800/80 text-slate-400'
+                            ? 'bg-[#F5EDF0] border-[#6E514A] text-[#3D2C2E] font-semibold'
+                            : 'bg-[#F5EDF0]/70 border-[#886F68]/40 text-[#564B4D]'
                         }`}
                       >
                         {line}
@@ -607,13 +607,13 @@ export function BosKakiLimaRoomView({
               </div>
 
               {/* Quick Summary Card (always helpful on desktop under rail) */}
-              <div className="hidden lg:block rounded-2xl bg-[#131A24] border border-slate-800 p-4 space-y-2 text-xs text-slate-400">
+              <div className="hidden lg:block rounded-2xl bg-[#D1CCDC]/75 border border-[#886F68]/50 p-4 space-y-2 text-xs text-[#564B4D]">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-slate-200 font-semibold">
-                    <Building2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 text-[#3D2C2E] font-semibold">
+                    <Building2 className="w-3.5 h-3.5 text-[#166534]" />
                     <span>Syarat Menang</span>
                   </span>
-                  <span className="font-semibold text-amber-300">
+                  <span className="font-bold text-[#6E514A]">
                     {bos.settings.winCondition === 'last_standing'
                       ? 'Last Standing'
                       : bos.settings.winCondition === 'year_cap'
@@ -622,11 +622,11 @@ export function BosKakiLimaRoomView({
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-slate-200 font-semibold">
-                    <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
+                  <span className="inline-flex items-center gap-1.5 text-[#3D2C2E] font-semibold">
+                    <ShieldAlert className="w-3.5 h-3.5 text-[#9F1239]" />
                     <span>Pajak Lelang Sakti</span>
                   </span>
-                  <span className="font-mono-tabular text-slate-300">
+                  <span className="font-mono-tabular text-[#424C55] font-medium">
                     {bos.settings.saktiTaxMode === 'progressive'
                       ? `Progresif (${bos.settings.saktiBaseTaxPercent}% + 5% × ${bos.saktiAuctionCount})`
                       : `Tetap ${bos.settings.saktiBaseTaxPercent}%`}

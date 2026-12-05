@@ -106,7 +106,7 @@ export function BosHeroPawn({
       <span
         key={hopping ? `sh-${hopStepKey}` : 'sh-idle'}
         aria-hidden="true"
-        className={`absolute bottom-0 rounded-full bg-black/65 ${preset.shadow} ${
+        className={`absolute bottom-0 rounded-full bg-[#3D2C2E]/35 ${preset.shadow} ${
           hopping ? 'bos-shadow-hop' : 'opacity-75'
         }`}
       />
@@ -115,7 +115,7 @@ export function BosHeroPawn({
       {isTurn && (
         <span
           aria-hidden="true"
-          className="absolute -bottom-0.5 w-8 h-3 sm:w-10 sm:h-3.5 rounded-full ring-2 ring-amber-300/90 pointer-events-none"
+          className="absolute -bottom-0.5 w-8 h-3 sm:w-10 sm:h-3.5 rounded-full ring-2 ring-[#3D2C2E] pointer-events-none"
         />
       )}
 
@@ -135,7 +135,7 @@ export function BosHeroPawn({
           />
         ) : (
           <div
-            className="w-6 h-6 rounded-full border border-white/60 flex items-center justify-center"
+            className="w-6 h-6 rounded-full border border-[#3D2C2E]/40 flex items-center justify-center"
             style={{ backgroundColor: avatarColor }}
           >
             <FallbackPawnIcon pawnId={pawnId} />
@@ -145,7 +145,7 @@ export function BosHeroPawn({
 
       {/* Tactile wooden/brass pedestal base */}
       <div
-        className={`relative z-0 -mt-1.5 rounded-full border border-amber-300/80 bg-gradient-to-b from-amber-700/95 to-amber-950 flex items-center justify-center ${preset.pedestal}`}
+        className={`relative z-0 -mt-1.5 rounded-full border border-[#6E514A] bg-gradient-to-b from-[#8E5A34] to-[#4F2D15] flex items-center justify-center ${preset.pedestal}`}
       >
         <span
           aria-hidden="true"
@@ -157,7 +157,7 @@ export function BosHeroPawn({
       {/* Initial badge for instant multi-player recognition */}
       {showInitialBadge && initial && (
         <span
-          className={`absolute -top-0.5 -right-0.5 z-20 rounded-full border border-slate-950 font-black text-white flex items-center justify-center ${preset.badge}`}
+          className={`absolute -top-0.5 -right-0.5 z-20 rounded-full border border-[#F5EDF0] font-black text-white flex items-center justify-center shadow-sm ${preset.badge}`}
           style={{ backgroundColor: avatarColor }}
         >
           {initial}
@@ -168,15 +168,15 @@ export function BosHeroPawn({
       {detained && (
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-rose-950 border border-rose-400 p-0.5"
+          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-[#9F1239] border border-[#F5EDF0] p-0.5 shadow-sm"
         >
-          <Lock className="w-2.5 h-2.5 text-rose-300" />
+          <Lock className="w-2.5 h-2.5 text-[#F5EDF0]" />
         </span>
       )}
       {!detained && tahananRumah && (
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-amber-950 border border-amber-400 px-1 text-[7px] font-bold text-amber-200"
+          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-[#6E514A] border border-[#F5EDF0] px-1 text-[7px] font-bold text-[#F5EDF0] shadow-sm"
         >
           -3
         </span>

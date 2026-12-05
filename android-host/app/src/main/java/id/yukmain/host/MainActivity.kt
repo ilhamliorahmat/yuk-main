@@ -34,7 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -80,20 +80,29 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(AndroidColor.rgb(11, 16, 24)),
-            navigationBarStyle = SystemBarStyle.dark(AndroidColor.rgb(11, 16, 24)),
+            statusBarStyle = SystemBarStyle.light(
+                AndroidColor.rgb(209, 204, 220),
+                AndroidColor.rgb(61, 44, 46),
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                AndroidColor.rgb(245, 237, 240),
+                AndroidColor.rgb(61, 44, 46),
+            ),
         )
         super.onCreate(savedInstanceState)
 
         setContent {
             MaterialTheme(
-                colorScheme = darkColorScheme(
-                    background = Color(0xFF0B1018),
-                    surface = Color(0xFF131A24),
-                    primary = Color(0xFFF59E0B),
-                    onPrimary = Color(0xFF0B1018),
-                    onBackground = Color.White,
-                    onSurface = Color.White,
+                colorScheme = lightColorScheme(
+                    background = Color(0xFFF5EDF0),
+                    surface = Color(0xFFD1CCDC),
+                    primary = Color(0xFF3D2C2E),
+                    onPrimary = Color(0xFFF5EDF0),
+                    onBackground = Color(0xFF3D2C2E),
+                    onSurface = Color(0xFF3D2C2E),
+                    secondary = Color(0xFF424C55),
+                    onSecondary = Color(0xFFF5EDF0),
+                    outline = Color(0xFF886F68),
                 ),
             ) {
                 YukMainRootScreen(
@@ -281,7 +290,7 @@ private fun HostModeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B1018))
+            .background(Color(0xFFF5EDF0))
             .navigationBarsPadding(),
     ) {
         HostControlBar(
@@ -304,13 +313,13 @@ private fun HostModeScreen(
             onSwitchMode = onSwitchMode,
         )
 
-        HorizontalDivider(color = Color(0xFF1E293B), thickness = 1.dp)
+        HorizontalDivider(color = Color(0x55886F68), thickness = 1.dp)
 
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(Color(0xFF0B1018)),
+                .background(Color(0xFFF5EDF0)),
         ) {
             if (uiState.isRunning) {
                 NativePlayViewport(
@@ -330,14 +339,14 @@ private fun HostModeScreen(
                     if (uiState.startupError != null) {
                         Text(
                             text = "Server Lokal Gagal Dimulai",
-                            color = Color(0xFFFCA5A5),
+                            color = Color(0xFF9F1239),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = uiState.startupError ?: "",
-                            color = Color(0xFF94A3B8),
+                            color = Color(0xFF424C55),
                             fontSize = 13.sp,
                             textAlign = TextAlign.Center,
                         )
@@ -345,8 +354,8 @@ private fun HostModeScreen(
                         Button(
                             onClick = onRetryStartHost,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFF59E0B),
-                                contentColor = Color(0xFF0B1018),
+                                containerColor = Color(0xFF3D2C2E),
+                                contentColor = Color(0xFFF5EDF0),
                             ),
                         ) {
                             Text("Coba Nyalakan Ulang", fontWeight = FontWeight.Bold)
@@ -354,12 +363,12 @@ private fun HostModeScreen(
                     } else {
                         CircularProgressIndicator(
                             modifier = Modifier.size(34.dp),
-                            color = Color(0xFFF59E0B),
+                            color = Color(0xFF3D2C2E),
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             text = "Menyalakan server LAN Yuk Main...",
-                            color = Color(0xFFE2E8F0),
+                            color = Color(0xFF3D2C2E),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -405,7 +414,7 @@ private fun ClientModeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B1018))
+            .background(Color(0xFFF5EDF0))
             .navigationBarsPadding(),
     ) {
         ClientControlBar(
@@ -415,13 +424,13 @@ private fun ClientModeScreen(
             onSwitchHost = { onSwitchMode(null) },
         )
 
-        HorizontalDivider(color = Color(0xFF1E293B), thickness = 1.dp)
+        HorizontalDivider(color = Color(0x55886F68), thickness = 1.dp)
 
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(Color(0xFF0B1018)),
+                .background(Color(0xFFF5EDF0)),
         ) {
             NativePlayBody(
                 controller = controller,
@@ -479,11 +488,11 @@ private fun NativePlayBody(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                CircularProgressIndicator(modifier = Modifier.size(34.dp), color = Color(0xFFF59E0B))
+                CircularProgressIndicator(modifier = Modifier.size(34.dp), color = Color(0xFF3D2C2E))
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = "Menghubungkan ke Yuk Main LAN...",
-                    color = Color(0xFFE2E8F0),
+                    color = Color(0xFF3D2C2E),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -500,7 +509,7 @@ private fun NativePlayBody(
             ) {
                 Text(
                     text = "Tidak Dapat Terhubung ke Host",
-                    color = Color(0xFFFCA5A5),
+                    color = Color(0xFF9F1239),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -508,20 +517,20 @@ private fun NativePlayBody(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = uiState.connectionError ?: "Pastikan HP ini berada di Wi-Fi atau Hotspot yang sama dengan Host.",
-                    color = Color(0xFF94A3B8),
+                    color = Color(0xFF424C55),
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = onExitToPicker) {
-                        Text("Ganti Host", color = Color(0xFFE2E8F0))
+                        Text("Ganti Host", color = Color(0xFF3D2C2E))
                     }
                     Button(
                         onClick = { controller.bootstrap() },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFF59E0B),
-                            contentColor = Color(0xFF0B1018),
+                            containerColor = Color(0xFF3D2C2E),
+                            contentColor = Color(0xFFF5EDF0),
                         ),
                     ) {
                         Text("Coba Lagi", fontWeight = FontWeight.Bold)

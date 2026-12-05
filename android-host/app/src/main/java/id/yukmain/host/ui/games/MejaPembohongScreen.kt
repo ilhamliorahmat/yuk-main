@@ -177,7 +177,7 @@ fun MejaPembohongRoomScreen(
                 YukPillTag("Tangan #${mp.subRoundNumber}${mp.maxSubRounds?.let { "/$it" } ?: ""} | Meja Pembohong", YukColors.SurfaceElevated, YukColors.AmberSoft)
                 YukPillTag(
                     if (mp.mode == "silinder") "Silinder 1/6" else "Skor Cepat",
-                    Color(0xFF1E3A5F),
+                    YukColors.BgDeep,
                     YukColors.Cyan,
                 )
             }
@@ -185,7 +185,7 @@ fun MejaPembohongRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF422006))
+                    .background(Color(0x1A6E514A))
                     .border(1.dp, YukColors.Amber, RoundedCornerShape(12.dp))
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -195,7 +195,8 @@ fun MejaPembohongRoomScreen(
                     modifier = Modifier
                         .size(width = 48.dp, height = 68.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(YukColors.BgDeep),
+                        .background(YukColors.BgDeep)
+                        .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(8.dp)),
                 ) {
                     if (tableRankArt != null) {
                         Image(
@@ -208,7 +209,7 @@ fun MejaPembohongRoomScreen(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text("KARTU WAJIB MEJA", color = YukColors.AmberSoft, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(tableRankLabel.uppercase(), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(tableRankLabel.uppercase(), color = YukColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Tumpukan meja: ${mp.pileCardCount} kartu tertutup", color = YukColors.TextSecondary, fontSize = 12.sp)
                 }
             }
@@ -220,14 +221,14 @@ fun MejaPembohongRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF064E3B))
+                    .background(Color(0x18166534))
                     .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = "JUARA MEJA PEMBOHONG: ${mp.winnerNames.joinToString(" & ").ifEmpty { "Juara" }}",
-                    color = Color.White,
+                    color = YukColors.Emerald,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -261,14 +262,14 @@ fun MejaPembohongRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (ch.wasLie) Color(0xFF4C0519) else Color(0xFF1E3A5F))
+                    .background(if (ch.wasLie) Color(0x1A9F1239) else Color(0x182C5968))
                     .border(1.5.dp, if (ch.wasLie) YukColors.Rose else YukColors.Cyan, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
                     text = if (ch.wasLie) "TERBUKTI BOHONG!" else "TERNYATA JUJUR!",
-                    color = Color.White,
+                    color = if (ch.wasLie) YukColors.Rose else YukColors.Cyan,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -300,7 +301,7 @@ fun MejaPembohongRoomScreen(
                             }
                             Text(
                                 text = cardLabel,
-                                color = Color.White,
+                                color = YukColors.TextPrimary,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
@@ -375,7 +376,7 @@ fun MejaPembohongRoomScreen(
                         enabled = !uiState.actionPending,
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.BgDeep),
                     ) {
                         Icon(Icons.Rounded.Campaign, contentDescription = null)
                         Spacer(modifier = Modifier.size(8.dp))
@@ -457,7 +458,7 @@ fun MejaPembohongRoomScreen(
                                 modifier = Modifier
                                     .width(96.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isSelected) Color(0xFF422006) else YukColors.BgDeep)
+                                    .background(if (isSelected) Color(0x1F6E514A) else YukColors.BgDeep)
                                     .border(
                                         2.dp,
                                         when {
@@ -501,7 +502,7 @@ fun MejaPembohongRoomScreen(
                                 }
                                 Text(
                                     text = label,
-                                    color = if (isMatch) YukColors.EmeraldLight else Color.White,
+                                    color = if (isMatch) YukColors.Emerald else YukColors.TextPrimary,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
@@ -559,7 +560,7 @@ fun MejaPembohongRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isTurn) Color(0xFF1E293B) else YukColors.BgDeep)
+                        .background(if (isTurn) Color(0x186E514A) else YukColors.BgDeep)
                         .border(1.dp, if (isTurn) YukColors.Amber else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -586,7 +587,7 @@ fun MejaPembohongRoomScreen(
                         }
                     }
                     if (!alive) {
-                        YukPillTag("Gugur", Color(0xFF450A0A), YukColors.RoseLight)
+                        YukPillTag("Gugur", Color(0x1A9F1239), YukColors.Rose)
                     } else {
                         YukPillTag("$cardsLeft kartu", YukColors.SurfaceElevated, YukColors.Cyan)
                     }
@@ -607,8 +608,7 @@ private fun MejaPembohongLobbyView(
 ) {
     val room = snapshot.room
     val activePlayers = snapshot.players.filter { !it.isBrb }
-    val allNonHostReady = activePlayers.filter { !it.isHost }.all { it.isReady }
-    val canStart = isHost && activePlayers.size >= 2 && allNonHostReady
+    val canStart = isHost && activePlayers.size >= 2
 
     val currentSettings = room.mejaPembohongSettings ?: MejaPembohongSettingsItem()
     var mode by remember(currentSettings.mode) { mutableStateOf(currentSettings.mode) }
@@ -678,7 +678,7 @@ private fun MejaPembohongLobbyView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (chosen) Color(0xFF0F293A) else YukColors.BgDeep)
+                        .background(if (chosen) Color(0x182C5968) else YukColors.BgDeep)
                         .border(1.5.dp, if (chosen) YukColors.Cyan else YukColors.BorderSubtle, RoundedCornerShape(12.dp))
                         .clickable(enabled = isHost) {
                             deckId = dId
@@ -696,7 +696,7 @@ private fun MejaPembohongLobbyView(
                         }
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(deckMeta?.title ?: title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(deckMeta?.title ?: title, color = YukColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         if (!deckMeta?.tagline.isNullOrBlank()) {
                             Text(deckMeta!!.tagline, color = YukColors.TextDim, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
@@ -717,11 +717,7 @@ private fun MejaPembohongLobbyView(
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))
                 Text(
-                    text = when {
-                        activePlayers.size < 2 -> "Butuh Min. 2 Pemain Aktif"
-                        !allNonHostReady -> "Menunggu Semua Pemain Siap"
-                        else -> "Mulai Meja Pembohong"
-                    },
+                    text = if (activePlayers.size < 2) "Butuh Min. 2 Pemain Aktif" else "Mulai Meja Pembohong",
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 15.sp,
                 )

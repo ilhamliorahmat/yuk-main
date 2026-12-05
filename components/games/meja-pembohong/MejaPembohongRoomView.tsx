@@ -184,19 +184,19 @@ export function MejaPembohongRoomView({
   const wildLabel = activeDeck.cards.joker.label;
 
   return (
-    <div className="min-h-screen bg-[#0B1018] text-slate-100 pb-10">
+    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] pb-10">
       {/* Top Room Header */}
-      <header className="border-b border-slate-800/80 bg-[#101722]/95">
+      <header className="border-b border-[#886F68]/40 bg-[#D1CCDC]/85">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="font-mono-tabular text-sm font-black tracking-wider text-emerald-300">
+            <span className="font-mono-tabular text-sm font-black tracking-wider text-[#166534]">
               {room.code}
             </span>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-extrabold text-white truncate">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#3D2C2E] truncate">
                 Meja Pembohong
               </h1>
-              <p className="text-xs text-slate-400 tabular-nums truncate">
+              <p className="text-xs text-[#564B4D] tabular-nums truncate">
                 {room.status === 'lobby'
                   ? `Lobi · ${activePlayers.length} pemain aktif (min. 2) · ${
                       settings.mode === 'cepat' ? 'Skor Cepat' : 'Silinder 1/6'
@@ -216,7 +216,7 @@ export function MejaPembohongRoomView({
                 onClick={() =>
                   void runAction(() => returnMejaPembohongToLobby({ roomId: room.id }))
                 }
-                className="min-h-[40px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                className="min-h-[40px] px-3 rounded-xl bg-[#F5EDF0] hover:bg-white border border-[#886F68]/50 text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Lobi</span>
@@ -225,7 +225,7 @@ export function MejaPembohongRoomView({
             <button
               type="button"
               onClick={() => void handleLeave()}
-              className="min-h-[40px] px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="min-h-[40px] px-3 rounded-xl bg-[#F5EDF0] hover:bg-[#9F1239]/10 border border-[#886F68]/50 hover:border-[#9F1239]/60 text-xs font-semibold text-[#3D2C2E] hover:text-[#9F1239] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Keluar</span>
@@ -235,14 +235,14 @@ export function MejaPembohongRoomView({
       </header>
 
       {/* Mobile Tab Switcher */}
-      <div className="lg:hidden border-b border-slate-800 bg-[#0F1620] px-4 py-2 grid grid-cols-3 gap-2">
+      <div className="lg:hidden border-b border-[#886F68]/40 bg-[#F5EDF0] px-4 py-2 grid grid-cols-3 gap-2">
         <button
           type="button"
           onClick={() => setMobileTab('play')}
-          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
+          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
             mobileTab === 'play'
-              ? 'bg-emerald-500 text-slate-950'
-              : 'bg-[#131A24] text-slate-300'
+              ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+              : 'bg-[#D1CCDC] text-[#3D2C2E]'
           }`}
         >
           <Flame className="w-3.5 h-3.5" />
@@ -251,10 +251,10 @@ export function MejaPembohongRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('players')}
-          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
+          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
             mobileTab === 'players'
-              ? 'bg-emerald-500 text-slate-950'
-              : 'bg-[#131A24] text-slate-300'
+              ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+              : 'bg-[#D1CCDC] text-[#3D2C2E]'
           }`}
         >
           <Users className="w-3.5 h-3.5" />
@@ -263,10 +263,10 @@ export function MejaPembohongRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('chat')}
-          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
+          className={`min-h-[40px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
             mobileTab === 'chat'
-              ? 'bg-emerald-500 text-slate-950'
-              : 'bg-[#131A24] text-slate-300'
+              ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+              : 'bg-[#D1CCDC] text-[#3D2C2E]'
           }`}
         >
           <MessageSquare className="w-3.5 h-3.5" />
@@ -283,8 +283,8 @@ export function MejaPembohongRoomView({
           }`}
         >
           {error && (
-            <div className="rounded-xl bg-rose-500/15 border border-rose-500/45 px-4 py-3 text-xs sm:text-sm text-rose-200 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+            <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/45 px-4 py-3 text-xs sm:text-sm text-[#9F1239] flex items-center gap-2 font-medium">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-[#9F1239]" />
               <span>{error}</span>
             </div>
           )}
@@ -294,15 +294,15 @@ export function MejaPembohongRoomView({
             <div className="space-y-4">
               <MejaPembohongLobbySettings room={room} isHost={isHost} />
 
-              <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-sm font-bold text-white">
+                  <p className="text-sm font-bold text-[#3D2C2E]">
                     {activePlayers.length >= 2
                       ? 'Meja siap dikocok!'
                       : 'Butuh minimal 2 pemain aktif'}
                   </p>
-                  <p className="text-xs text-slate-400">
-                    Saat ronde dimulai, sistem menetapkan Kartu Wajib dari dek <strong className="text-slate-200">{activeDeck.title}</strong> dan membagikan 5 kartu rahasia ke tiap pemain. Siapa saja di meja bebas langsung teriak BOHONG kapan saja!
+                  <p className="text-xs text-[#424C55]">
+                    Saat ronde dimulai, sistem menetapkan Kartu Wajib dari dek <strong className="text-[#3D2C2E]">{activeDeck.title}</strong> dan membagikan 5 kartu rahasia ke tiap pemain. Siapa saja di meja bebas langsung teriak BOHONG kapan saja!
                   </p>
                 </div>
                 {isHost ? (
@@ -315,13 +315,13 @@ export function MejaPembohongRoomView({
                         await startMejaPembohongRound({ roomId: room.id });
                       })
                     }
-                    className="min-h-[48px] px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center justify-center gap-2 shrink-0 transition-colors whitespace-nowrap"
+                    className="min-h-[48px] px-6 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-40 text-[#F5EDF0] font-black text-sm inline-flex items-center justify-center gap-2 shrink-0 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     <span>Bagikan Kartu</span>
                   </button>
                 ) : (
-                  <span className="text-xs font-semibold text-amber-300 shrink-0">
+                  <span className="text-xs font-semibold text-[#6E514A] shrink-0">
                     Menunggu Host memulai...
                   </span>
                 )}
@@ -337,20 +337,20 @@ export function MejaPembohongRoomView({
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl bg-gradient-to-br from-amber-500/15 via-[#131A24] to-[#131A24] border border-amber-400/50 p-5 space-y-4"
+                  className="rounded-2xl bg-[#D1CCDC] border border-[#6E514A]/65 p-5 space-y-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-[#6E514A] flex items-center gap-1.5">
                         <Trophy className="w-4 h-4" />
                         Ronde #{room.roundNumber} Selesai
                       </p>
-                      <h2 className="text-xl sm:text-2xl font-black text-white">
+                      <h2 className="text-xl sm:text-2xl font-black text-[#3D2C2E]">
                         Pemenang: {mp.winnerNames.join(' & ') || 'Juara Meja'}
                       </h2>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-200 leading-relaxed">
+                  <p className="text-sm text-[#424C55] leading-relaxed">
                     {room.lastRoundResult.reason}
                   </p>
                   {isHost && (
@@ -364,7 +364,7 @@ export function MejaPembohongRoomView({
                             await startMejaPembohongRound({ roomId: room.id });
                           })
                         }
-                        className="min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                        className="min-h-[44px] px-5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                       >
                         <Play className="w-4 h-4 fill-current" />
                         <span>Ronde Baru</span>
@@ -375,7 +375,7 @@ export function MejaPembohongRoomView({
                         onClick={() =>
                           void runAction(() => returnMejaPembohongToLobby({ roomId: room.id }))
                         }
-                        className="min-h-[44px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                        className="min-h-[44px] px-4 rounded-xl bg-[#F5EDF0] hover:bg-white border border-[#886F68]/50 text-[#3D2C2E] font-semibold text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                       >
                         <RotateCcw className="w-4 h-4" />
                         <span>Kembali ke Lobi</span>
@@ -385,33 +385,33 @@ export function MejaPembohongRoomView({
                 </motion.div>
               )}
 
-              {/* Felt Tavern Table Arena */}
-              <div className="rounded-3xl bg-gradient-to-b from-emerald-950/65 to-[#0D1518] border border-emerald-700/45 p-5 sm:p-6 space-y-5 shadow-2xl">
+              {/* Warm Forest-Linen Card Table Arena */}
+              <div className="rounded-3xl bg-[#D1CCDC] border-2 border-[#166534]/60 p-5 sm:p-6 space-y-5 shadow-lg">
                 {/* Top Strip: Table Rank + Pile + Turn Banner */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-emerald-800/40 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#886F68]/40 pb-4">
                   <div className="flex items-center gap-4">
                     <MejaCardGraphic deckId={activeDeckId} rank={mp.tableRank} compact />
                     <div className="space-y-1">
-                      <p className="text-[11px] font-bold text-emerald-300">
+                      <p className="text-[11px] font-bold text-[#166534]">
                         {activeDeck.title} · Tangan #{mp.subRoundNumber}
                         {mp.maxSubRounds ? `/${mp.maxSubRounds}` : ''}
                       </p>
-                      <h2 className="text-xl sm:text-2xl font-black text-white">
+                      <h2 className="text-xl sm:text-2xl font-black text-[#3D2C2E]">
                         Meja {tableRankLabel}
                       </h2>
-                      <p className="text-xs text-slate-300">
-                        Klaim sah: <strong className="text-white">{tableRankLabel}</strong> atau{' '}
-                        <strong className="text-amber-300">{wildLabel} (Wild)</strong>
+                      <p className="text-xs text-[#424C55]">
+                        Klaim sah: <strong className="text-[#3D2C2E]">{tableRankLabel}</strong> atau{' '}
+                        <strong className="text-[#6E514A]">{wildLabel} (Wild)</strong>
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="rounded-xl bg-[#0B1018]/85 border border-slate-700/80 px-3.5 py-2 text-right">
-                      <p className="text-[10px] text-slate-400">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 px-3.5 py-2 text-right">
+                      <p className="text-[10px] text-[#564B4D]">
                         Tumpukan Meja
                       </p>
-                      <p className="font-mono text-lg font-black text-white tabular-nums">
+                      <p className="font-mono text-lg font-black text-[#3D2C2E] tabular-nums">
                         {mp.pileCardCount} kartu
                       </p>
                     </div>
@@ -425,25 +425,25 @@ export function MejaPembohongRoomView({
                     animate={{ opacity: 1, scale: 1 }}
                     className={`rounded-2xl border p-5 space-y-4 ${
                       mp.lastChallenge.wasLie
-                        ? 'bg-rose-950/50 border-rose-500/60'
-                        : 'bg-emerald-950/60 border-emerald-400/60'
+                        ? 'bg-[#9F1239]/12 border-[#9F1239]'
+                        : 'bg-[#166534]/12 border-[#166534]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="space-y-1">
-                        <p className="text-xs font-black text-amber-300">
+                        <p className={`text-xs font-black ${mp.lastChallenge.wasLie ? 'text-[#9F1239]' : 'text-[#166534]'}`}>
                           {mp.lastChallenge.wasLie
                             ? 'Terbongkar Bohong!'
                             : 'Terbukti Jujur 100%!'}
                         </p>
-                        <p className="text-sm sm:text-base font-bold text-white">
+                        <p className="text-sm sm:text-base font-bold text-[#3D2C2E]">
                           {mp.lastChallenge.summary}
                         </p>
                       </div>
 
                       {mp.mode === 'silinder' && mp.lastChallenge.chamberStep !== null && (
-                        <div className="rounded-xl bg-[#0B1018]/85 border border-slate-700 px-3.5 py-2 space-y-1">
-                          <p className="text-[10px] text-slate-400">
+                        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 px-3.5 py-2 space-y-1">
+                          <p className="text-[10px] text-[#564B4D]">
                             Silinder {mp.lastChallenge.loserName}
                           </p>
                           <MejaChamberIndicator
@@ -455,8 +455,8 @@ export function MejaPembohongRoomView({
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-xs text-slate-300">
-                        Kartu milik <strong>{mp.lastChallenge.accusedName}</strong> yang dibuka:
+                      <p className="text-xs text-[#424C55]">
+                        Kartu milik <strong className="text-[#3D2C2E]">{mp.lastChallenge.accusedName}</strong> yang dibuka:
                       </p>
                       <div className="flex flex-wrap items-center gap-3">
                         {mp.lastChallenge.revealedCards.map((card) => (
@@ -473,7 +473,7 @@ export function MejaPembohongRoomView({
 
                     {mp.phase === 'challenge_reveal' && (
                       <div className="pt-1 flex items-center justify-between gap-3">
-                        <span className="text-xs text-slate-300">
+                        <span className="text-xs text-[#424C55]">
                           {isHost
                             ? 'Siap membagikan 5 kartu baru untuk tangan berikutnya?'
                             : 'Menunggu Host melanjutkan ke tangan berikutnya...'}
@@ -483,7 +483,7 @@ export function MejaPembohongRoomView({
                             type="button"
                             disabled={busy}
                             onClick={handleNextSubRound}
-                            className="min-h-[44px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm inline-flex items-center gap-2 shrink-0 transition-colors whitespace-nowrap"
+                            className="min-h-[44px] px-5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-black text-sm inline-flex items-center gap-2 shrink-0 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                           >
                             <span>Lanjut Tangan Baru</span>
                             <ArrowRight className="w-4 h-4" />
@@ -496,7 +496,7 @@ export function MejaPembohongRoomView({
 
                 {/* Active Claim On Felt during Playing */}
                 {mp.phase === 'playing' && (
-                  <div className="rounded-2xl bg-[#0B1018]/80 border border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="rounded-2xl bg-[#F5EDF0]/90 border border-[#886F68]/50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     {mp.lastClaim ? (
                       <div className="flex items-center gap-3.5">
                         <div className="flex -space-x-6 shrink-0">
@@ -505,16 +505,16 @@ export function MejaPembohongRoomView({
                           ))}
                         </div>
                         <div className="space-y-1">
-                          <p className="text-xs font-bold text-amber-300">
+                          <p className="text-xs font-bold text-[#6E514A]">
                             Taruhan Terakhir di Meja
                           </p>
-                          <p className="text-sm sm:text-base font-extrabold text-white">
+                          <p className="text-sm sm:text-base font-extrabold text-[#3D2C2E]">
                             {mp.lastClaim.byName} menaruh{' '}
-                            <span className="text-amber-300 tabular-nums">
+                            <span className="text-[#6E514A] tabular-nums">
                               {mp.lastClaim.cardCount} kartu
                             </span>{' '}
                             &amp; mengklaim{' '}
-                            <span className="text-emerald-300">
+                            <span className="text-[#166534]">
                               {mp.lastClaim.cardCount}x{' '}
                               {getMejaRankLabel(activeDeckId, mp.lastClaim.claimedRank)}
                             </span>
@@ -522,10 +522,10 @@ export function MejaPembohongRoomView({
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-3 text-slate-300">
-                        <Layers className="w-5 h-5 text-emerald-400 shrink-0" />
+                      <div className="flex items-center gap-3 text-[#424C55]">
+                        <Layers className="w-5 h-5 text-[#166534] shrink-0" />
                         <p className="text-sm">
-                          Meja masih bersih. <strong>{mp.currentTurnName}</strong> memulai taruhan pertama!
+                          Meja masih bersih. <strong className="text-[#3D2C2E]">{mp.currentTurnName}</strong> memulai taruhan pertama!
                         </p>
                       </div>
                     )}
@@ -533,8 +533,8 @@ export function MejaPembohongRoomView({
                     <div
                       className={`rounded-xl px-4 py-2.5 border text-xs font-bold shrink-0 ${
                         isMyTurn
-                          ? 'bg-emerald-500/20 border-emerald-400/70 text-emerald-200'
-                          : 'bg-[#131A24] border-slate-700 text-slate-300'
+                          ? 'bg-[#166534] border-[#166534] text-[#F5EDF0]'
+                          : 'bg-[#D1CCDC]/60 border-[#886F68]/50 text-[#424C55]'
                       }`}
                     >
                       {isMyTurn ? 'Giliranmu Sekarang!' : `Giliran: ${mp.currentTurnName}`}
@@ -544,20 +544,20 @@ export function MejaPembohongRoomView({
 
                 {/* FREE-FOR-ALL "TERIAK BOHONG!" BAR (Available to ANY living participant except lastClaim.byUid) */}
                 {canChallenge && mp.lastClaim && (
-                  <div className="rounded-2xl bg-gradient-to-r from-rose-950/75 via-rose-900/45 to-[#160B12] border border-rose-500/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="rounded-2xl bg-[#9F1239]/10 border border-[#9F1239]/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-0.5">
-                      <p className="text-xs font-black text-rose-300">
+                      <p className="text-xs font-black text-[#9F1239]">
                         Tuduhan Bebas Meja (Semua Pemain Hidup)
                       </p>
-                      <p className="text-xs sm:text-sm text-slate-200">
-                        Curiga <strong className="text-white">{mp.lastClaim.byName}</strong> menggertak? Siapa pun selain dirinya bisa langsung buka kartunya sekarang!
+                      <p className="text-xs sm:text-sm text-[#424C55]">
+                        Curiga <strong className="text-[#3D2C2E]">{mp.lastClaim.byName}</strong> menggertak? Siapa pun selain dirinya bisa langsung buka kartunya sekarang!
                       </p>
                     </div>
                     <button
                       type="button"
                       disabled={busy}
                       onClick={handleCallLiar}
-                      className="min-h-[48px] px-6 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-black text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-rose-900/45 shrink-0 transition-colors whitespace-nowrap"
+                      className="min-h-[48px] px-6 rounded-xl bg-[#9F1239] hover:bg-[#881337] disabled:opacity-40 text-[#F5EDF0] font-black text-sm inline-flex items-center justify-center gap-2 shadow-sm shrink-0 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                     >
                       <AlertTriangle className="w-4 h-4" />
                       <span>TERIAK &ldquo;BOHONG!&rdquo;</span>
@@ -567,12 +567,12 @@ export function MejaPembohongRoomView({
 
                 {/* Recent Event Log */}
                 {mp.eventLog.length > 0 && (
-                  <div className="rounded-xl bg-[#0B1018]/75 border border-slate-800/80 px-4 py-3 space-y-1">
+                  <div className="rounded-xl bg-[#F5EDF0]/80 border border-[#886F68]/45 px-4 py-3 space-y-1">
                     {mp.eventLog.slice(0, 3).map((line, idx) => (
                       <p
                         key={idx}
                         className={`text-xs leading-snug ${
-                          idx === 0 ? 'text-slate-100 font-semibold' : 'text-slate-400'
+                          idx === 0 ? 'text-[#3D2C2E] font-semibold' : 'text-[#564B4D]'
                         }`}
                       >
                         {line}
@@ -584,9 +584,9 @@ export function MejaPembohongRoomView({
 
               {/* Player's Private Hand & Action Bar */}
               {isParticipant && room.status === 'playing' && (
-                <div className="rounded-2xl bg-[#131A24] border border-slate-800 p-5 space-y-4">
+                <div className="rounded-2xl bg-[#D1CCDC]/65 border border-[#886F68]/50 p-5 space-y-4">
                   {isEliminated ? (
-                    <div className="flex items-center gap-3 text-rose-300 text-sm">
+                    <div className="flex items-center gap-3 text-[#9F1239] text-sm font-medium">
                       <Skull className="w-5 h-5 shrink-0" />
                       <span>
                         Kamu tereliminasi oleh peluru silinder! Kamu tetap dapat memantau meja dan obrolan sampai pemenang ditentukan.
@@ -596,14 +596,14 @@ export function MejaPembohongRoomView({
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                            <KeyRound className="w-4 h-4 text-amber-300" />
+                          <h3 className="text-sm font-bold text-[#3D2C2E] flex items-center gap-2">
+                            <KeyRound className="w-4 h-4 text-[#6E514A]" />
                             Kartu Rahasiamu ({hand.length})
                           </h3>
-                          <p className="text-xs text-slate-400 mt-0.5">
+                          <p className="text-xs text-[#564B4D] mt-0.5">
                             {isMyTurn
                               ? hand.length > 0
-                                ? `Pilih 1–3 kartu untuk ditaruh (jujur maupun gertak!), atau tekan TERIAK "BOHONG!" jika curiga ke ${mp.lastClaim?.byName ?? 'lawan'}.`
+                                ? `Pilih 1-3 kartu untuk ditaruh (jujur maupun gertak!), atau tekan TERIAK "BOHONG!" jika curiga ke ${mp.lastClaim?.byName ?? 'lawan'}.`
                                 : 'Kartumu sudah habis! Tekan TERIAK "BOHONG!" atau bagikan tangan baru.'
                               : mp.lastClaim && mp.lastClaim.byUid !== myUid
                                 ? `Giliran ${mp.currentTurnName}, tapi kamu tetap bebas langsung menekan TERIAK "BOHONG!" ke ${mp.lastClaim.byName}!`
@@ -636,7 +636,7 @@ export function MejaPembohongRoomView({
                           })}
                         </div>
                       ) : (
-                        <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-4 text-xs text-emerald-300 flex items-center gap-2">
+                        <div className="rounded-xl bg-[#F5EDF0] border border-[#166534]/40 p-4 text-xs text-[#166534] font-semibold flex items-center gap-2">
                           <ShieldCheck className="w-4 h-4 shrink-0" />
                           <span>Tanganmu kosong pada sub-ronde ini!</span>
                         </div>
@@ -649,13 +649,13 @@ export function MejaPembohongRoomView({
                               type="button"
                               disabled={busy || validSelectedIds.length === 0}
                               onClick={handlePlaySelected}
-                              className="min-h-[48px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                              className="min-h-[48px] px-5 rounded-xl bg-[#166534] hover:bg-[#14532D] disabled:opacity-40 text-[#F5EDF0] font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                             >
                               <span>
                                 Taruh{' '}
                                 {validSelectedIds.length > 0
                                   ? `${validSelectedIds.length} Kartu (${tableRankLabel})`
-                                  : 'Kartu (Pilih 1–3)'}
+                                  : 'Kartu (Pilih 1-3)'}
                               </span>
                             </button>
                           ) : (
@@ -663,7 +663,7 @@ export function MejaPembohongRoomView({
                               type="button"
                               disabled={busy}
                               onClick={handleNextSubRound}
-                              className="min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                              className="min-h-[48px] px-5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-40 text-[#F5EDF0] font-black text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
                             >
                               <span>Bagikan Tangan Baru</span>
                               <ArrowRight className="w-4 h-4" />

@@ -17,16 +17,16 @@ export function OfflineNoticeBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="rounded-2xl bg-amber-500/10 border border-amber-400/40 px-4 py-3.5 flex items-start gap-3 text-left"
+      className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 px-4 py-3.5 flex items-start gap-3 text-left"
     >
-      <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 mt-0.5">
-        <WifiOff className="w-4 h-4 text-amber-300" />
+      <div className="w-9 h-9 rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 flex items-center justify-center shrink-0 mt-0.5">
+        <WifiOff className="w-4 h-4 text-[#6E514A]" />
       </div>
       <div className="space-y-0.5">
-        <p className="text-sm font-bold text-amber-200">
+        <p className="text-sm font-bold text-[#3D2C2E]">
           Koneksi internet terputus
         </p>
-        <p className="text-xs text-amber-100/80 leading-relaxed">
+        <p className="text-xs text-[#424C55] leading-relaxed">
           Yuk Main membutuhkan koneksi internet aktif untuk membuat atau bergabung ke ruang permainan Online. Periksa Wi-Fi atau paket datamu, lalu coba lagi.
         </p>
       </div>

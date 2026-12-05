@@ -1123,19 +1123,19 @@ fun UlarHeroStandeePreview(
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        // Contact shadow + pedestal
+        // Contact shadow + espresso pedestal
         drawOval(
-            color = Color.Black.copy(alpha = 0.55f),
+            color = Color(0xFF3D2C2E).copy(alpha = 0.28f),
             topLeft = Offset(w * 0.18f, h * 0.84f),
             size = Size(w * 0.64f, h * 0.14f),
         )
         drawOval(
-            color = Color(0xFF451A03),
+            color = Color(0xFF3D2C2E),
             topLeft = Offset(w * 0.20f, h * 0.78f),
             size = Size(w * 0.60f, h * 0.16f),
         )
         drawOval(
-            color = accent.copy(alpha = 0.9f),
+            color = accent.copy(alpha = 0.92f),
             topLeft = Offset(w * 0.27f, h * 0.81f),
             size = Size(w * 0.46f, h * 0.09f),
         )
@@ -1167,17 +1167,17 @@ fun BosVendorStandeePreview(
         val w = this.size.width
         val h = this.size.height
         drawOval(
-            color = Color.Black.copy(alpha = 0.55f),
+            color = Color(0xFF3D2C2E).copy(alpha = 0.28f),
             topLeft = Offset(w * 0.18f, h * 0.84f),
             size = Size(w * 0.64f, h * 0.14f),
         )
         drawOval(
-            color = Color(0xFF451A03),
+            color = Color(0xFF3D2C2E),
             topLeft = Offset(w * 0.20f, h * 0.78f),
             size = Size(w * 0.60f, h * 0.16f),
         )
         drawOval(
-            color = accent.copy(alpha = 0.9f),
+            color = accent.copy(alpha = 0.92f),
             topLeft = Offset(w * 0.27f, h * 0.81f),
             size = Size(w * 0.46f, h * 0.09f),
         )
@@ -1216,22 +1216,28 @@ internal fun DrawScope.drawBoardPawnStandee(
     val pedW = standeeSize * 0.72f
     val pedH = standeeSize * 0.22f
     val shadowScale = (1f - (hopHeightPx / standeeSize).coerceIn(0f, 0.5f) * 0.55f)
-    val shadowAlpha = (0.68f - (hopHeightPx / standeeSize).coerceIn(0f, 0.5f) * 0.45f)
+    val shadowAlpha = (0.36f - (hopHeightPx / standeeSize).coerceIn(0f, 0.5f) * 0.22f)
 
     // Grounded contact shadow on the tile
     drawOval(
-        color = Color.Black.copy(alpha = shadowAlpha),
+        color = Color(0xFF3D2C2E).copy(alpha = shadowAlpha),
         topLeft = Offset(centerX - (pedW * shadowScale) * 0.5f, baseY - pedH * 0.35f),
         size = Size(pedW * shadowScale, pedH * 0.72f),
     )
 
-    // Active turn halo beacon ring on the ground
+    // Active turn halo beacon ring on the ground (high-contrast espresso + warm cocoa ring for light tiles)
     if (isCurrentTurn) {
         drawOval(
-            color = Color(0xFFFCD34D).copy(alpha = 0.92f),
-            topLeft = Offset(centerX - pedW * 0.62f, baseY - pedH * 0.52f),
-            size = Size(pedW * 1.24f, pedH * 0.98f),
-            style = Stroke(width = (standeeSize * 0.055f).coerceAtLeast(1.5f)),
+            color = Color(0xFF3D2C2E).copy(alpha = 0.92f),
+            topLeft = Offset(centerX - pedW * 0.64f, baseY - pedH * 0.54f),
+            size = Size(pedW * 1.28f, pedH * 1.02f),
+            style = Stroke(width = (standeeSize * 0.06f).coerceAtLeast(1.8f)),
+        )
+        drawOval(
+            color = Color(0xFF6E514A).copy(alpha = 0.45f),
+            topLeft = Offset(centerX - pedW * 0.72f, baseY - pedH * 0.62f),
+            size = Size(pedW * 1.44f, pedH * 1.18f),
+            style = Stroke(width = (standeeSize * 0.03f).coerceAtLeast(1f)),
         )
     }
 
@@ -1241,20 +1247,20 @@ internal fun DrawScope.drawBoardPawnStandee(
         rotate(degrees = hopTiltDeg, pivot = Offset.Zero)
         scale(scaleX = hopScale, scaleY = hopScale, pivot = Offset.Zero)
     }) {
-        // 3D beveled pedestal base
+        // 3D beveled espresso pedestal base
         drawOval(
-            color = Color(0xFF451A03),
+            color = Color(0xFF3D2C2E),
             topLeft = Offset(-pedW * 0.5f, -pedH * 0.72f),
             size = Size(pedW, pedH),
         )
         drawOval(
-            color = Color(0xFFFCD34D).copy(alpha = 0.85f),
+            color = Color(0xFFF5EDF0).copy(alpha = 0.9f),
             topLeft = Offset(-pedW * 0.5f, -pedH * 0.72f),
             size = Size(pedW, pedH),
-            style = Stroke(width = (standeeSize * 0.03f).coerceAtLeast(1f)),
+            style = Stroke(width = (standeeSize * 0.032f).coerceAtLeast(1f)),
         )
         drawOval(
-            color = accentColor.copy(alpha = 0.92f),
+            color = accentColor.copy(alpha = 0.95f),
             topLeft = Offset(-pedW * 0.36f, -pedH * 0.52f),
             size = Size(pedW * 0.72f, pedH * 0.52f),
         )
@@ -1275,10 +1281,10 @@ internal fun DrawScope.drawBoardPawnStandee(
         // Shield ward ring around hero
         if (shielded) {
             drawCircle(
-                color = Color(0xFF67E8F9).copy(alpha = 0.85f),
+                color = Color(0xFF2C5968).copy(alpha = 0.9f),
                 radius = standeeSize * 0.45f,
                 center = Offset(0f, -standeeSize * 0.48f),
-                style = Stroke(width = (standeeSize * 0.045f).coerceAtLeast(1.2f)),
+                style = Stroke(width = (standeeSize * 0.05f).coerceAtLeast(1.4f)),
             )
         }
 
@@ -1287,7 +1293,7 @@ internal fun DrawScope.drawBoardPawnStandee(
             val chipR = standeeSize * 0.16f
             val chipX = standeeSize * 0.33f
             val chipY = -standeeSize * 0.84f
-            drawCircle(color = Color(0xFF090D16), radius = chipR * 1.15f, center = Offset(chipX, chipY))
+            drawCircle(color = Color(0xFF3D2C2E), radius = chipR * 1.15f, center = Offset(chipX, chipY))
             drawCircle(color = accentColor, radius = chipR, center = Offset(chipX, chipY))
             badgePaint.textSize = chipR * 1.35f
             badgePaint.color = AndroidColor.WHITE
@@ -1304,8 +1310,8 @@ internal fun DrawScope.drawBoardPawnStandee(
             val lockR = standeeSize * 0.14f
             val lockX = -standeeSize * 0.33f
             val lockY = -standeeSize * 0.84f
-            drawCircle(color = Color(0xFFF43F5E), radius = lockR * 1.15f, center = Offset(lockX, lockY))
-            drawCircle(color = Color(0xFF4C0519), radius = lockR * 0.82f, center = Offset(lockX, lockY))
+            drawCircle(color = Color(0xFF9F1239), radius = lockR * 1.15f, center = Offset(lockX, lockY))
+            drawCircle(color = Color(0xFFF5EDF0), radius = lockR * 0.58f, center = Offset(lockX, lockY))
         }
     }
 }

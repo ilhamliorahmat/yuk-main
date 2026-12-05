@@ -322,9 +322,9 @@ export function PelukisGadunganRoomView({
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1018] text-slate-100 flex flex-col pb-20 lg:pb-8">
+    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col pb-20 lg:pb-8">
       {/* Compact Sticky Top HUD */}
-      <header className="sticky top-0 z-30 h-14 bg-[#0B1018]/95 backdrop-blur-md border-b border-slate-800">
+      <header className="sticky top-0 z-30 h-14 bg-[#F5EDF0]/95 backdrop-blur-md border-b border-[#886F68]/35">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -332,7 +332,7 @@ export function PelukisGadunganRoomView({
               disabled={actionBusy}
               onClick={handleLeave}
               aria-label="Keluar dari ruang"
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#131A24] border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white shrink-0 transition-colors"
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -340,27 +340,27 @@ export function PelukisGadunganRoomView({
             <button
               type="button"
               onClick={handleCopyCode}
-              className="min-h-[40px] px-3 rounded-xl bg-[#131A24] border border-slate-800 hover:border-slate-700 inline-flex items-center gap-2 shrink-0 transition-colors"
+              className="min-h-[40px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
               title="Salin kode ruang"
             >
-              <span className="font-mono-tabular text-sm font-bold tracking-wider text-white">
+              <span className="font-mono-tabular text-sm font-bold tracking-wider text-[#3D2C2E]">
                 {room.code}
               </span>
               {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-[#166534]" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-slate-400" />
+                <Copy className="w-3.5 h-3.5 text-[#564B4D]" />
               )}
             </button>
 
-            <span className="hidden sm:inline text-xs text-slate-400 whitespace-nowrap truncate">
+            <span className="hidden sm:inline text-xs font-medium text-[#424C55] whitespace-nowrap truncate">
               Yuk Main · Pelukis Gadungan · Ronde #{room.roundNumber}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {room.status !== 'lobby' && (
-              <div className="hidden md:inline-flex min-h-[38px] px-3 rounded-xl bg-[#131A24] border border-slate-800 items-center gap-1.5 text-xs font-medium text-emerald-300 whitespace-nowrap">
+              <div className="hidden md:inline-flex min-h-[38px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 items-center gap-1.5 text-xs font-bold text-[#166534] whitespace-nowrap">
                 <Brush className="w-3.5 h-3.5" />
                 <span>{phaseLabel}</span>
               </div>
@@ -369,7 +369,7 @@ export function PelukisGadunganRoomView({
             <button
               type="button"
               onClick={handleCopyInviteLink}
-              className="min-h-[40px] px-3 rounded-xl bg-slate-100 hover:bg-white text-slate-900 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+              className="min-h-[40px] px-3 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               {copiedLink ? 'Tersalin!' : 'Salin Tautan'}
             </button>
@@ -379,15 +379,15 @@ export function PelukisGadunganRoomView({
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
         {actionError && (
-          <div className="rounded-xl bg-rose-950/60 border border-rose-800/70 px-4 py-3 text-xs text-rose-200">
+          <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/45 px-4 py-3 text-xs font-medium text-[#9F1239]">
             {actionError}
           </div>
         )}
 
         {/* Active Turn Banner for Numpang Seats */}
         {ownedDrawerOtherSeat && (
-          <div className="rounded-xl bg-amber-500/15 border border-amber-400/50 px-4 py-3 text-xs text-amber-200 leading-relaxed">
-            Sekarang giliran <strong className="text-white">{ownedDrawerOtherSeat.displayName}</strong> (kursi Numpang di HP ini)! Ketuk tombol namanya di bilah kursi bagian atas sebelum menggambar.
+          <div className="rounded-xl bg-[#6E514A]/15 border border-[#6E514A]/45 px-4 py-3 text-xs font-medium text-[#3D2C2E] leading-relaxed">
+            Sekarang giliran <strong className="font-bold">{ownedDrawerOtherSeat.displayName}</strong> (kursi Numpang di HP ini)! Ketuk tombol namanya di bilah kursi bagian atas sebelum menggambar.
           </div>
         )}
 
@@ -402,15 +402,17 @@ export function PelukisGadunganRoomView({
             {/* LOBBY */}
             {room.status === 'lobby' && (
               <>
-                <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-5 space-y-4">
+                <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-4 shadow-sm">
                   <div className="space-y-1">
-                    <h1 className="text-lg font-bold text-white">Lobi Pelukis Gadungan</h1>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <h1 className="font-display text-lg font-bold text-[#3D2C2E]">
+                      Lobi Pelukis Gadungan
+                    </h1>
+                    <p className="text-xs text-[#424C55] leading-relaxed">
                       Bagikan kode{' '}
-                      <span className="font-mono-tabular text-white font-semibold">
+                      <span className="font-mono-tabular text-[#3D2C2E] font-bold">
                         {room.code}
                       </span>{' '}
-                      kepada teman. Minimal <strong className="text-white">3 pemain</strong>{' '}
+                      kepada teman. Minimal <strong className="text-[#3D2C2E]">3 pemain</strong>{' '}
                       untuk mulai menggambar bersama dan menebak peniru!
                     </p>
                   </div>
@@ -420,7 +422,7 @@ export function PelukisGadunganRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 3}
                       onClick={() => void handleStartRound()}
-                      className="w-full min-h-[48px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-40"
+                      className="w-full min-h-[48px] rounded-xl bg-[#166534] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>
@@ -432,7 +434,7 @@ export function PelukisGadunganRoomView({
                       </span>
                     </button>
                   ) : (
-                    <div className="rounded-xl bg-[#0B1018] border border-slate-800 px-4 py-3 text-xs text-slate-300 text-center">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 px-4 py-3 text-xs font-medium text-[#424C55] text-center">
                       Menunggu Host memulai ronde...
                     </div>
                   )}
@@ -447,18 +449,18 @@ export function PelukisGadunganRoomView({
               <>
                 {/* Secret Role & Word Card (Tap-to-Hide) */}
                 <section
-                  className={`bg-[#131A24] border rounded-2xl p-5 space-y-3 ${
+                  className={`bg-[#D1CCDC] border rounded-2xl p-5 space-y-3 shadow-sm ${
                     mySecret?.isGadungan
-                      ? 'border-rose-500/50'
-                      : 'border-emerald-500/40'
+                      ? 'border-[#9F1239]/55'
+                      : 'border-[#166534]/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs text-slate-400 font-medium">
-                        Tema Umum · <strong className="text-emerald-300">{lukisan.category}</strong>
+                      <p className="text-xs text-[#564B4D] font-semibold">
+                        Tema Umum · <strong className="text-[#166534]">{lukisan.category}</strong>
                       </p>
-                      <h2 className="text-base font-bold text-white mt-0.5">
+                      <h2 className="font-display text-base font-bold text-[#3D2C2E] mt-0.5">
                         Kartu Rahasia ({myName})
                       </h2>
                     </div>
@@ -468,7 +470,7 @@ export function PelukisGadunganRoomView({
                       onClick={() =>
                         setHiddenCardKey((prev) => (prev === roundKey ? null : roundKey))
                       }
-                      className="min-h-[40px] px-3 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                      className="min-h-[40px] px-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                     >
                       {isCardHidden ? (
                         <>
@@ -488,54 +490,54 @@ export function PelukisGadunganRoomView({
                     <button
                       type="button"
                       onClick={() => setHiddenCardKey(null)}
-                      className="w-full min-h-[96px] rounded-xl bg-[#0B1018] border border-dashed border-slate-700 hover:border-emerald-400/70 p-4 flex flex-col items-center justify-center gap-1.5 text-center transition-colors"
+                      className="w-full min-h-[96px] rounded-xl bg-[#F5EDF0] border border-dashed border-[#886F68] hover:border-[#166534] p-4 flex flex-col items-center justify-center gap-1.5 text-center transition-colors cursor-pointer"
                     >
-                      <Eye className="w-5 h-5 text-emerald-400" />
-                      <span className="text-sm font-semibold text-white">
+                      <Eye className="w-5 h-5 text-[#166534]" />
+                      <span className="text-sm font-bold text-[#3D2C2E]">
                         Kartu Rahasia Disembunyikan
                       </span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-[#424C55]">
                         Ketuk untuk mengintip kembali saat layar aman.
                       </span>
                     </button>
                   ) : !mySecret ? (
-                    <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-4 text-center text-xs text-slate-400">
+                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-center text-xs text-[#564B4D]">
                       Memuat kartu peranmu...
                     </div>
                   ) : mySecret.isGadungan ? (
-                    <div className="rounded-xl bg-rose-950/35 border border-rose-500/50 p-4 space-y-2">
+                    <div className="rounded-xl bg-[#F5EDF0] border-2 border-[#9F1239] p-4 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm sm:text-base font-black text-rose-300">
+                        <span className="font-display text-sm sm:text-base font-bold text-[#9F1239]">
                           Kamu adalah Pelukis Gadungan!
                         </span>
                         <span
-                          className="w-4 h-4 rounded-full border border-white/20 shrink-0"
+                          className="w-4 h-4 rounded-full border border-[#3D2C2E]/40 shrink-0"
                           style={{ backgroundColor: myInkColor }}
                           title="Warna tintamu"
                         />
                       </div>
-                      <p className="text-xs text-slate-300 leading-relaxed">
-                        Kamu HANYA tahu tema umumnya (<strong className="text-white">{mySecret.drawingCategory ?? lukisan.category}</strong>) tanpa tahu Kata Rahasia! Perhatikan goresan teman lain lalu gambar garis meyakinkan agar tidak ketahuan.
+                      <p className="text-xs text-[#424C55] leading-relaxed">
+                        Kamu HANYA tahu tema umumnya (<strong className="text-[#3D2C2E]">{mySecret.drawingCategory ?? lukisan.category}</strong>) tanpa tahu Kata Rahasia! Perhatikan goresan teman lain lalu gambar garis meyakinkan agar tidak ketahuan.
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-xl bg-emerald-950/30 border border-emerald-500/45 p-4 space-y-2">
+                    <div className="rounded-xl bg-[#F5EDF0] border-2 border-[#166534] p-4 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <span className="text-[11px] text-emerald-300 font-bold block">
+                          <span className="text-[11px] text-[#166534] font-bold block">
                             Kata Rahasia Pelukis Asli
                           </span>
-                          <span className="text-xl sm:text-2xl font-black text-white">
-                            {mySecret.drawingWord ?? '—'}
+                          <span className="font-display text-xl sm:text-2xl font-bold text-[#3D2C2E]">
+                            {mySecret.drawingWord ?? '-'}
                           </span>
                         </div>
                         <span
-                          className="w-5 h-5 rounded-full border border-white/20 shrink-0"
+                          className="w-5 h-5 rounded-full border border-[#3D2C2E]/40 shrink-0"
                           style={{ backgroundColor: myInkColor }}
                           title="Warna tintamu"
                         />
                       </div>
-                      <p className="text-xs text-slate-300 leading-relaxed">
+                      <p className="text-xs text-[#424C55] leading-relaxed">
                         Gambarlah cukup jelas untuk meyakinkan sesama Pelukis Asli, tapi jangan terlalu gamblang agar Pelukis Gadungan tidak ikut menebak!
                       </p>
                     </div>
@@ -544,22 +546,22 @@ export function PelukisGadunganRoomView({
 
                 {/* PHASE 1: DRAWING BOARD */}
                 {lukisan.phase === 'drawing' && (
-                  <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-5 space-y-4">
+                  <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-4 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className="w-3.5 h-3.5 rounded-full shrink-0"
+                          className="w-3.5 h-3.5 rounded-full shrink-0 border border-[#3D2C2E]/35"
                           style={{
                             backgroundColor:
-                              lukisan.turnColorsByUid[lukisan.currentTurnUid] ?? '#10B981',
+                              lukisan.turnColorsByUid[lukisan.currentTurnUid] ?? '#166534',
                           }}
                         />
                         <div className="min-w-0">
-                          <p className="text-xs text-emerald-300 font-semibold">
+                          <p className="text-xs text-[#166534] font-bold">
                             Putaran {lukisan.strokeRound}/{lukisan.totalStrokeRounds} · Giliran{' '}
                             {lukisan.currentTurnIndex + 1}/{lukisan.turnOrder.length}
                           </p>
-                          <h3 className="text-base font-bold text-white truncate">
+                          <h3 className="font-display text-base font-bold text-[#3D2C2E] truncate">
                             {isMyTurn
                               ? 'Giliranmu! Tarik 1 Garis Sekarang'
                               : `Menunggu ${lukisan.currentTurnName} Menggambar...`}
@@ -572,7 +574,7 @@ export function PelukisGadunganRoomView({
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleSkipTurn()}
-                          className="min-h-[38px] px-3 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-xs font-semibold text-slate-300 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
+                          className="min-h-[38px] px-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <SkipForward className="w-3.5 h-3.5" />
                           <span>Lewati Giliran</span>
@@ -595,20 +597,20 @@ export function PelukisGadunganRoomView({
 
                 {/* PHASE 2: VOTING */}
                 {lukisan.phase === 'voting' && (
-                  <section className="bg-[#131A24] border border-amber-500/50 rounded-2xl p-5 space-y-5">
+                  <section className="bg-[#D1CCDC] border border-[#6E514A]/60 rounded-2xl p-5 space-y-5 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <Vote className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                        <Vote className="w-5 h-5 text-[#6E514A] shrink-0 mt-0.5" />
                         <div>
-                          <h3 className="text-base font-bold text-white">
+                          <h3 className="font-display text-base font-bold text-[#3D2C2E]">
                             Diskusi &amp; Pilih Pelukis Gadungan!
                           </h3>
-                          <p className="text-xs text-slate-300 mt-0.5">
+                          <p className="text-xs text-[#424C55] mt-0.5">
                             Periksa setiap warna goresan di kanvas, lalu pilih 1 tersangka secara rahasia.
                           </p>
                         </div>
                       </div>
-                      <span className="px-3 py-1 rounded-xl bg-[#0B1018] border border-slate-800 text-xs font-mono-tabular font-bold text-amber-300">
+                      <span className="px-3 py-1 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-xs font-mono-tabular font-bold text-[#6E514A]">
                         {lukisan.submittedVoteUids.length}/{lukisan.turnOrder.length} suara
                       </span>
                     </div>
@@ -622,18 +624,18 @@ export function PelukisGadunganRoomView({
                     />
 
                     {!isParticipant ? (
-                      <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-4 text-xs text-slate-400 text-center">
+                      <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-xs text-[#564B4D] text-center">
                         Kamu tidak ikut menggambar di ronde ini (BRB). Menunggu pemain lain selesai memilih.
                       </div>
                     ) : hasMyVote ? (
-                      <div className="rounded-xl bg-emerald-950/35 border border-emerald-500/45 p-4 space-y-2">
-                        <div className="flex items-center gap-2 text-emerald-300 font-semibold text-sm">
+                      <div className="rounded-xl bg-[#F5EDF0] border-2 border-[#166534] p-4 space-y-2">
+                        <div className="flex items-center gap-2 text-[#166534] font-bold text-sm">
                           <CheckCircle2 className="w-4 h-4 shrink-0" />
                           <span>Pilihanmu sudah terkunci! Menunggu pemain lain...</span>
                         </div>
                         {pendingCoSeatVoter && (
-                          <p className="text-xs text-amber-300">
-                            Kursi Numpang <strong className="text-white">{pendingCoSeatVoter.displayName}</strong> di HP ini belum memilih—ketuk namanya di bar atas untuk memilih.
+                          <p className="text-xs text-[#6E514A]">
+                            Kursi Numpang <strong className="text-[#3D2C2E]">{pendingCoSeatVoter.displayName}</strong> di HP ini belum memilih, ketuk namanya di bar atas untuk memilih.
                           </p>
                         )}
                       </div>
@@ -644,7 +646,7 @@ export function PelukisGadunganRoomView({
                             .filter((uid) => uid !== myUid)
                             .map((uid) => {
                               const selected = selectedSuspectUid === uid;
-                              const color = lukisan.turnColorsByUid[uid] ?? '#94A3B8';
+                              const color = lukisan.turnColorsByUid[uid] ?? '#564B4D';
                               const name = lukisan.turnNamesByUid[uid] ?? 'Pemain';
                               return (
                                 <button
@@ -652,19 +654,19 @@ export function PelukisGadunganRoomView({
                                   type="button"
                                   disabled={actionBusy}
                                   onClick={() => setSelectedSuspectUid(uid)}
-                                  className={`min-h-[50px] px-4 py-2.5 rounded-xl border text-left flex items-center gap-3 transition-colors ${
+                                  className={`min-h-[50px] px-4 py-2.5 rounded-xl border text-left flex items-center gap-3 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                                     selected
-                                      ? 'bg-amber-500/20 border-amber-400 text-white'
-                                      : 'bg-[#0B1018] border-slate-800 hover:border-slate-600 text-slate-200'
+                                      ? 'bg-[#6E514A] border-[#3D2C2E] text-[#F5EDF0]'
+                                      : 'bg-[#F5EDF0] border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E]'
                                   }`}
                                 >
                                   <span
-                                    className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0"
+                                    className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0 border border-[#3D2C2E]/25"
                                     style={{ backgroundColor: color }}
                                   >
                                     {name.slice(0, 1).toUpperCase()}
                                   </span>
-                                  <span className="text-sm font-semibold truncate">{name}</span>
+                                  <span className="text-sm font-bold truncate">{name}</span>
                                 </button>
                               );
                             })}
@@ -674,7 +676,7 @@ export function PelukisGadunganRoomView({
                           type="button"
                           disabled={actionBusy || !selectedSuspectUid}
                           onClick={() => void handleSubmitVote()}
-                          className="w-full min-h-[46px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors disabled:opacity-40"
+                          className="w-full min-h-[46px] rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] text-[#F5EDF0] font-bold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           {actionBusy ? 'Mengunci Pilihan...' : 'Kunci Pilihan Voting'}
                         </button>
@@ -682,12 +684,12 @@ export function PelukisGadunganRoomView({
                     )}
 
                     {isHost && (
-                      <div className="pt-2 border-t border-slate-800/80 flex justify-end">
+                      <div className="pt-2 border-t border-[#886F68]/35 flex justify-end">
                         <button
                           type="button"
                           disabled={actionBusy || lukisan.submittedVoteUids.length === 0}
                           onClick={() => void handleManualResolveVote()}
-                          className="min-h-[40px] px-4 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-amber-400 text-xs font-semibold text-amber-300 transition-colors disabled:opacity-40"
+                          className="min-h-[40px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-bold text-[#6E514A] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Buka Hasil Voting ({lukisan.submittedVoteUids.length}/
                           {lukisan.turnOrder.length})
@@ -699,19 +701,19 @@ export function PelukisGadunganRoomView({
 
                 {/* PHASE 3: CAUGHT GADUNGAN LAST-CHANCE WORD GUESS */}
                 {lukisan.phase === 'gadungan_guess' && (
-                  <section className="bg-[#131A24] border border-rose-500/60 rounded-2xl p-5 space-y-4">
+                  <section className="bg-[#D1CCDC] border-2 border-[#9F1239] rounded-2xl p-5 space-y-4 shadow-sm">
                     <div className="flex items-start gap-3">
-                      <Eye className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                      <Eye className="w-5 h-5 text-[#9F1239] shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold text-rose-300">
+                        <p className="text-xs font-bold text-[#9F1239]">
                           Kesempatan Terakhir
                         </p>
-                        <h3 className="text-lg font-bold text-white mt-0.5">
+                        <h3 className="font-display text-lg font-bold text-[#3D2C2E] mt-0.5">
                           {lukisan.accusedName} Tertangkap sebagai Pelukis Gadungan!
                         </h3>
-                        <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                        <p className="text-xs text-[#424C55] mt-1 leading-relaxed">
                           Jika dia berhasil menebak Kata Rahasia (Tema:{' '}
-                          <strong className="text-white">{lukisan.category}</strong>), dia membalikkan kemenangan!
+                          <strong className="text-[#3D2C2E]">{lukisan.category}</strong>), dia membalikkan kemenangan!
                         </p>
                       </div>
                     </div>
@@ -732,14 +734,14 @@ export function PelukisGadunganRoomView({
                           value={guessedWord}
                           onChange={(e) => setGuessedWord(e.target.value)}
                           placeholder="Ketik tebakan Kata Rahasia di sini..."
-                          className="w-full min-h-[46px] px-4 rounded-xl bg-[#0B1018] border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-400"
+                          className="w-full min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/60 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#9F1239]"
                         />
                         <div className="flex flex-col sm:flex-row gap-2.5">
                           <button
                             type="button"
                             disabled={actionBusy || !guessedWord.trim()}
                             onClick={() => void handleSubmitGuess(false)}
-                            className="flex-1 min-h-[46px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition-colors disabled:opacity-40"
+                            className="flex-1 min-h-[46px] rounded-xl bg-[#9F1239] hover:bg-[#3D2C2E] text-[#F5EDF0] font-bold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {actionBusy ? 'Memeriksa...' : 'Kirim Tebakan Kata'}
                           </button>
@@ -747,7 +749,7 @@ export function PelukisGadunganRoomView({
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleSubmitGuess(true)}
-                            className="min-h-[46px] px-4 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-slate-300 font-semibold text-sm transition-colors disabled:opacity-40"
+                            className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Menyerah
                           </button>
@@ -755,8 +757,8 @@ export function PelukisGadunganRoomView({
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-4 text-xs text-slate-300 text-center">
-                          Menunggu <strong className="text-white">{lukisan.accusedName}</strong>{' '}
+                        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-xs text-[#424C55] text-center">
+                          Menunggu <strong className="text-[#3D2C2E]">{lukisan.accusedName}</strong>{' '}
                           menebak Kata Rahasia...
                         </div>
                         {isHost && (
@@ -764,7 +766,7 @@ export function PelukisGadunganRoomView({
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleSubmitGuess(true)}
-                            className="w-full min-h-[42px] rounded-xl bg-[#0B1018] border border-slate-700 hover:border-rose-400 text-xs font-semibold text-rose-300 transition-colors disabled:opacity-40"
+                            className="w-full min-h-[42px] rounded-xl bg-[#F5EDF0] border border-[#9F1239]/50 hover:border-[#9F1239] text-xs font-bold text-[#9F1239] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Host: Lewati Tebakan (Anggap Menyerah)
                           </button>
@@ -778,26 +780,26 @@ export function PelukisGadunganRoomView({
 
             {/* ROUND END: FULL REVEAL & REPLAY */}
             {room.status === 'round_end' && lukisan && (
-              <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-5 space-y-5">
+              <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-5 shadow-sm">
                 <div className="flex items-start gap-3">
                   <Trophy
                     className={`w-6 h-6 shrink-0 mt-0.5 ${
                       room.lastRoundResult?.winnerTeam === 'pelukis'
-                        ? 'text-emerald-400'
-                        : 'text-rose-400'
+                        ? 'text-[#166534]'
+                        : 'text-[#9F1239]'
                     }`}
                   />
                   <div>
-                    <p className="text-xs font-semibold text-slate-400">
+                    <p className="text-xs font-semibold text-[#564B4D]">
                       Hasil Ronde #{room.roundNumber} · Tema {lukisan.category}
                     </p>
-                    <h2 className="text-xl font-bold text-white mt-0.5">
+                    <h2 className="font-display text-xl font-bold text-[#3D2C2E] mt-0.5">
                       {room.lastRoundResult?.winnerTeam === 'pelukis'
                         ? 'Pelukis Asli Menang! (+2 Poin)'
                         : 'Pelukis Gadungan Menang! (+3 Poin)'}
                     </h2>
                     {room.lastRoundResult?.reason && (
-                      <p className="text-sm text-slate-300 mt-1 leading-relaxed">
+                      <p className="text-sm text-[#424C55] mt-1 leading-relaxed">
                         {room.lastRoundResult.reason}
                       </p>
                     )}
@@ -805,18 +807,18 @@ export function PelukisGadunganRoomView({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="bg-[#0B1018] border border-emerald-800/60 rounded-xl p-3.5">
-                    <span className="text-xs text-emerald-300 block">Kata Rahasia</span>
-                    <span className="text-lg font-black text-white mt-0.5 block">
-                      {lukisan.revealedWord ?? room.lastRoundResult?.drawingWord ?? '—'}
+                  <div className="bg-[#F5EDF0] border border-[#166534]/50 rounded-xl p-3.5">
+                    <span className="text-xs font-bold text-[#166534] block">Kata Rahasia</span>
+                    <span className="font-display text-lg font-bold text-[#3D2C2E] mt-0.5 block">
+                      {lukisan.revealedWord ?? room.lastRoundResult?.drawingWord ?? '-'}
                     </span>
                   </div>
-                  <div className="bg-[#0B1018] border border-rose-800/60 rounded-xl p-3.5">
-                    <span className="text-xs text-rose-300 block">Pelukis Gadungan</span>
-                    <span className="text-lg font-black text-white mt-0.5 block">
+                  <div className="bg-[#F5EDF0] border border-[#9F1239]/50 rounded-xl p-3.5">
+                    <span className="text-xs font-bold text-[#9F1239] block">Pelukis Gadungan</span>
+                    <span className="font-display text-lg font-bold text-[#3D2C2E] mt-0.5 block">
                       {lukisan.gadunganNames?.join(', ') ||
                         room.lastRoundResult?.spyNames.join(', ') ||
-                        '—'}
+                        '-'}
                     </span>
                   </div>
                 </div>
@@ -832,8 +834,8 @@ export function PelukisGadunganRoomView({
                 />
 
                 {lukisan.voteTally && Object.keys(lukisan.voteTally).length > 0 && (
-                  <div className="rounded-xl bg-[#0B1018] border border-slate-800 p-3.5 space-y-2">
-                    <p className="text-xs font-semibold text-slate-400">Rekap Suara Voting</p>
+                  <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-3.5 space-y-2">
+                    <p className="text-xs font-bold text-[#564B4D]">Rekap Suara Voting</p>
                     <div className="flex flex-wrap gap-2">
                       {lukisan.turnOrder.map((uid) => {
                         const votes = lukisan.voteTally?.[uid] ?? 0;
@@ -841,9 +843,9 @@ export function PelukisGadunganRoomView({
                         return (
                           <span
                             key={uid}
-                            className="px-2.5 py-1 rounded-lg bg-[#131A24] border border-slate-800 text-xs text-slate-200"
+                            className="px-2.5 py-1 rounded-lg bg-[#D1CCDC]/70 border border-[#886F68]/40 text-xs font-medium text-[#3D2C2E]"
                           >
-                            {name}: <strong className="font-mono-tabular text-amber-300">{votes}</strong>
+                            {name}: <strong className="font-mono-tabular text-[#6E514A]">{votes}</strong>
                           </span>
                         );
                       })}
@@ -857,7 +859,7 @@ export function PelukisGadunganRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 3}
                       onClick={() => void handleStartRound()}
-                      className="flex-1 min-h-[46px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-40"
+                      className="flex-1 min-h-[46px] rounded-xl bg-[#166534] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>{actionBusy ? 'Menyiapkan...' : 'Ronde Berikutnya'}</span>
@@ -866,14 +868,14 @@ export function PelukisGadunganRoomView({
                       type="button"
                       disabled={actionBusy}
                       onClick={() => void handleReturnLobby()}
-                      className="min-h-[46px] px-4 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-slate-200 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                      className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Ubah Pengaturan</span>
                     </button>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 text-center">
+                  <p className="text-xs text-[#564B4D] text-center">
                     Menunggu Host memulai ronde berikutnya atau kembali ke lobi.
                   </p>
                 )}
@@ -917,13 +919,13 @@ export function PelukisGadunganRoomView({
       {/* Mobile Bottom Thumb-Zone Navigation */}
       <nav
         aria-label="Navigasi ruang Pelukis Gadungan"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#0B1018]/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-3"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#F5EDF0]/95 backdrop-blur-md border-t border-[#886F68]/40 grid grid-cols-3"
       >
         <button
           type="button"
           onClick={() => setMobileTab('kanvas')}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            mobileTab === 'kanvas' ? 'text-emerald-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+            mobileTab === 'kanvas' ? 'text-[#166534]' : 'text-[#564B4D]'
           }`}
         >
           <Palette className="w-5 h-5" />
@@ -933,8 +935,8 @@ export function PelukisGadunganRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('obrolan')}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            mobileTab === 'obrolan' ? 'text-emerald-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+            mobileTab === 'obrolan' ? 'text-[#166534]' : 'text-[#564B4D]'
           }`}
         >
           <MessageSquare className="w-5 h-5" />
@@ -944,8 +946,8 @@ export function PelukisGadunganRoomView({
         <button
           type="button"
           onClick={() => setMobileTab('pemain')}
-          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-            mobileTab === 'pemain' ? 'text-emerald-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+            mobileTab === 'pemain' ? 'text-[#166534]' : 'text-[#564B4D]'
           }`}
         >
           <Users className="w-5 h-5" />

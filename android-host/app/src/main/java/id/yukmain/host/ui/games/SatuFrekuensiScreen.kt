@@ -139,7 +139,7 @@ fun SatuFrekuensiRoomScreen(
                         "dialing" -> "Fase Putar Jarum"
                         else -> "Hasil Terbuka"
                     },
-                    bgColor = Color(0xFF1E3A5F),
+                    bgColor = Color(0x1A2C5968),
                     textColor = YukColors.Cyan,
                 )
             }
@@ -350,7 +350,7 @@ fun SatuFrekuensiRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF1E293B))
+                    .background(Color(0x14166534))
                     .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -430,7 +430,7 @@ private fun FrequencyDialCanvas(
 
             // Base semi-circle arc
             drawArc(
-                color = Color(0xFF1E293B),
+                color = YukColors.SurfaceCard,
                 startAngle = 180f,
                 sweepAngle = 180f,
                 useCenter = false,
@@ -458,9 +458,9 @@ private fun FrequencyDialCanvas(
                         )
                     }
                 }
-                drawBand(16, Color(0xFF38BDF8).copy(alpha = 0.45f))
-                drawBand(10, Color(0xFFF59E0B).copy(alpha = 0.7f))
-                drawBand(4, Color(0xFF10B981))
+                drawBand(16, Color(0xFF2C5968).copy(alpha = 0.45f))
+                drawBand(10, Color(0xFF6E514A).copy(alpha = 0.72f))
+                drawBand(4, Color(0xFF166534))
             }
 
             fun drawNeedle(value: Int, needleColor: Color, strokeWidth: Float) {

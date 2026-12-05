@@ -5,24 +5,24 @@ import { AuthProvider } from '@/hooks/use-auth';
 import './globals.css';
 
 export const viewport: Viewport = {
-  themeColor: '#0B1018',
+  themeColor: '#F5EDF0',
   width: 'device-width',
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
+  title: 'Yuk Main: Platform Game Tongkrongan Indonesia',
   description:
     'Hidupkan tongkronganmu bareng Yuk Main: 10 permainan grup interaktif berbahasa Indonesia yang 100% Source Available dan siap dimainkan langsung dari browser.',
   openGraph: {
-    title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
+    title: 'Yuk Main: Platform Game Tongkrongan Indonesia',
     description:
-      'Permainan grup interaktif berbahasa Indonesia untuk mengasah otak dan skill sosial di tongkrongan—100% Source Available, langsung main bareng lewat kode ruang Online.',
+      'Permainan grup interaktif berbahasa Indonesia untuk mengasah otak dan skill sosial di tongkrongan: 100% Source Available, langsung main bareng lewat kode ruang Online.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Yuk Main — Platform Game Tongkrongan Indonesia',
+    title: 'Yuk Main: Platform Game Tongkrongan Indonesia',
     description:
       '10 permainan grup interaktif berbahasa Indonesia langsung dari browser dengan dukungan Layar Panggung & Numpang.',
   },
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Yuk Main" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body suppressHydrationWarning className="min-h-screen bg-[#0B1018] text-slate-100 antialiased">
+      <body suppressHydrationWarning className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] antialiased">
         <PwaRegistrar />
         <ErrorBoundary>
           <AuthProvider>{children}</AuthProvider>

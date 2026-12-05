@@ -48,21 +48,26 @@ export function MalamSilumanPlayersPanel({
     });
   }, [players, ms, room.status, deadByUid]);
 
-  const livingCount = ms && room.status !== 'lobby' ? ms.livingUids.length : players.filter((p) => !p.isBrb).length;
+  const livingCount =
+    ms && room.status !== 'lobby'
+      ? ms.livingUids.length
+      : players.filter((p) => !p.isBrb).length;
 
   return (
-    <section className="bg-[#131A24] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+    <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-rose-400 shrink-0" />
-          <h2 className="text-sm font-bold text-white">Penduduk &amp; Skor</h2>
+          <Users className="w-4 h-4 text-[#9F1239] shrink-0" />
+          <h2 className="font-display text-sm font-bold text-[#3D2C2E]">
+            Penduduk &amp; Skor
+          </h2>
         </div>
-        <span className="text-xs font-mono-tabular text-slate-400">
+        <span className="text-xs font-mono-tabular font-semibold text-[#564B4D]">
           {room.status !== 'lobby' && ms ? `${livingCount} hidup` : `${players.length}/12`}
         </span>
       </div>
 
-      <div className="divide-y divide-slate-800/80 rounded-xl bg-[#0B1018] border border-slate-800">
+      <div className="divide-y divide-[#886F68]/30 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45">
         {orderedPlayers.map((player) => {
           const isMe = player.uid === myUid;
           const isOnline = presence[player.controllerUid ?? player.uid]?.online ?? true;
@@ -101,45 +106,45 @@ export function MalamSilumanPlayersPanel({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="relative shrink-0">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white border border-white/10 ${
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white border border-[#3D2C2E]/20 ${
                       deadEntry ? 'grayscale' : ''
                     }`}
-                    style={{ backgroundColor: player.avatarColor || '#DC2626' }}
+                    style={{ backgroundColor: player.avatarColor || '#9F1239' }}
                   >
                     {deadEntry ? (
-                      <Skull className="w-4 h-4 text-slate-200" />
+                      <Skull className="w-4 h-4 text-[#F5EDF0]" />
                     ) : (
                       player.displayName.slice(0, 1).toUpperCase()
                     )}
                   </div>
                   <span
-                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#0B1018] ${
-                      isOnline ? 'bg-emerald-400' : 'bg-slate-600'
+                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#F5EDF0] ${
+                      isOnline ? 'bg-[#166534]' : 'bg-[#886F68]'
                     }`}
                   />
                 </div>
 
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-sm font-semibold text-white truncate">
-                    <span className={`truncate ${deadEntry ? 'line-through text-slate-400' : ''}`}>
+                  <div className="flex items-center gap-1.5 text-sm font-bold text-[#3D2C2E] truncate">
+                    <span className={`truncate ${deadEntry ? 'line-through text-[#564B4D]' : ''}`}>
                       {player.displayName}
                     </span>
-                    {isMe && <span className="text-[11px] font-normal text-slate-400">(Kamu)</span>}
+                    {isMe && <span className="text-[11px] font-medium text-[#564B4D]">(Kamu)</span>}
                     {player.isHost && (
-                      <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-label="Host" />
+                      <Crown className="w-3.5 h-3.5 text-[#6E514A] shrink-0" aria-label="Host" />
                     )}
                     {player.isNumpang && (
-                      <span className="text-[11px] font-medium text-emerald-400 shrink-0">
+                      <span className="text-[11px] font-semibold text-[#166534] shrink-0">
                         Numpang
                       </span>
                     )}
                   </div>
 
-                  <div className="text-xs text-slate-400 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <div className="text-xs text-[#424C55] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                     {player.isBrb && room.status === 'lobby' ? (
-                      <span className="text-amber-400 font-semibold">BRB</span>
+                      <span className="text-[#6E514A] font-semibold">BRB</span>
                     ) : deadEntry ? (
-                      <span className="text-rose-300/90">
+                      <span className="text-[#9F1239] font-medium">
                         {causeLabel}
                         {revealedMeta ? ` · ${revealedMeta.name}` : ''}
                       </span>
@@ -147,28 +152,28 @@ export function MalamSilumanPlayersPanel({
                       <span
                         className={
                           revealedMeta.team === 'siluman'
-                            ? 'text-rose-400 font-semibold'
+                            ? 'text-[#9F1239] font-bold'
                             : revealedMeta.team === 'netral'
-                              ? 'text-amber-300 font-semibold'
-                              : 'text-emerald-300 font-medium'
+                              ? 'text-[#6E514A] font-bold'
+                              : 'text-[#166534] font-semibold'
                         }
                       >
                         {revealedMeta.name}
                       </span>
                     ) : hasNightDone ? (
-                      <span className="text-indigo-300 font-medium inline-flex items-center gap-1">
+                      <span className="text-[#5B4670] font-semibold inline-flex items-center gap-1">
                         <Moon className="w-3 h-3" />
                         <span>Sudah Aksi</span>
                       </span>
                     ) : hasVoteDone ? (
-                      <span className="text-amber-300 font-medium inline-flex items-center gap-1">
+                      <span className="text-[#6E514A] font-semibold inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>Sudah Vote</span>
                       </span>
                     ) : room.status !== 'lobby' && isAlive ? (
-                      <span className="text-emerald-300/90">Hidup</span>
+                      <span className="text-[#166534] font-medium">Hidup</span>
                     ) : room.status !== 'lobby' ? (
-                      <span className="text-amber-400">Penonton (BRB)</span>
+                      <span className="text-[#6E514A]">Penonton (BRB)</span>
                     ) : (
                       <span>{isOnline ? 'Siap' : 'Offline'}</span>
                     )}
@@ -177,17 +182,17 @@ export function MalamSilumanPlayersPanel({
               </div>
 
               <div className="text-right shrink-0">
-                <span className="font-mono-tabular text-sm font-bold text-white block">
+                <span className="font-mono-tabular text-sm font-bold text-[#3D2C2E] block">
                   {player.score}
                 </span>
-                <span className="text-[11px] text-slate-500">poin</span>
+                <span className="text-[11px] text-[#564B4D]">poin</span>
               </div>
             </div>
           );
         })}
       </div>
 
-      <p className="text-[11px] text-slate-400 leading-relaxed">
+      <p className="text-[11px] text-[#564B4D] leading-relaxed">
         Menang (+3 hidup / +2 gugur). Jika <strong>Tumbal</strong> dieksekusi di siang hari, ia menang solo (+4 poin).
       </p>
     </section>

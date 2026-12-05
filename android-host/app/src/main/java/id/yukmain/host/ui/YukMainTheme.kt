@@ -29,23 +29,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object YukColors {
-    val BgDeep = Color(0xFF0B1018)
-    val SurfaceCard = Color(0xFF131A24)
-    val SurfaceElevated = Color(0xFF1A2332)
-    val BorderSubtle = Color(0xFF1E293B)
-    val BorderStrong = Color(0xFF334155)
-    val Amber = Color(0xFFF59E0B)
-    val AmberSoft = Color(0xFFFBBF24)
-    val Cyan = Color(0xFF38BDF8)
-    val Emerald = Color(0xFF10B981)
-    val EmeraldLight = Color(0xFF6EE7B7)
-    val Rose = Color(0xFFF43F5E)
-    val RoseLight = Color(0xFFFCA5A5)
-    val Violet = Color(0xFFA78BFA)
-    val TextPrimary = Color.White
-    val TextSecondary = Color(0xFFE2E8F0)
-    val TextMuted = Color(0xFF94A3B8)
-    val TextDim = Color(0xFF64748B)
+    val BgDeep = Color(0xFFF5EDF0)
+    val SurfaceCard = Color(0xFFD1CCDC)
+    val SurfaceElevated = Color(0xFFE7DFEA)
+    val BorderSubtle = Color(0x55886F68)
+    val BorderStrong = Color(0xFF886F68)
+    val Amber = Color(0xFF3D2C2E)
+    val AmberSoft = Color(0xFF6E514A)
+    val Cyan = Color(0xFF2C5968)
+    val Emerald = Color(0xFF166534)
+    val EmeraldLight = Color(0xFF166534)
+    val Rose = Color(0xFF9F1239)
+    val RoseLight = Color(0xFF9F1239)
+    val Violet = Color(0xFF5B4670)
+    val TextPrimary = Color(0xFF3D2C2E)
+    val TextSecondary = Color(0xFF424C55)
+    val TextMuted = Color(0xFF564B4D)
+    val TextDim = Color(0xFF564B4D)
 }
 
 @Composable
@@ -56,8 +56,10 @@ fun yukMainTextFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors
     unfocusedBorderColor = YukColors.BorderStrong,
     focusedContainerColor = YukColors.BgDeep,
     unfocusedContainerColor = YukColors.BgDeep,
-    focusedLabelColor = YukColors.AmberSoft,
+    focusedLabelColor = YukColors.Amber,
     unfocusedLabelColor = YukColors.TextMuted,
+    focusedPlaceholderColor = YukColors.TextMuted,
+    unfocusedPlaceholderColor = YukColors.TextMuted,
     cursorColor = YukColors.Amber,
 )
 
@@ -121,7 +123,7 @@ fun PlayerAvatarCircle(
     ) {
         Text(
             text = initial,
-            color = color,
+            color = YukColors.TextPrimary,
             fontSize = (size.value * 0.42f).sp,
             fontWeight = FontWeight.ExtraBold,
         )
@@ -134,9 +136,9 @@ fun StatusBanner(
     isError: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val bg = if (isError) Color(0xFF450A0A) else Color(0xFF064E3B)
-    val border = if (isError) Color(0xFF7F1D1D) else Color(0xFF065F46)
-    val fg = if (isError) YukColors.RoseLight else YukColors.EmeraldLight
+    val bg = if (isError) Color(0x1A9F1239) else Color(0x1A166534)
+    val border = if (isError) Color(0x669F1239) else Color(0x66166534)
+    val fg = if (isError) YukColors.Rose else YukColors.Emerald
     Row(
         modifier = modifier
             .fillMaxWidth()

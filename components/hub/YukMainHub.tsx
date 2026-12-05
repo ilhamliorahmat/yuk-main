@@ -66,52 +66,52 @@ const GAME_VISUALS: Record<GameType, GameVisualMeta> = {
   spyfall: {
     cover: spyfallCover,
     emblem: spyEmblem,
-    ctaClass: 'bg-rose-600 hover:bg-rose-500 text-white',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   kata_kata: {
     cover: kataCover,
     emblem: kataEmblem,
-    ctaClass: 'bg-amber-500 hover:bg-amber-400 text-slate-950',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   satu_frekuensi: {
     cover: frekuensiCover,
     emblem: frekuensiEmblem,
-    ctaClass: 'bg-cyan-500 hover:bg-cyan-400 text-slate-950',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   fakta_hari_ini: {
     cover: faktaCover,
     emblem: faktaEmblem,
-    ctaClass: 'bg-violet-600 hover:bg-violet-500 text-white',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   pelukis_gadungan: {
     cover: pelukisCover,
     emblem: pelukisEmblem,
-    ctaClass: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   malam_siluman: {
     cover: silumanCover,
     emblem: silumanEmblem,
-    ctaClass: 'bg-rose-600 hover:bg-rose-500 text-white',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   ular_tangga: {
     cover: ularCover,
     emblem: ularEmblem,
-    ctaClass: 'bg-amber-400 hover:bg-amber-300 text-slate-950',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   cuma_bercanda: {
     cover: bercandaCover,
     emblem: bercandaEmblem,
-    ctaClass: 'bg-amber-400 hover:bg-amber-300 text-slate-950',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   meja_pembohong: {
     cover: mejaCover,
     emblem: mejaEmblem,
-    ctaClass: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
   bos_kaki_lima: {
     cover: bosCover,
     emblem: bosEmblem,
-    ctaClass: 'bg-amber-400 hover:bg-amber-300 text-slate-950',
+    ctaClass: 'bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0]',
   },
 };
 
@@ -232,40 +232,40 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1018] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col">
       {/* 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 bg-[#0B1018]/90 backdrop-blur-md border-b border-slate-800/80">
+      <header className="sticky top-0 z-30 bg-[#F5EDF0]/95 backdrop-blur-md border-b border-[#886F68]/30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <a
             href="#beranda"
-            className="font-display text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+            className="font-display text-xl font-extrabold tracking-tight text-[#3D2C2E] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Yuk Main
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#424C55]">
             <a
               href="#katalog"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Katalog Game
             </a>
             <a
               href="#gabung-ruang"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Gabung Ruang
             </a>
             <button
               type="button"
               onClick={() => setRulesGame(PARTY_GAMES[0])}
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Cara Bermain
             </button>
             <a
               href="/about"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Tentang
             </a>
@@ -275,7 +275,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#131A24] border border-slate-800 hover:border-amber-400/50 text-xs sm:text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-xs sm:text-sm font-semibold text-[#F5EDF0] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               {profile ? profile.displayName : 'Masuk'}
             </button>
@@ -289,37 +289,37 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
       >
         <OfflineNoticeBanner />
 
-        {/* Centered Warm Platform Intro Hero (Option 1) */}
+        {/* Centered Warm Platform Intro Hero */}
         <section className="relative text-center max-w-3xl mx-auto space-y-7">
           <div className="relative space-y-4">
-            <p className="text-xs sm:text-sm font-medium text-amber-300/90 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <p className="text-xs sm:text-sm font-semibold text-[#424C55] flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
               <a
                 href="#source-available"
-                className="hover:text-amber-200 underline decoration-amber-400/50 decoration-dotted underline-offset-4 transition-colors"
+                className="text-[#3D2C2E] hover:text-[#424C55] underline decoration-[#886F68] decoration-dotted underline-offset-4 transition-colors cursor-pointer"
               >
                 100% Source Available*
               </a>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-[#886F68]">·</span>
               <span>{PARTY_GAMES.length} Permainan Grup</span>
-              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span aria-hidden="true" className="text-[#886F68]">·</span>
               <span>Langsung Main di Browser</span>
             </p>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12] text-balance">
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#3D2C2E] leading-[1.12] text-balance">
               Hidupkan tongkronganmu bareng Yuk Main.
             </h1>
 
             <div ref={creatorAnchorRef} className="relative max-w-2xl mx-auto">
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              <p className="text-sm sm:text-base text-[#424C55] leading-relaxed">
                 Ada{' '}
-                <strong className="text-white font-semibold">
+                <strong className="text-[#3D2C2E] font-semibold">
                   {PARTY_GAMES.length} permainan grup
                 </strong>{' '}
-                yang bakal mengasah otak dan skill sosial kalian, loh—tanpa ribet instal
+                yang bakal mengasah otak dan skill sosial kalian, loh, tanpa ribet instal
                 aplikasi. Platform ini{' '}
                 <a
                   href="#source-available"
-                  className="text-slate-100 hover:text-amber-200 underline decoration-slate-500/70 decoration-dotted underline-offset-4 transition-colors"
+                  className="text-[#3D2C2E] hover:text-[#424C55] underline decoration-[#886F68] decoration-dotted underline-offset-4 transition-colors cursor-pointer"
                 >
                   100% Source Available*
                 </a>
@@ -329,7 +329,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                   onClick={() => setCreatorCardsOpen((prev) => !prev)}
                   aria-expanded={creatorCardsOpen}
                   aria-controls="liorahmat-creator-cards"
-                  className="inline-flex items-baseline font-semibold text-amber-300 hover:text-amber-200 underline decoration-amber-400/60 decoration-dashed underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 rounded"
+                  className="inline-flex items-baseline font-semibold text-[#3D2C2E] hover:text-[#424C55] underline decoration-[#886F68] decoration-dashed underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D2C2E] rounded cursor-pointer"
                 >
                   Liorahmat
                 </button>
@@ -349,60 +349,60 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                   >
                     <a
                       href="/about"
-                      className="group min-h-[56px] px-3.5 py-2.5 rounded-xl bg-[#131A24] border border-slate-700/90 hover:border-amber-400/60 flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
+                      className="group min-h-[56px] px-3.5 py-2.5 rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 hover:border-[#3D2C2E] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D2C2E] cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#0B1018] border border-slate-800 flex items-center justify-center shrink-0 text-slate-200 group-hover:text-amber-300 transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-[#F5EDF0] border border-[#886F68]/35 flex items-center justify-center shrink-0 text-[#3D2C2E]">
                           <UserRound className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-white truncate">About Me</p>
-                          <p className="text-[11px] text-slate-400 truncate">
+                          <p className="text-xs font-semibold text-[#3D2C2E] truncate">About Me</p>
+                          <p className="text-[11px] text-[#424C55] truncate">
                             Tentang kreator
                           </p>
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-amber-300 shrink-0 transition-colors" />
+                      <ArrowRight className="w-4 h-4 text-[#886F68] group-hover:text-[#3D2C2E] shrink-0 transition-colors" />
                     </a>
 
                     <a
                       href={CREATOR_GITHUB_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group min-h-[56px] px-3.5 py-2.5 rounded-xl bg-[#131A24] border border-slate-700/90 hover:border-amber-400/60 flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
+                      className="group min-h-[56px] px-3.5 py-2.5 rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 hover:border-[#3D2C2E] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D2C2E] cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#0B1018] border border-slate-800 flex items-center justify-center shrink-0 text-slate-200 group-hover:text-amber-300 transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-[#F5EDF0] border border-[#886F68]/35 flex items-center justify-center shrink-0 text-[#3D2C2E]">
                           <Github className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-white truncate">GitHub</p>
-                          <p className="text-[11px] text-slate-400 truncate">
+                          <p className="text-xs font-semibold text-[#3D2C2E] truncate">GitHub</p>
+                          <p className="text-[11px] text-[#424C55] truncate">
                             github.com/ilhamliorahmat
                           </p>
                         </div>
                       </div>
-                      <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-amber-300 shrink-0 transition-colors" />
+                      <ArrowUpRight className="w-4 h-4 text-[#886F68] group-hover:text-[#3D2C2E] shrink-0 transition-colors" />
                     </a>
 
                     <a
                       href={CREATOR_WEBSITE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group min-h-[56px] px-3.5 py-2.5 rounded-xl bg-[#131A24] border border-slate-700/90 hover:border-amber-400/60 flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
+                      className="group min-h-[56px] px-3.5 py-2.5 rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 hover:border-[#3D2C2E] flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D2C2E] cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#0B1018] border border-slate-800 flex items-center justify-center shrink-0 text-slate-200 group-hover:text-amber-300 transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-[#F5EDF0] border border-[#886F68]/35 flex items-center justify-center shrink-0 text-[#3D2C2E]">
                           <Globe className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-white truncate">Website</p>
-                          <p className="text-[11px] text-slate-400 truncate">
+                          <p className="text-xs font-semibold text-[#3D2C2E] truncate">Website</p>
+                          <p className="text-[11px] text-[#424C55] truncate">
                             liorahmat.xo.je
                           </p>
                         </div>
                       </div>
-                      <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-amber-300 shrink-0 transition-colors" />
+                      <ArrowUpRight className="w-4 h-4 text-[#886F68] group-hover:text-[#3D2C2E] shrink-0 transition-colors" />
                     </a>
                   </motion.div>
                 )}
@@ -411,7 +411,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
           </div>
 
           {errorMsg && (
-            <div className="max-w-xl mx-auto rounded-xl bg-rose-950/60 border border-rose-800/70 px-4 py-3 text-xs text-rose-200 text-left">
+            <div className="max-w-xl mx-auto rounded-xl bg-[#D1CCDC] border border-[#9F1239]/55 px-4 py-3 text-xs font-medium text-[#9F1239] text-left">
               {errorMsg}
             </div>
           )}
@@ -431,13 +431,13 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                 }
                 placeholder="KODE 6 HURUF"
                 aria-label="Kode Ruang"
-                className="flex-1 min-h-[48px] px-4 rounded-xl bg-[#131A24] border border-slate-800 text-white font-mono-tabular text-sm tracking-widest uppercase text-center sm:text-left placeholder:text-slate-500 placeholder:tracking-normal focus:outline-none focus:border-amber-400/70"
+                className="flex-1 min-h-[48px] px-4 rounded-xl bg-[#D1CCDC]/70 border border-[#886F68]/50 text-[#3D2C2E] font-mono-tabular text-sm font-semibold tracking-widest uppercase text-center sm:text-left placeholder:text-[#564B4D] placeholder:tracking-normal focus:outline-none focus:border-[#3D2C2E]"
               />
               <div className="flex items-stretch gap-2.5">
                 <button
                   type="submit"
                   disabled={busyAction !== null || joinCode.trim().length !== 6}
-                  className="flex-1 sm:flex-none min-h-[48px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
+                  className="flex-1 sm:flex-none min-h-[48px] px-5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                 >
                   <span>{busyAction === 'join' ? 'Masuk...' : 'Gabung'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -447,19 +447,19 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                   disabled={busyAction !== null || joinCode.trim().length !== 6}
                   onClick={() => void handleJoinAsStage()}
                   title="Buka di TV/Laptop tanpa menampilkan rahasia pemain"
-                  className="flex-1 sm:flex-none min-h-[48px] px-4 rounded-xl bg-[#131A24] hover:bg-slate-800/90 border border-slate-700 hover:border-amber-400/50 text-slate-200 hover:text-amber-200 font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40"
+                  className="flex-1 sm:flex-none min-h-[48px] px-4 rounded-xl bg-[#D1CCDC] hover:bg-[#E5DDE3] border border-[#886F68]/50 text-[#3D2C2E] font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                 >
-                  <Monitor className="w-4 h-4 text-amber-300" />
+                  <Monitor className="w-4 h-4 text-[#424C55]" />
                   <span>{busyAction === 'stage' ? 'Membuka...' : 'Layar Panggung'}</span>
                 </button>
               </div>
             </form>
 
-            <p className="text-xs text-slate-400 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+            <p className="text-xs text-[#424C55] flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
               <span>Mau bikin ruang baru?</span>
               <a
                 href="#katalog"
-                className="inline-flex items-center gap-1 text-slate-200 hover:text-amber-300 font-medium transition-colors"
+                className="inline-flex items-center gap-1 text-[#3D2C2E] hover:text-[#424C55] font-semibold underline decoration-[#886F68]/60 underline-offset-4 transition-colors cursor-pointer"
               >
                 <span>Pilih permainannya di bawah</span>
                 <ChevronDown className="w-3.5 h-3.5" />
@@ -471,13 +471,13 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
         </section>
 
         {/* Game Catalog Section */}
-        <section id="katalog" className="space-y-6 pt-6 border-t border-slate-800/80 scroll-mt-20">
+        <section id="katalog" className="space-y-6 pt-6 border-t border-[#886F68]/30 scroll-mt-20">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#3D2C2E]">
                 Katalog Permainan Yuk Main
               </h2>
-              <p className="text-sm text-slate-400 mt-1">
+              <p className="text-sm text-[#424C55] mt-1">
                 Pilih kategori atau permainan langsung untuk membuat ruang baru, lalu bagikan kode 6 huruf ke temanmu.
               </p>
             </div>
@@ -485,22 +485,22 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
             <div
               role="tablist"
               aria-label="Filter kategori permainan"
-              className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0B1018] border border-slate-800 overflow-x-auto max-w-full shrink-0"
+              className="flex items-center gap-1.5 p-1 rounded-xl bg-[#D1CCDC] border border-[#886F68]/40 overflow-x-auto max-w-full shrink-0"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeCategory === 'all'}
                 onClick={() => setActiveCategory('all')}
-                className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   activeCategory === 'all'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                    ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+                    : 'text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#F5EDF0]/60'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
                 <span>Semua</span>
-                <span className={activeCategory === 'all' ? 'text-slate-900/80' : 'text-slate-500'}>
+                <span className={activeCategory === 'all' ? 'text-[#D1CCDC]' : 'text-[#564B4D]'}>
                   ({PARTY_GAMES.length})
                 </span>
               </button>
@@ -516,15 +516,15 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveCategory(category.id)}
-                    className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                    className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                        ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+                        : 'text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#F5EDF0]/60'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     <span>{category.label}</span>
-                    <span className={isActive ? 'text-slate-900/80' : 'text-slate-500'}>
+                    <span className={isActive ? 'text-[#D1CCDC]' : 'text-[#564B4D]'}>
                       ({count})
                     </span>
                   </button>
@@ -533,7 +533,6 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
             </div>
           </div>
 
-          <div className="space-y-10">
           <div className="space-y-10">
             {activeCategory === 'all' ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -545,11 +544,11 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                   return (
                     <article
                       key={game.id}
-                      className="bg-[#131A24] border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between"
+                      className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl overflow-hidden flex flex-col justify-between"
                     >
                       <div>
                         {/* 16:9 Game Cover Banner */}
-                        <div className="relative aspect-video w-full bg-gradient-to-br from-[#131A24] to-[#0B1018] border-b border-slate-800/80 overflow-hidden">
+                        <div className="relative aspect-video w-full bg-[#E5DDE3] border-b border-[#886F68]/30 overflow-hidden">
                           <Image
                             src={visual.cover}
                             alt={`Sampul permainan ${game.title}`}
@@ -558,13 +557,13 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                             sizes="(max-width: 768px) 100vw, 50vw"
                             className="object-cover"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#131A24] via-[#131A24]/25 to-transparent" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#D1CCDC] via-transparent to-transparent" />
                         </div>
 
                         {/* Card Content */}
                         <div className="p-5 space-y-4">
                           <div className="flex items-center gap-4">
-                            <div className="w-14 h-14 rounded-xl overflow-hidden border border-slate-700/80 bg-[#0B1018] shrink-0 relative">
+                            <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#886F68]/50 bg-[#F5EDF0] shrink-0 relative">
                               <Image
                                 src={visual.emblem}
                                 alt={`Ikon permainan ${game.title}`}
@@ -575,7 +574,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                               />
                             </div>
                             <div className="min-w-0">
-                              <div className="text-xs text-slate-400 truncate">
+                              <div className="text-xs text-[#424C55] font-medium truncate">
                                 <span>Game #{game.number}</span>
                                 {gameCategory && (
                                   <>
@@ -586,26 +585,26 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                                 <span aria-hidden="true"> · </span>
                                 <span>{game.subtitle}</span>
                               </div>
-                              <h4 className="text-lg font-bold text-white truncate">
+                              <h4 className="font-display text-lg font-bold text-[#3D2C2E] truncate">
                                 {game.title}
                               </h4>
                             </div>
                           </div>
 
-                          <p className="text-sm text-slate-300 leading-relaxed">
+                          <p className="text-sm text-[#424C55] leading-relaxed">
                             {game.description}
                           </p>
 
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#424C55] font-medium">
                             <span className="inline-flex items-center gap-1">
-                              <Users className="w-3.5 h-3.5" />
+                              <Users className="w-3.5 h-3.5 text-[#886F68]" />
                               <span>
-                                {game.minPlayers}–{game.maxPlayers} Pemain
+                                {game.minPlayers}-{game.maxPlayers} Pemain
                               </span>
                             </span>
-                            <span aria-hidden="true">·</span>
+                            <span aria-hidden="true" className="text-[#886F68]">·</span>
                             <span className="inline-flex items-center gap-1">
-                              <Compass className="w-3.5 h-3.5" />
+                              <Compass className="w-3.5 h-3.5 text-[#886F68]" />
                               <span>{game.durationLabel}</span>
                             </span>
                           </div>
@@ -617,7 +616,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                           type="button"
                           disabled={busyAction !== null}
                           onClick={() => void handleCreateGame(game.id)}
-                          className={`flex-1 min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 ${visual.ctaClass}`}
+                          className={`flex-1 min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-colors disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed ${visual.ctaClass}`}
                         >
                           {isCreatingThis ? 'Membuat Ruang...' : `Mainkan ${game.title}`}
                         </button>
@@ -625,9 +624,9 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                           type="button"
                           onClick={() => setRulesGame(game)}
                           aria-label={`Aturan main ${game.title}`}
-                          className="min-h-[44px] px-3.5 rounded-xl bg-[#0B1018] border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                          className="min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 hover:border-[#3D2C2E] text-[#3D2C2E] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                         >
-                          <BookOpen className="w-4 h-4" />
+                          <BookOpen className="w-4 h-4 text-[#424C55]" />
                           <span>Aturan</span>
                         </button>
                       </div>
@@ -642,17 +641,17 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
 
                 return (
                   <div key={category.id} className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 pb-2.5 border-b border-slate-800/70">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 pb-2.5 border-b border-[#886F68]/30">
                       <div className="flex items-center gap-2.5">
-                        <CategoryIcon className="w-4 h-4 text-amber-400 shrink-0" />
-                        <h3 className="text-base sm:text-lg font-bold text-white">
+                        <CategoryIcon className="w-4 h-4 text-[#3D2C2E] shrink-0" />
+                        <h3 className="font-display text-base sm:text-lg font-bold text-[#3D2C2E]">
                           {category.label}
                         </h3>
-                        <span className="text-xs font-medium text-amber-300/90 tabular-nums">
+                        <span className="text-xs font-semibold text-[#424C55] tabular-nums">
                           · {categoryGames.length} Permainan
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400">{category.description}</p>
+                      <p className="text-xs text-[#424C55]">{category.description}</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -663,11 +662,11 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                         return (
                           <article
                             key={game.id}
-                            className="bg-[#131A24] border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between"
+                            className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl overflow-hidden flex flex-col justify-between"
                           >
                             <div>
                               {/* 16:9 Game Cover Banner */}
-                              <div className="relative aspect-video w-full bg-gradient-to-br from-[#131A24] to-[#0B1018] border-b border-slate-800/80 overflow-hidden">
+                              <div className="relative aspect-video w-full bg-[#E5DDE3] border-b border-[#886F68]/30 overflow-hidden">
                                 <Image
                                   src={visual.cover}
                                   alt={`Sampul permainan ${game.title}`}
@@ -676,13 +675,13 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                                   sizes="(max-width: 768px) 100vw, 50vw"
                                   className="object-cover"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-[#131A24] via-[#131A24]/25 to-transparent" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#D1CCDC] via-transparent to-transparent" />
                               </div>
 
                               {/* Card Content */}
                               <div className="p-5 space-y-4">
                                 <div className="flex items-center gap-4">
-                                  <div className="w-14 h-14 rounded-xl overflow-hidden border border-slate-700/80 bg-[#0B1018] shrink-0 relative">
+                                  <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#886F68]/50 bg-[#F5EDF0] shrink-0 relative">
                                     <Image
                                       src={visual.emblem}
                                       alt={`Ikon permainan ${game.title}`}
@@ -693,33 +692,33 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                                     />
                                   </div>
                                   <div className="min-w-0">
-                                    <div className="text-xs text-slate-400 truncate">
+                                    <div className="text-xs text-[#424C55] font-medium truncate">
                                       <span>Game #{game.number}</span>
                                       <span aria-hidden="true"> · </span>
                                       <span>{category.shortLabel}</span>
                                       <span aria-hidden="true"> · </span>
                                       <span>{game.subtitle}</span>
                                     </div>
-                                    <h4 className="text-lg font-bold text-white truncate">
+                                    <h4 className="font-display text-lg font-bold text-[#3D2C2E] truncate">
                                       {game.title}
                                     </h4>
                                   </div>
                                 </div>
 
-                                <p className="text-sm text-slate-300 leading-relaxed">
+                                <p className="text-sm text-[#424C55] leading-relaxed">
                                   {game.description}
                                 </p>
 
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#424C55] font-medium">
                                   <span className="inline-flex items-center gap-1">
-                                    <Users className="w-3.5 h-3.5" />
+                                    <Users className="w-3.5 h-3.5 text-[#886F68]" />
                                     <span>
-                                      {game.minPlayers}–{game.maxPlayers} Pemain
+                                      {game.minPlayers}-{game.maxPlayers} Pemain
                                     </span>
                                   </span>
-                                  <span aria-hidden="true">·</span>
+                                  <span aria-hidden="true" className="text-[#886F68]">·</span>
                                   <span className="inline-flex items-center gap-1">
-                                    <Compass className="w-3.5 h-3.5" />
+                                    <Compass className="w-3.5 h-3.5 text-[#886F68]" />
                                     <span>{game.durationLabel}</span>
                                   </span>
                                 </div>
@@ -731,7 +730,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                                 type="button"
                                 disabled={busyAction !== null}
                                 onClick={() => void handleCreateGame(game.id)}
-                                className={`flex-1 min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 ${visual.ctaClass}`}
+                                className={`flex-1 min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-colors disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed ${visual.ctaClass}`}
                               >
                                 {isCreatingThis ? 'Membuat Ruang...' : `Mainkan ${game.title}`}
                               </button>
@@ -739,9 +738,9 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                                 type="button"
                                 onClick={() => setRulesGame(game)}
                                 aria-label={`Aturan main ${game.title}`}
-                                className="min-h-[44px] px-3.5 rounded-xl bg-[#0B1018] border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                                className="min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 hover:border-[#3D2C2E] text-[#3D2C2E] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                               >
-                                <BookOpen className="w-4 h-4" />
+                                <BookOpen className="w-4 h-4 text-[#424C55]" />
                                 <span>Aturan</span>
                               </button>
                             </div>
@@ -754,23 +753,22 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
               })
             )}
           </div>
-          </div>
         </section>
       </main>
 
       <footer
         id="source-available"
-        className="border-t border-slate-800/80 py-8 px-4 sm:px-6 scroll-mt-20"
+        className="border-t border-[#886F68]/30 py-8 px-4 sm:px-6 scroll-mt-20"
       >
         <div className="max-w-6xl mx-auto space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-400">
-            <span className="text-slate-300 font-medium">
-              Yuk Main — Hub Permainan Pesta Indonesia
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#424C55]">
+            <span className="text-[#3D2C2E] font-semibold">
+              Yuk Main: Hub Permainan Pesta Indonesia
             </span>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
                 href="/about"
-                className="text-amber-300 hover:text-amber-200 font-medium transition-colors whitespace-nowrap shrink-0"
+                className="text-[#3D2C2E] hover:text-[#424C55] font-semibold underline decoration-[#886F68]/60 underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Tentang Kreator (About Me)
               </a>
@@ -778,7 +776,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                 href={CREATOR_GITHUB_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 GitHub
               </a>
@@ -786,24 +784,24 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                 href={CREATOR_WEBSITE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 liorahmat.xo.je
               </a>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-800/60 text-xs text-slate-400 leading-relaxed max-w-4xl">
+          <div className="pt-4 border-t border-[#886F68]/25 text-xs text-[#424C55] leading-relaxed max-w-4xl">
             <p>
-              <strong className="text-slate-200 font-semibold">*100% Source Available</strong>{' '}
-              <span className="text-slate-500">(PolyForm Noncommercial License 1.0.0)</span> — Kode
+              <strong className="text-[#3D2C2E] font-semibold">*100% Source Available</strong>{' '}
+              <span className="text-[#564B4D]">(PolyForm Noncommercial License 1.0.0)</span>: Kode
               sumber Yuk Main tersedia terbuka untuk dipelajari, dimodifikasi, dan di-hosting
               sendiri secara gratis untuk keperluan pribadi, edukasi, riset, maupun acara komunitas
               non-komersial. Penggunaan komersial atau monetisasi oleh pihak lain memerlukan izin
               tertulis dari{' '}
               <a
                 href="/about"
-                className="text-amber-300 hover:text-amber-200 underline decoration-amber-400/50 underline-offset-4 transition-colors"
+                className="text-[#3D2C2E] hover:text-[#424C55] font-semibold underline decoration-[#886F68] underline-offset-4 transition-colors cursor-pointer"
               >
                 Ilham Liorahmat
               </a>
@@ -818,18 +816,18 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
       {/* Rules & Behind-The-Game Modal */}
       {rulesGame && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#3D2C2E]/50 backdrop-blur-sm p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="rules-modal-title"
         >
-          <div className="w-full sm:max-w-lg bg-[#131A24] border border-slate-800 rounded-t-3xl sm:rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+          <div className="w-full sm:max-w-lg bg-[#F5EDF0] border border-[#886F68]/45 rounded-t-3xl sm:rounded-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#424C55] font-medium">
                   Game #{rulesGame.number} · {getGameCategory(rulesGame.category).label}
                 </p>
-                <h2 id="rules-modal-title" className="text-lg font-bold text-white">
+                <h2 id="rules-modal-title" className="font-display text-lg font-bold text-[#3D2C2E]">
                   {rulesGame.title}
                 </h2>
               </div>
@@ -840,21 +838,21 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                   setRulesTab('rules');
                 }}
                 aria-label="Tutup panduan"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#D1CCDC] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {rulesGame.behindTheGame && (
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#0B1018] border border-slate-800">
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#D1CCDC] border border-[#886F68]/40">
                 <button
                   type="button"
                   onClick={() => setRulesTab('rules')}
-                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-colors ${
+                  className={`min-h-[40px] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     rulesTab === 'rules'
-                      ? 'bg-slate-800 text-white'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+                      : 'text-[#424C55] hover:text-[#3D2C2E]'
                   }`}
                 >
                   Cara Bermain
@@ -862,10 +860,10 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                 <button
                   type="button"
                   onClick={() => setRulesTab('behind')}
-                  className={`min-h-[38px] rounded-lg text-xs font-bold transition-colors ${
+                  className={`min-h-[40px] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     rulesTab === 'behind'
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#3D2C2E] text-[#F5EDF0]'
+                      : 'text-[#424C55] hover:text-[#3D2C2E]'
                   }`}
                 >
                   Di Balik Game Ini
@@ -874,19 +872,19 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
             )}
 
             {rulesTab === 'behind' && rulesGame.behindTheGame ? (
-              <div className="space-y-3 text-sm text-slate-300 leading-relaxed">
-                <h3 className="text-base font-bold text-amber-300">
+              <div className="space-y-3 text-sm text-[#424C55] leading-relaxed">
+                <h3 className="font-display text-base font-bold text-[#3D2C2E]">
                   {rulesGame.behindTheGame.title}
                 </h3>
                 <p>{rulesGame.behindTheGame.lead}</p>
-                <ul className="space-y-2 list-disc pl-5 text-slate-300">
+                <ul className="space-y-2 list-disc pl-5 text-[#424C55]">
                   {rulesGame.behindTheGame.points.map((pt, idx) => (
                     <li key={idx}>{pt}</li>
                   ))}
                 </ul>
               </div>
             ) : (
-              <ol className="space-y-3 text-sm text-slate-300 leading-relaxed list-decimal pl-5">
+              <ol className="space-y-3 text-sm text-[#424C55] leading-relaxed list-decimal pl-5">
                 {rulesGame.rulesSummary.map((rule, idx) => (
                   <li key={idx}>{rule}</li>
                 ))}
@@ -899,7 +897,7 @@ export function YukMainHub({ initialRoomCode = '', onEnterRoom }: YukMainHubProp
                 setRulesGame(null);
                 setRulesTab('rules');
               }}
-              className="w-full min-h-[44px] rounded-xl bg-slate-100 hover:bg-white text-slate-900 font-semibold text-sm transition-colors"
+              className="w-full min-h-[44px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-semibold text-sm transition-colors cursor-pointer"
             >
               Mengerti
             </button>

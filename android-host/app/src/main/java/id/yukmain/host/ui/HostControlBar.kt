@@ -1,5 +1,6 @@
 package id.yukmain.host.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +52,7 @@ fun HostControlBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF131A24))
+            .background(YukColors.SurfaceCard)
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
@@ -64,13 +65,13 @@ fun HostControlBar(
                 modifier = Modifier
                     .size(9.dp)
                     .clip(CircleShape)
-                    .background(if (uiState.isRunning) Color(0xFF10B981) else Color(0xFFF43F5E)),
+                    .background(if (uiState.isRunning) YukColors.Emerald else YukColors.Rose),
             )
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (uiState.isRunning) uiState.lanUrl else "Menyiapkan server lokal...",
-                    color = Color.White,
+                    color = YukColors.TextPrimary,
                     fontSize = 13.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
@@ -85,7 +86,7 @@ fun HostControlBar(
                 if (metaParts.isNotEmpty()) {
                     Text(
                         text = metaParts.joinToString(" | "),
-                        color = Color(0xFF94A3B8),
+                        color = YukColors.TextMuted,
                         fontSize = 11.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -98,9 +99,10 @@ fun HostControlBar(
                 modifier = Modifier.height(40.dp),
                 shape = RoundedCornerShape(10.dp),
                 contentPadding = PaddingValues(horizontal = 10.dp),
+                border = BorderStroke(1.dp, if (hotspotActive) YukColors.Emerald else YukColors.BorderStrong),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (hotspotActive) Color(0xFF065F46) else Color(0xFF0B1018),
-                    contentColor = if (hotspotActive) Color(0xFF6EE7B7) else Color(0xFFE2E8F0),
+                    containerColor = if (hotspotActive) YukColors.Emerald else YukColors.BgDeep,
+                    contentColor = if (hotspotActive) YukColors.BgDeep else YukColors.TextPrimary,
                 ),
             ) {
                 Icon(
@@ -122,8 +124,8 @@ fun HostControlBar(
                 shape = RoundedCornerShape(10.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF59E0B),
-                    contentColor = Color(0xFF0B1018),
+                    containerColor = YukColors.Amber,
+                    contentColor = YukColors.BgDeep,
                 ),
             ) {
                 Icon(
@@ -144,13 +146,13 @@ fun HostControlBar(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF0B1018))
-                    .border(1.dp, Color(0xFF334155), RoundedCornerShape(10.dp)),
+                    .background(YukColors.BgDeep)
+                    .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(10.dp)),
             ) {
                 Icon(
                     imageVector = Icons.Rounded.SwapHoriz,
                     contentDescription = "Ganti Mode",
-                    tint = Color(0xFFE2E8F0),
+                    tint = YukColors.TextPrimary,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -160,13 +162,13 @@ fun HostControlBar(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = err,
-                color = Color(0xFFFCA5A5),
+                color = YukColors.Rose,
                 fontSize = 11.sp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF450A0A))
-                    .border(1.dp, Color(0xFF7F1D1D), RoundedCornerShape(8.dp))
+                    .background(Color(0x1A9F1239))
+                    .border(1.dp, Color(0x669F1239), RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
@@ -184,7 +186,7 @@ fun ClientControlBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF131A24))
+            .background(YukColors.SurfaceCard)
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -194,13 +196,13 @@ fun ClientControlBar(
             modifier = Modifier
                 .size(9.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF38BDF8)),
+                .background(YukColors.Cyan),
         )
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = "Client: $hostLabel",
-                color = Color.White,
+                color = YukColors.TextPrimary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
@@ -209,7 +211,7 @@ fun ClientControlBar(
             )
             Text(
                 text = if (!roomCode.isNullOrBlank()) "Ruang $roomCode | Mode Pemain" else "Terhubung ke Host lokal",
-                color = Color(0xFF94A3B8),
+                color = YukColors.TextMuted,
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -221,13 +223,13 @@ fun ClientControlBar(
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF0B1018))
-                .border(1.dp, Color(0xFF334155), RoundedCornerShape(10.dp)),
+                .background(YukColors.BgDeep)
+                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(10.dp)),
         ) {
             Icon(
                 imageVector = Icons.Rounded.Refresh,
                 contentDescription = "Muat ulang",
-                tint = Color(0xFFE2E8F0),
+                tint = YukColors.TextPrimary,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -237,9 +239,10 @@ fun ClientControlBar(
             modifier = Modifier.height(40.dp),
             shape = RoundedCornerShape(10.dp),
             contentPadding = PaddingValues(horizontal = 10.dp),
+            border = BorderStroke(1.dp, YukColors.BorderStrong),
             colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = Color(0xFF0B1018),
-                contentColor = Color(0xFFE2E8F0),
+                containerColor = YukColors.BgDeep,
+                contentColor = YukColors.TextPrimary,
             ),
         ) {
             Icon(

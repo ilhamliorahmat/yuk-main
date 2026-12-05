@@ -30,7 +30,7 @@ function toPolylinePoints(flat: number[]): string {
 export function PelukisCanvas({
   strokes,
   interactive = false,
-  inkColor = '#F43F5E',
+  inkColor = '#9F1239',
   onSubmitStroke,
   busy = false,
   turnOrder = [],
@@ -54,7 +54,6 @@ export function PelukisCanvas({
   const draftPoints =
     interactive && draftState.strokeCount === strokes.length ? draftState.points : [];
 
-  // Reset pointer refs whenever interactive mode turns off
   useEffect(() => {
     if (!interactive) {
       isDrawingRef.current = false;
@@ -62,7 +61,6 @@ export function PelukisCanvas({
     }
   }, [interactive]);
 
-  // Step through stroke replay when replayCount is active
   useEffect(() => {
     if (replayCount === null) return;
     if (replayCount >= strokes.length) {
@@ -165,8 +163,8 @@ export function PelukisCanvas({
 
   return (
     <div className="space-y-3">
-      {/* Canvas Board */}
-      <div className="relative rounded-2xl bg-[#070B12] border border-slate-700/90 overflow-hidden shadow-inner">
+      {/* Warm Sketchpad Canvas Board */}
+      <div className="relative rounded-2xl bg-[#FBF6F8] border-2 border-[#886F68]/70 overflow-hidden shadow-sm">
         <svg
           ref={svgRef}
           viewBox="0 0 1000 1000"
@@ -180,7 +178,6 @@ export function PelukisCanvas({
             interactive && !busy ? 'cursor-crosshair' : 'cursor-default'
           }`}
         >
-          {/* Subtle Artboard Grid */}
           <defs>
             <pattern
               id="pelukis-grid"
@@ -191,57 +188,91 @@ export function PelukisCanvas({
               <path
                 d="M 250 0 L 0 0 0 250"
                 fill="none"
-                stroke="rgba(148, 163, 184, 0.08)"
+                stroke="rgba(136, 111, 104, 0.16)"
                 strokeWidth="2"
               />
             </pattern>
           </defs>
           <rect x="0" y="0" width="1000" height="1000" fill="url(#pelukis-grid)" />
 
-          {/* Committed Strokes */}
-          {visibleStrokes.map((stroke) => (
-            <motion.polyline
-              key={`${stroke.strokeIndex}-${stroke.uid}`}
-              initial={isReplaying ? { opacity: 0, pathLength: 0.15 } : false}
-              animate={{ opacity: 1, pathLength: 1 }}
-              transition={{ duration: 0.35, ease: 'easeOut' }}
-              points={toPolylinePoints(stroke.points)}
-              fill="none"
-              stroke={stroke.color || '#F8FAFC'}
-              strokeWidth={12}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          ))}
+          {/* Committed Strokes with subtle dark contour so bright inks stay crisp on paper */}
+          {visibleStrokes.map((stroke) => {
+            const pts = toPolylinePoints(stroke.points);
+            return (
+              <g key={`${stroke.strokeIndex}-${stroke.uid}`}>
+                <motion.polyline
+                  initial={isReplaying ? { opacity: 0, pathLength: 0.15 } : false}
+                  animate={{ opacity: 0.28, pathLength: 1 }}
+                  transition={{ duration: 0.35, ease: 'easeOut' }}
+                  points={pts}
+                  fill="none"
+                  stroke="#3D2C2E"
+                  strokeWidth={16}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <motion.polyline
+                  initial={isReplaying ? { opacity: 0, pathLength: 0.15 } : false}
+                  animate={{ opacity: 1, pathLength: 1 }}
+                  transition={{ duration: 0.35, ease: 'easeOut' }}
+                  points={pts}
+                  fill="none"
+                  stroke={stroke.color || '#3D2C2E'}
+                  strokeWidth={12}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+            );
+          })}
 
           {/* Local Unsent Draft Stroke */}
           {interactive && draftPoints.length >= 2 && (
-            <polyline
-              points={toPolylinePoints(
-                draftPoints.length === 2
-                  ? [
-                      draftPoints[0],
-                      draftPoints[1],
-                      Math.min(1000, draftPoints[0] + 2),
-                      Math.min(1000, draftPoints[1] + 2),
-                    ]
-                  : draftPoints,
-              )}
-              fill="none"
-              stroke={inkColor}
-              strokeWidth={13}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeOpacity={0.92}
-            />
+            <g>
+              <polyline
+                points={toPolylinePoints(
+                  draftPoints.length === 2
+                    ? [
+                        draftPoints[0],
+                        draftPoints[1],
+                        Math.min(1000, draftPoints[0] + 2),
+                        Math.min(1000, draftPoints[1] + 2),
+                      ]
+                    : draftPoints,
+                )}
+                fill="none"
+                stroke="#3D2C2E"
+                strokeWidth={16}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeOpacity={0.28}
+              />
+              <polyline
+                points={toPolylinePoints(
+                  draftPoints.length === 2
+                    ? [
+                        draftPoints[0],
+                        draftPoints[1],
+                        Math.min(1000, draftPoints[0] + 2),
+                        Math.min(1000, draftPoints[1] + 2),
+                      ]
+                    : draftPoints,
+                )}
+                fill="none"
+                stroke={inkColor}
+                strokeWidth={12.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeOpacity={0.95}
+              />
+            </g>
           )}
         </svg>
 
-        {/* Empty Canvas Prompt */}
         {visibleStrokes.length === 0 && draftPoints.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-            <Brush className="w-8 h-8 text-slate-600 mb-2" />
-            <p className="text-xs sm:text-sm font-medium text-slate-500">
+            <Brush className="w-8 h-8 text-[#886F68] mb-2" />
+            <p className="text-xs sm:text-sm font-semibold text-[#564B4D]">
               {interactive
                 ? 'Tarik 1 garis kontinu dengan jarimu di atas kanvas ini'
                 : 'Kanvas masih kosong. Menunggu goresan pertama...'}
@@ -249,35 +280,32 @@ export function PelukisCanvas({
           </div>
         )}
 
-        {/* Ink Badge Top-Left */}
         {interactive && (
-          <div className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0B1018]/90 border border-slate-700/80 text-xs font-semibold text-white">
+          <div className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#D1CCDC]/95 border border-[#886F68]/60 text-xs font-bold text-[#3D2C2E]">
             <span
-              className="w-3 h-3 rounded-full shrink-0"
+              className="w-3 h-3 rounded-full shrink-0 border border-[#3D2C2E]/40"
               style={{ backgroundColor: inkColor }}
             />
             <span>Warna Tintamu</span>
           </div>
         )}
 
-        {/* Replay Progress Pill Top-Right */}
         {isReplaying && (
-          <div className="pointer-events-none absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-200 tabular-nums">
+          <div className="pointer-events-none absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-[#6E514A] border border-[#3D2C2E]/40 text-xs font-bold text-[#F5EDF0] tabular-nums">
             Replay {Math.min(replayCount, strokes.length)} / {strokes.length}
           </div>
         )}
       </div>
 
-      {caption && <p className="text-xs text-slate-400 leading-relaxed">{caption}</p>}
+      {caption && <p className="text-xs text-[#424C55] leading-relaxed">{caption}</p>}
 
-      {/* Interactive Draft Controls */}
       {interactive && (
         <div className="flex flex-col sm:flex-row gap-2.5">
           <button
             type="button"
             disabled={busy || draftPoints.length === 0}
             onClick={handleClearDraft}
-            className="min-h-[44px] px-4 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-slate-500 text-slate-200 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-40"
+            className="min-h-[44px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/60 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Undo2 className="w-4 h-4" />
             <span>Ulangi Garis</span>
@@ -287,7 +315,7 @@ export function PelukisCanvas({
             type="button"
             disabled={busy || !hasDraft}
             onClick={() => void handleSendDraft()}
-            className="flex-1 min-h-[44px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-40"
+            className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#166534] hover:bg-[#3D2C2E] text-[#F5EDF0] font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Check className="w-4 h-4" />
             <span>{busy ? 'Mengirim Goresan...' : 'Kirim Garis'}</span>
@@ -295,13 +323,12 @@ export function PelukisCanvas({
         </div>
       )}
 
-      {/* Stroke-by-Stroke Replay Button */}
       {allowReplay && strokes.length > 0 && (
         <div className="flex justify-end">
           <button
             type="button"
             onClick={() => setReplayCount(isReplaying ? null : 0)}
-            className="min-h-[40px] px-3.5 rounded-xl bg-[#0B1018] border border-slate-700 hover:border-amber-400/60 text-xs font-semibold text-amber-300 inline-flex items-center gap-1.5 transition-colors"
+            className="min-h-[40px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/60 hover:border-[#3D2C2E] text-xs font-bold text-[#6E514A] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {isReplaying ? (
               <>
@@ -318,24 +345,23 @@ export function PelukisCanvas({
         </div>
       )}
 
-      {/* Color-Coded Artist Legend */}
       {turnOrder.length > 0 && (
         <div className="flex flex-wrap gap-2 pt-1">
           {turnOrder.map((uid) => {
-            const color = turnColorsByUid[uid] ?? '#94A3B8';
+            const color = turnColorsByUid[uid] ?? '#564B4D';
             const name = turnNamesByUid[uid] ?? 'Pemain';
             const count = strokeCountsByUid[uid] ?? 0;
             return (
               <div
                 key={uid}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B1018] border border-slate-800 text-xs text-slate-200"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5EDF0] border border-[#886F68]/45 text-xs text-[#3D2C2E]"
               >
                 <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  className="w-2.5 h-2.5 rounded-full shrink-0 border border-[#3D2C2E]/30"
                   style={{ backgroundColor: color }}
                 />
-                <span className="font-medium truncate max-w-[110px]">{name}</span>
-                <span className="text-[11px] font-mono-tabular text-slate-500">({count})</span>
+                <span className="font-semibold truncate max-w-[110px]">{name}</span>
+                <span className="text-[11px] font-mono-tabular text-[#564B4D]">({count})</span>
               </div>
             );
           })}
