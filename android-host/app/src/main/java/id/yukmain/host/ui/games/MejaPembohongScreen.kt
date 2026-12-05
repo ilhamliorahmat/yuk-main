@@ -185,7 +185,7 @@ fun MejaPembohongRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0x1A6E514A))
+                    .background(YukColors.AmberSoft.copy(alpha = 0.14f))
                     .border(1.dp, YukColors.Amber, RoundedCornerShape(12.dp))
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -221,7 +221,7 @@ fun MejaPembohongRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0x18166534))
+                    .background(YukColors.Emerald.copy(alpha = 0.12f))
                     .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -262,7 +262,7 @@ fun MejaPembohongRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (ch.wasLie) Color(0x1A9F1239) else Color(0x182C5968))
+                    .background(if (ch.wasLie) YukColors.Rose.copy(alpha = 0.14f) else YukColors.Cyan.copy(alpha = 0.14f))
                     .border(1.5.dp, if (ch.wasLie) YukColors.Rose else YukColors.Cyan, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -458,7 +458,7 @@ fun MejaPembohongRoomScreen(
                                 modifier = Modifier
                                     .width(96.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isSelected) Color(0x1F6E514A) else YukColors.BgDeep)
+                                    .background(if (isSelected) YukColors.AmberSoft.copy(alpha = 0.16f) else YukColors.BgDeep)
                                     .border(
                                         2.dp,
                                         when {
@@ -560,7 +560,7 @@ fun MejaPembohongRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isTurn) Color(0x186E514A) else YukColors.BgDeep)
+                        .background(if (isTurn) YukColors.AmberSoft.copy(alpha = 0.14f) else YukColors.BgDeep)
                         .border(1.dp, if (isTurn) YukColors.Amber else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -587,7 +587,7 @@ fun MejaPembohongRoomScreen(
                         }
                     }
                     if (!alive) {
-                        YukPillTag("Gugur", Color(0x1A9F1239), YukColors.Rose)
+                        YukPillTag("Gugur", YukColors.Rose.copy(alpha = 0.14f), YukColors.Rose)
                     } else {
                         YukPillTag("$cardsLeft kartu", YukColors.SurfaceElevated, YukColors.Cyan)
                     }
@@ -678,7 +678,7 @@ private fun MejaPembohongLobbyView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (chosen) Color(0x182C5968) else YukColors.BgDeep)
+                        .background(if (chosen) YukColors.Cyan.copy(alpha = 0.14f) else YukColors.BgDeep)
                         .border(1.5.dp, if (chosen) YukColors.Cyan else YukColors.BorderSubtle, RoundedCornerShape(12.dp))
                         .clickable(enabled = isHost) {
                             deckId = dId

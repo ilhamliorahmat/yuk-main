@@ -318,7 +318,7 @@ jobs:
         run: |
           RELEASE_TAG="yuk-main-latest"
           APK_VER=$(grep -m1 'versionName' android-host/app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
-          APK_VER=${APK_VER:-1.3.1}
+          APK_VER=${APK_VER:-1.3.2}
           NOTES="Automatic Yuk Main Android APK (v${APK_VER} Native LAN Host + Client) from commit ${GITHUB_SHA}."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" dist-apk/yuk-main.apk --clobber

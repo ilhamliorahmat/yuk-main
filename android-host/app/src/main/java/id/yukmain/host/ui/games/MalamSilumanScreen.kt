@@ -133,7 +133,7 @@ fun MalamSilumanRoomScreen(
                         "hunter_revenge" -> "Tembakan Pemburu"
                         else -> "Akhir Desa"
                     },
-                    if (ms.phase == "night") Color(0x1F5B4670) else YukColors.BgDeep,
+                    if (ms.phase == "night") YukColors.Violet.copy(alpha = 0.15f) else YukColors.BgDeep,
                     if (ms.phase == "night") YukColors.Violet else YukColors.Cyan,
                 )
             }
@@ -157,9 +157,9 @@ fun MalamSilumanRoomScreen(
         if (room.status == "round_end" && room.lastRoundResult != null) {
             val res = room.lastRoundResult
             val bannerBg = when (res.winnerTeam) {
-                "warga" -> Color(0x1A166534)
-                "tumbal" -> Color(0x1A5B4670)
-                else -> Color(0x1A9F1239)
+                "warga" -> YukColors.Emerald.copy(alpha = 0.14f)
+                "tumbal" -> YukColors.Violet.copy(alpha = 0.14f)
+                else -> YukColors.Rose.copy(alpha = 0.14f)
             }
             val bannerBorder = when (res.winnerTeam) {
                 "warga" -> YukColors.Emerald
@@ -267,9 +267,9 @@ fun MalamSilumanRoomScreen(
                 Text("Kamu menjadi penonton pada ronde ini.", color = YukColors.TextMuted, fontSize = 12.sp)
             } else {
                 val cardBg = when (myTeam) {
-                    "siluman" -> Color(0x1A9F1239)
-                    "netral" -> Color(0x1A5B4670)
-                    else -> Color(0x1A166534)
+                    "siluman" -> YukColors.Rose.copy(alpha = 0.14f)
+                    "netral" -> YukColors.Violet.copy(alpha = 0.14f)
+                    else -> YukColors.Emerald.copy(alpha = 0.14f)
                 }
                 val cardBorder = when (myTeam) {
                     "siluman" -> YukColors.Rose
@@ -339,7 +339,7 @@ fun MalamSilumanRoomScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(YukColors.SurfaceElevated)
-                        .background(Color(0x1F5B4670))
+                        .background(YukColors.Violet.copy(alpha = 0.15f))
                         .border(1.5.dp, YukColors.Violet, RoundedCornerShape(16.dp))
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -379,7 +379,7 @@ fun MalamSilumanRoomScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(if (selected) Color(0x285B4670) else YukColors.BgDeep)
+                                        .background(if (selected) YukColors.Violet.copy(alpha = 0.18f) else YukColors.BgDeep)
                                         .border(1.5.dp, if (selected) YukColors.Violet else YukColors.BorderStrong, RoundedCornerShape(10.dp))
                                         .clickable { selectedNightTarget = tUid }
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -538,7 +538,7 @@ fun MalamSilumanRoomScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) Color(0x1F9F1239) else YukColors.BgDeep)
+                                    .background(if (selected) YukColors.Rose.copy(alpha = 0.15f) else YukColors.BgDeep)
                                     .border(1.5.dp, if (selected) YukColors.Rose else YukColors.BorderStrong, RoundedCornerShape(10.dp))
                                     .clickable { selectedVoteTarget = tUid }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -554,7 +554,7 @@ fun MalamSilumanRoomScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (skipSelected) Color(0x1A2C5968) else YukColors.BgDeep)
+                                .background(if (skipSelected) YukColors.Cyan.copy(alpha = 0.14f) else YukColors.BgDeep)
                                 .border(1.5.dp, if (skipSelected) YukColors.Cyan else YukColors.BorderStrong, RoundedCornerShape(10.dp))
                                 .clickable { selectedVoteTarget = "skip" }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -598,7 +598,7 @@ fun MalamSilumanRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0x1A6E514A))
+                        .background(YukColors.AmberSoft.copy(alpha = 0.14f))
                         .border(1.5.dp, YukColors.Amber, RoundedCornerShape(16.dp))
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -618,7 +618,7 @@ fun MalamSilumanRoomScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) Color(0x1F9F1239) else YukColors.BgDeep)
+                                    .background(if (selected) YukColors.Rose.copy(alpha = 0.15f) else YukColors.BgDeep)
                                     .border(1.5.dp, if (selected) YukColors.Rose else YukColors.BorderStrong, RoundedCornerShape(10.dp))
                                     .clickable { selectedHunterTarget = tUid }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -706,10 +706,10 @@ fun MalamSilumanRoomScreen(
                         fontWeight = if (alive) FontWeight.SemiBold else FontWeight.Normal,
                     )
                     if (alive) {
-                        YukPillTag("Hidup", Color(0x1A166534), YukColors.Emerald)
+                        YukPillTag("Hidup", YukColors.Emerald.copy(alpha = 0.14f), YukColors.Emerald)
                     } else {
                         val roleSuffix = deadEntry?.revealedRole?.let { " | ${ROLE_DISPLAY_NAMES[it] ?: it}" } ?: ""
-                        YukPillTag("Gugur$roleSuffix", Color(0x1A9F1239), YukColors.Rose)
+                        YukPillTag("Gugur$roleSuffix", YukColors.Rose.copy(alpha = 0.14f), YukColors.Rose)
                     }
                 }
             }

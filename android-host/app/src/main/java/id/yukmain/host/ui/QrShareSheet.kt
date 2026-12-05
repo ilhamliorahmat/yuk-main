@@ -382,7 +382,7 @@ private fun ShareTabButton(
             containerColor = if (selected) YukColors.Amber else Color.Transparent,
             contentColor = if (selected) YukColors.BgDeep else YukColors.TextSecondary,
             disabledContainerColor = Color.Transparent,
-            disabledContentColor = Color(0x88564B4D),
+            disabledContentColor = YukColors.TextMuted.copy(alpha = 0.55f),
         ),
         elevation = null,
     ) {

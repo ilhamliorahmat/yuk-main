@@ -154,7 +154,7 @@ fun KataKataRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (res.winnerTeam == "warga") Color(0x14166534) else Color(0x149F1239))
+                    .background(if (res.winnerTeam == "warga") YukColors.Emerald.copy(alpha = 0.12f) else YukColors.Rose.copy(alpha = 0.12f))
                     .border(1.5.dp, if (res.winnerTeam == "warga") YukColors.Emerald else YukColors.Rose, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -234,7 +234,7 @@ fun KataKataRoomScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0x1A2C5968))
+                            .background(YukColors.Cyan.copy(alpha = 0.14f))
                             .border(1.dp, YukColors.Cyan, RoundedCornerShape(12.dp))
                             .padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -264,7 +264,7 @@ fun KataKataRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0x1A6E514A))
+                    .background(YukColors.AmberSoft.copy(alpha = 0.14f))
                     .border(1.5.dp, YukColors.Amber, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -349,7 +349,7 @@ fun KataKataRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0x1A9F1239))
+                    .background(YukColors.Rose.copy(alpha = 0.14f))
                     .border(1.5.dp, YukColors.Rose, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),

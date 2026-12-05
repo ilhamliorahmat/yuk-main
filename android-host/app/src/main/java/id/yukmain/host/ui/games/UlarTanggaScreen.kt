@@ -88,6 +88,7 @@ import id.yukmain.host.client.UlarTanggaSettingsItem
 import id.yukmain.host.client.UlarTanggaStateItem
 import id.yukmain.host.client.YukMainPhase2bMeta
 import id.yukmain.host.ui.LobbyPlayersSection
+import id.yukmain.host.ui.LocalYukColors
 import id.yukmain.host.ui.StatusBanner
 import id.yukmain.host.ui.YukColors
 import id.yukmain.host.ui.YukPillTag
@@ -113,46 +114,90 @@ private data class UlarBoardPalette(
     val accent: Color,
 )
 
-private fun ularPaletteForStyle(artStyle: String): UlarBoardPalette = when (artStyle) {
-    "cyber" -> UlarBoardPalette(
-        boardBg = Color(0xFFD1CCDC),
-        evenTile = Color(0xFFF5EDF0),
-        oddTile = Color(0xFFDCE4E9),
-        finishTile = Color(0xFFCDE0E5),
-        tileBorder = Color(0xFF886F68),
-        tileNumber = Color(0xFF3D2C2E),
-        ladderStroke = Color(0xFF2C5968),
-        ladderRung = Color(0xFF3D2C2E),
-        snakeStroke = Color(0xFF9F1239),
-        snakeGlow = Color(0xFFF5EDF0),
-        accent = Color(0xFF2C5968),
-    )
-    "mistis" -> UlarBoardPalette(
-        boardBg = Color(0xFFD1CCDC),
-        evenTile = Color(0xFFF5EDF0),
-        oddTile = Color(0xFFE5DFEE),
-        finishTile = Color(0xFFDCD0EC),
-        tileBorder = Color(0xFF886F68),
-        tileNumber = Color(0xFF3D2C2E),
-        ladderStroke = Color(0xFF6E514A),
-        ladderRung = Color(0xFF3D2C2E),
-        snakeStroke = Color(0xFF5B4670),
-        snakeGlow = Color(0xFFF5EDF0),
-        accent = Color(0xFF5B4670),
-    )
-    else -> UlarBoardPalette(
-        boardBg = Color(0xFFD1CCDC),
-        evenTile = Color(0xFFF5EDF0),
-        oddTile = Color(0xFFEBE0E4),
-        finishTile = Color(0xFFEADBC8),
-        tileBorder = Color(0xFF886F68),
-        tileNumber = Color(0xFF3D2C2E),
-        ladderStroke = Color(0xFF166534),
-        ladderRung = Color(0xFF6E514A),
-        snakeStroke = Color(0xFF9F1239),
-        snakeGlow = Color(0xFFF5EDF0),
-        accent = Color(0xFF3D2C2E),
-    )
+private fun ularPaletteForStyle(artStyle: String, isDark: Boolean): UlarBoardPalette = if (isDark) {
+    when (artStyle) {
+        "cyber" -> UlarBoardPalette(
+            boardBg = Color(0xFF424C55),
+            evenTile = Color(0xFF3D2C2E),
+            oddTile = Color(0xFF374750),
+            finishTile = Color(0xFF2F535E),
+            tileBorder = Color(0xFF886F68),
+            tileNumber = Color(0xFFF5EDF0),
+            ladderStroke = Color(0xFF93C5D4),
+            ladderRung = Color(0xFFF5EDF0),
+            snakeStroke = Color(0xFFFDA4AF),
+            snakeGlow = Color(0xFF3D2C2E),
+            accent = Color(0xFF93C5D4),
+        )
+        "mistis" -> UlarBoardPalette(
+            boardBg = Color(0xFF424C55),
+            evenTile = Color(0xFF3D2C2E),
+            oddTile = Color(0xFF473E52),
+            finishTile = Color(0xFF544466),
+            tileBorder = Color(0xFF886F68),
+            tileNumber = Color(0xFFF5EDF0),
+            ladderStroke = Color(0xFFD1CCDC),
+            ladderRung = Color(0xFFF5EDF0),
+            snakeStroke = Color(0xFFFDA4AF),
+            snakeGlow = Color(0xFF3D2C2E),
+            accent = Color(0xFFD1CCDC),
+        )
+        else -> UlarBoardPalette(
+            boardBg = Color(0xFF424C55),
+            evenTile = Color(0xFF3D2C2E),
+            oddTile = Color(0xFF4A3D40),
+            finishTile = Color(0xFF5A4942),
+            tileBorder = Color(0xFF886F68),
+            tileNumber = Color(0xFFF5EDF0),
+            ladderStroke = Color(0xFF86EFAC),
+            ladderRung = Color(0xFFD1CCDC),
+            snakeStroke = Color(0xFFFDA4AF),
+            snakeGlow = Color(0xFF3D2C2E),
+            accent = Color(0xFFF5EDF0),
+        )
+    }
+} else {
+    when (artStyle) {
+        "cyber" -> UlarBoardPalette(
+            boardBg = Color(0xFFD1CCDC),
+            evenTile = Color(0xFFF5EDF0),
+            oddTile = Color(0xFFDCE4E9),
+            finishTile = Color(0xFFCDE0E5),
+            tileBorder = Color(0xFF886F68),
+            tileNumber = Color(0xFF3D2C2E),
+            ladderStroke = Color(0xFF2C5968),
+            ladderRung = Color(0xFF3D2C2E),
+            snakeStroke = Color(0xFF9F1239),
+            snakeGlow = Color(0xFFF5EDF0),
+            accent = Color(0xFF2C5968),
+        )
+        "mistis" -> UlarBoardPalette(
+            boardBg = Color(0xFFD1CCDC),
+            evenTile = Color(0xFFF5EDF0),
+            oddTile = Color(0xFFE5DFEE),
+            finishTile = Color(0xFFDCD0EC),
+            tileBorder = Color(0xFF886F68),
+            tileNumber = Color(0xFF3D2C2E),
+            ladderStroke = Color(0xFF6E514A),
+            ladderRung = Color(0xFF3D2C2E),
+            snakeStroke = Color(0xFF5B4670),
+            snakeGlow = Color(0xFFF5EDF0),
+            accent = Color(0xFF5B4670),
+        )
+        else -> UlarBoardPalette(
+            boardBg = Color(0xFFD1CCDC),
+            evenTile = Color(0xFFF5EDF0),
+            oddTile = Color(0xFFEBE0E4),
+            finishTile = Color(0xFFEADBC8),
+            tileBorder = Color(0xFF886F68),
+            tileNumber = Color(0xFF3D2C2E),
+            ladderStroke = Color(0xFF166534),
+            ladderRung = Color(0xFF6E514A),
+            snakeStroke = Color(0xFF9F1239),
+            snakeGlow = Color(0xFFF5EDF0),
+            accent = Color(0xFF3D2C2E),
+        )
+    }
 }
 
 private fun ularTileGridCoord(tile: Int): Pair<Int, Int> {
@@ -321,7 +366,7 @@ fun UlarTanggaRoomScreen(
                         else -> state.currentTurnName
                     },
                     bgColor = when {
-                        room.status == "round_end" -> Color(0x1A166534)
+                        room.status == "round_end" -> YukColors.Emerald.copy(alpha = 0.14f)
                         isMyTurn -> YukColors.Amber
                         else -> YukColors.SurfaceElevated
                     },
@@ -358,7 +403,7 @@ fun UlarTanggaRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0x18166534))
+                    .background(YukColors.Emerald.copy(alpha = 0.14f))
                     .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -480,7 +525,7 @@ fun UlarTanggaRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (enc.type == "monster") Color(0x1A9F1239) else Color(0x182C5968))
+                    .background(if (enc.type == "monster") YukColors.Rose.copy(alpha = 0.14f) else YukColors.Cyan.copy(alpha = 0.14f))
                     .border(
                         1.5.dp,
                         if (enc.type == "monster") YukColors.Rose else YukColors.Cyan,
@@ -673,20 +718,20 @@ fun UlarTanggaRoomScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         YukPillTag(
                             text = "${hero.hp}/${hero.maxHp} HP",
-                            bgColor = Color(0x1A9F1239),
+                            bgColor = YukColors.Rose.copy(alpha = 0.14f),
                             textColor = YukColors.Rose,
                         )
                         if (hero.shielded) {
                             YukPillTag(
                                 text = "Perisai",
-                                bgColor = Color(0x1A2C5968),
+                                bgColor = YukColors.Cyan.copy(alpha = 0.14f),
                                 textColor = YukColors.Cyan,
                             )
                         }
                         if (hero.bonusSteps > 0) {
                             YukPillTag(
                                 text = "+${hero.bonusSteps}",
-                                bgColor = Color(0x1A166534),
+                                bgColor = YukColors.Emerald.copy(alpha = 0.14f),
                                 textColor = YukColors.Emerald,
                             )
                         }
@@ -883,7 +928,8 @@ internal fun UlarTanggaBoardCanvas(
         "pasar_mistis" -> "mistis"
         else -> "nusantara"
     }
-    val palette = ularPaletteForStyle(artStyle)
+    val yukPalette = LocalYukColors.current
+    val palette = ularPaletteForStyle(artStyle, yukPalette.isDark)
 
     val snakes = remember(scenario, state.boardMode) {
         if (scenario == null) emptyList()
@@ -1130,10 +1176,10 @@ internal fun UlarTanggaBoardCanvas(
 
             // Special tile badge bottom-right
             val markerColor = when (tile) {
-                100 -> Color(0xFF6E514A)
-                in chestSet -> Color(0xFFB45309)
-                in monsterSet -> Color(0xFF9F1239)
-                in shopSet -> Color(0xFF2C5968)
+                100 -> yukPalette.AmberSoft
+                in chestSet -> yukPalette.GoldAccent
+                in monsterSet -> yukPalette.Rose
+                in shopSet -> yukPalette.Cyan
                 else -> null
             }
             if (markerColor != null) {
@@ -1258,7 +1304,7 @@ internal fun UlarTanggaBoardCanvas(
                     centerX = base.x + dx,
                     baseY = base.y + cellH * 0.34f + dy,
                     standeeSize = standeeSize,
-                    accentColor = parseHexColor(hero.avatarColor),
+                    accentColor = parseHexColor(hero.avatarColor, yukPalette.Amber),
                     initial = hero.displayName.trim().take(1).uppercase().ifEmpty { "H" },
                     badgePaint = tokenPaint,
                     isCurrentTurn = isCurrent,
@@ -1280,7 +1326,7 @@ internal fun UlarTanggaBoardCanvas(
                 centerX = animXNorm * w,
                 baseY = animYNorm * h + cellH * 0.34f,
                 standeeSize = cellW * 0.80f,
-                accentColor = parseHexColor(hero.avatarColor),
+                accentColor = parseHexColor(hero.avatarColor, yukPalette.Amber),
                 initial = hero.displayName.trim().take(1).uppercase().ifEmpty { "H" },
                 badgePaint = tokenPaint,
                 isCurrentTurn = true,
@@ -1349,7 +1395,7 @@ private fun UlarTanggaLobbyView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (selected) Color(0x1A6E514A) else YukColors.BgDeep)
+                        .background(if (selected) YukColors.AmberSoft.copy(alpha = 0.14f) else YukColors.BgDeep)
                         .border(1.5.dp, if (selected) YukColors.Amber else YukColors.BorderSubtle, RoundedCornerShape(12.dp))
                         .clickable(enabled = isHost && !uiState.actionPending) {
                             controller.dispatchAction(
@@ -1475,7 +1521,7 @@ private fun UlarTanggaLobbyView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) Color(0x182C5968) else YukColors.BgDeep)
+                        .background(if (selected) YukColors.Cyan.copy(alpha = 0.14f) else YukColors.BgDeep)
                         .border(1.5.dp, if (selected) YukColors.Cyan else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                         .clickable(enabled = !uiState.actionPending) {
                             controller.dispatchAction(

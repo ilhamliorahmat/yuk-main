@@ -167,8 +167,8 @@ fun HostControlBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0x1A9F1239))
-                    .border(1.dp, Color(0x669F1239), RoundedCornerShape(8.dp))
+                    .background(YukColors.Rose.copy(alpha = 0.14f))
+                    .border(1.dp, YukColors.Rose.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }

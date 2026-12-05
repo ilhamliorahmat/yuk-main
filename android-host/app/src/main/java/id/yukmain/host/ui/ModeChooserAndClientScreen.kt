@@ -117,6 +117,7 @@ fun ModeChooserScreen(
     onOpenAbout: () -> Unit,
 ) {
     val context = LocalContext.current
+    val triggerHaptic = rememberYukHapticTrigger()
     var hostInput by remember(initialHostInput) { mutableStateOf(initialHostInput) }
     var roomCodeInput by remember { mutableStateOf("") }
     var errorMsg by remember(initialError) { mutableStateOf(initialError) }
@@ -222,6 +223,7 @@ fun ModeChooserScreen(
 
                 Button(
                     onClick = {
+                        triggerHaptic()
                         playStep = PlaySheetStep.CHOOSE_ROLE
                         showPlaySheet = true
                     },
@@ -268,8 +270,11 @@ fun ModeChooserScreen(
                 MainMenuNavigationRow(
                     icon = Icons.Rounded.Settings,
                     title = "Pengaturan",
-                    subtitle = "Preferensi aplikasi (Coming soon)",
-                    onClick = onOpenSettings,
+                    subtitle = "Tampilan, nama default & kenyamanan",
+                    onClick = {
+                        triggerHaptic()
+                        onOpenSettings()
+                    },
                 )
                 HorizontalDivider(
                     color = YukColors.BorderSubtle,
@@ -280,7 +285,10 @@ fun ModeChooserScreen(
                     icon = Icons.Rounded.Person,
                     title = "Tentang Kreator",
                     subtitle = "Ilham Liorahmat & lisensi Yuk Main",
-                    onClick = onOpenAbout,
+                    onClick = {
+                        triggerHaptic()
+                        onOpenAbout()
+                    },
                 )
             }
         }
@@ -331,6 +339,7 @@ fun ModeChooserScreen(
                                 title = "Jadi Host",
                                 description = "Buka ruang main di HP ini dan bagikan QR ke teman sekitar (atau browser teman tanpa APK).",
                                 onClick = {
+                                    triggerHaptic()
                                     showPlaySheet = false
                                     onStartHostMode()
                                 },
@@ -342,6 +351,7 @@ fun ModeChooserScreen(
                                 title = "Ikut Main (Pemain)",
                                 description = "Gabung ke ruang yang sudah dibuat Host lewat Scan QR atau alamat Host.",
                                 onClick = {
+                                    triggerHaptic()
                                     playStep = PlaySheetStep.JOIN_CLIENT
                                 },
                             )
@@ -770,7 +780,7 @@ private fun QrScannerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xEEF5EDF0))
+                        .background(YukColors.QrScannerPillBg)
                         .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(14.dp))
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -807,7 +817,7 @@ private fun QrScannerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xEEF5EDF0))
+                        .background(YukColors.QrScannerPillBg)
                         .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(14.dp))
                         .padding(PaddingValues(horizontal = 16.dp, vertical = 12.dp)),
                     horizontalAlignment = Alignment.CenterHorizontally,

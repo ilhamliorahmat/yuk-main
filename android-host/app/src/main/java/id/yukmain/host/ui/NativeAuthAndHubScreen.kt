@@ -82,9 +82,10 @@ fun NativeAuthScreen(
     controller: NativeSessionController,
     pendingRoomCode: String?,
     pendingIsStage: Boolean,
+    defaultNickname: String = "",
 ) {
     var tab by remember { mutableStateOf(AuthTab.GUEST) }
-    var nickname by remember { mutableStateOf("") }
+    var nickname by remember(defaultNickname) { mutableStateOf(defaultNickname) }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var displayName by remember { mutableStateOf("") }
@@ -482,7 +483,7 @@ fun NativeHubScreen(
                 fontWeight = FontWeight.ExtraBold,
             )
             Text(
-                text = "Seluruh 10 permainan (#1 sampai #10) kini berjalan 100% native di Android LAN v1.3.1 tanpa WebView.",
+                text = "Seluruh 10 permainan (#1 sampai #10) kini berjalan 100% native di Android LAN v1.3.2 tanpa WebView.",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
@@ -810,7 +811,7 @@ private fun GameRulesBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = if (game.isNativePlayable) "Aturan Main" else "Status Rilis Native v1.3.1",
+                    text = if (game.isNativePlayable) "Aturan Main" else "Status Rilis Native v1.3.2",
                     color = YukColors.AmberSoft,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,

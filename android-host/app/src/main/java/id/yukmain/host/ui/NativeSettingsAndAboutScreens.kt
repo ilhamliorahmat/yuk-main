@@ -8,6 +8,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,22 +16,29 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,7 +46,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,13 +61,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.yukmain.host.data.AppSettingsState
 
 private const val CREATOR_GITHUB_URL = "https://github.com/ilhamliorahmat/"
 private const val CREATOR_WEBSITE_URL = "https://liorahmat.xo.je"
@@ -104,21 +121,226 @@ private val ABOUT_DESIGN_PRINCIPLES = listOf(
 )
 
 @Composable
-fun NativeSettingsScreen(
-    onBack: () -> Unit,
+fun FirstLaunchDefaultsScreen(
+    settings: AppSettingsState,
+    onPreviewDarkMode: (Boolean) -> Unit,
+    onCompleteOnboarding: (
+        isDarkMode: Boolean,
+        defaultNickname: String,
+        keepScreenOn: Boolean,
+        hapticEnabled: Boolean,
+    ) -> Unit,
 ) {
-    BackHandler { onBack() }
+    var selectedDark by remember(settings.isDarkMode) { mutableStateOf(settings.isDarkMode) }
+    var nicknameDraft by remember { mutableStateOf(settings.defaultNickname) }
+    var keepScreenOnDraft by remember { mutableStateOf(settings.keepScreenOn) }
+    var hapticDraft by remember { mutableStateOf(settings.hapticEnabled) }
+    val triggerHaptic = rememberYukHapticTrigger()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(YukColors.BgDeep)
             .statusBarsPadding()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Selamat Datang di Yuk Main",
+                color = YukColors.TextPrimary,
+                fontSize = 28.sp,
+                lineHeight = 34.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+            Text(
+                text = "Atur preferensi awal sebelum mulai bermain. Semua pilihan ini dapat diubah kapan saja di Pengaturan.",
+                color = YukColors.TextSecondary,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+            )
+        }
+
+        // Theme Choice
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = "Pilih Tampilan",
+                color = YukColors.TextPrimary,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ThemePreviewChoiceCard(
+                    label = "Mode Terang",
+                    subtitle = "Editorial Hangat",
+                    icon = Icons.Rounded.LightMode,
+                    bgSwatch = LightYukColors.BgDeep,
+                    cardSwatch = LightYukColors.SurfaceCard,
+                    inkSwatch = LightYukColors.TextPrimary,
+                    selected = !selectedDark,
+                    onClick = {
+                        triggerHaptic()
+                        selectedDark = false
+                        onPreviewDarkMode(false)
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                ThemePreviewChoiceCard(
+                    label = "Mode Gelap",
+                    subtitle = "Nocturne Nyaman",
+                    icon = Icons.Rounded.DarkMode,
+                    bgSwatch = DarkYukColors.BgDeep,
+                    cardSwatch = DarkYukColors.SurfaceCard,
+                    inkSwatch = DarkYukColors.TextPrimary,
+                    selected = selectedDark,
+                    onClick = {
+                        triggerHaptic()
+                        selectedDark = true
+                        onPreviewDarkMode(true)
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        // Optional Default Nickname
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(YukColors.SurfaceCard)
+                .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = "Nama Panggilan Default (Opsional)",
+                color = YukColors.TextPrimary,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "Otomatis mengisi nama tamu saat bergabung ke ruang.",
+                color = YukColors.TextSecondary,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+            )
+            OutlinedTextField(
+                value = nicknameDraft,
+                onValueChange = { nicknameDraft = it.take(32) },
+                label = { Text("Nama Panggilan") },
+                placeholder = { Text("Mis. Andi, Raka, Sinta") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done,
+                ),
+                colors = yukMainTextFieldColors(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        // Comfort Toggles
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(YukColors.SurfaceCard)
+                .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp)),
+        ) {
+            SettingsSwitchRow(
+                title = "Layar Tetap Menyala Saat Main",
+                description = "Mencegah layar meredup saat papan atau giliran berlangsung.",
+                checked = keepScreenOnDraft,
+                onCheckedChange = {
+                    triggerHaptic()
+                    keepScreenOnDraft = it
+                },
+            )
+            HorizontalDivider(
+                color = YukColors.BorderSubtle,
+                thickness = 1.dp,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            SettingsSwitchRow(
+                title = "Getar Sentuhan",
+                description = "Umpan balik getaran halus pada tombol utama dan aksi.",
+                checked = hapticDraft,
+                onCheckedChange = {
+                    if (it) triggerHaptic()
+                    hapticDraft = it
+                },
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(1f, fill = false))
+
+        Button(
+            onClick = {
+                triggerHaptic()
+                onCompleteOnboarding(
+                    selectedDark,
+                    nicknameDraft,
+                    keepScreenOnDraft,
+                    hapticDraft,
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = YukColors.Amber,
+                contentColor = YukColors.BgDeep,
+            ),
+        ) {
+            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(
+                text = "Simpan & Mulai",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
+    }
+}
+
+@Composable
+fun NativeSettingsScreen(
+    settings: AppSettingsState,
+    recentHostsCount: Int,
+    onSetDarkMode: (Boolean) -> Unit,
+    onSetDefaultNickname: (String) -> Unit,
+    onSetKeepScreenOn: (Boolean) -> Unit,
+    onSetHapticEnabled: (Boolean) -> Unit,
+    onClearRecentHosts: () -> Unit,
+    onBack: () -> Unit,
+) {
+    BackHandler { onBack() }
+    var nicknameInput by remember(settings.defaultNickname) { mutableStateOf(settings.defaultNickname) }
+    var clearedBanner by remember { mutableStateOf(false) }
+    val triggerHaptic = rememberYukHapticTrigger()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(YukColors.BgDeep)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding(),
     ) {
         NativeSubScreenTopBar(
             title = "Pengaturan",
-            onBack = onBack,
+            onBack = {
+                triggerHaptic()
+                onBack()
+            },
         )
         HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
 
@@ -126,67 +348,194 @@ fun NativeSettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            // Section 1: Tampilan
+            SettingsSectionLabel(title = "Tampilan")
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(18.dp))
                     .background(YukColors.SurfaceCard)
-                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(20.dp))
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp)),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(YukColors.BgDeep)
-                            .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = null,
-                            tint = YukColors.Amber,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "Pengaturan Aplikasi",
-                            color = YukColors.TextPrimary,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = "Coming soon",
-                            color = YukColors.AmberSoft,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
-
-                HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
-
-                Text(
-                    text = "Coming soon. Halaman ini disiapkan untuk preferensi aplikasi seperti profil cepat pemain, getar sentuhan, dan pengaturan kenyamanan ruang.",
-                    color = YukColors.TextSecondary,
-                    fontSize = 14.sp,
-                    lineHeight = 21.sp,
+                SettingsSwitchRow(
+                    title = "Mode Gelap",
+                    description = "Gunakan tema Nocturne gelap yang lebih nyaman di ruangan redup.",
+                    checked = settings.isDarkMode,
+                    onCheckedChange = { enabled ->
+                        triggerHaptic()
+                        onSetDarkMode(enabled)
+                    },
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f, fill = false))
+            // Section 2: Profil Cepat
+            SettingsSectionLabel(title = "Profil Cepat")
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Nama Panggilan Default",
+                        color = YukColors.TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (nicknameInput.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                triggerHaptic()
+                                nicknameInput = ""
+                                onSetDefaultNickname("")
+                            },
+                            modifier = Modifier.defaultMinSize(minHeight = 44.dp),
+                        ) {
+                            Text("Hapus", color = YukColors.AmberSoft, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Text(
+                    text = "Otomatis terisi di kolom Tamu Cepat saat masuk Host atau Client.",
+                    color = YukColors.TextSecondary,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                )
+                OutlinedTextField(
+                    value = nicknameInput,
+                    onValueChange = { raw ->
+                        val next = raw.take(32)
+                        nicknameInput = next
+                        onSetDefaultNickname(next)
+                    },
+                    label = { Text("Nama Panggilan") },
+                    placeholder = { Text("Mis. Andi, Raka, Sinta") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Words,
+                        imeAction = ImeAction.Done,
+                    ),
+                    colors = yukMainTextFieldColors(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
+            // Section 3: Kenyamanan Bermain
+            SettingsSectionLabel(title = "Kenyamanan Bermain")
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp)),
+            ) {
+                SettingsSwitchRow(
+                    title = "Layar Tetap Menyala Saat Main",
+                    description = "Menjaga layar tetap hidup selama menjadi Host atau berada di ruang permainan.",
+                    checked = settings.keepScreenOn,
+                    onCheckedChange = { enabled ->
+                        triggerHaptic()
+                        onSetKeepScreenOn(enabled)
+                    },
+                )
+                HorizontalDivider(
+                    color = YukColors.BorderSubtle,
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                SettingsSwitchRow(
+                    title = "Getar Sentuhan",
+                    description = "Umpan balik getaran halus saat menekan tombol menu dan pilihan permainan.",
+                    checked = settings.hapticEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled) triggerHaptic()
+                        onSetHapticEnabled(enabled)
+                    },
+                )
+            }
+
+            // Section 4: Koneksi & Data Lokal
+            SettingsSectionLabel(title = "Koneksi & Data Lokal")
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        text = "Riwayat Host Terakhir",
+                        color = YukColors.TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = if (recentHostsCount > 0) {
+                            "$recentHostsCount alamat host tersimpan untuk koneksi cepat."
+                        } else {
+                            "Belum ada alamat host yang tersimpan."
+                        },
+                        color = YukColors.TextSecondary,
+                        fontSize = 12.sp,
+                    )
+                }
+
+                if (clearedBanner) {
+                    StatusBanner(
+                        text = "Riwayat host terakhir sudah dibersihkan.",
+                        isError = false,
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        triggerHaptic()
+                        onClearRecentHosts()
+                        clearedBanner = true
+                    },
+                    enabled = recentHostsCount > 0,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        if (recentHostsCount > 0) YukColors.BorderStrong else YukColors.BorderSubtle,
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = YukColors.BgDeep,
+                        contentColor = YukColors.Rose,
+                        disabledContainerColor = YukColors.SurfaceElevated,
+                        disabledContentColor = YukColors.TextMuted,
+                    ),
+                ) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(
+                        text = "Hapus Riwayat Host",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
             Text(
-                text = "Yuk Main Android · Versi 1.3.1",
+                text = "Yuk Main Android · Versi 1.3.2",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
@@ -196,11 +545,147 @@ fun NativeSettingsScreen(
 }
 
 @Composable
+private fun ThemePreviewChoiceCard(
+    label: String,
+    subtitle: String,
+    icon: ImageVector,
+    bgSwatch: Color,
+    cardSwatch: Color,
+    inkSwatch: Color,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .defaultMinSize(minHeight = 96.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) YukColors.SurfaceElevated else YukColors.SurfaceCard)
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) YukColors.Amber else YukColors.BorderSubtle,
+                shape = RoundedCornerShape(16.dp),
+            )
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = YukColors.TextPrimary,
+                modifier = Modifier.size(20.dp),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(bgSwatch)
+                        .border(1.dp, YukColors.BorderStrong, CircleShape),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(cardSwatch)
+                        .border(1.dp, YukColors.BorderStrong, CircleShape),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(inkSwatch)
+                        .border(1.dp, YukColors.BorderStrong, CircleShape),
+                )
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = label,
+                color = YukColors.TextPrimary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = subtitle,
+                color = YukColors.TextSecondary,
+                fontSize = 11.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsSectionLabel(title: String) {
+    Text(
+        text = title,
+        color = YukColors.AmberSoft,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = 0.4.sp,
+    )
+}
+
+@Composable
+private fun SettingsSwitchRow(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 64.dp)
+            .clickable(role = Role.Switch) { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = title,
+                color = YukColors.TextPrimary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = description,
+                color = YukColors.TextSecondary,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = YukColors.BgDeep,
+                checkedTrackColor = YukColors.Amber,
+                uncheckedThumbColor = YukColors.TextPrimary,
+                uncheckedTrackColor = YukColors.BgDeep,
+                uncheckedBorderColor = YukColors.BorderStrong,
+            ),
+        )
+    }
+}
+
+@Composable
 fun NativeAboutScreen(
     onBack: () -> Unit,
 ) {
     BackHandler { onBack() }
     val context = LocalContext.current
+    val triggerHaptic = rememberYukHapticTrigger()
     var linkError by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -212,7 +697,10 @@ fun NativeAboutScreen(
     ) {
         NativeSubScreenTopBar(
             title = "Tentang Kreator",
-            onBack = onBack,
+            onBack = {
+                triggerHaptic()
+                onBack()
+            },
         )
         HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
 
@@ -260,6 +748,7 @@ fun NativeAboutScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
+                            triggerHaptic()
                             linkError = openExternalUrl(context, CREATOR_GITHUB_URL)
                         },
                         modifier = Modifier
@@ -282,6 +771,7 @@ fun NativeAboutScreen(
 
                     OutlinedButton(
                         onClick = {
+                            triggerHaptic()
                             linkError = openExternalUrl(context, CREATOR_WEBSITE_URL)
                         },
                         modifier = Modifier
@@ -515,6 +1005,7 @@ fun NativeAboutScreen(
 
                 Button(
                     onClick = {
+                        triggerHaptic()
                         linkError = openExternalUrl(context, LICENSE_URL)
                     },
                     modifier = Modifier
@@ -534,7 +1025,7 @@ fun NativeAboutScreen(
 
             HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
             Text(
-                text = "Yuk Main v1.3.1 · Hak Cipta © 2026 Ilham Liorahmat (PolyForm Noncommercial 1.0.0)",
+                text = "Yuk Main v1.3.2 · Hak Cipta © 2026 Ilham Liorahmat (PolyForm Noncommercial 1.0.0)",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
@@ -633,7 +1124,7 @@ private fun AboutGameCoverTile(
         )
         Text(
             text = item.title,
-            color = YukColors.BgDeep,
+            color = Color(0xFFF5EDF0),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,

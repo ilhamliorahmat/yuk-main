@@ -1,6 +1,6 @@
 # Yuk Main: Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `4.3.0.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.3.1`  
+> **Current Release:** `4.3.1.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.3.2`  
 > **License:** PolyForm Noncommercial License 1.0.0 · Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -33,7 +33,7 @@ It unites **10 Indonesian party games** in one cohesive platform (**Game #1: Yan
   - **Selective Numpang:** Pass-the-phone co-seat protocol with privacy curtains.
   - **BRB & Rekap Permainan:** Pause players via BRB and close sessions with XP scorecards, exportable PNG posters, and Best-of-3 Suit (Rock-Paper-Scissors) tiebreaker duels.
 - **Installable PWA & Static PHP/MySQL Backend:** PWA Service Worker, Web App Manifest, offline notice banner, and PHP 8 + PDO MySQL authoritative state management.
-- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.3.1):** 100% native Kotlin + Jetpack Compose UI (`android-host/`, zero `WebView`) designed for local Wi-Fi / Hotspot gatherings over HTTP + Ktor Client WebSockets. All **10 games (#1 through #10)** run natively with Editorial Tabletop theming, featuring a streamlined main menu (`Main` role-chooser sheet for Host vs Client, `Pengaturan`, and native `Tentang Kreator`), QR scanner & invite sheets, Numpang privacy curtains, Layar Panggung, Chat, and Rekap + Suit Duel. Also includes `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) so guests without the APK can still play from any mobile browser. Downloadable from `/download`.
+- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.3.2):** 100% native Kotlin + Jetpack Compose UI (`android-host/`, zero `WebView`) designed for local Wi-Fi / Hotspot gatherings over HTTP + Ktor Client WebSockets. All **10 games (#1 through #10)** run natively with dual-mode **Editorial Tabletop** (Light) and **Nocturne** (inverted 5-color Dark Mode) themes, featuring a first-launch defaults onboarding flow, a streamlined main menu (`Main` role-chooser sheet for Host vs Client, working **Pengaturan** with Dark Mode, Default Nickname, Keep Screen On, Haptic Feedback, and Recent Host History clear, plus native **Tentang Kreator**), QR scanner & invite sheets, Numpang privacy curtains, Layar Panggung, Chat, and Rekap + Suit Duel. Also includes `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) so guests without the APK can still play from any mobile browser. Downloadable from `/download`.
 
 ---
 
@@ -67,6 +67,11 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Maintenance patch | Minor updates, functions, bug fixes, and documentation refinements. |
 
 #### Changelog
+- **`4.3.1.0` (Android APK `v1.3.2`)**:
+  - Added **First-Launch Defaults Onboarding** in the Android app so new installs immediately choose their preferred theme (Light Editorial Tabletop vs Dark Nocturne), optional default player nickname, Keep Screen On, and Haptic Feedback before entering the main menu.
+  - Added **Nocturne Dark Mode (Inverted 5-Color Palette)** (`#3D2C2E` canvas, `#424C55` slate surfaces, `#F5EDF0` / `#D1CCDC` ink, `#886F68` borders, and high-contrast semantic accents) across every native Android screen, modal sheet, and board Canvas (including *Bos Kaki Lima*, *Ular Tangga RP*, and *Satu Frekuensi*).
+  - Shipped **5 Working Settings** in `Pengaturan`: live Light/Dark Mode toggle, persistent Default Nickname pre-filling guest login, Keep Screen On during Host/Client sessions, Haptic Feedback toggle, and Clear Recent Host History.
+  - Bumped Android APK to `1.3.2` and aligned CI GitHub Release metadata and `/download` fallback version.
 - **`4.3.0.0` (Android APK `v1.3.1`)**:
   - Redesigned the Android main menu into a humane, focused landing experience: removed version telemetry pills and technical LAN copy, replaced heavy Host/Client blocks with a primary **"Main"** button summoning a role-chooser bottom sheet (Host vs Client QR/manual join), added a **Pengaturan** (*Coming soon*) screen, and built a 100% native **Tentang Kreator (About)** page featuring Ilham Liorahmat's story, design principles, 10-game artwork grid, and PolyForm Noncommercial 1.0.0 license details.
   - Bumped Android APK to `1.3.1` and aligned CI GitHub Release metadata.
@@ -128,7 +133,7 @@ Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu pengalaman t
   - **Numpang Selektif:** Berbagi HP dengan tirai privasi penuh.
   - **BRB & Rekap Permainan:** Istirahat via BRB dan penutupan sesi dengan rekap XP, poster PNG, serta duel Suit (Batu-Gunting-Kertas) Best-of-3.
 - **PWA Siap Pasang & Arsitektur PHP/MySQL:** Service Worker PWA, Web App Manifest, offline banner, dan backend otoritatif PHP 8 + PDO MySQL.
-- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.3.1):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) yang terhubung lewat HTTP + WebSocket Ktor Client. Seluruh **10 permainan (#1 sampai #10)** kini berjalan 100% native dengan tema Editorial Tabletop, menu utama baru yang ringkas (tombol **"Main"** memanggil pilihan peran Host vs Pemain, **Pengaturan**, dan halaman **Tentang Kreator** native), pemindai QR, tirai privasi Numpang, Layar Panggung, Obrolan, serta Rekap + Suit Duel. Tetap menjalankan `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) agar teman tanpa APK tetap bisa ikut lewat browser HP. Unduh APK tersedia di halaman `/download`.
+- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.3.2):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) yang terhubung lewat HTTP + WebSocket Ktor Client. Seluruh **10 permainan (#1 sampai #10)** kini berjalan 100% native dengan pilihan tema ganda **Editorial Tabletop** (Terang) dan **Nocturne** (Mode Gelap terbalik 5 warna), alur pengaturan awal saat aplikasi pertama kali dibuka, menu utama ringkas (tombol **"Main"** memanggil pilihan peran Host vs Pemain, **Pengaturan** aktif dengan Mode Gelap, Nama Panggilan Default, Layar Tetap Menyala, Getar Sentuhan, dan Hapus Riwayat Host, serta halaman **Tentang Kreator** native), pemindai QR, tirai privasi Numpang, Layar Panggung, Obrolan, serta Rekap + Suit Duel. Tetap menjalankan `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) agar teman tanpa APK tetap bisa ikut lewat browser HP. Unduh APK tersedia di halaman `/download`.
 
 ---
 
@@ -162,6 +167,11 @@ Yuk Main menggunakan format 4 bagian: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Perbaikan pemeliharaan | Pembaruan kecil, fungsi, perbaikan bug, dan penyempurnaan dokumentasi. |
 
 #### Riwayat Pembaruan (Changelog)
+- **`4.3.1.0` (Android APK `v1.3.2`)**:
+  - Menambahkan layar **Pengaturan Awal Saat Pertama Dibuka** pada aplikasi Android agar pengguna baru langsung memilih tema bawaan (Terang Editorial Tabletop atau Gelap Nocturne), nama panggilan opsional, layar tetap menyala saat main, dan getar sentuhan sebelum masuk ke menu utama.
+  - Menghadirkan **Mode Gelap Nocturne (Palet Terbalik 5 Warna)** (`#3D2C2E` latar kanvas, `#424C55` permukaan kartu slate, `#F5EDF0` / `#D1CCDC` teks, `#886F68` garis batas, serta aksen semantik kontras tinggi) di seluruh layar native, bottom sheet, dialog, dan papan Canvas (*Bos Kaki Lima*, *Ular Tangga RP*, dan *Satu Frekuensi*).
+  - Mengaktifkan **5 Fitur Nyata di Pengaturan**: pengalih Mode Gelap langsung, Nama Panggilan Default untuk form masuk tamu, Layar Tetap Menyala saat sesi Host/Pemain, Getar Sentuhan, serta pembersihan Riwayat Host Terakhir.
+  - Menaikkan versi APK Android ke `1.3.2` serta menyelaraskan metadata rilis CI dan halaman `/download`.
 - **`4.3.0.0` (Android APK `v1.3.1`)**:
   - Perombakan menu utama Android agar terasa lebih manusiawi dan fokus: menghapus badge versi teknis serta teks pengantar LAN yang panjang, mengganti blok besar Host/Client dengan tombol utama **"Main"** yang memanggil bottom sheet pilihan peran (Jadi Host atau Ikut Main via QR/IP), menambahkan halaman **Pengaturan** (*Coming soon*), dan membangun halaman **Tentang Kreator (About)** 100% native berisi kisah Ilham Liorahmat, prinsip desain, galeri 10 game, dan penjelasan lisensi PolyForm Noncommercial 1.0.0.
   - Menaikkan versi APK Android ke `1.3.1` serta menyelaraskan catatan rilis CI.

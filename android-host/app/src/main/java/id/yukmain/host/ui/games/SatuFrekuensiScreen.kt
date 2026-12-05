@@ -61,6 +61,7 @@ import id.yukmain.host.client.NativeSessionUiState
 import id.yukmain.host.client.PlayerSecretItem
 import id.yukmain.host.client.RoomSnapshot
 import id.yukmain.host.ui.LobbyPlayersSection
+import id.yukmain.host.ui.LocalYukColors
 import id.yukmain.host.ui.StatusBanner
 import id.yukmain.host.ui.YukColors
 import id.yukmain.host.ui.YukPillTag
@@ -139,7 +140,7 @@ fun SatuFrekuensiRoomScreen(
                         "dialing" -> "Fase Putar Jarum"
                         else -> "Hasil Terbuka"
                     },
-                    bgColor = Color(0x1A2C5968),
+                    bgColor = YukColors.Cyan.copy(alpha = 0.14f),
                     textColor = YukColors.Cyan,
                 )
             }
@@ -350,7 +351,7 @@ fun SatuFrekuensiRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0x14166534))
+                    .background(YukColors.Emerald.copy(alpha = 0.12f))
                     .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -421,6 +422,7 @@ private fun FrequencyDialCanvas(
                 }
             },
     ) {
+        val palette = LocalYukColors.current
         Canvas(modifier = Modifier.fillMaxSize()) {
             val radius = minOf(size.width * 0.44f, size.height - 28f)
             val cx = size.width / 2f
@@ -430,7 +432,7 @@ private fun FrequencyDialCanvas(
 
             // Base semi-circle arc
             drawArc(
-                color = YukColors.SurfaceCard,
+                color = palette.SurfaceCard,
                 startAngle = 180f,
                 sweepAngle = 180f,
                 useCenter = false,
@@ -458,9 +460,9 @@ private fun FrequencyDialCanvas(
                         )
                     }
                 }
-                drawBand(16, Color(0xFF2C5968).copy(alpha = 0.45f))
-                drawBand(10, Color(0xFF6E514A).copy(alpha = 0.72f))
-                drawBand(4, Color(0xFF166534))
+                drawBand(16, palette.Cyan.copy(alpha = 0.45f))
+                drawBand(10, palette.AmberSoft.copy(alpha = 0.72f))
+                drawBand(4, palette.Emerald)
             }
 
             fun drawNeedle(value: Int, needleColor: Color, strokeWidth: Float) {
@@ -479,14 +481,14 @@ private fun FrequencyDialCanvas(
             }
 
             revealedGuesses.forEach { g ->
-                drawNeedle(g.value, parseHexColor(g.avatarColor, YukColors.Cyan), 6f)
+                drawNeedle(g.value, parseHexColor(g.avatarColor, palette.Cyan), 6f)
             }
 
             if (userNeedle != null) {
-                drawNeedle(userNeedle, YukColors.Amber, 8f)
+                drawNeedle(userNeedle, palette.Amber, 8f)
             }
 
-            drawCircle(color = YukColors.TextPrimary, radius = 10f, center = Offset(cx, cy))
+            drawCircle(color = palette.TextPrimary, radius = 10f, center = Offset(cx, cy))
         }
     }
 }

@@ -171,7 +171,7 @@ fun CumaBercandaRoomScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0x18166534))
+                    .background(YukColors.Emerald.copy(alpha = 0.12f))
                     .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -284,8 +284,8 @@ fun CumaBercandaRoomScreen(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
                                     when {
-                                        isSelected -> Color(0x1F6E514A)
-                                        isDiy -> Color(0x185B4670)
+                                        isSelected -> YukColors.AmberSoft.copy(alpha = 0.16f)
+                                        isDiy -> YukColors.Violet.copy(alpha = 0.14f)
                                         else -> YukColors.BgDeep
                                     },
                                 )
@@ -419,7 +419,7 @@ fun CumaBercandaRoomScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(if (isWinner) Color(0x1F6E514A) else YukColors.BgDeep)
+                            .background(if (isWinner) YukColors.AmberSoft.copy(alpha = 0.16f) else YukColors.BgDeep)
                             .border(
                                 1.5.dp,
                                 when {
@@ -689,7 +689,7 @@ private fun CumaBercandaLobbyView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (enabled) Color(0x182C5968) else YukColors.BgDeep)
+                        .background(if (enabled) YukColors.Cyan.copy(alpha = 0.14f) else YukColors.BgDeep)
                         .border(1.dp, if (enabled) YukColors.Cyan else YukColors.BorderSubtle, RoundedCornerShape(10.dp))
                         .clickable(enabled = isHost) {
                             val next = if (enabled && selectedPacks.size > 1) selectedPacks - packId else if (!enabled) selectedPacks + packId else selectedPacks

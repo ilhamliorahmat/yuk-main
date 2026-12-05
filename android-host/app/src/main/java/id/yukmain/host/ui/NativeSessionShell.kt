@@ -488,7 +488,7 @@ fun NativeRoomShell(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFAF5EDF0))
+                    .background(YukColors.CurtainOverlay)
                     .padding(28.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -548,7 +548,7 @@ fun NativeRoomShell(
                         showLeaveConfirm = false
                         controller.leaveRoom()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.OnRose),
                 ) {
                     Text("Keluar", fontWeight = FontWeight.Bold)
                 }
@@ -896,10 +896,10 @@ private fun RoomChatBottomSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isMine) Color(0x222C5968) else YukColors.SurfaceCard)
+                                    .background(if (isMine) YukColors.Cyan.copy(alpha = 0.16f) else YukColors.SurfaceCard)
                                     .border(
                                         1.dp,
-                                        if (isMine) Color(0x552C5968) else YukColors.BorderSubtle,
+                                        if (isMine) YukColors.Cyan.copy(alpha = 0.40f) else YukColors.BorderSubtle,
                                         RoundedCornerShape(10.dp),
                                     )
                                     .padding(horizontal = 10.dp, vertical = 7.dp),
@@ -1025,7 +1025,7 @@ private fun GameSwitcherBottomSheet(
                     when {
                         isCurrent -> YukPillTag("Aktif", YukColors.Amber, YukColors.BgDeep)
                         g.isNativePlayable -> YukPillTag("Pilih", YukColors.SurfaceElevated, YukColors.Cyan)
-                        else -> YukPillTag("Segera Hadir", Color(0xFF5B4670), Color(0xFFF5EDF0))
+                        else -> YukPillTag("Segera Hadir", YukColors.Violet, YukColors.BgDeep)
                     }
                 }
             }
