@@ -14,8 +14,8 @@ android {
 
     val resolvedVersionCode = (project.findProperty("yukmainVersionCode") as String?)
         ?.toIntOrNull()
-        ?.coerceAtLeast(5)
-        ?: 5
+        ?.coerceAtLeast(6)
+        ?: 6
 
     val keystorePath = (project.findProperty("yukmainKeystorePath") as String?)
         ?: System.getenv("YUKMAIN_KEYSTORE_PATH")
@@ -40,7 +40,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = resolvedVersionCode
-        versionName = "1.3.0"
+        versionName = "1.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

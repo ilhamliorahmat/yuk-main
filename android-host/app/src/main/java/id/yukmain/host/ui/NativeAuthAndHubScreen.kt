@@ -482,7 +482,7 @@ fun NativeHubScreen(
                 fontWeight = FontWeight.ExtraBold,
             )
             Text(
-                text = "Seluruh 10 permainan (#1 sampai #10) kini berjalan 100% native di Android LAN v1.3.0 tanpa WebView.",
+                text = "Seluruh 10 permainan (#1 sampai #10) kini berjalan 100% native di Android LAN v1.3.1 tanpa WebView.",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
@@ -810,7 +810,7 @@ private fun GameRulesBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = if (game.isNativePlayable) "Aturan Main" else "Status Rilis Native v1.3.0",
+                    text = if (game.isNativePlayable) "Aturan Main" else "Status Rilis Native v1.3.1",
                     color = YukColors.AmberSoft,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,

@@ -204,7 +204,7 @@ class NativeSessionController(
     fun createRoom(gameType: String) {
         if (gameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
             _state.value = _state.value.copy(
-                bannerInfo = "Jenis permainan belum tersedia di katalog native v1.3.0.",
+                bannerInfo = "Jenis permainan belum tersedia di katalog native v1.3.1.",
             )
             return
         }
@@ -270,7 +270,7 @@ class NativeSessionController(
     fun switchGameType(nextGameType: String) {
         if (nextGameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
             _state.value = _state.value.copy(
-                bannerInfo = "Jenis permainan belum tersedia di katalog native v1.3.0.",
+                bannerInfo = "Jenis permainan belum tersedia di katalog native v1.3.1.",
             )
             return
         }

@@ -15,6 +15,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,14 +64,18 @@ import id.yukmain.host.service.HostServerService
 import id.yukmain.host.ui.ClientControlBar
 import id.yukmain.host.ui.HostControlBar
 import id.yukmain.host.ui.ModeChooserScreen
+import id.yukmain.host.ui.NativeAboutScreen
 import id.yukmain.host.ui.NativeAuthScreen
 import id.yukmain.host.ui.NativeHubScreen
 import id.yukmain.host.ui.NativeRoomShell
+import id.yukmain.host.ui.NativeSettingsScreen
 import id.yukmain.host.ui.QrShareSheet
 import org.json.JSONArray
 
 private enum class AppMode {
     PICKER,
+    SETTINGS,
+    ABOUT,
     HOST,
     CLIENT,
 }
@@ -199,53 +208,81 @@ private fun YukMainRootScreen(
     var pickerHostDraft by remember { mutableStateOf(initialRecentHosts.firstOrNull().orEmpty()) }
     var pickerError by remember { mutableStateOf<String?>(null) }
 
-    when (mode) {
-        AppMode.PICKER -> {
-            ModeChooserScreen(
-                recentHosts = recentHosts,
-                initialHostInput = pickerHostDraft,
-                initialError = pickerError,
-                onStartHostMode = {
-                    pickerError = null
-                    onStartHost()
-                    mode = AppMode.HOST
-                },
-                onConnectClient = { target ->
-                    onStopHost()
-                    recentHosts = onSaveRecentHost(target.url)
-                    pickerHostDraft = target.url
-                    pickerError = null
-                    clientTarget = target
-                    mode = AppMode.CLIENT
-                },
-            )
-        }
+    AnimatedContent(
+        targetState = mode,
+        transitionSpec = {
+            fadeIn(animationSpec = tween(200)) togetherWith fadeOut(animationSpec = tween(150))
+        },
+        label = "YukMainRootModeTransition",
+    ) { currentMode ->
+        when (currentMode) {
+            AppMode.PICKER -> {
+                ModeChooserScreen(
+                    recentHosts = recentHosts,
+                    initialHostInput = pickerHostDraft,
+                    initialError = pickerError,
+                    onStartHostMode = {
+                        pickerError = null
+                        onStartHost()
+                        mode = AppMode.HOST
+                    },
+                    onConnectClient = { target ->
+                        onStopHost()
+                        recentHosts = onSaveRecentHost(target.url)
+                        pickerHostDraft = target.url
+                        pickerError = null
+                        clientTarget = target
+                        mode = AppMode.CLIENT
+                    },
+                    onOpenSettings = {
+                        pickerError = null
+                        mode = AppMode.SETTINGS
+                    },
+                    onOpenAbout = {
+                        pickerError = null
+                        mode = AppMode.ABOUT
+                    },
+                )
+            }
 
-        AppMode.HOST -> {
-            HostModeScreen(
-                onStartHotspot = onStartHotspot,
-                onStopHotspot = onStopHotspot,
-                onRefreshIp = onRefreshIp,
-                onRetryStartHost = onStartHost,
-                onSwitchMode = {
-                    onStopHost()
-                    mode = AppMode.PICKER
-                },
-            )
-        }
+            AppMode.SETTINGS -> {
+                NativeSettingsScreen(
+                    onBack = { mode = AppMode.PICKER },
+                )
+            }
 
-        AppMode.CLIENT -> {
-            val activeTarget = clientTarget
-            if (activeTarget == null) {
-                mode = AppMode.PICKER
-            } else {
-                ClientModeScreen(
-                    target = activeTarget,
-                    onSwitchMode = { err ->
-                        pickerError = err
+            AppMode.ABOUT -> {
+                NativeAboutScreen(
+                    onBack = { mode = AppMode.PICKER },
+                )
+            }
+
+            AppMode.HOST -> {
+                HostModeScreen(
+                    onStartHotspot = onStartHotspot,
+                    onStopHotspot = onStopHotspot,
+                    onRefreshIp = onRefreshIp,
+                    onRetryStartHost = onStartHost,
+                    onSwitchMode = {
+                        onStopHost()
                         mode = AppMode.PICKER
                     },
                 )
+            }
+
+            AppMode.CLIENT -> {
+                val activeTarget = clientTarget
+                if (activeTarget == null) {
+                    mode = AppMode.PICKER
+                } else {
+                    ClientModeScreen(
+                        target = activeTarget,
+                        onSwitchMode = { err ->
+                            pickerError = err
+                            mode = AppMode.PICKER
+                        },
+                    )
+                }
             }
         }
     }
