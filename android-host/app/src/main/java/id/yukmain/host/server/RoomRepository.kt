@@ -44,7 +44,7 @@ class RoomRepository(
     private val _roomEvents = MutableSharedFlow<Pair<String, Long>>(extraBufferCapacity = 64)
     val roomEvents: SharedFlow<Pair<String, Long>> = _roomEvents.asSharedFlow()
 
-    private fun notifyRoomUpdated(roomId: String, version: Long) {
+    private suspend fun notifyRoomUpdated(roomId: String, version: Long) {
         wsHub.broadcastVersion(roomId, version)
         _roomEvents.tryEmit(roomId to version)
     }
