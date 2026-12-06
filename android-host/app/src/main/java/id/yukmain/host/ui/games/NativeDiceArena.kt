@@ -509,6 +509,7 @@ fun UlarDice3DStage(
     rollKey: String,
     rollerName: String?,
     artStyle: String,
+    compact: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val isDark = YukColors.isDark
@@ -585,20 +586,20 @@ fun UlarDice3DStage(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(if (compact) 12.dp else 14.dp))
             .background(YukColors.BgDeep)
-            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(14.dp))
-            .padding(10.dp),
+            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(if (compact) 12.dp else 14.dp))
+            .padding(if (compact) 7.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 9.dp else 12.dp),
     ) {
         // 3D Pedestal Canvas Stage
         Box(
             modifier = Modifier
-                .size(92.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .size(if (compact) 62.dp else 92.dp)
+                .clip(RoundedCornerShape(if (compact) 10.dp else 12.dp))
                 .background(palette.stageBg)
-                .border(1.dp, palette.trayRim.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
+                .border(1.dp, palette.trayRim.copy(alpha = 0.45f), RoundedCornerShape(if (compact) 10.dp else 12.dp)),
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val minDim = minOf(size.width, size.height)
@@ -722,7 +723,7 @@ fun UlarDice3DStage(
         // Clean Roll Readout & Sound Mute Toggle
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -732,18 +733,18 @@ fun UlarDice3DStage(
                 Text(
                     text = if (hasRolled) "Hasil Dadu 3D" else "Dadu Siap",
                     color = YukColors.TextMuted,
-                    fontSize = 11.sp,
+                    fontSize = if (compact) 10.sp else 11.sp,
                     fontWeight = FontWeight.Bold,
                 )
                 IconButton(
                     onClick = { soundEnabled = !soundEnabled },
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(if (compact) 24.dp else 28.dp),
                 ) {
                     Icon(
                         imageVector = if (soundEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
                         contentDescription = if (soundEnabled) "Matikan suara dadu" else "Nyalakan suara dadu",
                         tint = if (soundEnabled) YukColors.AmberSoft else YukColors.TextMuted,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(if (compact) 14.dp else 16.dp),
                     )
                 }
             }
@@ -751,12 +752,12 @@ fun UlarDice3DStage(
             if (hasRolled) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
                         text = "$safeValue",
                         color = YukColors.TextPrimary,
-                        fontSize = 22.sp,
+                        fontSize = if (compact) 18.sp else 22.sp,
                         fontWeight = FontWeight.Black,
                     )
                     if (bonus > 0) {
@@ -766,8 +767,17 @@ fun UlarDice3DStage(
                             textColor = YukColors.Emerald,
                         )
                     }
+                    if (compact && !rollerName.isNullOrBlank()) {
+                        Text(
+                            text = rollerName,
+                            color = YukColors.TextSecondary,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
-                if (!rollerName.isNullOrBlank()) {
+                if (!compact && !rollerName.isNullOrBlank()) {
                     Text(
                         text = "Oleh $rollerName",
                         color = YukColors.TextSecondary,
@@ -778,16 +788,18 @@ fun UlarDice3DStage(
                 }
             } else {
                 Text(
-                    text = "Menunggu lemparan",
+                    text = if (compact) "Siap dilempar" else "Menunggu lemparan",
                     color = YukColors.TextPrimary,
-                    fontSize = 14.sp,
+                    fontSize = if (compact) 12.sp else 14.sp,
                     fontWeight = FontWeight.Bold,
                 )
-                Text(
-                    text = "Ketuk Lempar Dadu saat giliranmu tiba.",
-                    color = YukColors.TextMuted,
-                    fontSize = 11.sp,
-                )
+                if (!compact) {
+                    Text(
+                        text = "Ketuk Lempar Dadu saat giliranmu tiba.",
+                        color = YukColors.TextMuted,
+                        fontSize = 11.sp,
+                    )
+                }
             }
         }
     }
@@ -882,6 +894,7 @@ fun BosDice3DArena(
     enableSpecialDice: Boolean,
     lastRoll: BosRollSnapshotItem?,
     tahananRumahYears: Int,
+    compact: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val triggerHaptic = rememberYukHapticTrigger()
@@ -940,14 +953,15 @@ fun BosDice3DArena(
     }
     val specialMeta = if (enableSpecialDice) resolveSpecialFaceMeta(canonicalSpecial) else null
 
+    val dieCanvasHeight = if (compact) 56.dp else 82.dp
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(YukColors.BgDeep)
-            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(14.dp))
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .clip(RoundedCornerShape(if (compact) 11.dp else 14.dp))
+            .background(if (compact) YukColors.SurfaceCard.copy(alpha = 0.92f) else YukColors.BgDeep)
+            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(if (compact) 11.dp else 14.dp))
+            .padding(if (compact) 6.dp else 10.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
     ) {
         // Arena Header
         Row(
@@ -958,12 +972,12 @@ fun BosDice3DArena(
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = "${bosVariantLabel(diceVariant)} ($effectiveCount Batang)",
+                    text = if (compact) bosVariantLabel(diceVariant) else "${bosVariantLabel(diceVariant)} ($effectiveCount Batang)",
                     color = YukColors.TextPrimary,
-                    fontSize = 12.sp,
+                    fontSize = if (compact) 10.sp else 12.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -979,28 +993,29 @@ fun BosDice3DArena(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     text = when {
                         tahananRumahYears > 0 -> "Tahanan ($tahananRumahYears Thn)"
                         animProgress < 0.98f -> "Melempar..."
-                        lastRoll != null -> "Total ${lastRoll.netSteps} Petak"
-                        else -> "Meja Dadu"
+                        lastRoll != null -> "${lastRoll.netSteps} Petak"
+                        else -> "Siap"
                     },
                     color = if (tahananRumahYears > 0) YukColors.Rose else YukColors.AmberSoft,
-                    fontSize = 11.sp,
+                    fontSize = if (compact) 10.sp else 11.sp,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
                 )
                 IconButton(
                     onClick = { soundEnabled = !soundEnabled },
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(if (compact) 22.dp else 26.dp),
                 ) {
                     Icon(
                         imageVector = if (soundEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
                         contentDescription = if (soundEnabled) "Matikan suara dadu" else "Nyalakan suara dadu",
                         tint = if (soundEnabled) YukColors.AmberSoft else YukColors.TextMuted,
-                        modifier = Modifier.size(15.dp),
+                        modifier = Modifier.size(if (compact) 13.dp else 15.dp),
                     )
                 }
             }
@@ -1010,11 +1025,11 @@ fun BosDice3DArena(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(if (compact) 9.dp else 12.dp))
                 .background(if (YukColors.isDark) Color(0xFF14182B) else Color(0xFFF3ECE2))
-                .border(1.dp, YukColors.BorderStrong.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                .border(1.dp, YukColors.BorderStrong.copy(alpha = 0.7f), RoundedCornerShape(if (compact) 9.dp else 12.dp))
+                .padding(horizontal = if (compact) 4.dp else 8.dp, vertical = if (compact) 4.dp else 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BosSingleDie3DCanvas(
@@ -1028,7 +1043,7 @@ fun BosDice3DArena(
                 hasRolled = lastRoll != null,
                 modifier = Modifier
                     .weight(1f)
-                    .height(82.dp),
+                    .height(dieCanvasHeight),
             )
 
             if (effectiveCount == 2 && d2Value != null) {
@@ -1043,7 +1058,7 @@ fun BosDice3DArena(
                     hasRolled = lastRoll != null,
                     modifier = Modifier
                         .weight(1f)
-                        .height(82.dp),
+                        .height(dieCanvasHeight),
                 )
             }
 
@@ -1059,32 +1074,34 @@ fun BosDice3DArena(
                     hasRolled = lastRoll != null,
                     modifier = Modifier
                         .weight(1f)
-                        .height(82.dp),
+                        .height(dieCanvasHeight),
                 )
             }
         }
 
-        // Concise summary line when settled
-        lastRoll?.let { roll ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = roll.summary,
-                    color = YukColors.TextSecondary,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
-                    modifier = Modifier.weight(1f),
-                )
-                if (specialMeta != null && lastRoll.specialFace != null) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    YukPillTag(
-                        text = specialMeta.label,
-                        bgColor = specialMeta.bgColor.copy(alpha = 0.22f),
-                        textColor = if (YukColors.isDark) specialMeta.borderColor else specialMeta.bgColor,
+        // Concise summary line when settled (omitted or ultra-compact in courtyard compact mode)
+        if (!compact) {
+            lastRoll?.let { roll ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = roll.summary,
+                        color = YukColors.TextSecondary,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                        modifier = Modifier.weight(1f),
                     )
+                    if (specialMeta != null && lastRoll.specialFace != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        YukPillTag(
+                            text = specialMeta.label,
+                            bgColor = specialMeta.bgColor.copy(alpha = 0.22f),
+                            textColor = if (YukColors.isDark) specialMeta.borderColor else specialMeta.bgColor,
+                        )
+                    }
                 }
             }
         }

@@ -7,14 +7,25 @@ import id.yukmain.host.data.AuthUser
 import id.yukmain.host.data.YukMainDbHelper
 import id.yukmain.host.engine.BridgeException
 import id.yukmain.host.engine.QuickJsEngineBridge
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
+
+data class BotDecisionContext(
+    val roomId: String,
+    val version: Long,
+    val room: JSONObject,
+    val players: JSONArray,
+    val secretsByUid: JSONObject,
+)
 
 class RoomRepository(
     private val dbHelper: YukMainDbHelper,
@@ -29,6 +40,14 @@ class RoomRepository(
 
     private val _onlinePlayerCount = MutableStateFlow(0)
     val onlinePlayerCount: StateFlow<Int> = _onlinePlayerCount.asStateFlow()
+
+    private val _roomEvents = MutableSharedFlow<Pair<String, Long>>(extraBufferCapacity = 64)
+    val roomEvents: SharedFlow<Pair<String, Long>> = _roomEvents.asSharedFlow()
+
+    private fun notifyRoomUpdated(roomId: String, version: Long) {
+        wsHub.broadcastVersion(roomId, version)
+        _roomEvents.tryEmit(roomId to version)
+    }
 
     private fun mutexFor(roomId: String): Mutex =
         roomMutexes.computeIfAbsent(roomId) { Mutex() }
@@ -230,7 +249,7 @@ class RoomRepository(
             }
         }
 
-        broadcastVer?.let { wsHub.broadcastVersion(resolvedRoomId, it) }
+        broadcastVer?.let { notifyRoomUpdated(resolvedRoomId, it) }
         return JSONObject().apply {
             put("roomId", resolvedRoomId)
             put("code", code)
@@ -268,7 +287,7 @@ class RoomRepository(
             }
         }
 
-        broadcastVer?.let { wsHub.broadcastVersion(roomId, it) }
+        broadcastVer?.let { notifyRoomUpdated(roomId, it) }
         return resultJson
     }
 
@@ -300,7 +319,16 @@ class RoomRepository(
                     )
 
                     val remaining = loadPlayersJsonLocked(db, roomId)
-                    if (remaining.length() == 0) {
+                    var hasHumanRemaining = false
+                    for (i in 0 until remaining.length()) {
+                        val remUid = remaining.getJSONObject(i).optString("uid", "")
+                        if (!isBotUid(remUid)) {
+                            hasHumanRemaining = true
+                            break
+                        }
+                    }
+                    if (!hasHumanRemaining) {
+                        db.delete("room_players", "room_id = ?", arrayOf(roomId))
                         db.delete("rooms", "id = ?", arrayOf(roomId))
                         deleted = true
                         db.setTransactionSuccessful()
@@ -362,7 +390,7 @@ class RoomRepository(
         if (deleted) {
             roomMutexes.remove(roomId)
         }
-        broadcastVer?.let { wsHub.broadcastVersion(roomId, it) }
+        broadcastVer?.let { notifyRoomUpdated(roomId, it) }
         return JSONObject().apply {
             put("ok", true)
             put("deleted", deleted)
@@ -375,6 +403,13 @@ class RoomRepository(
         action: String,
         payload: JSONObject,
     ): JSONObject {
+        if (action == "addBotPlayer") {
+            return addBotPlayer(user, roomId)
+        }
+        if (action == "removeBotPlayer") {
+            return removeBotPlayer(user, roomId, payload)
+        }
+
         var responseJson = JSONObject()
         var deleted = false
         var broadcastVer: Long? = null
@@ -386,6 +421,19 @@ class RoomRepository(
                 ?: throw ApiHttpException(404, "Ruang tidak ditemukan.")
 
             val players = loadPlayersJsonLocked(db, roomId)
+            val playersForBridge = if (action == "addNumpangPlayer") {
+                JSONArray().apply {
+                    for (i in 0 until players.length()) {
+                        val copy = JSONObject(players.getJSONObject(i).toString())
+                        if (isBotUid(copy.optString("uid", ""))) {
+                            copy.put("isNumpang", false)
+                        }
+                        put(copy)
+                    }
+                }
+            } else {
+                players
+            }
             val presence = loadPresenceMapLocked(db, roomId)
             val roundId = row.room.optString("currentRoundId", "")
             val serverState = if (roundId.isNotEmpty()) loadServerStateLocked(db, roomId, roundId) else null
@@ -395,7 +443,7 @@ class RoomRepository(
 
             val bridgeInput = JSONObject().apply {
                 put("room", row.room)
-                put("players", players)
+                put("players", playersForBridge)
                 put("senderUid", user.uid)
                 put("senderDisplayName", user.displayName)
                 put("action", action)
@@ -421,6 +469,27 @@ class RoomRepository(
                     db.delete("rooms", "id = ?", arrayOf(roomId))
                     deleted = true
                 } else {
+                    if (action == "switchRoomGameType") {
+                        val newGameType = diff.getJSONObject("room").optString("gameType", "")
+                        if (newGameType !in BOARD_GAME_TYPES) {
+                            val deletedBots = db.delete(
+                                "room_players",
+                                "room_id = ? AND uid LIKE 'bot_%'",
+                                arrayOf(roomId),
+                            )
+                            if (deletedBots > 0) {
+                                insertAndPruneChatLocked(
+                                    db = db,
+                                    roomId = roomId,
+                                    senderUid = "system",
+                                    senderName = "Yuk Main",
+                                    text = "Bot AI otomatis dilepas karena game diganti ke mode non-papan.",
+                                    type = "system",
+                                    nowMs = nowMs,
+                                )
+                            }
+                        }
+                    }
                     broadcastVer = applyBridgeDiffLocked(
                         db = db,
                         roomId = roomId,
@@ -454,8 +523,264 @@ class RoomRepository(
         if (deleted) {
             roomMutexes.remove(roomId)
         }
-        broadcastVer?.let { wsHub.broadcastVersion(roomId, it) }
+        broadcastVer?.let { notifyRoomUpdated(roomId, it) }
         return responseJson
+    }
+
+    private suspend fun addBotPlayer(user: AuthUser, roomId: String): JSONObject {
+        var broadcastVer: Long? = null
+        var botUid = ""
+        var botName = ""
+
+        mutexFor(roomId).withLock {
+            val db = dbHelper.writableDatabase
+            val nowMs = System.currentTimeMillis()
+            val row = loadRoomRowLocked(db, roomId)
+                ?: throw ApiHttpException(404, "Ruang tidak ditemukan.")
+
+            val room = row.room
+            if (room.optString("hostUid", "") != user.uid) {
+                throw ApiHttpException(403, "Hanya Host yang bisa menambah Bot AI.")
+            }
+            if (room.optString("status", "lobby") != "lobby") {
+                throw ApiHttpException(400, "Bot AI hanya bisa ditambahkan saat di lobi.")
+            }
+            val gameType = room.optString("gameType", "")
+            if (gameType !in BOARD_GAME_TYPES) {
+                throw ApiHttpException(400, "Bot AI hanya tersedia untuk Ular Tangga RP dan Bos Kaki Lima.")
+            }
+
+            val players = loadPlayersJsonLocked(db, roomId)
+            val maxAllowed = if (gameType == "bos_kaki_lima") 8 else 12
+            if (players.length() >= maxAllowed) {
+                throw ApiHttpException(400, "Kapasitas pemain ruang sudah penuh (maksimal $maxAllowed).")
+            }
+
+            var botCount = 0
+            val usedNames = HashSet<String>()
+            for (i in 0 until players.length()) {
+                val p = players.getJSONObject(i)
+                usedNames.add(p.optString("displayName", ""))
+                if (isBotUid(p.optString("uid", ""))) {
+                    botCount++
+                }
+            }
+            if (botCount >= MAX_BOTS_PER_ROOM) {
+                throw ApiHttpException(400, "Maksimal $MAX_BOTS_PER_ROOM Bot AI per ruang.")
+            }
+
+            botUid = "bot_${dbHelper.randomHex(4)}"
+            botName = BOT_NAME_POOL.firstOrNull { it !in usedNames } ?: "Bot ${botCount + 1}"
+            val botColor = BOT_AVATAR_PALETTE[(botCount + usedNames.size) % BOT_AVATAR_PALETTE.size]
+
+            db.beginTransaction()
+            try {
+                db.insertOrThrow(
+                    "room_players",
+                    null,
+                    ContentValues().apply {
+                        put("room_id", roomId)
+                        put("uid", botUid)
+                        put("display_name", botName)
+                        put("avatar_color", botColor)
+                        put("is_host", 0)
+                        put("score", 0)
+                        put("is_ready", 1)
+                        put("controller_uid", user.uid)
+                        put("is_numpang", 1)
+                        put("is_brb", 0)
+                        put("joined_at_ms", nowMs)
+                        put("updated_at_ms", nowMs)
+                    },
+                )
+                insertAndPruneChatLocked(
+                    db = db,
+                    roomId = roomId,
+                    senderUid = "system",
+                    senderName = "Yuk Main",
+                    text = "$botName (Bot AI) bergabung ke papan.",
+                    type = "system",
+                    nowMs = nowMs,
+                )
+                room.put("updatedAt", nowMs)
+                broadcastVer = saveRoomRowLocked(db, room, lastEmptyAtMs = null, currentVersion = row.version)
+                refreshTelemetryLocked(db)
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        }
+
+        broadcastVer?.let { notifyRoomUpdated(roomId, it) }
+        return JSONObject().apply {
+            put("ok", true)
+            put("botUid", botUid)
+            put("botName", botName)
+        }
+    }
+
+    private suspend fun removeBotPlayer(user: AuthUser, roomId: String, payload: JSONObject): JSONObject {
+        var broadcastVer: Long? = null
+        val targetUid = payload.optString("botUid", payload.optString("uid", "")).trim()
+        if (!isBotUid(targetUid)) {
+            throw ApiHttpException(400, "ID Bot tidak valid.")
+        }
+
+        mutexFor(roomId).withLock {
+            val db = dbHelper.writableDatabase
+            val nowMs = System.currentTimeMillis()
+            val row = loadRoomRowLocked(db, roomId)
+                ?: throw ApiHttpException(404, "Ruang tidak ditemukan.")
+
+            val room = row.room
+            if (room.optString("hostUid", "") != user.uid) {
+                throw ApiHttpException(403, "Hanya Host yang bisa menghapus Bot AI.")
+            }
+            if (room.optString("status", "lobby") != "lobby") {
+                throw ApiHttpException(400, "Bot AI hanya bisa dihapus saat di lobi.")
+            }
+
+            val players = loadPlayersJsonLocked(db, roomId)
+            val botPlayer = findPlayerInArray(players, targetUid) ?: return JSONObject().put("ok", true)
+            val botName = botPlayer.optString("displayName", "Bot AI")
+
+            db.beginTransaction()
+            try {
+                db.delete("room_players", "room_id = ? AND uid = ?", arrayOf(roomId, targetUid))
+                insertAndPruneChatLocked(
+                    db = db,
+                    roomId = roomId,
+                    senderUid = "system",
+                    senderName = "Yuk Main",
+                    text = "$botName (Bot AI) dikeluarkan dari ruang.",
+                    type = "system",
+                    nowMs = nowMs,
+                )
+                room.put("updatedAt", nowMs)
+                broadcastVer = saveRoomRowLocked(db, room, lastEmptyAtMs = null, currentVersion = row.version)
+                refreshTelemetryLocked(db)
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        }
+
+        broadcastVer?.let { notifyRoomUpdated(roomId, it) }
+        return JSONObject().put("ok", true)
+    }
+
+    fun listActiveBotCandidateRoomIds(): List<String> {
+        val ids = ArrayList<String>()
+        dbHelper.readableDatabase.rawQuery(
+            "SELECT id FROM rooms WHERE status = 'playing' AND game_type IN ('ular_tangga', 'bos_kaki_lima')",
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                ids.add(c.getString(0))
+            }
+        }
+        return ids
+    }
+
+    suspend fun loadBotDecisionContext(roomId: String): BotDecisionContext? {
+        return mutexFor(roomId).withLock {
+            val db = dbHelper.readableDatabase
+            val row = loadRoomRowLocked(db, roomId) ?: return@withLock null
+            val players = loadPlayersJsonLocked(db, roomId)
+            val roundId = row.room.optString("currentRoundId", "")
+            val secrets = if (roundId.isNotEmpty()) loadAllRoundSecretsLocked(db, roomId, roundId) else JSONObject()
+            BotDecisionContext(
+                roomId = roomId,
+                version = row.version,
+                room = row.room,
+                players = players,
+                secretsByUid = secrets,
+            )
+        }
+    }
+
+    suspend fun dispatchBotAction(
+        roomId: String,
+        expectedVersion: Long,
+        action: String,
+        payload: JSONObject,
+    ): Boolean {
+        var broadcastVer: Long? = null
+        var executed = false
+
+        mutexFor(roomId).withLock {
+            val db = dbHelper.writableDatabase
+            val nowMs = System.currentTimeMillis()
+            val row = loadRoomRowLocked(db, roomId) ?: return@withLock
+            if (row.version != expectedVersion) return@withLock
+            if (row.room.optString("status", "lobby") != "playing") return@withLock
+
+            val hostUid = row.room.optString("hostUid", "")
+            if (hostUid.isEmpty()) return@withLock
+
+            val players = loadPlayersJsonLocked(db, roomId)
+            val hostPlayer = findPlayerInArray(players, hostUid) ?: return@withLock
+            val hostUser = AuthUser(
+                uid = hostUid,
+                username = null,
+                displayName = hostPlayer.optString("displayName", "Host"),
+                avatarColor = hostPlayer.optString("avatarColor", "#F59E0B"),
+                isAnonymous = false,
+                gamesPlayed = 0,
+                wins = 0,
+            )
+
+            val presence = loadPresenceMapLocked(db, roomId)
+            val roundId = row.room.optString("currentRoundId", "")
+            val serverState = if (roundId.isNotEmpty()) loadServerStateLocked(db, roomId, roundId) else null
+            val playerSecrets = if (roundId.isNotEmpty()) loadAllRoundSecretsLocked(db, roomId, roundId) else JSONObject()
+            val submissions = loadRelevantSubmissionsLocked(db, roomId, row.room, action)
+            val actorSecret = playerSecrets.optJSONObject(hostUser.uid)
+
+            val bridgeInput = JSONObject().apply {
+                put("room", row.room)
+                put("players", players)
+                put("senderUid", hostUser.uid)
+                put("senderDisplayName", hostUser.displayName)
+                put("action", action)
+                put("payload", payload)
+                if (serverState != null) put("serverState", serverState)
+                if (actorSecret != null) put("actorSecret", actorSecret)
+                put("playerSecretsByUid", playerSecrets)
+                put("submissionsByUid", submissions)
+                put("presence", presence)
+                put("nowMs", nowMs)
+                put("randomHex", dbHelper.randomHex(8))
+            }
+
+            val diff = try {
+                engineBridge.dispatchRoomAction(bridgeInput)
+            } catch (_: Throwable) {
+                return@withLock
+            }
+
+            db.beginTransaction()
+            try {
+                if (!diff.optBoolean("deletedRoom", false)) {
+                    broadcastVer = applyBridgeDiffLocked(
+                        db = db,
+                        roomId = roomId,
+                        roomCode = row.code,
+                        currentVersion = row.version,
+                        diff = diff,
+                        nowMs = nowMs,
+                    )
+                    executed = true
+                }
+                refreshTelemetryLocked(db)
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        }
+
+        broadcastVer?.let { notifyRoomUpdated(roomId, it) }
+        return executed
     }
 
     suspend fun insertChat(user: AuthUser, roomId: String, rawText: String): JSONObject {
@@ -495,7 +820,7 @@ class RoomRepository(
             }
         }
 
-        broadcastVer?.let { wsHub.broadcastVersion(roomId, it) }
+        broadcastVer?.let { notifyRoomUpdated(roomId, it) }
         return JSONObject().apply {
             put("ok", true)
             put("message", msgJson)
@@ -568,7 +893,7 @@ class RoomRepository(
             }
         }
 
-        resetVersionBroadcast?.let { wsHub.broadcastVersion(roomId, it) }
+        resetVersionBroadcast?.let { notifyRoomUpdated(roomId, it) }
 
         val db = dbHelper.readableDatabase
         val row = loadRoomRowLocked(db, roomId)
@@ -579,8 +904,9 @@ class RoomRepository(
             var isMember = false
             for (i in 0 until players.length()) {
                 val p = players.getJSONObject(i)
-                if (p.optString("uid") == user.uid ||
-                    (p.optBoolean("isNumpang") && p.optString("controllerUid") == user.uid)
+                val seatUid = p.optString("uid")
+                if (!isBotUid(seatUid) &&
+                    (seatUid == user.uid || (p.optBoolean("isNumpang") && p.optString("controllerUid") == user.uid))
                 ) {
                     isMember = true
                     break
@@ -611,7 +937,9 @@ class RoomRepository(
             for (i in 0 until players.length()) {
                 val p = players.getJSONObject(i)
                 val seatUid = p.optString("uid")
-                if (seatUid == user.uid || (p.optBoolean("isNumpang") && p.optString("controllerUid") == user.uid)) {
+                if (!isBotUid(seatUid) &&
+                    (seatUid == user.uid || (p.optBoolean("isNumpang") && p.optString("controllerUid") == user.uid))
+                ) {
                     ownedUids.add(seatUid)
                 }
             }
@@ -1376,6 +1704,32 @@ class RoomRepository(
         private const val STALE_PRESENCE_MS = 25_000L
         private const val ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         private val ROOM_CODE_REGEX = Regex("^[A-Z0-9]{4,10}$")
+
+        private const val MAX_BOTS_PER_ROOM = 3
+
+        fun isBotUid(uid: String): Boolean = uid.startsWith("bot_")
+
+        private val BOARD_GAME_TYPES = setOf("ular_tangga", "bos_kaki_lima")
+
+        private val BOT_NAME_POOL = listOf(
+            "Juragan Budi",
+            "Mbak Sari",
+            "Bang Jago",
+            "Neng Rara",
+            "Koh Hendra",
+            "Cak Eko",
+            "Pak RT",
+            "Bu Lurah",
+        )
+
+        private val BOT_AVATAR_PALETTE = listOf(
+            "#06B6D4",
+            "#10B981",
+            "#8B5CF6",
+            "#EC4899",
+            "#F59E0B",
+            "#3B82F6",
+        )
 
         private val ALLOWED_GAME_TYPES = setOf(
             "spyfall",

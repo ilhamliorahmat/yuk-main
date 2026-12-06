@@ -363,7 +363,7 @@ class NativeSessionController(
                     val myUid = _state.value.user?.uid
                     val currentSeat = _state.value.activeSeatUid
                     val ownedSeats = res.snapshot.players.filter {
-                        it.uid == myUid || (it.isNumpang && it.controllerUid == myUid)
+                        !it.isBot && (it.uid == myUid || (it.isNumpang && it.controllerUid == myUid))
                     }
                     val resolvedSeat = if (currentSeat != null && ownedSeats.any { it.uid == currentSeat }) {
                         currentSeat

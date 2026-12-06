@@ -450,7 +450,10 @@ data class RoomPlayerItem(
     val controllerUid: String,
     val isNumpang: Boolean,
     val isBrb: Boolean,
-)
+) {
+    val isBot: Boolean
+        get() = uid.startsWith("bot_")
+}
 
 data class VoteStateItem(
     val initiatorUid: String,

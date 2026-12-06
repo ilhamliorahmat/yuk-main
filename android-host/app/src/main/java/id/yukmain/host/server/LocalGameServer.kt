@@ -41,6 +41,7 @@ class LocalGameServer(
     private val port: Int = DEFAULT_PORT,
 ) {
     private var engine: EmbeddedServer<*, *>? = null
+    private val botDirector = NativeBotDirector(assetManager, roomRepository)
 
     fun start() {
         if (engine != null) return
@@ -92,9 +93,11 @@ class LocalGameServer(
         }
         server.start(wait = false)
         engine = server
+        botDirector.start()
     }
 
     fun stop() {
+        runCatching { botDirector.stop() }
         try {
             engine?.stop(gracePeriodMillis = 300L, timeoutMillis = 1200L)
         } catch (_: Throwable) {

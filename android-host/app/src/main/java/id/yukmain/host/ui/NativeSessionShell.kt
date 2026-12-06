@@ -113,7 +113,7 @@ fun NativeRoomShell(
     val myUid = uiState.user?.uid ?: ""
     val isHost = room.hostUid == myUid
     val ownedSeats = remember(snapshot.players, myUid) {
-        snapshot.players.filter { it.uid == myUid || (it.isNumpang && it.controllerUid == myUid) }
+        snapshot.players.filter { !it.isBot && (it.uid == myUid || (it.isNumpang && it.controllerUid == myUid)) }
     }
     val activeSeat = remember(ownedSeats, uiState.activeSeatUid) {
         ownedSeats.firstOrNull { it.uid == uiState.activeSeatUid } ?: ownedSeats.firstOrNull()
@@ -748,9 +748,64 @@ fun LobbyPlayersSection(
             }
         }
 
+        val isBoardGame = room.gameType == "ular_tangga" || room.gameType == "bos_kaki_lima"
+        val isHost = room.hostUid == myUid
+        val maxRoomPlayers = if (room.gameType == "bos_kaki_lima") 8 else 12
+        val botCount = snapshot.players.count { it.isBot }
+
+        if (room.status == "lobby" && isBoardGame) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(YukColors.BgDeep)
+                    .border(1.dp, YukColors.Cyan.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SportsEsports,
+                    contentDescription = null,
+                    tint = YukColors.Cyan,
+                    modifier = Modifier.size(18.dp),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Bot AI Lawan (Opsional: $botCount/3)",
+                        color = YukColors.TextPrimary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = if (isHost) "Tambah bot agar bisa main solo atau ramean." else "Hanya Host yang bisa menambah atau menghapus Bot.",
+                        color = YukColors.TextMuted,
+                        fontSize = 11.sp,
+                    )
+                }
+                if (isHost) {
+                    OutlinedButton(
+                        onClick = { controller.dispatchAction("addBotPlayer", JSONObject()) },
+                        enabled = botCount < 3 && snapshot.players.size < maxRoomPlayers,
+                        modifier = Modifier.height(36.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        border = BorderStroke(1.dp, YukColors.Cyan.copy(alpha = 0.6f)),
+                    ) {
+                        Text(
+                            text = if (botCount >= 3) "Maks 3" else "+ Bot",
+                            color = if (botCount < 3 && snapshot.players.size < maxRoomPlayers) YukColors.Cyan else YukColors.TextDim,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                    }
+                }
+            }
+        }
+
         snapshot.players.forEach { player ->
             val ownerPresence = snapshot.presence[if (player.isNumpang) player.controllerUid else player.uid]
-            val online = ownerPresence?.online ?: false
+            val online = if (player.isBot) true else (ownerPresence?.online ?: false)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -758,7 +813,11 @@ fun LobbyPlayersSection(
                     .background(YukColors.BgDeep)
                     .border(
                         1.dp,
-                        if (player.uid == activeSeatUid) YukColors.Amber.copy(alpha = 0.45f) else YukColors.BorderSubtle,
+                        when {
+                            player.uid == activeSeatUid -> YukColors.Amber.copy(alpha = 0.45f)
+                            player.isBot -> YukColors.Cyan.copy(alpha = 0.3f)
+                            else -> YukColors.BorderSubtle
+                        },
                         RoundedCornerShape(10.dp),
                     )
                     .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -775,7 +834,13 @@ fun LobbyPlayersSection(
                             modifier = Modifier
                                 .size(7.dp)
                                 .clip(CircleShape)
-                                .background(if (online) YukColors.Emerald else YukColors.TextDim),
+                                .background(
+                                    when {
+                                        player.isBot -> YukColors.Cyan
+                                        online -> YukColors.Emerald
+                                        else -> YukColors.TextDim
+                                    },
+                                ),
                         )
                         Text(
                             text = player.displayName,
@@ -788,14 +853,15 @@ fun LobbyPlayersSection(
                     }
                     val tags = buildList {
                         if (player.isHost) add("Host")
-                        if (player.isNumpang) add("Oper HP")
+                        if (player.isBot) add("Bot AI")
+                        else if (player.isNumpang) add("Oper HP")
                         if (player.isBrb) add("BRB")
-                        else if (player.isReady || player.isHost) add("Siap")
+                        else if (player.isBot || player.isReady || player.isHost) add("Siap")
                         else add("Aktif")
                     }
                     Text(
                         text = tags.joinToString(" | "),
-                        color = YukColors.TextMuted,
+                        color = if (player.isBot) YukColors.Cyan else YukColors.TextMuted,
                         fontSize = 11.sp,
                     )
                 }
@@ -807,7 +873,19 @@ fun LobbyPlayersSection(
                     fontWeight = FontWeight.ExtraBold,
                 )
 
-                if (room.status == "lobby" && player.isNumpang && (player.controllerUid == myUid || room.hostUid == myUid)) {
+                if (room.status == "lobby" && player.isBot && isHost) {
+                    IconButton(
+                        onClick = {
+                            controller.dispatchAction(
+                                "removeBotPlayer",
+                                JSONObject().put("botUid", player.uid),
+                            )
+                        },
+                        modifier = Modifier.size(30.dp),
+                    ) {
+                        Icon(Icons.Rounded.Delete, contentDescription = "Hapus Bot AI", tint = YukColors.RoseLight, modifier = Modifier.size(16.dp))
+                    }
+                } else if (room.status == "lobby" && !player.isBot && player.isNumpang && (player.controllerUid == myUid || room.hostUid == myUid)) {
                     IconButton(
                         onClick = {
                             controller.dispatchAction(

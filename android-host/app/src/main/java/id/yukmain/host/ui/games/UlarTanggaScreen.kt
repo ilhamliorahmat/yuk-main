@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material.icons.rounded.ZoomOut
@@ -318,29 +319,38 @@ fun UlarTanggaRoomScreen(
     val turnInOwned = room.status == "playing" && state.currentTurnUid in ownedSeatUids
     val turnOwnerSeatName = snapshot.players.firstOrNull { it.uid == state.currentTurnUid }?.displayName
         ?: state.currentTurnName
+    val artStyle = scenario?.artStyle ?: when (state.scenarioId) {
+        "distrik_neon" -> "cyber"
+        "pasar_mistis" -> "mistis"
+        else -> "nusantara"
+    }
+    val diceRollKey = state.lastRoll?.let { r ->
+        "${state.turnNumber}:${r.uid}:${r.dice}:${r.bonus}:${r.fromTile}:${r.toTile}"
+    }.orEmpty()
 
     var zoomFollow by remember { mutableStateOf(false) }
     var inspectedTile by remember { mutableStateOf<Int?>(null) }
     var showSkillSheet by remember { mutableStateOf(false) }
     var showBagSheet by remember { mutableStateOf(false) }
     var showLogSheet by remember { mutableStateOf(false) }
+    var isBoardAnimating by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // Turn / Status Header
+        // Slim 1-Row Status Header Strip
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(YukColors.SurfaceCard)
-                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(16.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -351,13 +361,17 @@ fun UlarTanggaRoomScreen(
                     Text(
                         text = scenario?.name ?: state.scenarioId,
                         color = YukColors.TextPrimary,
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "Giliran #${state.turnNumber} | Mode ${state.boardMode.uppercase()}",
+                        text = "Giliran #${state.turnNumber} · Mode ${state.boardMode.uppercase()}",
                         color = YukColors.TextMuted,
                         fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 YukPillTag(
@@ -381,105 +395,19 @@ fun UlarTanggaRoomScreen(
 
             if (turnInOwned && !isMyTurn) {
                 StatusBanner(
-                    text = "Giliran kursi Oper HP: $turnOwnerSeatName. Ketuk nama kursi di atas untuk ganti layar (dengan Tirai Privasi).",
+                    text = "Giliran kursi Oper HP: $turnOwnerSeatName. Ketuk nama kursi di atas untuk ganti layar.",
                     isError = false,
                 )
             }
-
-            val artStyle = scenario?.artStyle ?: when (state.scenarioId) {
-                "distrik_neon" -> "cyber"
-                "pasar_mistis" -> "mistis"
-                else -> "nusantara"
-            }
-            val diceRollKey = state.lastRoll?.let { r ->
-                "${state.turnNumber}:${r.uid}:${r.dice}:${r.bonus}:${r.fromTile}:${r.toTile}"
-            }.orEmpty()
-            UlarDice3DStage(
-                value = state.lastRoll?.dice,
-                bonus = state.lastRoll?.bonus ?: 0,
-                rollKey = diceRollKey,
-                rollerName = state.lastRoll?.displayName,
-                artStyle = artStyle,
-            )
-
-            state.lastRoll?.let { roll ->
-                Text(
-                    text = roll.summary.ifBlank {
-                        "${roll.displayName} melempar dadu ${roll.dice} (+${roll.bonus}) dari #${roll.fromTile} ke #${roll.toTile}"
-                    },
-                    color = YukColors.AmberSoft,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                )
-            }
         }
 
-        // Round End Banner
-        if (room.status == "round_end") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(YukColors.Emerald.copy(alpha = 0.14f))
-                    .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(22.dp))
-                    Text(
-                        text = "Petualangan Selesai!",
-                        color = YukColors.Emerald,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                }
-                Text(
-                    text = room.lastRoundResult?.reason
-                        ?: "${state.winnerName ?: "Petualang"} mencapai Petak 100 lebih dulu!",
-                    color = YukColors.TextPrimary,
-                    fontSize = 13.sp,
-                )
-                if (isHost) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = { controller.dispatchAction("startUlarTanggaRound") },
-                            enabled = !uiState.actionPending,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(46.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
-                        ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.size(6.dp))
-                            Text("Main Lagi", fontWeight = FontWeight.Bold)
-                        }
-                        OutlinedButton(
-                            onClick = { controller.dispatchAction("returnUlarTanggaToLobby") },
-                            enabled = !uiState.actionPending,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(46.dp),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text("Ke Lobi", color = YukColors.TextPrimary, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
-
-        // Board Viewport + Zoom Toggle
+        // Unified Board Card: Top Controls + Unobstructed 100-Tile Board + Docked Command Cockpit
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(YukColors.SurfaceCard)
-                .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
+                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(16.dp))
                 .padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -489,9 +417,12 @@ fun UlarTanggaRoomScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Papan 100 Petak (Ketuk petak untuk detail)",
+                    text = "Papan 100 Petak · Ketuk petak untuk detail",
                     color = YukColors.TextMuted,
                     fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -499,7 +430,7 @@ fun UlarTanggaRoomScreen(
                 ) {
                     OutlinedButton(
                         onClick = { showLogSheet = true },
-                        modifier = Modifier.height(32.dp),
+                        modifier = Modifier.height(34.dp),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp),
                     ) {
@@ -507,7 +438,7 @@ fun UlarTanggaRoomScreen(
                     }
                     OutlinedButton(
                         onClick = { zoomFollow = !zoomFollow },
-                        modifier = Modifier.height(32.dp),
+                        modifier = Modifier.height(34.dp),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp),
                     ) {
@@ -528,289 +459,448 @@ fun UlarTanggaRoomScreen(
                 scenario = scenario,
                 zoomFollow = zoomFollow,
                 onTileTapped = { tile -> inspectedTile = tile },
+                onAnimationActiveChanged = { isBoardAnimating = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f),
             )
-        }
 
-        // Active Encounter Panel
-        if (room.status == "playing" && state.phase == "encounter" && state.activeEncounter != null) {
-            val enc = state.activeEncounter
-            val currentHero = state.heroesByUid[state.currentTurnUid]
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(if (enc.type == "monster") YukColors.Rose.copy(alpha = 0.14f) else YukColors.Cyan.copy(alpha = 0.14f))
-                    .border(
-                        1.5.dp,
-                        if (enc.type == "monster") YukColors.Rose else YukColors.Cyan,
-                        RoundedCornerShape(16.dp),
-                    )
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (enc.type == "monster") {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // Docked In-Board Command Cockpit (Zero-Scroll Active Turns)
+            when {
+                room.status == "round_end" -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(YukColors.Emerald.copy(alpha = 0.14f))
+                            .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(14.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Rounded.LocalPolice, contentDescription = null, tint = YukColors.Rose, modifier = Modifier.size(20.dp))
-                        Text(
-                            text = "Pertemuan Monster di Petak #${enc.tile}: ${enc.monsterName ?: "Penjaga"}",
-                            color = YukColors.Rose,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                    }
-                    if (!enc.monsterFlavor.isNullOrBlank()) {
-                        Text(text = enc.monsterFlavor, color = YukColors.TextSecondary, fontSize = 12.sp)
-                    }
-                    Text(
-                        text = "Kekuatan Monster: ${enc.monsterPower ?: 4} | Risiko Luka: -${enc.monsterDamage ?: 3} HP | Hadiah: +${enc.monsterRewardGold ?: 20}G",
-                        color = YukColors.AmberSoft,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    if (isMyTurn) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = { controller.dispatchUlarEncounter(activeSeatUid, "attack") },
-                                enabled = !uiState.actionPending,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(46.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.OnRose),
-                            ) {
-                                Text("Lawan (1-6 + Bonus)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            }
-                            OutlinedButton(
-                                onClick = { controller.dispatchUlarEncounter(activeSeatUid, "skip") },
-                                enabled = !uiState.actionPending,
-                                modifier = Modifier
-                                    .weight(0.75f)
-                                    .height(46.dp),
-                                shape = RoundedCornerShape(12.dp),
-                            ) {
-                                Text("Hindari (-1)", color = YukColors.TextSecondary, fontSize = 12.sp)
-                            }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(20.dp))
+                            Text(
+                                text = "Petualangan Selesai!",
+                                color = YukColors.Emerald,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
                         }
-                    } else {
                         Text(
-                            text = "Menunggu ${state.currentTurnName} menyelesaikan pertarungan...",
-                            color = YukColors.TextMuted,
+                            text = room.lastRoundResult?.reason
+                                ?: "${state.winnerName ?: "Petualang"} mencapai Petak 100 lebih dulu!",
+                            color = YukColors.TextPrimary,
                             fontSize = 12.sp,
                         )
+                        if (isHost) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = { controller.dispatchAction("startUlarTanggaRound") },
+                                    enabled = !uiState.actionPending,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(46.dp),
+                                    shape = RoundedCornerShape(11.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
+                                ) {
+                                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.size(6.dp))
+                                    Text("Main Lagi", fontWeight = FontWeight.Bold)
+                                }
+                                OutlinedButton(
+                                    onClick = { controller.dispatchAction("returnUlarTanggaToLobby") },
+                                    enabled = !uiState.actionPending,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(46.dp),
+                                    shape = RoundedCornerShape(11.dp),
+                                ) {
+                                    Text("Ke Lobi", color = YukColors.TextPrimary, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                     }
-                } else {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                }
+
+                !isBoardAnimating && room.status == "playing" && state.phase == "encounter" && state.activeEncounter != null -> {
+                    val enc = state.activeEncounter
+                    val currentHero = state.heroesByUid[state.currentTurnUid]
+                    val encounterIsBot = state.currentTurnUid.startsWith("bot_")
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (enc.type == "monster") YukColors.Rose.copy(alpha = 0.14f) else YukColors.Cyan.copy(alpha = 0.14f))
+                            .border(
+                                1.5.dp,
+                                if (enc.type == "monster") YukColors.Rose else YukColors.Cyan,
+                                RoundedCornerShape(14.dp),
+                            )
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Rounded.Storefront, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(20.dp))
-                        Text(
-                            text = "${scenario?.merchantLabel ?: "Kedai Keliling"} di Petak #${enc.tile}",
-                            color = YukColors.Cyan,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                    }
-                    val heroGold = currentHero?.gold ?: 0
-                    Text(
-                        text = "Saldo Koin ${state.currentTurnName}: ${heroGold}G",
-                        color = YukColors.AmberSoft,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    if (isMyTurn) {
-                        YukMainPhase2bMeta.ULAR_ITEM_ORDER.forEach { itemId ->
-                            val itemMeta = catalog.ularItems[itemId]
-                            val fallbackDesc = YukMainPhase2bMeta.ULAR_ITEM_DESCRIPTIONS[itemId]?.first.orEmpty()
-                            val price = itemMeta?.price ?: 25
-                            val name = itemMeta?.name ?: itemId
-                            val canBuy = heroGold >= price && myBag.size < 5 && !uiState.actionPending
+                        if (enc.type == "monster") {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(YukColors.BgDeep)
-                                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(10.dp))
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(name, color = YukColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Rounded.LocalPolice, contentDescription = null, tint = YukColors.Rose, modifier = Modifier.size(18.dp))
+                                Text(
+                                    text = "Monster #${enc.tile}: ${enc.monsterName ?: "Penjaga"}",
+                                    color = YukColors.Rose,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (!enc.monsterFlavor.isNullOrBlank()) {
+                                Text(text = enc.monsterFlavor, color = YukColors.TextSecondary, fontSize = 11.sp, lineHeight = 15.sp)
+                            }
+                            Text(
+                                text = "Kekuatan: ${enc.monsterPower ?: 4} · Risiko: -${enc.monsterDamage ?: 3} HP · Hadiah: +${enc.monsterRewardGold ?: 20}G",
+                                color = YukColors.AmberSoft,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            if (isMyTurn) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = { controller.dispatchUlarEncounter(activeSeatUid, "attack") },
+                                        enabled = !uiState.actionPending,
+                                        modifier = Modifier
+                                            .weight(1.1f)
+                                            .height(46.dp),
+                                        shape = RoundedCornerShape(11.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.OnRose),
+                                    ) {
+                                        Text("Lawan (1-6 + Bonus)", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+                                    }
+                                    OutlinedButton(
+                                        onClick = { controller.dispatchUlarEncounter(activeSeatUid, "skip") },
+                                        enabled = !uiState.actionPending,
+                                        modifier = Modifier
+                                            .weight(0.7f)
+                                            .height(46.dp),
+                                        shape = RoundedCornerShape(11.dp),
+                                    ) {
+                                        Text("Hindari (-1)", color = YukColors.TextSecondary, fontSize = 12.sp, maxLines = 1)
+                                    }
+                                }
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    if (encounterIsBot) {
+                                        Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(14.dp))
+                                    }
                                     Text(
-                                        text = itemMeta?.description?.ifBlank { fallbackDesc } ?: fallbackDesc,
-                                        color = YukColors.TextMuted,
+                                        text = if (encounterIsBot) "${state.currentTurnName} (Bot AI) menghadapi monster..." else "Menunggu ${state.currentTurnName} menyelesaikan pertarungan...",
+                                        color = if (encounterIsBot) YukColors.Cyan else YukColors.TextMuted,
                                         fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
                                     )
                                 }
-                                Button(
-                                    onClick = { controller.dispatchUlarEncounter(activeSeatUid, "buy", itemId) },
-                                    enabled = canBuy,
-                                    modifier = Modifier.height(36.dp),
-                                    shape = RoundedCornerShape(8.dp),
-                                    contentPadding = PaddingValues(horizontal = 10.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = YukColors.Cyan,
-                                        contentColor = YukColors.OnCyan,
-                                    ),
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.weight(1f),
                                 ) {
-                                    Text("${price}G", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                    Icon(Icons.Rounded.Storefront, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(18.dp))
+                                    Text(
+                                        text = "${scenario?.merchantLabel ?: "Kedai Keliling"} #${enc.tile}",
+                                        color = YukColors.Cyan,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                Text(
+                                    text = "${currentHero?.gold ?: 0}G",
+                                    color = YukColors.AmberSoft,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
+                            if (isMyTurn) {
+                                val heroGold = currentHero?.gold ?: 0
+                                YukMainPhase2bMeta.ULAR_ITEM_ORDER.forEach { itemId ->
+                                    val itemMeta = catalog.ularItems[itemId]
+                                    val fallbackDesc = YukMainPhase2bMeta.ULAR_ITEM_DESCRIPTIONS[itemId]?.first.orEmpty()
+                                    val price = itemMeta?.price ?: 25
+                                    val name = itemMeta?.name ?: itemId
+                                    val canBuy = heroGold >= price && myBag.size < 5 && !uiState.actionPending
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(YukColors.BgDeep)
+                                            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(10.dp))
+                                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(name, color = YukColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(
+                                                text = itemMeta?.description?.ifBlank { fallbackDesc } ?: fallbackDesc,
+                                                color = YukColors.TextMuted,
+                                                fontSize = 10.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                        Button(
+                                            onClick = { controller.dispatchUlarEncounter(activeSeatUid, "buy", itemId) },
+                                            enabled = canBuy,
+                                            modifier = Modifier.height(44.dp),
+                                            shape = RoundedCornerShape(9.dp),
+                                            contentPadding = PaddingValues(horizontal = 12.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = YukColors.Cyan,
+                                                contentColor = YukColors.OnCyan,
+                                            ),
+                                        ) {
+                                            Text("${price}G", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                        }
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = { controller.dispatchUlarEncounter(activeSeatUid, "skip") },
+                                    enabled = !uiState.actionPending,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(44.dp),
+                                    shape = RoundedCornerShape(10.dp),
+                                ) {
+                                    Text("Lewati Belanja", color = YukColors.TextSecondary, fontWeight = FontWeight.Bold)
+                                }
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    if (encounterIsBot) {
+                                        Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(14.dp))
+                                    }
+                                    Text(
+                                        text = if (encounterIsBot) "${state.currentTurnName} (Bot AI) melihat kedai..." else "Menunggu ${state.currentTurnName} memilih belanjaan...",
+                                        color = if (encounterIsBot) YukColors.Cyan else YukColors.TextMuted,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
                                 }
                             }
                         }
-                        OutlinedButton(
-                            onClick = { controller.dispatchUlarEncounter(activeSeatUid, "skip") },
-                            enabled = !uiState.actionPending,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(44.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Text("Lewati Belanja", color = YukColors.TextSecondary, fontWeight = FontWeight.Bold)
-                        }
-                    } else {
-                        Text(
-                            text = "Menunggu ${state.currentTurnName} memilih belanjaan...",
-                            color = YukColors.TextMuted,
-                            fontSize = 12.sp,
+                    }
+                }
+
+                else -> {
+                    // Active Roll Stage + Last Roll Summary + Turn Command Bar docked right under the board
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        UlarDice3DStage(
+                            value = state.lastRoll?.dice,
+                            bonus = state.lastRoll?.bonus ?: 0,
+                            rollKey = diceRollKey,
+                            rollerName = state.lastRoll?.displayName,
+                            artStyle = artStyle,
+                            compact = true,
                         )
+
+                        state.lastRoll?.let { roll ->
+                            Text(
+                                text = roll.summary.ifBlank {
+                                    "${roll.displayName} melempar dadu ${roll.dice} (+${roll.bonus}) dari #${roll.fromTile} ke #${roll.toTile}"
+                                },
+                                color = YukColors.AmberSoft,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(YukColors.BgDeep)
+                                    .padding(horizontal = 9.dp, vertical = 5.dp),
+                            )
+                        }
+
+                        if (room.status == "playing" && state.phase == "turn_action") {
+                            val currentIsBot = state.currentTurnUid.startsWith("bot_")
+                            if (!isBoardAnimating && isMyTurn && myHero != null) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                ) {
+                                    Button(
+                                        onClick = { controller.dispatchUlarRoll(activeSeatUid) },
+                                        enabled = !uiState.actionPending,
+                                        modifier = Modifier
+                                            .weight(1.35f)
+                                            .height(46.dp),
+                                        shape = RoundedCornerShape(11.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
+                                    ) {
+                                        Icon(Icons.Rounded.Casino, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(modifier = Modifier.size(5.dp))
+                                        Text(
+                                            text = "Lempar Dadu",
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 13.sp,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                    OutlinedButton(
+                                        onClick = { showSkillSheet = true },
+                                        enabled = !state.usedSkillThisTurn && myHero.skillCooldown == 0 && !uiState.actionPending,
+                                        modifier = Modifier
+                                            .weight(0.85f)
+                                            .height(46.dp),
+                                        shape = RoundedCornerShape(11.dp),
+                                        contentPadding = PaddingValues(horizontal = 6.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Bolt, contentDescription = null, tint = YukColors.Violet, modifier = Modifier.size(15.dp))
+                                        Spacer(modifier = Modifier.size(3.dp))
+                                        Text(
+                                            text = if (myHero.skillCooldown > 0) "CD ${myHero.skillCooldown}" else "Skill",
+                                            color = YukColors.TextPrimary,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                    OutlinedButton(
+                                        onClick = { showBagSheet = true },
+                                        enabled = myBag.isNotEmpty(),
+                                        modifier = Modifier
+                                            .weight(0.85f)
+                                            .height(46.dp),
+                                        shape = RoundedCornerShape(11.dp),
+                                        contentPadding = PaddingValues(horizontal = 6.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Backpack, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(15.dp))
+                                        Spacer(modifier = Modifier.size(3.dp))
+                                        Text(
+                                            text = "Tas (${myBag.size})",
+                                            color = YukColors.Cyan,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(YukColors.BgDeep)
+                                        .border(
+                                            1.dp,
+                                            if (!isBoardAnimating && currentIsBot) YukColors.Cyan.copy(alpha = 0.45f) else YukColors.BorderSubtle,
+                                            RoundedCornerShape(10.dp),
+                                        )
+                                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    if (!isBoardAnimating && currentIsBot) {
+                                        Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(15.dp))
+                                    }
+                                    Text(
+                                        text = when {
+                                            isBoardAnimating -> "${state.lastRoll?.displayName ?: "Petualang"} melangkah di papan..."
+                                            currentIsBot -> "${state.currentTurnName} (Bot AI) berpikir..."
+                                            else -> "Menunggu ${state.currentTurnName} melempar dadu..."
+                                        },
+                                        color = if (!isBoardAnimating && currentIsBot) YukColors.Cyan else YukColors.TextMuted,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
 
-        // My Hero Stats & Action Dock
+        // Compact My Hero Summary Strip (below the Board Cockpit)
         myHero?.let { hero ->
             val heroMeta = catalog.ularHeroClasses[hero.heroClass]
-            val artStyle = scenario?.artStyle ?: when (state.scenarioId) {
-                "distrik_neon" -> "cyber"
-                "pasar_mistis" -> "mistis"
-                else -> "nusantara"
-            }
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(YukColors.SurfaceCard)
-                    .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(16.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        UlarHeroStandeePreview(
-                            heroClass = hero.heroClass,
-                            avatarColorHex = hero.avatarColor,
-                            artStyle = artStyle,
-                            size = 48.dp,
+                    UlarHeroStandeePreview(
+                        heroClass = hero.heroClass,
+                        avatarColorHex = hero.avatarColor,
+                        artStyle = artStyle,
+                        size = 40.dp,
+                    )
+                    Column {
+                        Text(
+                            text = "${hero.displayName} (${heroMeta?.name ?: hero.heroClass})",
+                            color = YukColors.TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        Column {
-                            Text(
-                                text = "${hero.displayName} (${heroMeta?.name ?: hero.heroClass})",
-                                color = YukColors.TextPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                            Text(
-                                text = "Petak #${hero.tile} | ${hero.gold}G | KO: ${hero.koCount}",
-                                color = YukColors.TextMuted,
-                                fontSize = 12.sp,
-                            )
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        YukPillTag(
-                            text = "${hero.hp}/${hero.maxHp} HP",
-                            bgColor = YukColors.Rose.copy(alpha = 0.14f),
-                            textColor = YukColors.Rose,
+                        Text(
+                            text = "Petak #${hero.tile} · ${hero.gold}G · KO: ${hero.koCount}",
+                            color = YukColors.TextMuted,
+                            fontSize = 11.sp,
                         )
-                        if (hero.shielded) {
-                            YukPillTag(
-                                text = "Perisai",
-                                bgColor = YukColors.Cyan.copy(alpha = 0.14f),
-                                textColor = YukColors.Cyan,
-                            )
-                        }
-                        if (hero.bonusSteps > 0) {
-                            YukPillTag(
-                                text = "+${hero.bonusSteps}",
-                                bgColor = YukColors.Emerald.copy(alpha = 0.14f),
-                                textColor = YukColors.Emerald,
-                            )
-                        }
                     }
                 }
-
-                if (room.status == "playing" && state.phase == "turn_action") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Button(
-                            onClick = { controller.dispatchUlarRoll(activeSeatUid) },
-                            enabled = isMyTurn && !uiState.actionPending,
-                            modifier = Modifier
-                                .weight(1.3f)
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
-                        ) {
-                            Icon(Icons.Rounded.Casino, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.size(6.dp))
-                            Text(
-                                text = if (isMyTurn) "Lempar Dadu" else "Menunggu...",
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 13.sp,
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = { showSkillSheet = true },
-                            enabled = isMyTurn && !state.usedSkillThisTurn && hero.skillCooldown == 0 && !uiState.actionPending,
-                            modifier = Modifier
-                                .weight(0.9f)
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Icon(Icons.Rounded.Bolt, contentDescription = null, tint = YukColors.Violet, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Text(
-                                text = if (hero.skillCooldown > 0) "CD ${hero.skillCooldown}" else "Skill",
-                                color = YukColors.TextPrimary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = { showBagSheet = true },
-                            enabled = myBag.isNotEmpty(),
-                            modifier = Modifier
-                                .weight(0.85f)
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Icon(Icons.Rounded.Backpack, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Text(
-                                text = "Tas (${myBag.size})",
-                                color = YukColors.Cyan,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    YukPillTag(
+                        text = "${hero.hp}/${hero.maxHp} HP",
+                        bgColor = YukColors.Rose.copy(alpha = 0.14f),
+                        textColor = YukColors.Rose,
+                    )
+                    if (hero.shielded) {
+                        YukPillTag(
+                            text = "Perisai",
+                            bgColor = YukColors.Cyan.copy(alpha = 0.14f),
+                            textColor = YukColors.Cyan,
+                        )
+                    }
+                    if (hero.bonusSteps > 0) {
+                        YukPillTag(
+                            text = "+${hero.bonusSteps}",
+                            bgColor = YukColors.Emerald.copy(alpha = 0.14f),
+                            textColor = YukColors.Emerald,
+                        )
                     }
                 }
             }
@@ -823,7 +913,7 @@ fun UlarTanggaRoomScreen(
                 .clip(RoundedCornerShape(16.dp))
                 .background(YukColors.SurfaceCard)
                 .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
-                .padding(14.dp),
+                .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
@@ -832,15 +922,11 @@ fun UlarTanggaRoomScreen(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
             )
-            val rosterArtStyle = scenario?.artStyle ?: when (state.scenarioId) {
-                "distrik_neon" -> "cyber"
-                "pasar_mistis" -> "mistis"
-                else -> "nusantara"
-            }
             state.turnOrder.forEach { uid ->
                 val h = state.heroesByUid[uid] ?: return@forEach
                 val active = uid == state.currentTurnUid && room.status == "playing"
                 val classMeta = catalog.ularHeroClasses[h.heroClass]
+                val isBot = uid.startsWith("bot_")
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -858,20 +944,28 @@ fun UlarTanggaRoomScreen(
                     UlarHeroStandeePreview(
                         heroClass = h.heroClass,
                         avatarColorHex = h.avatarColor,
-                        artStyle = rosterArtStyle,
+                        artStyle = artStyle,
                         size = 34.dp,
                     )
                     Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Text(
+                                text = "${h.displayName} (${classMeta?.name ?: h.heroClass})",
+                                color = YukColors.TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (isBot) {
+                                YukPillTag("BOT", YukColors.Cyan.copy(alpha = 0.16f), YukColors.Cyan)
+                            }
+                        }
                         Text(
-                            text = "${h.displayName} (${classMeta?.name ?: h.heroClass})",
-                            color = YukColors.TextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "HP ${h.hp}/${h.maxHp} | ${h.gold}G | Tas ${h.bagCount}",
+                            text = "HP ${h.hp}/${h.maxHp} · ${h.gold}G · Tas ${h.bagCount}",
                             color = YukColors.TextMuted,
                             fontSize = 11.sp,
                         )
@@ -938,6 +1032,7 @@ internal fun UlarTanggaBoardCanvas(
     scenario: UlarScenarioMetaItem?,
     zoomFollow: Boolean,
     onTileTapped: ((Int) -> Unit)? = null,
+    onAnimationActiveChanged: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val artStyle = scenario?.artStyle ?: when (state.scenarioId) {
@@ -955,6 +1050,10 @@ internal fun UlarTanggaBoardCanvas(
     }
     val ladders = scenario?.ladders ?: emptyList()
 
+    val rollSig = state.lastRoll?.let { r ->
+        "${state.turnNumber}:${r.uid}:${r.dice}:${r.fromTile}:${r.toTile}"
+    }.orEmpty()
+
     // Smooth 60fps XY hop, ladder climb, and cubic Bezier snake slide choreography
     var animActorUid by remember { mutableStateOf<String?>(null) }
     var animXNorm by remember { mutableFloatStateOf(0.05f) }
@@ -962,107 +1061,112 @@ internal fun UlarTanggaBoardCanvas(
     var animHopArc by remember { mutableFloatStateOf(0f) }
     var animTiltDeg by remember { mutableFloatStateOf(0f) }
     var animScale by remember { mutableFloatStateOf(1f) }
-    var lastHandledRollSig by remember { mutableStateOf<String?>(null) }
-
-    val rollSig = state.lastRoll?.let { r ->
-        "${state.turnNumber}:${r.uid}:${r.dice}:${r.fromTile}:${r.toTile}"
-    }.orEmpty()
+    var lastHandledRollSig by remember { mutableStateOf(rollSig) }
+    val latestOnAnimActiveChanged by rememberUpdatedState(onAnimationActiveChanged)
 
     LaunchedEffect(rollSig) {
         val roll = state.lastRoll
-        if (roll == null || rollSig.isBlank()) return@LaunchedEffect
+        if (roll == null || rollSig.isBlank()) {
+            lastHandledRollSig = ""
+            latestOnAnimActiveChanged?.invoke(false)
+            return@LaunchedEffect
+        }
         if (lastHandledRollSig == rollSig) return@LaunchedEffect
         lastHandledRollSig = rollSig
 
-        // Wait for the 3D die primary bounce impact before hopping the hero pawn
-        delay(460L)
+        latestOnAnimActiveChanged?.invoke(true)
+        try {
+            // Wait for the 3D die primary bounce impact before hopping the hero pawn
+            delay(460L)
 
-        val hopTiles = ularBuildHopTiles(
-            fromTile = roll.fromTile,
-            dice = roll.dice,
-            bonus = roll.bonus,
-            exactFinishBounce = state.exactFinishBounce,
-        )
-        if (hopTiles.isEmpty()) return@LaunchedEffect
+            val hopTiles = ularBuildHopTiles(
+                fromTile = roll.fromTile,
+                dice = roll.dice,
+                bonus = roll.bonus,
+                exactFinishBounce = state.exactFinishBounce,
+            )
+            if (hopTiles.isEmpty()) return@LaunchedEffect
 
-        animActorUid = roll.uid
-        var prevCoord = ularTileCenterNorm(roll.fromTile)
-        animXNorm = prevCoord.x
-        animYNorm = prevCoord.y
+            animActorUid = roll.uid
+            var prevCoord = ularTileCenterNorm(roll.fromTile)
+            animXNorm = prevCoord.x
+            animYNorm = prevCoord.y
 
-        val hopDurationMs = if (hopTiles.size > 6) 100f else 125f
-        hopTiles.forEachIndexed { stepIdx, nextTile ->
-            val targetCoord = ularTileCenterNorm(nextTile)
-            val tiltSign = if (stepIdx % 2 == 0) 1f else -1f
-            val startNanos = withFrameNanos { it }
-            while (true) {
-                val nowNanos = withFrameNanos { it }
-                val t = ((nowNanos - startNanos) / 1_000_000f / hopDurationMs).coerceIn(0f, 1f)
-                val smooth = t * t * (3f - 2f * t)
-                val arc = sin(t * PI).toFloat()
-                animXNorm = prevCoord.x + (targetCoord.x - prevCoord.x) * smooth
-                animYNorm = prevCoord.y + (targetCoord.y - prevCoord.y) * smooth
-                animHopArc = arc
-                animTiltDeg = tiltSign * arc * 7f
-                animScale = 1f + arc * 0.14f
-                if (t >= 1f) break
+            val hopDurationMs = if (hopTiles.size > 6) 100f else 125f
+            hopTiles.forEachIndexed { stepIdx, nextTile ->
+                val targetCoord = ularTileCenterNorm(nextTile)
+                val tiltSign = if (stepIdx % 2 == 0) 1f else -1f
+                val startNanos = withFrameNanos { it }
+                while (true) {
+                    val nowNanos = withFrameNanos { it }
+                    val t = ((nowNanos - startNanos) / 1_000_000f / hopDurationMs).coerceIn(0f, 1f)
+                    val smooth = t * t * (3f - 2f * t)
+                    val arc = sin(t * PI).toFloat()
+                    animXNorm = prevCoord.x + (targetCoord.x - prevCoord.x) * smooth
+                    animYNorm = prevCoord.y + (targetCoord.y - prevCoord.y) * smooth
+                    animHopArc = arc
+                    animTiltDeg = tiltSign * arc * 7f
+                    animScale = 1f + arc * 0.14f
+                    if (t >= 1f) break
+                }
+                prevCoord = targetCoord
             }
-            prevCoord = targetCoord
+
+            val rawLanding = hopTiles.last()
+            val ladderMatch = ladders.firstOrNull { it.from == rawLanding && it.to == roll.toTile }
+            val snakeMatchIdx = snakes.indexOfFirst { it.from == rawLanding && it.to == roll.toTile }
+
+            if (ladderMatch != null) {
+                val endCoord = ularTileCenterNorm(ladderMatch.to)
+                val startNanos = withFrameNanos { it }
+                while (true) {
+                    val nowNanos = withFrameNanos { it }
+                    val t = ((nowNanos - startNanos) / 1_000_000f / 460f).coerceIn(0f, 1f)
+                    val ease = 1f - (1f - t).pow(2.5f)
+                    animXNorm = prevCoord.x + (endCoord.x - prevCoord.x) * ease
+                    animYNorm = prevCoord.y + (endCoord.y - prevCoord.y) * ease
+                    animHopArc = sin(t * PI).toFloat() * 0.7f
+                    animTiltDeg = sin(t * PI * 3f).toFloat() * 4f
+                    animScale = 1.08f
+                    if (t >= 1f) break
+                }
+            } else if (snakeMatchIdx >= 0) {
+                val startNanos = withFrameNanos { it }
+                while (true) {
+                    val nowNanos = withFrameNanos { it }
+                    val t = ((nowNanos - startNanos) / 1_000_000f / 600f).coerceIn(0f, 1f)
+                    val ease = 1f - (1f - t).pow(2.5f)
+                    val pt = ularEvaluateSnakeNorm(rawLanding, roll.toTile, snakeMatchIdx, ease)
+                    animXNorm = pt.x
+                    animYNorm = pt.y
+                    animHopArc = 0.2f * (1f - t)
+                    animTiltDeg = sin(t * PI * 4f).toFloat() * 9f
+                    animScale = 0.96f
+                    if (t >= 1f) break
+                }
+            } else if (roll.toTile != rawLanding) {
+                val endCoord = ularTileCenterNorm(roll.toTile)
+                val startNanos = withFrameNanos { it }
+                while (true) {
+                    val nowNanos = withFrameNanos { it }
+                    val t = ((nowNanos - startNanos) / 1_000_000f / 260f).coerceIn(0f, 1f)
+                    val smooth = t * t * (3f - 2f * t)
+                    val arc = sin(t * PI).toFloat()
+                    animXNorm = prevCoord.x + (endCoord.x - prevCoord.x) * smooth
+                    animYNorm = prevCoord.y + (endCoord.y - prevCoord.y) * smooth
+                    animHopArc = arc
+                    animTiltDeg = 0f
+                    animScale = 1f + arc * 0.1f
+                    if (t >= 1f) break
+                }
+            }
+        } finally {
+            animHopArc = 0f
+            animTiltDeg = 0f
+            animScale = 1f
+            animActorUid = null
+            latestOnAnimActiveChanged?.invoke(false)
         }
-
-        val rawLanding = hopTiles.last()
-        val ladderMatch = ladders.firstOrNull { it.from == rawLanding && it.to == roll.toTile }
-        val snakeMatchIdx = snakes.indexOfFirst { it.from == rawLanding && it.to == roll.toTile }
-
-        if (ladderMatch != null) {
-            val endCoord = ularTileCenterNorm(ladderMatch.to)
-            val startNanos = withFrameNanos { it }
-            while (true) {
-                val nowNanos = withFrameNanos { it }
-                val t = ((nowNanos - startNanos) / 1_000_000f / 460f).coerceIn(0f, 1f)
-                val ease = 1f - (1f - t).pow(2.5f)
-                animXNorm = prevCoord.x + (endCoord.x - prevCoord.x) * ease
-                animYNorm = prevCoord.y + (endCoord.y - prevCoord.y) * ease
-                animHopArc = sin(t * PI).toFloat() * 0.7f
-                animTiltDeg = sin(t * PI * 3f).toFloat() * 4f
-                animScale = 1.08f
-                if (t >= 1f) break
-            }
-        } else if (snakeMatchIdx >= 0) {
-            val startNanos = withFrameNanos { it }
-            while (true) {
-                val nowNanos = withFrameNanos { it }
-                val t = ((nowNanos - startNanos) / 1_000_000f / 600f).coerceIn(0f, 1f)
-                val ease = 1f - (1f - t).pow(2.5f)
-                val pt = ularEvaluateSnakeNorm(rawLanding, roll.toTile, snakeMatchIdx, ease)
-                animXNorm = pt.x
-                animYNorm = pt.y
-                animHopArc = 0.2f * (1f - t)
-                animTiltDeg = sin(t * PI * 4f).toFloat() * 9f
-                animScale = 0.96f
-                if (t >= 1f) break
-            }
-        } else if (roll.toTile != rawLanding) {
-            val endCoord = ularTileCenterNorm(roll.toTile)
-            val startNanos = withFrameNanos { it }
-            while (true) {
-                val nowNanos = withFrameNanos { it }
-                val t = ((nowNanos - startNanos) / 1_000_000f / 260f).coerceIn(0f, 1f)
-                val smooth = t * t * (3f - 2f * t)
-                val arc = sin(t * PI).toFloat()
-                animXNorm = prevCoord.x + (endCoord.x - prevCoord.x) * smooth
-                animYNorm = prevCoord.y + (endCoord.y - prevCoord.y) * smooth
-                animHopArc = arc
-                animTiltDeg = 0f
-                animScale = 1f + arc * 0.1f
-                if (t >= 1f) break
-            }
-        }
-
-        animHopArc = 0f
-        animTiltDeg = 0f
-        animScale = 1f
-        animActorUid = null
     }
 
     val focusHero = state.heroesByUid[state.currentTurnUid]

@@ -9,8 +9,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -39,8 +41,11 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material.icons.rounded.ZoomOut
@@ -245,26 +250,60 @@ fun BosKakiLimaRoomScreen(
     var showPropertyManager by remember { mutableStateOf(false) }
     var showTradeBuilder by remember { mutableStateOf(false) }
     var showLogSheet by remember { mutableStateOf(false) }
+    var isBoardAnimating by remember { mutableStateOf(false) }
+    var isOverlayMinimized by remember { mutableStateOf(false) }
+    var dismissedCardKey by remember { mutableStateOf<String?>(null) }
     var customBidText by remember(state.activeAuction?.tileIndex, state.activeAuction?.highestBid, state.activeSaktiAuction?.highestBid) {
         mutableStateOf("")
+    }
+
+    val modalKey = "${room.status}|${state.phase}|${state.currentTurnUid}|${state.pendingTrade?.tradeId}|${state.activeAuction?.tileIndex}|${state.activeSaktiAuction?.sellerUid}|${state.pendingDebt?.debtorUid}"
+    LaunchedEffect(modalKey) {
+        isOverlayMinimized = false
+    }
+
+    val currentCardKey = state.lastDrawnCard?.let { "${it.id}:${state.lastRoll?.rollId.orEmpty()}:${state.currentTurnUid}" }
+    val showDrawnCardToast = state.lastDrawnCard != null && currentCardKey != dismissedCardKey
+
+    val hasModalPhase = (state.phase == "GAME_OVER" || room.status == "round_end") ||
+        state.pendingTrade != null ||
+        (room.status == "playing" && state.phase in setOf(
+            "LANDED_DECISION",
+            "PROPERTY_AUCTION",
+            "DETENTION_CHOICE",
+            "SAKTI_CHOICE",
+            "SAKTI_AUCTION",
+            "BANKRUPTCY_RECOVERY",
+        ))
+
+    val phaseReadable = when {
+        state.phase == "GAME_OVER" || room.status == "round_end" -> "Selesai"
+        state.phase == "ROLL" -> "Lempar Dadu"
+        state.phase == "LANDED_DECISION" -> "Beli / Lelang"
+        state.phase == "PROPERTY_AUCTION" -> "Lelang Lapak"
+        state.phase == "DETENTION_CHOICE" -> "Penahanan"
+        state.phase == "SAKTI_CHOICE" -> "Pilih Kartu Sakti"
+        state.phase == "SAKTI_AUCTION" -> "Lelang Sakti"
+        state.phase == "BANKRUPTCY_RECOVERY" -> "Tutup Hutang"
+        else -> state.phase
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // Header Status Card
+        // Slim 1-Row Status Strip + Oper HP Alert
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(YukColors.SurfaceCard)
-                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(16.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -273,15 +312,19 @@ fun BosKakiLimaRoomScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Tahun ${state.currentYear} | Dana Patungan: ${YukMainPhase2bMeta.formatRupiahShort(state.potDanaPatungan)}",
+                        text = "Thn ${state.currentYear} · Patungan ${YukMainPhase2bMeta.formatRupiahShort(state.potDanaPatungan)}",
                         color = YukColors.TextPrimary,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "Fase: ${state.phase} | Giliran: ${state.currentTurnName}",
+                        text = "$phaseReadable · ${state.currentTurnName}",
                         color = YukColors.TextMuted,
                         fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 YukPillTag(
@@ -306,104 +349,20 @@ fun BosKakiLimaRoomScreen(
             if (attentionSeatUid != null) {
                 val seatName = snapshot.players.firstOrNull { it.uid == attentionSeatUid }?.displayName ?: attentionSeatUid
                 StatusBanner(
-                    text = "Ada giliran, lelang, atau tawaran dagang untuk kursi Oper HP: $seatName. Ketuk nama kursi di atas untuk ganti layar.",
+                    text = "Aksi menunggu kursi Oper HP: $seatName. Ketuk nama kursi di atas.",
                     isError = false,
                 )
             }
-
-            BosDice3DArena(
-                diceVariant = state.settings.diceVariant,
-                diceCount = state.settings.diceCount,
-                enableSpecialDice = state.settings.enableSpecialDice,
-                lastRoll = state.lastRoll,
-                tahananRumahYears = myPlayer?.tahananRumahYears ?: 0,
-            )
-
-            state.lastDrawnCard?.let { card ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(YukColors.BgDeep)
-                        .background(if (card.deck == "rejeki") YukColors.Cyan.copy(alpha = 0.14f) else YukColors.Violet.copy(alpha = 0.14f))
-                        .border(1.dp, if (card.deck == "rejeki") YukColors.Cyan else YukColors.Violet, RoundedCornerShape(10.dp))
-                        .padding(10.dp),
-                ) {
-                    Text(
-                        text = "Kartu ${card.deck.uppercase()}: ${card.title}",
-                        color = if (card.deck == "rejeki") YukColors.Cyan else YukColors.Violet,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(text = card.description, color = YukColors.TextSecondary, fontSize = 11.sp)
-                }
-            }
         }
 
-        // GAME OVER Card
-        if (state.phase == "GAME_OVER" || room.status == "round_end") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(YukColors.Emerald.copy(alpha = 0.14f))
-                    .border(1.5.dp, YukColors.Emerald, RoundedCornerShape(16.dp))
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(22.dp))
-                    Text(
-                        text = "Juara Bos Kaki Lima: ${state.winnerNames.joinToString(" & ").ifEmpty { "Selesai" }}",
-                        color = YukColors.Emerald,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                }
-                state.winReason?.let {
-                    Text(text = it, color = YukColors.TextPrimary, fontSize = 13.sp)
-                }
-                if (isHost) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = { controller.dispatchAction("startBosKakiLimaRound") },
-                            enabled = !uiState.actionPending,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(46.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
-                        ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.size(6.dp))
-                            Text("Main Lagi", fontWeight = FontWeight.Bold)
-                        }
-                        OutlinedButton(
-                            onClick = { controller.dispatchAction("returnBosKakiLimaToLobby") },
-                            enabled = !uiState.actionPending,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(46.dp),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text("Ke Lobi", color = YukColors.TextPrimary, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
-
-        // Board Canvas Card
+        // Board Viewport Card with Dual-Plane In-Board Courtyard HUD
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(YukColors.SurfaceCard)
                 .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
-                .padding(10.dp),
+                .padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
@@ -415,11 +374,26 @@ fun BosKakiLimaRoomScreen(
                     text = "Papan Nusantara (Ketuk petak 1-40)",
                     color = YukColors.TextMuted,
                     fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (hasModalPhase && isOverlayMinimized && !zoomFollow && !isBoardAnimating) {
+                        OutlinedButton(
+                            onClick = { isOverlayMinimized = false },
+                            modifier = Modifier.height(30.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Icon(Icons.Rounded.Visibility, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(13.dp))
+                            Spacer(modifier = Modifier.size(3.dp))
+                            Text("Buka Aksi", color = YukColors.AmberSoft, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                     OutlinedButton(
                         onClick = { showLogSheet = true },
-                        modifier = Modifier.height(32.dp),
+                        modifier = Modifier.height(30.dp),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp),
                     ) {
@@ -427,7 +401,7 @@ fun BosKakiLimaRoomScreen(
                     }
                     OutlinedButton(
                         onClick = { zoomFollow = !zoomFollow },
-                        modifier = Modifier.height(32.dp),
+                        modifier = Modifier.height(30.dp),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp),
                     ) {
@@ -437,601 +411,803 @@ fun BosKakiLimaRoomScreen(
                             tint = YukColors.Cyan,
                             modifier = Modifier.size(14.dp),
                         )
-                        Spacer(modifier = Modifier.size(4.dp))
+                        Spacer(modifier = Modifier.size(3.dp))
                         Text(if (zoomFollow) "1x" else "2x", color = YukColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
-            BosKakiLimaBoardCanvas(
-                state = state,
-                tiles = tiles,
-                zoomFollow = zoomFollow,
-                onTileTapped = { idx -> inspectedTileIndex = idx },
+            // Board Canvas + Inner Monas Courtyard Overlay (~76% safe zone inside perimeter tiles)
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f),
-            )
-        }
-
-        // Pending P2P Trade Banner
-        state.pendingTrade?.let { trade ->
-            val isProposer = trade.proposerUid == activeSeatUid
-            val isTarget = trade.targetUid == activeSeatUid
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(YukColors.Cyan.copy(alpha = 0.14f))
-                    .border(1.5.dp, YukColors.Cyan, RoundedCornerShape(16.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(20.dp))
-                    Text(
-                        text = "Tawaran Dagang: ${trade.proposerName} <-> ${trade.targetName}",
-                        color = YukColors.TextPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                }
-                val offeredNames = trade.offeredTileIndices.mapNotNull { idx -> tiles.getOrNull(idx)?.name ?: "#${idx + 1}" }
-                val reqNames = trade.requestedTileIndices.mapNotNull { idx -> tiles.getOrNull(idx)?.name ?: "#${idx + 1}" }
-                Text(
-                    text = "Menawarkan: ${YukMainPhase2bMeta.formatRupiahShort(trade.offeredCash)} + ${offeredNames.joinToString(", ").ifEmpty { "(tanpa lapak)" }}",
-                    color = YukColors.Emerald,
-                    fontSize = 12.sp,
+                val courtyardPad = maxWidth * 0.122f
+
+                BosKakiLimaBoardCanvas(
+                    state = state,
+                    tiles = tiles,
+                    zoomFollow = zoomFollow,
+                    onTileTapped = { idx -> inspectedTileIndex = idx },
+                    onAnimationActiveChanged = { active -> isBoardAnimating = active },
+                    modifier = Modifier.fillMaxSize(),
                 )
-                Text(
-                    text = "Meminta: ${YukMainPhase2bMeta.formatRupiahShort(trade.requestedCash)} + ${reqNames.joinToString(", ").ifEmpty { "(tanpa lapak)" }}",
-                    color = YukColors.AmberSoft,
-                    fontSize = 12.sp,
-                )
-                if (isTarget) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { controller.dispatchBosRespondTrade(activeSeatUid, "accept") },
-                            enabled = !uiState.actionPending,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
-                        ) {
-                            Text("Terima Dagang", fontWeight = FontWeight.Bold)
-                        }
-                        OutlinedButton(
-                            onClick = { controller.dispatchBosRespondTrade(activeSeatUid, "reject") },
-                            enabled = !uiState.actionPending,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp),
-                        ) {
-                            Text("Tolak", color = YukColors.Rose, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                } else if (isProposer) {
-                    OutlinedButton(
-                        onClick = { controller.dispatchBosRespondTrade(activeSeatUid, "cancel") },
-                        enabled = !uiState.actionPending,
+
+                // Plane A / Plane B Courtyard HUD (auto-hides during 2x zoom so board stays crystal clear)
+                if (!zoomFollow) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(44.dp),
+                            .fillMaxSize()
+                            .padding(courtyardPad),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Text("Batalkan Tawaran Saya", color = YukColors.TextSecondary, fontWeight = FontWeight.Bold)
+                        if (isBoardAnimating) {
+                            // While 3D dice land & pawn hops, showcase compact 3D dice tray unobstructed
+                            BosDice3DArena(
+                                diceVariant = state.settings.diceVariant,
+                                diceCount = state.settings.diceCount,
+                                enableSpecialDice = state.settings.enableSpecialDice,
+                                lastRoll = state.lastRoll,
+                                tahananRumahYears = myPlayer?.tahananRumahYears ?: 0,
+                                compact = true,
+                            )
+                        } else if (hasModalPhase && !isOverlayMinimized) {
+                            // Plane B: Interactive Modal Card bounded inside Monas courtyard with Intip Papan toggle
+                            val absorbSource = remember { MutableInteractionSource() }
+                            val accentBorder = when {
+                                state.phase == "GAME_OVER" || room.status == "round_end" -> YukColors.Emerald
+                                state.pendingTrade != null -> YukColors.Cyan
+                                state.phase == "DETENTION_CHOICE" || state.phase == "BANKRUPTCY_RECOVERY" -> YukColors.Rose
+                                state.phase == "SAKTI_CHOICE" || state.phase == "SAKTI_AUCTION" -> YukColors.Violet
+                                else -> YukColors.Amber
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(YukColors.SurfaceCard.copy(alpha = 0.96f))
+                                    .border(1.5.dp, accentBorder, RoundedCornerShape(14.dp))
+                                    .clickable(interactionSource = absorbSource, indication = null) {}
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                // Top bar with phase title + Intip Papan minimize toggle
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = when {
+                                            state.phase == "GAME_OVER" || room.status == "round_end" -> "Permainan Selesai"
+                                            state.pendingTrade != null -> "Tawaran Dagang P2P"
+                                            else -> phaseReadable
+                                        },
+                                        color = accentBorder,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(7.dp))
+                                            .background(YukColors.BgDeep)
+                                            .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(7.dp))
+                                            .clickable { isOverlayMinimized = true }
+                                            .padding(horizontal = 7.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = YukColors.TextSecondary, modifier = Modifier.size(12.dp))
+                                        Text("Intip Papan", color = YukColors.TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+
+                                // Inner scrollable phase body so custom bid / buttons never clip inside courtyard
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .verticalScroll(rememberScrollState()),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                                ) {
+                                    if (state.phase == "GAME_OVER" || room.status == "round_end") {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        ) {
+                                            Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(20.dp))
+                                            Text(
+                                                text = "Juara: ${state.winnerNames.joinToString(" & ").ifEmpty { "Selesai" }}",
+                                                color = YukColors.Emerald,
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                            )
+                                        }
+                                        state.winReason?.let {
+                                            Text(text = it, color = YukColors.TextPrimary, fontSize = 11.sp, lineHeight = 15.sp)
+                                        }
+                                        if (isHost) {
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Button(
+                                                    onClick = { controller.dispatchAction("startBosKakiLimaRound") },
+                                                    enabled = !uiState.actionPending,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(44.dp),
+                                                    shape = RoundedCornerShape(10.dp),
+                                                    contentPadding = PaddingValues(horizontal = 8.dp),
+                                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
+                                                ) {
+                                                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
+                                                    Spacer(modifier = Modifier.size(4.dp))
+                                                    Text("Main Lagi", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                                OutlinedButton(
+                                                    onClick = { controller.dispatchAction("returnBosKakiLimaToLobby") },
+                                                    enabled = !uiState.actionPending,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(44.dp),
+                                                    shape = RoundedCornerShape(10.dp),
+                                                    contentPadding = PaddingValues(horizontal = 8.dp),
+                                                ) {
+                                                    Text("Ke Lobi", color = YukColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                            }
+                                        }
+                                    } else if (state.pendingTrade != null) {
+                                        val trade = state.pendingTrade
+                                        val isProposer = trade.proposerUid == activeSeatUid
+                                        val isTarget = trade.targetUid == activeSeatUid
+                                        Text(
+                                            text = "${trade.proposerName} <-> ${trade.targetName}",
+                                            color = YukColors.TextPrimary,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                        )
+                                        val offeredNames = trade.offeredTileIndices.mapNotNull { idx -> tiles.getOrNull(idx)?.name ?: "#${idx + 1}" }
+                                        val reqNames = trade.requestedTileIndices.mapNotNull { idx -> tiles.getOrNull(idx)?.name ?: "#${idx + 1}" }
+                                        Text(
+                                            text = "Tawar: ${YukMainPhase2bMeta.formatRupiahShort(trade.offeredCash)} + ${offeredNames.joinToString(", ").ifEmpty { "(tanpa lapak)" }}",
+                                            color = YukColors.Emerald,
+                                            fontSize = 11.sp,
+                                        )
+                                        Text(
+                                            text = "Minta: ${YukMainPhase2bMeta.formatRupiahShort(trade.requestedCash)} + ${reqNames.joinToString(", ").ifEmpty { "(tanpa lapak)" }}",
+                                            color = YukColors.AmberSoft,
+                                            fontSize = 11.sp,
+                                        )
+                                        if (isTarget) {
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Button(
+                                                    onClick = { controller.dispatchBosRespondTrade(activeSeatUid, "accept") },
+                                                    enabled = !uiState.actionPending,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(44.dp),
+                                                    shape = RoundedCornerShape(10.dp),
+                                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
+                                                ) {
+                                                    Text("Terima", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                                OutlinedButton(
+                                                    onClick = { controller.dispatchBosRespondTrade(activeSeatUid, "reject") },
+                                                    enabled = !uiState.actionPending,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(44.dp),
+                                                    shape = RoundedCornerShape(10.dp),
+                                                ) {
+                                                    Text("Tolak", color = YukColors.Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                            }
+                                        } else if (isProposer) {
+                                            OutlinedButton(
+                                                onClick = { controller.dispatchBosRespondTrade(activeSeatUid, "cancel") },
+                                                enabled = !uiState.actionPending,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(44.dp),
+                                                shape = RoundedCornerShape(10.dp),
+                                            ) {
+                                                Text("Batalkan Tawaran", color = YukColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        } else {
+                                            Text("Menunggu keputusan ${trade.targetName}...", color = YukColors.TextMuted, fontSize = 11.sp)
+                                        }
+                                    } else {
+                                        when (state.phase) {
+                                            "LANDED_DECISION" -> {
+                                                val prompt = state.pendingTilePrompt
+                                                val tile = prompt?.let { p -> tiles.getOrNull(p.tileIndex) }
+                                                val price = prompt?.price ?: tile?.price ?: 0
+                                                val canAfford = (myPlayer?.cash ?: 0) >= price
+                                                Text(
+                                                    text = tile?.name ?: "Lapak #${(prompt?.tileIndex ?: 0) + 1}",
+                                                    color = YukColors.AmberSoft,
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                )
+                                                Text(
+                                                    text = "Harga: ${YukMainPhase2bMeta.formatRupiahFull(price)} · Sewa ${YukMainPhase2bMeta.formatRupiahShort(tile?.baseRent ?: 0)}",
+                                                    color = YukColors.TextSecondary,
+                                                    fontSize = 11.sp,
+                                                )
+                                                if (isMyTurn) {
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                        Button(
+                                                            onClick = { controller.dispatchBosTileDecision(activeSeatUid, "buy") },
+                                                            enabled = canAfford && !uiState.actionPending,
+                                                            modifier = Modifier
+                                                                .weight(1f)
+                                                                .height(44.dp),
+                                                            shape = RoundedCornerShape(10.dp),
+                                                            contentPadding = PaddingValues(horizontal = 6.dp),
+                                                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
+                                                        ) {
+                                                            Text(if (canAfford) "Beli Tunai" else "Kas Kurang", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                                                        }
+                                                        OutlinedButton(
+                                                            onClick = { controller.dispatchBosTileDecision(activeSeatUid, "auction") },
+                                                            enabled = !uiState.actionPending,
+                                                            modifier = Modifier
+                                                                .weight(0.85f)
+                                                                .height(44.dp),
+                                                            shape = RoundedCornerShape(10.dp),
+                                                            contentPadding = PaddingValues(horizontal = 6.dp),
+                                                        ) {
+                                                            Icon(Icons.Rounded.Gavel, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(14.dp))
+                                                            Spacer(modifier = Modifier.size(3.dp))
+                                                            Text("Lelang", color = YukColors.AmberSoft, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                    }
+                                                } else {
+                                                    Text("Menunggu keputusan ${state.currentTurnName}...", color = YukColors.TextMuted, fontSize = 11.sp)
+                                                }
+                                            }
+
+                                            "PROPERTY_AUCTION" -> {
+                                                val auct = state.activeAuction
+                                                if (auct != null) {
+                                                    val isEligible = activeSeatUid in auct.eligibleUids && activeSeatUid !in auct.passedUids
+                                                    val isHighest = auct.highestBidderUid == activeSeatUid
+                                                    val minBid = auct.minNextBid
+                                                    val canAffordMin = (myPlayer?.cash ?: 0) >= minBid
+                                                    Text(
+                                                        text = auct.tileName,
+                                                        color = YukColors.AmberSoft,
+                                                        fontSize = 13.sp,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                    )
+                                                    Text(
+                                                        text = "Tertinggi: ${YukMainPhase2bMeta.formatRupiahShort(auct.highestBid)} (${auct.highestBidderName ?: "-"}) · Min ${YukMainPhase2bMeta.formatRupiahShort(minBid)}",
+                                                        color = YukColors.TextPrimary,
+                                                        fontSize = 11.sp,
+                                                    )
+                                                    if (isEligible && !isHighest) {
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            Button(
+                                                                onClick = { controller.dispatchBosAuctionBid(activeSeatUid, "bid", minBid) },
+                                                                enabled = canAffordMin && !uiState.actionPending,
+                                                                modifier = Modifier
+                                                                    .weight(1f)
+                                                                    .height(44.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                                contentPadding = PaddingValues(horizontal = 6.dp),
+                                                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
+                                                            ) {
+                                                                Text("Tawar ${YukMainPhase2bMeta.formatRupiahShort(minBid)}", fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, maxLines = 1)
+                                                            }
+                                                            OutlinedButton(
+                                                                onClick = { controller.dispatchBosAuctionBid(activeSeatUid, "pass") },
+                                                                enabled = !uiState.actionPending,
+                                                                modifier = Modifier
+                                                                    .weight(0.65f)
+                                                                    .height(44.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                                contentPadding = PaddingValues(horizontal = 6.dp),
+                                                            ) {
+                                                                Text("Mundur", color = YukColors.RoseLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                            }
+                                                        }
+                                                        Row(
+                                                            modifier = Modifier.fillMaxWidth(),
+                                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                        ) {
+                                                            OutlinedTextField(
+                                                                value = customBidText,
+                                                                onValueChange = { customBidText = it.filter { ch -> ch.isDigit() }.take(9) },
+                                                                placeholder = { Text("Nominal custom", fontSize = 11.sp) },
+                                                                singleLine = true,
+                                                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                                                colors = yukMainTextFieldColors(),
+                                                                modifier = Modifier.weight(1f),
+                                                            )
+                                                            val parsedBid = customBidText.toIntOrNull() ?: 0
+                                                            Button(
+                                                                onClick = {
+                                                                    controller.dispatchBosAuctionBid(activeSeatUid, "bid", parsedBid)
+                                                                    customBidText = ""
+                                                                },
+                                                                enabled = parsedBid >= minBid && (myPlayer?.cash ?: 0) >= parsedBid && !uiState.actionPending,
+                                                                modifier = Modifier.height(46.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                                contentPadding = PaddingValues(horizontal = 10.dp),
+                                                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
+                                                            ) {
+                                                                Text("Kirim", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                            }
+                                                        }
+                                                    } else if (isHighest) {
+                                                        Text("Kamu penawar tertinggi saat ini. Menunggu peserta lain...", color = YukColors.Emerald, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                                    } else {
+                                                        Text("Kamu tidak aktif atau sudah mundur dari lelang ini.", color = YukColors.TextMuted, fontSize = 11.sp)
+                                                    }
+                                                }
+                                            }
+
+                                            "DETENTION_CHOICE" -> {
+                                                val det = state.playersByUid[state.currentTurnUid]?.detention
+                                                val isLapas = det?.type == "lapas"
+                                                val fine = if (isLapas) YukMainPhase2bMeta.BOS_LAPAS_BAIL else YukMainPhase2bMeta.BOS_SATPOL_FINE
+                                                val sakti = state.playersByUid[state.currentTurnUid]?.kartuSakti
+                                                Text(
+                                                    text = if (isLapas) "Penahanan Lapas" else "Razia Satpol-PP",
+                                                    color = YukColors.Rose,
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                )
+                                                Text(
+                                                    text = "Sisa tahanan: ${det?.yearsRemaining ?: 1} thn · ${state.currentTurnName}",
+                                                    color = YukColors.TextSecondary,
+                                                    fontSize = 11.sp,
+                                                )
+                                                if (isMyTurn) {
+                                                    val canPay = (myPlayer?.cash ?: 0) >= fine
+                                                    Button(
+                                                        onClick = { controller.dispatchBosDetention(activeSeatUid, "pay_fine") },
+                                                        enabled = canPay && !uiState.actionPending,
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .height(44.dp),
+                                                        shape = RoundedCornerShape(10.dp),
+                                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
+                                                    ) {
+                                                        Text("Bayar (${YukMainPhase2bMeta.formatRupiahShort(fine)})", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                    }
+                                                    if (!isLapas || (det?.yearsRemaining ?: 0) <= 1) {
+                                                        OutlinedButton(
+                                                            onClick = { controller.dispatchBosDetention(activeSeatUid, "skip_year") },
+                                                            enabled = !uiState.actionPending,
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .height(44.dp),
+                                                            shape = RoundedCornerShape(10.dp),
+                                                        ) {
+                                                            Text("Lewati Tahun", color = YukColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                    } else {
+                                                        OutlinedButton(
+                                                            onClick = { controller.dispatchBosDetention(activeSeatUid, "try_double") },
+                                                            enabled = !uiState.actionPending,
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .height(44.dp),
+                                                            shape = RoundedCornerShape(10.dp),
+                                                        ) {
+                                                            Text("Coba Dadu Kembar", color = YukColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                    }
+                                                    if (sakti != null) {
+                                                        val choiceKey = if (sakti.type == "cucu_presiden") "use_cucu_presiden" else "use_tahanan_rumah"
+                                                        Button(
+                                                            onClick = { controller.dispatchBosDetention(activeSeatUid, choiceKey) },
+                                                            enabled = !uiState.actionPending,
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .height(44.dp),
+                                                            shape = RoundedCornerShape(10.dp),
+                                                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
+                                                        ) {
+                                                            Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(14.dp))
+                                                            Spacer(modifier = Modifier.size(4.dp))
+                                                            Text("Pakai ${sakti.title}", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                    }
+                                                } else {
+                                                    Text("Menunggu ${state.currentTurnName} menyelesaikan penahanan...", color = YukColors.TextMuted, fontSize = 11.sp)
+                                                }
+                                            }
+
+                                            "SAKTI_CHOICE" -> {
+                                                val sc = state.pendingSaktiChoice
+                                                if (sc != null) {
+                                                    Text(
+                                                        text = "Kartu yang tidak dipilih akan dilelang.",
+                                                        color = YukColors.TextSecondary,
+                                                        fontSize = 11.sp,
+                                                    )
+                                                    if (sc.actorUid == activeSeatUid) {
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            Button(
+                                                                onClick = { controller.dispatchBosSaktiChoice(activeSeatUid, "existing") },
+                                                                enabled = !uiState.actionPending,
+                                                                modifier = Modifier
+                                                                    .weight(1f)
+                                                                    .height(44.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                                contentPadding = PaddingValues(horizontal = 6.dp),
+                                                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = YukColors.TextPrimary),
+                                                            ) {
+                                                                Text("Lama: ${sc.existingCard.title}", fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                                            }
+                                                            Button(
+                                                                onClick = { controller.dispatchBosSaktiChoice(activeSeatUid, "drawn") },
+                                                                enabled = !uiState.actionPending,
+                                                                modifier = Modifier
+                                                                    .weight(1f)
+                                                                    .height(44.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                                contentPadding = PaddingValues(horizontal = 6.dp),
+                                                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
+                                                            ) {
+                                                                Text("Baru: ${sc.drawnCard.title}", fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                                            }
+                                                        }
+                                                    } else {
+                                                        Text("Menunggu ${state.currentTurnName} memilih Kartu Sakti...", color = YukColors.TextMuted, fontSize = 11.sp)
+                                                    }
+                                                }
+                                            }
+
+                                            "SAKTI_AUCTION" -> {
+                                                val sa = state.activeSaktiAuction
+                                                if (sa != null) {
+                                                    val isEligible = activeSeatUid in sa.eligibleBuyerUids && activeSeatUid !in sa.passedUids
+                                                    val isHighest = sa.highestBidderUid == activeSeatUid
+                                                    val minBid = max(100_000, sa.highestBid + 100_000)
+                                                    Text(
+                                                        text = "${sa.card.title} (Pajak ${sa.taxRatePercent}%)",
+                                                        color = YukColors.Violet,
+                                                        fontSize = 13.sp,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                    )
+                                                    Text(
+                                                        text = "Penjual: ${sa.sellerName} · Tertinggi ${YukMainPhase2bMeta.formatRupiahShort(sa.highestBid)}",
+                                                        color = YukColors.TextSecondary,
+                                                        fontSize = 11.sp,
+                                                    )
+                                                    if (isEligible && !isHighest) {
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            Button(
+                                                                onClick = { controller.dispatchBosSaktiBid(activeSeatUid, "bid", minBid) },
+                                                                enabled = (myPlayer?.cash ?: 0) >= minBid && !uiState.actionPending,
+                                                                modifier = Modifier
+                                                                    .weight(1f)
+                                                                    .height(44.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
+                                                            ) {
+                                                                Text("Tawar ${YukMainPhase2bMeta.formatRupiahShort(minBid)}", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                            }
+                                                            OutlinedButton(
+                                                                onClick = { controller.dispatchBosSaktiBid(activeSeatUid, "pass") },
+                                                                enabled = !uiState.actionPending,
+                                                                modifier = Modifier
+                                                                    .weight(0.65f)
+                                                                    .height(44.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                            ) {
+                                                                Text("Pass", color = YukColors.Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                            }
+                                                        }
+                                                    } else if (isHighest) {
+                                                        Text("Kamu penawar tertinggi Kartu Sakti saat ini.", color = YukColors.Emerald, fontSize = 11.sp)
+                                                    }
+                                                }
+                                            }
+
+                                            "BANKRUPTCY_RECOVERY" -> {
+                                                val debt = state.pendingDebt
+                                                if (debt != null) {
+                                                    val isDebtor = debt.debtorUid == activeSeatUid
+                                                    val cash = myPlayer?.cash ?: 0
+                                                    val canSettle = isDebtor && cash >= debt.amount
+                                                    Text(
+                                                        text = "Tagihan: ${YukMainPhase2bMeta.formatRupiahFull(debt.amount)}",
+                                                        color = YukColors.Rose,
+                                                        fontSize = 13.sp,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                    )
+                                                    Text(text = debt.reason, color = YukColors.TextPrimary, fontSize = 11.sp)
+                                                    if (isDebtor) {
+                                                        Text(
+                                                            text = "Kas: ${YukMainPhase2bMeta.formatRupiahFull(cash)}",
+                                                            color = YukColors.AmberSoft,
+                                                            fontSize = 11.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                        )
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            Button(
+                                                                onClick = { showPropertyManager = true },
+                                                                modifier = Modifier
+                                                                    .weight(1f)
+                                                                    .height(44.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = YukColors.TextPrimary),
+                                                            ) {
+                                                                Text("Jual / Hipotek", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                            }
+                                                            Button(
+                                                                onClick = { controller.dispatchBosManageProperty(activeSeatUid, "settle_debt") },
+                                                                enabled = canSettle && !uiState.actionPending,
+                                                                modifier = Modifier
+                                                                    .weight(1f)
+                                                                    .height(44.dp),
+                                                                shape = RoundedCornerShape(10.dp),
+                                                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
+                                                            ) {
+                                                                Text("Bayar Hutang", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                                            }
+                                                        }
+                                                        OutlinedButton(
+                                                            onClick = { controller.dispatchBosManageProperty(activeSeatUid, "declare_bankrupt") },
+                                                            enabled = !uiState.actionPending,
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .height(44.dp),
+                                                            shape = RoundedCornerShape(10.dp),
+                                                        ) {
+                                                            Text("Nyatakan Bangkrut", color = YukColors.Rose, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                    } else {
+                                                        Text("Menunggu pelunasan hutang...", color = YukColors.TextMuted, fontSize = 11.sp)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else if (hasModalPhase && isOverlayMinimized) {
+                            // Minimized pill anchored to bottom of courtyard so all perimeter tiles are visible & tappable
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.BottomCenter,
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(YukColors.SurfaceCard.copy(alpha = 0.94f))
+                                        .border(1.dp, YukColors.Amber, RoundedCornerShape(10.dp))
+                                        .clickable { isOverlayMinimized = false }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(Icons.Rounded.Visibility, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(14.dp))
+                                    Text("Kembali ke $phaseReadable", color = YukColors.AmberSoft, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                            }
+                        } else if (room.status == "playing" && state.phase == "ROLL") {
+                            // Plane A: Compact Courtyard Roll Arena & CTA inside the Monas center
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                if (showDrawnCardToast && state.lastDrawnCard != null) {
+                                    val card = state.lastDrawnCard
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(YukColors.SurfaceCard.copy(alpha = 0.95f))
+                                            .border(1.dp, if (card.deck == "rejeki") YukColors.Cyan else YukColors.Violet, RoundedCornerShape(10.dp))
+                                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "${card.deck.uppercase()}: ${card.title}",
+                                                color = if (card.deck == "rejeki") YukColors.Cyan else YukColors.Violet,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text = card.description,
+                                                color = YukColors.TextSecondary,
+                                                fontSize = 10.sp,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                                lineHeight = 13.sp,
+                                            )
+                                        }
+                                        IconButton(
+                                            onClick = { dismissedCardKey = currentCardKey },
+                                            modifier = Modifier.size(22.dp),
+                                        ) {
+                                            Icon(Icons.Rounded.Close, contentDescription = "Tutup kartu", tint = YukColors.TextMuted, modifier = Modifier.size(13.dp))
+                                        }
+                                    }
+                                }
+
+                                BosDice3DArena(
+                                    diceVariant = state.settings.diceVariant,
+                                    diceCount = state.settings.diceCount,
+                                    enableSpecialDice = state.settings.enableSpecialDice,
+                                    lastRoll = state.lastRoll,
+                                    tahananRumahYears = myPlayer?.tahananRumahYears ?: 0,
+                                    compact = true,
+                                )
+
+                                if (isMyTurn) {
+                                    Button(
+                                        onClick = { controller.dispatchBosRoll(activeSeatUid) },
+                                        enabled = !uiState.actionPending,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(44.dp),
+                                        shape = RoundedCornerShape(11.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
+                                    ) {
+                                        Icon(Icons.Rounded.Casino, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(modifier = Modifier.size(6.dp))
+                                        Text(
+                                            text = if (state.pendingRethrow) "Lempar Lagi (Kembar)" else "Lempar Dadu",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                } else {
+                                    val turnIsBot = state.currentTurnUid.startsWith("bot_")
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(YukColors.SurfaceCard.copy(alpha = 0.92f))
+                                            .border(1.dp, if (turnIsBot) YukColors.Cyan.copy(alpha = 0.45f) else YukColors.BorderStrong, RoundedCornerShape(10.dp))
+                                            .padding(horizontal = 10.dp, vertical = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        if (turnIsBot) {
+                                            Icon(Icons.Rounded.SportsEsports, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(14.dp))
+                                        }
+                                        Text(
+                                            text = if (turnIsBot) "${state.currentTurnName} (Bot AI) berpikir..." else "Menunggu ${state.currentTurnName}...",
+                                            color = if (turnIsBot) YukColors.Cyan else YukColors.TextSecondary,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+
+                                state.lastRoll?.summary?.takeIf { it.isNotBlank() }?.let { summary ->
+                                    Text(
+                                        text = summary,
+                                        color = YukColors.TextSecondary,
+                                        fontSize = 10.sp,
+                                        lineHeight = 13.sp,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(YukColors.BgDeep.copy(alpha = 0.85f))
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
-        }
 
-        // Phase-Specific Action Panel
-        if (room.status == "playing" && state.phase != "GAME_OVER") {
-            when (state.phase) {
-                "ROLL" -> {
-                    if (isMyTurn) {
+            // Docked Board Footer: Quick Wallet + Roll (while 2x zoomed) + Kelola Lapak + Dagang P2P
+            myPlayer?.let { me ->
+                val myTilesCount = state.ownersByTile.values.count { it.ownerUid == me.uid }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(YukColors.BgDeep)
+                        .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(12.dp))
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            BosVendorStandeePreview(
+                                pawnId = me.pawnId,
+                                avatarColorHex = me.avatarColor,
+                                size = 38.dp,
+                            )
+                            Column {
+                                Text(
+                                    text = "${me.displayName} · ${YukMainPhase2bMeta.BOS_PAWNS[me.pawnId ?: ""]?.name ?: "Juragan"}",
+                                    color = YukColors.TextPrimary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = "Kas ${YukMainPhase2bMeta.formatRupiahFull(me.cash)} · $myTilesCount Lapak",
+                                    color = YukColors.Emerald,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        me.kartuSakti?.let { sk ->
+                            YukPillTag(sk.title, YukColors.Violet.copy(alpha = 0.14f), YukColors.Violet)
+                        }
+                    }
+
+                    if (zoomFollow && isMyTurn && room.status == "playing" && state.phase == "ROLL") {
                         Button(
                             onClick = { controller.dispatchBosRoll(activeSeatUid) },
                             enabled = !uiState.actionPending,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp),
-                            shape = RoundedCornerShape(14.dp),
+                                .height(44.dp),
+                            shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
-                            Icon(Icons.Rounded.Casino, contentDescription = null, modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.size(8.dp))
+                            Icon(Icons.Rounded.Casino, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.size(6.dp))
                             Text(
-                                text = if (state.pendingRethrow) "Lempar Lagi (Bonus Kembar)" else "Lempar Dadu",
-                                fontSize = 15.sp,
+                                text = if (state.pendingRethrow) "Lempar Lagi (Kembar)" else "Lempar Dadu",
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.ExtraBold,
                             )
                         }
-                    } else {
-                        StatusBanner(text = "Menunggu ${state.currentTurnName} melempar dadu...", isError = false)
                     }
-                }
 
-                "LANDED_DECISION" -> {
-                    val prompt = state.pendingTilePrompt
-                    val tile = prompt?.let { p -> tiles.getOrNull(p.tileIndex) }
-                    val price = prompt?.price ?: tile?.price ?: 0
-                    val canAfford = (myPlayer?.cash ?: 0) >= price
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(YukColors.AmberSoft.copy(alpha = 0.14f))
-                            .border(1.5.dp, YukColors.Amber, RoundedCornerShape(16.dp))
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(
-                            text = "Lapak Kosong: ${tile?.name ?: "Lapak #${(prompt?.tileIndex ?: 0) + 1}"}",
-                            color = YukColors.AmberSoft,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                        Text(
-                            text = "Harga Beli: ${YukMainPhase2bMeta.formatRupiahFull(price)} | Sewa Dasar: ${YukMainPhase2bMeta.formatRupiahShort(tile?.baseRent ?: 0)}",
-                            color = YukColors.TextSecondary,
-                            fontSize = 12.sp,
-                        )
-                        if (isMyTurn) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = { controller.dispatchBosTileDecision(activeSeatUid, "buy") },
-                                    enabled = canAfford && !uiState.actionPending,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(48.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
-                                ) {
-                                    Text(if (canAfford) "Beli Tunai" else "Kas Kurang", fontWeight = FontWeight.ExtraBold)
-                                }
-                                OutlinedButton(
-                                    onClick = { controller.dispatchBosTileDecision(activeSeatUid, "auction") },
-                                    enabled = !uiState.actionPending,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(48.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                ) {
-                                    Icon(Icons.Rounded.Gavel, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.size(4.dp))
-                                    Text("Lelang", color = YukColors.AmberSoft, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        } else {
-                            Text("Menunggu keputusan ${state.currentTurnName}...", color = YukColors.TextMuted, fontSize = 12.sp)
-                        }
-                    }
-                }
-
-                "PROPERTY_AUCTION" -> {
-                    val auct = state.activeAuction
-                    if (auct != null) {
-                        val isEligible = activeSeatUid in auct.eligibleUids && activeSeatUid !in auct.passedUids
-                        val isHighest = auct.highestBidderUid == activeSeatUid
-                        val minBid = auct.minNextBid
-                        val canAffordMin = (myPlayer?.cash ?: 0) >= minBid
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(YukColors.AmberSoft.copy(alpha = 0.14f))
-                                .border(1.5.dp, YukColors.Amber, RoundedCornerShape(16.dp))
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Icon(Icons.Rounded.Gavel, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(20.dp))
-                                Text(
-                                    text = "Lelang Lapak: ${auct.tileName}",
-                                    color = YukColors.AmberSoft,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
-                            }
-                            Text(
-                                text = "Tawaran Tertinggi: ${YukMainPhase2bMeta.formatRupiahFull(auct.highestBid)} (${auct.highestBidderName ?: "Belum ada"}) | Minimal Berikutnya: ${YukMainPhase2bMeta.formatRupiahShort(minBid)}",
-                                color = YukColors.TextPrimary,
-                                fontSize = 12.sp,
-                            )
-                            if (isEligible && !isHighest) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(
-                                        onClick = { controller.dispatchBosAuctionBid(activeSeatUid, "bid", minBid) },
-                                        enabled = canAffordMin && !uiState.actionPending,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(46.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
-                                    ) {
-                                        Text("Tawar ${YukMainPhase2bMeta.formatRupiahShort(minBid)}", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                                    }
-                                    OutlinedButton(
-                                        onClick = { controller.dispatchBosAuctionBid(activeSeatUid, "pass") },
-                                        enabled = !uiState.actionPending,
-                                        modifier = Modifier
-                                            .weight(0.7f)
-                                            .height(46.dp),
-                                    ) {
-                                        Text("Mundur", color = YukColors.RoseLight, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    OutlinedTextField(
-                                        value = customBidText,
-                                        onValueChange = { customBidText = it.filter { ch -> ch.isDigit() }.take(9) },
-                                        placeholder = { Text("Nominal custom (Rp)", fontSize = 12.sp) },
-                                        singleLine = true,
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                        colors = yukMainTextFieldColors(),
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    val parsedBid = customBidText.toIntOrNull() ?: 0
-                                    Button(
-                                        onClick = {
-                                            controller.dispatchBosAuctionBid(activeSeatUid, "bid", parsedBid)
-                                            customBidText = ""
-                                        },
-                                        enabled = parsedBid >= minBid && (myPlayer?.cash ?: 0) >= parsedBid && !uiState.actionPending,
-                                        modifier = Modifier.height(50.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
-                                    ) {
-                                        Text("Kirim", fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            } else if (isHighest) {
-                                StatusBanner(text = "Kamu pemegang tawaran tertinggi saat ini. Menunggu peserta lain...", isError = false)
-                            } else {
-                                Text("Kamu tidak aktif atau sudah mundur dari lelang ini.", color = YukColors.TextMuted, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
-
-                "DETENTION_CHOICE" -> {
-                    val det = state.playersByUid[state.currentTurnUid]?.detention
-                    val isLapas = det?.type == "lapas"
-                    val fine = if (isLapas) YukMainPhase2bMeta.BOS_LAPAS_BAIL else YukMainPhase2bMeta.BOS_SATPOL_FINE
-                    val sakti = state.playersByUid[state.currentTurnUid]?.kartuSakti
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(YukColors.Rose.copy(alpha = 0.14f))
-                            .border(1.5.dp, YukColors.Rose, RoundedCornerShape(16.dp))
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(
-                            text = if (isLapas) "Penahanan Lapas" else "Razia Satpol-PP",
-                            color = YukColors.Rose,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                        Text(
-                            text = "Sisa tahanan: ${det?.yearsRemaining ?: 1} tahun. Pilih jalan keluar untuk ${state.currentTurnName}:",
-                            color = YukColors.TextSecondary,
-                            fontSize = 12.sp,
-                        )
-                        if (isMyTurn) {
-                            val canPay = (myPlayer?.cash ?: 0) >= fine
-                            Button(
-                                onClick = { controller.dispatchBosDetention(activeSeatUid, "pay_fine") },
-                                enabled = canPay && !uiState.actionPending,
+                    if (room.status == "playing" && !me.isBankrupt && state.phase != "GAME_OVER") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = { showPropertyManager = true },
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(46.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
+                                    .weight(1f)
+                                    .height(44.dp),
+                                shape = RoundedCornerShape(10.dp),
                             ) {
-                                Text("Bayar Tebusan (${YukMainPhase2bMeta.formatRupiahShort(fine)})", fontWeight = FontWeight.Bold)
+                                Icon(Icons.Rounded.Storefront, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.size(5.dp))
+                                Text("Kelola Lapak", color = YukColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
-                            if (!isLapas || (det?.yearsRemaining ?: 0) <= 1) {
-                                OutlinedButton(
-                                    onClick = { controller.dispatchBosDetention(activeSeatUid, "skip_year") },
-                                    enabled = !uiState.actionPending,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(44.dp),
-                                ) {
-                                    Text("Jalani Masa Tahanan (Lewati Tahun)", color = YukColors.TextPrimary, fontWeight = FontWeight.Bold)
-                                }
-                            } else {
-                                OutlinedButton(
-                                    onClick = { controller.dispatchBosDetention(activeSeatUid, "try_double") },
-                                    enabled = !uiState.actionPending,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(44.dp),
-                                ) {
-                                    Text("Coba Lempar Dadu Kembar", color = YukColors.Cyan, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                            if (sakti != null) {
-                                val choiceKey = if (sakti.type == "cucu_presiden") "use_cucu_presiden" else "use_tahanan_rumah"
-                                Button(
-                                    onClick = { controller.dispatchBosDetention(activeSeatUid, choiceKey) },
-                                    enabled = !uiState.actionPending,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(46.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
-                                ) {
-                                    Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.size(6.dp))
-                                    Text("Pakai Kartu Sakti: ${sakti.title}", fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        } else {
-                            Text("Menunggu ${state.currentTurnName} menyelesaikan penahanan...", color = YukColors.TextMuted, fontSize = 12.sp)
-                        }
-                    }
-                }
-
-                "SAKTI_CHOICE" -> {
-                    val sc = state.pendingSaktiChoice
-                    if (sc != null) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(YukColors.Violet.copy(alpha = 0.14f))
-                                .border(1.5.dp, YukColors.Violet, RoundedCornerShape(16.dp))
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Text(
-                                text = "Pilih Kartu Sakti (Maks 1 di Tangan)",
-                                color = YukColors.Violet,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                            Text(
-                                text = "Kartu yang tidak disimpan akan dilelang ke pemain lain!",
-                                color = YukColors.TextSecondary,
-                                fontSize = 12.sp,
-                            )
-                            if (sc.actorUid == activeSeatUid) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(
-                                        onClick = { controller.dispatchBosSaktiChoice(activeSeatUid, "existing") },
-                                        enabled = !uiState.actionPending,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(48.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = YukColors.TextPrimary),
-                                    ) {
-                                        Text("Simpan Lama: ${sc.existingCard.title}", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                    Button(
-                                        onClick = { controller.dispatchBosSaktiChoice(activeSeatUid, "drawn") },
-                                        enabled = !uiState.actionPending,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(48.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
-                                    ) {
-                                        Text("Ambil Baru: ${sc.drawnCard.title}", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            } else {
-                                Text("Menunggu ${state.currentTurnName} memilih Kartu Sakti...", color = YukColors.TextMuted, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
-
-                "SAKTI_AUCTION" -> {
-                    val sa = state.activeSaktiAuction
-                    if (sa != null) {
-                        val isEligible = activeSeatUid in sa.eligibleBuyerUids && activeSeatUid !in sa.passedUids
-                        val isHighest = sa.highestBidderUid == activeSeatUid
-                        val minBid = max(100_000, sa.highestBid + 100_000)
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(YukColors.Violet.copy(alpha = 0.14f))
-                                .border(1.5.dp, YukColors.Violet, RoundedCornerShape(16.dp))
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Text(
-                                text = "Lelang Kartu Sakti: ${sa.card.title} (Pajak ${sa.taxRatePercent}%)",
-                                color = YukColors.Violet,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                            Text(
-                                text = "Penjual: ${sa.sellerName} | Tertinggi: ${YukMainPhase2bMeta.formatRupiahShort(sa.highestBid)} (${sa.highestBidderName ?: "-"})",
-                                color = YukColors.TextSecondary,
-                                fontSize = 12.sp,
-                            )
-                            if (isEligible && !isHighest) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(
-                                        onClick = { controller.dispatchBosSaktiBid(activeSeatUid, "bid", minBid) },
-                                        enabled = (myPlayer?.cash ?: 0) >= minBid && !uiState.actionPending,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(46.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
-                                    ) {
-                                        Text("Tawar ${YukMainPhase2bMeta.formatRupiahShort(minBid)}", fontWeight = FontWeight.Bold)
-                                    }
-                                    OutlinedButton(
-                                        onClick = { controller.dispatchBosSaktiBid(activeSeatUid, "pass") },
-                                        enabled = !uiState.actionPending,
-                                        modifier = Modifier
-                                            .weight(0.7f)
-                                            .height(46.dp),
-                                    ) {
-                                        Text("Pass", color = YukColors.Rose, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            } else if (isHighest) {
-                                StatusBanner(text = "Kamu penawar tertinggi Kartu Sakti saat ini.", isError = false)
-                            }
-                        }
-                    }
-                }
-
-                "BANKRUPTCY_RECOVERY" -> {
-                    val debt = state.pendingDebt
-                    if (debt != null) {
-                        val isDebtor = debt.debtorUid == activeSeatUid
-                        val cash = myPlayer?.cash ?: 0
-                        val canSettle = isDebtor && cash >= debt.amount
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(YukColors.Rose.copy(alpha = 0.14f))
-                                .border(1.5.dp, YukColors.Rose, RoundedCornerShape(16.dp))
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            OutlinedButton(
+                                onClick = { showTradeBuilder = true },
+                                enabled = state.pendingTrade == null && state.phase == "ROLL" && isMyTurn,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(44.dp),
+                                shape = RoundedCornerShape(10.dp),
                             ) {
-                                Icon(Icons.Rounded.Warning, contentDescription = null, tint = YukColors.Rose, modifier = Modifier.size(20.dp))
-                                Text(
-                                    text = "Pemulihan Hutang: ${YukMainPhase2bMeta.formatRupiahFull(debt.amount)}",
-                                    color = YukColors.Rose,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
+                                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.size(5.dp))
+                                Text("Dagang P2P", color = YukColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
-                            Text(text = debt.reason, color = YukColors.TextPrimary, fontSize = 12.sp)
-                            if (isDebtor) {
-                                Text(
-                                    text = "Kas saat ini: ${YukMainPhase2bMeta.formatRupiahFull(cash)}",
-                                    color = YukColors.AmberSoft,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(
-                                        onClick = { showPropertyManager = true },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(44.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.SurfaceElevated, contentColor = YukColors.TextPrimary),
-                                    ) {
-                                        Text("Jual / Hipotek", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                    Button(
-                                        onClick = { controller.dispatchBosManageProperty(activeSeatUid, "settle_debt") },
-                                        enabled = canSettle && !uiState.actionPending,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(44.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
-                                    ) {
-                                        Text("Bayar Hutang", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-                                    }
-                                }
-                                OutlinedButton(
-                                    onClick = { controller.dispatchBosManageProperty(activeSeatUid, "declare_bankrupt") },
-                                    enabled = !uiState.actionPending,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(42.dp),
-                                ) {
-                                    Text("Nyatakan Bangkrut", color = YukColors.Rose, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Player Wallet & Quick Portfolio / Trade Dock
-        myPlayer?.let { me ->
-            val myTilesCount = state.ownersByTile.values.count { it.ownerUid == me.uid }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(YukColors.SurfaceCard)
-                    .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(16.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        BosVendorStandeePreview(
-                            pawnId = me.pawnId,
-                            avatarColorHex = me.avatarColor,
-                            size = 48.dp,
-                        )
-                        Column {
-                            Text(
-                                text = "${me.displayName} | ${YukMainPhase2bMeta.BOS_PAWNS[me.pawnId ?: ""]?.name ?: "Juragan"}",
-                                color = YukColors.TextPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                            Text(
-                                text = "Kas: ${YukMainPhase2bMeta.formatRupiahFull(me.cash)} | $myTilesCount Lapak",
-                                color = YukColors.Emerald,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-                    me.kartuSakti?.let { sk ->
-                        YukPillTag(sk.title, YukColors.Violet.copy(alpha = 0.14f), YukColors.Violet)
-                    }
-                }
-
-                if (room.status == "playing" && !me.isBankrupt && state.phase != "GAME_OVER") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { showPropertyManager = true },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Icon(Icons.Rounded.Storefront, contentDescription = null, tint = YukColors.Amber, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.size(6.dp))
-                            Text("Kelola Lapak", color = YukColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
-                        OutlinedButton(
-                            onClick = { showTradeBuilder = true },
-                            enabled = state.pendingTrade == null && state.phase == "ROLL" && isMyTurn,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) {
-                            Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.size(6.dp))
-                            Text("Dagang P2P", color = YukColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -1045,7 +1221,7 @@ fun BosKakiLimaRoomScreen(
                 .clip(RoundedCornerShape(16.dp))
                 .background(YukColors.SurfaceCard)
                 .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
-                .padding(14.dp),
+                .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
@@ -1059,6 +1235,7 @@ fun BosKakiLimaRoomScreen(
                 val ownedCount = state.ownersByTile.values.count { it.ownerUid == uid }
                 val active = uid == state.currentTurnUid && state.phase != "GAME_OVER"
                 val tileName = tiles.getOrNull(p.position)?.name ?: "#${p.position + 1}"
+                val isBot = uid.startsWith("bot_")
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1075,16 +1252,24 @@ fun BosKakiLimaRoomScreen(
                         size = 34.dp,
                     )
                     Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Text(
+                                text = p.displayName + if (p.isBankrupt) " (Bangkrut)" else "",
+                                color = if (p.isBankrupt) YukColors.TextDim else YukColors.TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (isBot) {
+                                YukPillTag("BOT", YukColors.Cyan.copy(alpha = 0.16f), YukColors.Cyan)
+                            }
+                        }
                         Text(
-                            text = p.displayName + if (p.isBankrupt) " (Bangkrut)" else "",
-                            color = if (p.isBankrupt) YukColors.TextDim else YukColors.TextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "$tileName | $ownedCount lapak" + (if (p.detention != null) " | Tahanan" else ""),
+                            text = "$tileName · $ownedCount lapak" + (if (p.detention != null) " · Tahanan" else ""),
                             color = YukColors.TextMuted,
                             fontSize = 11.sp,
                             maxLines = 1,
@@ -1164,6 +1349,7 @@ internal fun BosKakiLimaBoardCanvas(
     tiles: List<BosTileDefItem>,
     zoomFollow: Boolean,
     onTileTapped: ((Int) -> Unit)? = null,
+    onAnimationActiveChanged: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     // Smooth 60fps XY step-by-step hop choreography along lastRoll.pathTiles
@@ -1173,7 +1359,8 @@ internal fun BosKakiLimaBoardCanvas(
     var animHopArc by remember { mutableFloatStateOf(0f) }
     var animTiltDeg by remember { mutableFloatStateOf(0f) }
     var animScale by remember { mutableFloatStateOf(1f) }
-    var lastHandledRollId by remember { mutableStateOf<String?>(null) }
+    var lastHandledRollId by remember { mutableStateOf<String?>(state.lastRoll?.rollId?.takeIf { it.isNotBlank() }) }
+    val latestOnAnimChanged by rememberUpdatedState(onAnimationActiveChanged)
 
     val rollId = state.lastRoll?.rollId.orEmpty()
     LaunchedEffect(rollId) {
@@ -1182,48 +1369,56 @@ internal fun BosKakiLimaBoardCanvas(
         if (lastHandledRollId == rollId) return@LaunchedEffect
         lastHandledRollId = rollId
 
-        // Wait for the 3D dice tray bounce impact before hopping the pawn
-        delay(400L)
+        latestOnAnimChanged?.invoke(true)
+        try {
+            // Wait for the 3D dice tray bounce impact before hopping the pawn
+            delay(400L)
 
-        val steps = buildList {
-            addAll(roll.pathTiles)
-            if (isEmpty() && roll.toPos != roll.fromPos) {
-                add(roll.toPos)
-            } else if (isNotEmpty() && last() != roll.toPos) {
-                add(roll.toPos)
+            val steps = buildList {
+                addAll(roll.pathTiles)
+                if (isEmpty() && roll.toPos != roll.fromPos) {
+                    add(roll.toPos)
+                } else if (isNotEmpty() && last() != roll.toPos) {
+                    add(roll.toPos)
+                }
             }
-        }
-        if (steps.isEmpty()) return@LaunchedEffect
-
-        animActorUid = roll.actorUid
-        var prevCoord = bosTileCenterNorm(roll.fromPos)
-        animXNorm = prevCoord.x
-        animYNorm = prevCoord.y
-
-        val stepDurationMs = if (steps.size > 8) 140f else 165f
-        steps.forEachIndexed { stepIdx, tileIdx ->
-            val targetCoord = bosTileCenterNorm(tileIdx)
-            val tiltSign = if (stepIdx % 2 == 0) 1f else -1f
-            val startNanos = withFrameNanos { it }
-            while (true) {
-                val nowNanos = withFrameNanos { it }
-                val t = ((nowNanos - startNanos) / 1_000_000f / stepDurationMs).coerceIn(0f, 1f)
-                val smooth = t * t * (3f - 2f * t)
-                val arc = sin(t * PI).toFloat()
-                animXNorm = prevCoord.x + (targetCoord.x - prevCoord.x) * smooth
-                animYNorm = prevCoord.y + (targetCoord.y - prevCoord.y) * smooth
-                animHopArc = arc
-                animTiltDeg = tiltSign * arc * 8f
-                animScale = 1f + arc * 0.14f
-                if (t >= 1f) break
+            if (steps.isEmpty()) {
+                delay(380L)
+                return@LaunchedEffect
             }
-            prevCoord = targetCoord
-        }
 
-        animHopArc = 0f
-        animTiltDeg = 0f
-        animScale = 1f
-        animActorUid = null
+            animActorUid = roll.actorUid
+            var prevCoord = bosTileCenterNorm(roll.fromPos)
+            animXNorm = prevCoord.x
+            animYNorm = prevCoord.y
+
+            val stepDurationMs = if (steps.size > 8) 140f else 165f
+            steps.forEachIndexed { stepIdx, tileIdx ->
+                val targetCoord = bosTileCenterNorm(tileIdx)
+                val tiltSign = if (stepIdx % 2 == 0) 1f else -1f
+                val startNanos = withFrameNanos { it }
+                while (true) {
+                    val nowNanos = withFrameNanos { it }
+                    val t = ((nowNanos - startNanos) / 1_000_000f / stepDurationMs).coerceIn(0f, 1f)
+                    val smooth = t * t * (3f - 2f * t)
+                    val arc = sin(t * PI).toFloat()
+                    animXNorm = prevCoord.x + (targetCoord.x - prevCoord.x) * smooth
+                    animYNorm = prevCoord.y + (targetCoord.y - prevCoord.y) * smooth
+                    animHopArc = arc
+                    animTiltDeg = tiltSign * arc * 8f
+                    animScale = 1f + arc * 0.14f
+                    if (t >= 1f) break
+                }
+                prevCoord = targetCoord
+            }
+            delay(180L)
+        } finally {
+            animHopArc = 0f
+            animTiltDeg = 0f
+            animScale = 1f
+            animActorUid = null
+            latestOnAnimChanged?.invoke(false)
+        }
     }
 
     val focusActor = state.playersByUid[state.currentTurnUid]
