@@ -93,6 +93,7 @@ import id.yukmain.host.ui.StatusBanner
 import id.yukmain.host.ui.YukColors
 import id.yukmain.host.ui.YukPillTag
 import id.yukmain.host.ui.parseHexColor
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.cos
@@ -384,6 +385,22 @@ fun UlarTanggaRoomScreen(
                     isError = false,
                 )
             }
+
+            val artStyle = scenario?.artStyle ?: when (state.scenarioId) {
+                "distrik_neon" -> "cyber"
+                "pasar_mistis" -> "mistis"
+                else -> "nusantara"
+            }
+            val diceRollKey = state.lastRoll?.let { r ->
+                "${state.turnNumber}:${r.uid}:${r.dice}:${r.bonus}:${r.fromTile}:${r.toTile}"
+            }.orEmpty()
+            UlarDice3DStage(
+                value = state.lastRoll?.dice,
+                bonus = state.lastRoll?.bonus ?: 0,
+                rollKey = diceRollKey,
+                rollerName = state.lastRoll?.displayName,
+                artStyle = artStyle,
+            )
 
             state.lastRoll?.let { roll ->
                 Text(
@@ -956,6 +973,9 @@ internal fun UlarTanggaBoardCanvas(
         if (roll == null || rollSig.isBlank()) return@LaunchedEffect
         if (lastHandledRollSig == rollSig) return@LaunchedEffect
         lastHandledRollSig = rollSig
+
+        // Wait for the 3D die primary bounce impact before hopping the hero pawn
+        delay(460L)
 
         val hopTiles = ularBuildHopTiles(
             fromTile = roll.fromTile,

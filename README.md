@@ -1,6 +1,6 @@
 # Yuk Main: Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `4.3.1.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.3.2`  
+> **Current Release:** `4.3.1.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.3.3`  
 > **License:** PolyForm Noncommercial License 1.0.0 · Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -33,7 +33,7 @@ It unites **10 Indonesian party games** in one cohesive platform (**Game #1: Yan
   - **Selective Numpang:** Pass-the-phone co-seat protocol with privacy curtains.
   - **BRB & Rekap Permainan:** Pause players via BRB and close sessions with XP scorecards, exportable PNG posters, and Best-of-3 Suit (Rock-Paper-Scissors) tiebreaker duels.
 - **Installable PWA & Static PHP/MySQL Backend:** PWA Service Worker, Web App Manifest, offline notice banner, and PHP 8 + PDO MySQL authoritative state management.
-- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.3.2):** 100% native Kotlin + Jetpack Compose UI (`android-host/`, zero `WebView`) designed for local Wi-Fi / Hotspot gatherings over HTTP + Ktor Client WebSockets. All **10 games (#1 through #10)** run natively with dual-mode **Editorial Tabletop** (Light) and **Nocturne** (inverted 5-color Dark Mode) themes, featuring a first-launch defaults onboarding flow, a streamlined main menu (`Main` role-chooser sheet for Host vs Client, working **Pengaturan** with Dark Mode, Default Nickname, Keep Screen On, Haptic Feedback, and Recent Host History clear, plus native **Tentang Kreator**), QR scanner & invite sheets, Numpang privacy curtains, Layar Panggung, Chat, and Rekap + Suit Duel. Also includes `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) so guests without the APK can still play from any mobile browser. Downloadable from `/download`.
+- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.3.3):** 100% native Kotlin + Jetpack Compose UI (`android-host/`, zero `WebView`) designed for local Wi-Fi / Hotspot gatherings over HTTP + Ktor Client WebSockets. All **10 games (#1 through #10)** run natively with dual-mode Light & Dark themes, first-launch defaults onboarding, working **Pengaturan** & **Tentang Kreator**, 3D dice-throwing arenas in *Ular Tangga RP* and *Bos Kaki Lima*, QR scanner & invite sheets, Oper HP privacy curtains, Layar Panggung, Chat, and Rekap + Suit Duel. Also includes `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) so guests without the APK can still play from any mobile browser. Downloadable from `/download`.
 
 ---
 
@@ -67,6 +67,10 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Maintenance patch | Minor updates, functions, bug fixes, and documentation refinements. |
 
 #### Changelog
+- **`4.3.1.0` (Android APK `v1.3.3`)**:
+  - Added a native **Compose Canvas 3D Dice Engine** (`NativeDiceArena.kt`) for both **Ular Tangga RP** (studio pedestal with scenario-themed palettes `nusantara` / `cyber` / `mistis`, 2.5 parabolic bounce, shrinking contact shadow, and authoritative top-pip lock) and **Bos Kaki Lima** (3D carved wooden stick dice `Pasa` / `Batang`, cubic `Prisma D6`, and 6-face `Dadu Spesial` cube with staggered landings).
+  - Synced bounce-impact haptic feedback, optional procedural wooden/stone clack audio toggle, and delayed board pawn-hop starts so board tokens move cleanly on die impact.
+  - Refreshed the native **Tentang Kreator** page and bumped Android APK to `1.3.3` (`Build 8`).
 - **`4.3.1.0` (Android APK `v1.3.2`)**:
   - Added **First-Launch Defaults Onboarding** in the Android app so new installs immediately choose their preferred theme (Light Editorial Tabletop vs Dark Nocturne), optional default player nickname, Keep Screen On, and Haptic Feedback before entering the main menu.
   - Added **Nocturne Dark Mode (Inverted 5-Color Palette)** (`#3D2C2E` canvas, `#424C55` slate surfaces, `#F5EDF0` / `#D1CCDC` ink, `#886F68` borders, and high-contrast semantic accents) across every native Android screen, modal sheet, and board Canvas (including *Bos Kaki Lima*, *Ular Tangga RP*, and *Satu Frekuensi*).
@@ -133,7 +137,7 @@ Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu pengalaman t
   - **Numpang Selektif:** Berbagi HP dengan tirai privasi penuh.
   - **BRB & Rekap Permainan:** Istirahat via BRB dan penutupan sesi dengan rekap XP, poster PNG, serta duel Suit (Batu-Gunting-Kertas) Best-of-3.
 - **PWA Siap Pasang & Arsitektur PHP/MySQL:** Service Worker PWA, Web App Manifest, offline banner, dan backend otoritatif PHP 8 + PDO MySQL.
-- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.3.2):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) yang terhubung lewat HTTP + WebSocket Ktor Client. Seluruh **10 permainan (#1 sampai #10)** kini berjalan 100% native dengan pilihan tema ganda **Editorial Tabletop** (Terang) dan **Nocturne** (Mode Gelap terbalik 5 warna), alur pengaturan awal saat aplikasi pertama kali dibuka, menu utama ringkas (tombol **"Main"** memanggil pilihan peran Host vs Pemain, **Pengaturan** aktif dengan Mode Gelap, Nama Panggilan Default, Layar Tetap Menyala, Getar Sentuhan, dan Hapus Riwayat Host, serta halaman **Tentang Kreator** native), pemindai QR, tirai privasi Numpang, Layar Panggung, Obrolan, serta Rekap + Suit Duel. Tetap menjalankan `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) agar teman tanpa APK tetap bisa ikut lewat browser HP. Unduh APK tersedia di halaman `/download`.
+- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.3.3):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) yang terhubung lewat HTTP + WebSocket Ktor Client. Seluruh **10 permainan (#1 sampai #10)** kini berjalan 100% native dengan pilihan tema Terang & Gelap, alur pengaturan awal, **Pengaturan** aktif, halaman **Tentang Kreator**, animasi dadu 3D di *Ular Tangga RP* dan *Bos Kaki Lima*, pemindai QR, tirai privasi Oper HP, Layar Panggung, Obrolan, serta Rekap + Suit Duel. Tetap menjalankan `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) agar teman tanpa APK tetap bisa ikut lewat browser HP. Unduh APK tersedia di halaman `/download`.
 
 ---
 
@@ -167,6 +171,10 @@ Yuk Main menggunakan format 4 bagian: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Perbaikan pemeliharaan | Pembaruan kecil, fungsi, perbaikan bug, dan penyempurnaan dokumentasi. |
 
 #### Riwayat Pembaruan (Changelog)
+- **`4.3.1.0` (Android APK `v1.3.3`)**:
+  - Menambahkan **Mesin Dadu 3D Compose Canvas Native** (`NativeDiceArena.kt`) untuk **Ular Tangga RP** (panggung pedestal dengan palet tema `nusantara` / `cyber` / `mistis`, pantulan parabola 2.5x, bayangan kontak dinamis, dan kuncian mata dadu otoritatif) serta **Bos Kaki Lima** (batang kayu 3D `Pasa` / `Batang`, kubus `Prisma D6`, dan kubus 6-sisi `Dadu Spesial`).
+  - Menyelaraskan getar sentuhan di tiap pantulan, tombol efek suara ketukan opsional, dan jeda sinkronisasi lompatan pion papan agar gerakan berjalan pas setelah dadu mendarat.
+  - Memperbarui narasi halaman **Tentang Kreator** serta menaikkan versi APK Android ke `1.3.3` (`Build 8`).
 - **`4.3.1.0` (Android APK `v1.3.2`)**:
   - Menambahkan layar **Pengaturan Awal Saat Pertama Dibuka** pada aplikasi Android agar pengguna baru langsung memilih tema bawaan (Terang Editorial Tabletop atau Gelap Nocturne), nama panggilan opsional, layar tetap menyala saat main, dan getar sentuhan sebelum masuk ke menu utama.
   - Menghadirkan **Mode Gelap Nocturne (Palet Terbalik 5 Warna)** (`#3D2C2E` latar kanvas, `#424C55` permukaan kartu slate, `#F5EDF0` / `#D1CCDC` teks, `#886F68` garis batas, serta aksen semantik kontras tinggi) di seluruh layar native, bottom sheet, dialog, dan papan Canvas (*Bos Kaki Lima*, *Ular Tangga RP*, dan *Satu Frekuensi*).

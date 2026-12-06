@@ -97,6 +97,7 @@ import id.yukmain.host.ui.YukColors
 import id.yukmain.host.ui.YukPillTag
 import id.yukmain.host.ui.parseHexColor
 import id.yukmain.host.ui.yukMainTextFieldColors
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.cos
@@ -310,14 +311,13 @@ fun BosKakiLimaRoomScreen(
                 )
             }
 
-            state.lastRoll?.let { roll ->
-                Text(
-                    text = roll.summary,
-                    color = YukColors.AmberSoft,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                )
-            }
+            BosDice3DArena(
+                diceVariant = state.settings.diceVariant,
+                diceCount = state.settings.diceCount,
+                enableSpecialDice = state.settings.enableSpecialDice,
+                lastRoll = state.lastRoll,
+                tahananRumahYears = myPlayer?.tahananRumahYears ?: 0,
+            )
 
             state.lastDrawnCard?.let { card ->
                 Column(
@@ -1181,6 +1181,9 @@ internal fun BosKakiLimaBoardCanvas(
         if (roll == null || rollId.isBlank()) return@LaunchedEffect
         if (lastHandledRollId == rollId) return@LaunchedEffect
         lastHandledRollId = rollId
+
+        // Wait for the 3D dice tray bounce impact before hopping the pawn
+        delay(400L)
 
         val steps = buildList {
             addAll(roll.pathTiles)

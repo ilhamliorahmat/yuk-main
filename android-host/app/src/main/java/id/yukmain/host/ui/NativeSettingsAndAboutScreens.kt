@@ -605,7 +605,7 @@ fun NativeSettingsScreen(
 
             HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
             Text(
-                text = "Yuk Main Android · Versi 1.3.2",
+                text = "Yuk Main Android · Versi 1.3.3",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
@@ -887,7 +887,7 @@ fun NativeAboutScreen(
                             fontWeight = FontWeight.ExtraBold,
                         )
                         Text(
-                            text = "Liorahmat · Kreator Yuk Main · Android v1.3.2",
+                            text = "Liorahmat · Kreator Yuk Main · Android v1.3.3",
                             color = YukColors.TextSecondary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
@@ -1099,7 +1099,7 @@ fun NativeAboutScreen(
 
             HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
             Text(
-                text = "Yuk Main Android v1.3.2 (Build 7) · Hak Cipta (c) 2026 Ilham Liorahmat",
+                text = "Yuk Main Android v1.3.3 (Build 8) · Hak Cipta (c) 2026 Ilham Liorahmat",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
