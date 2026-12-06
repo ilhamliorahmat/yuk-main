@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +39,6 @@ import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -66,13 +63,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -85,45 +79,23 @@ private const val CREATOR_GITHUB_URL = "https://github.com/ilhamliorahmat/"
 private const val CREATOR_WEBSITE_URL = "https://liorahmat.xo.je"
 private const val LICENSE_URL = "https://polyformproject.org/licenses/noncommercial/1.0.0"
 
-private data class AboutGameArtItem(
-    val title: String,
-    val assetPath: String,
-)
-
-private data class AboutPrincipleItem(
-    val number: String,
+private data class AboutArchitectureItem(
     val title: String,
     val description: String,
 )
 
-private val ABOUT_GAME_SHOWCASE = listOf(
-    AboutGameArtItem("Yang Bener Yang Mana", "art/spyfall_cover.webp"),
-    AboutGameArtItem("Kata-Kata Hari Ini", "art/kata_kata_cover.webp"),
-    AboutGameArtItem("Satu Frekuensi", "art/satu_frekuensi_cover.webp"),
-    AboutGameArtItem("Fakta Hari Ini", "art/fakta_hari_ini_cover.webp"),
-    AboutGameArtItem("Pelukis Gadungan", "art/pelukis_gadungan_cover.webp"),
-    AboutGameArtItem("Malam Siluman", "art/malam_siluman_cover.webp"),
-    AboutGameArtItem("Ular Tangga RP", "art/ular_tangga_cover.webp"),
-    AboutGameArtItem("Cuma Bercanda", "art/cuma_bercanda_cover.webp"),
-    AboutGameArtItem("Meja Pembohong", "art/meja_pembohong_cover.webp"),
-    AboutGameArtItem("Bos Kaki Lima", "art/bos_kaki_lima_cover.webp"),
-)
-
-private val ABOUT_DESIGN_PRINCIPLES = listOf(
-    AboutPrincipleItem(
-        number = "01.",
-        title = "Tongkrongan Pertama, Layar Kedua",
-        description = "Setiap game dirancang agar percakapan tatap muka tetap jadi fokus utama: HP cukup dipakai untuk mengintip kartu rahasia, mengirim suara, atau menggambar garis giliran.",
+private val ABOUT_ARCHITECTURE_LAYERS = listOf(
+    AboutArchitectureItem(
+        title = "Tampilan Native (Kotlin & Jetpack Compose)",
+        description = "Seluruh halaman, papan permainan, dan animasi di aplikasi Android ini kami bangun langsung secara native tanpa browser tersembunyi (WebView), supaya ringan dan nyaman di Mode Gelap maupun Mode Terang.",
     ),
-    AboutPrincipleItem(
-        number = "02.",
-        title = "Mode Oper HP & Wi-Fi Lokal",
-        description = "Bisa bermain bergantian di satu ponsel lewat mode Oper HP atau terhubung bersama teman di sekitar melalui Hotspot LAN tanpa kuota internet, lengkap dengan Layar Panggung untuk TV.",
+    AboutArchitectureItem(
+        title = "Server Mini Lokal (Ktor CIO & SQLite WAL)",
+        description = "Saat mode Hotspot LAN aktif, satu ponsel Host langsung menjalankan server HTTP dan WebSocket lokal sendiri. Teman yang belum memasang APK tetap bisa ikut bergabung lewat browser di HP mereka.",
     ),
-    AboutPrincipleItem(
-        number = "03.",
-        title = "Satu Kode Ruang untuk Semalaman",
-        description = "Host bisa berpindah antar 10 permainan di ruang yang sama tanpa mengusir pemain atau membuat kode baru, lalu menutup malam dengan Rekap Permainan dan Duel Suit Best-of-3.",
+    AboutArchitectureItem(
+        title = "Mesin 10 Permainan Bersama (QuickJS)",
+        description = "Aturan ronde, pembagian kartu rahasia, dan skor untuk kesepuluh game kami satukan lewat mesin QuickJS agar jalannya permainan tetap sinkron dan adil di semua layar.",
     ),
 )
 
@@ -872,117 +844,72 @@ fun NativeAboutScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            // Prototype Info Cards (Oper HP, Hotspot LAN, APK Versioning v1.3.2)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(YukColors.SurfaceCard)
-                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = "1. Mode Oper HP (1 Ponsel Bersama)",
-                    color = YukColors.AmberSoft,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Text(
-                    text = "Cukup pakai satu ponsel! Baca peran atau kartu rahasia secara bergantian lewat fitur Oper HP lengkap dengan tirai privasi agar tidak bocor.",
-                    color = YukColors.TextSecondary,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(YukColors.SurfaceCard)
-                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = "2. Mode Hotspot LAN (Tanpa Kuota)",
-                    color = YukColors.Emerald,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Text(
-                    text = "Nyalakan tethering hotspot dari satu HP Host, lalu teman sekitar bisa langsung bergabung lewat APK maupun browser lokal tanpa internet.",
-                    color = YukColors.TextSecondary,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
-                )
-            }
-
-            // APK Versioning Card (Strictly current APK version v1.3.2)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(YukColors.SurfaceCard)
-                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            // 1. Intro: Tentang Kami & Kreator
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text(
-                        text = "Informasi Versi Aplikasi",
-                        color = YukColors.Rose,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    YukPillTag(
-                        text = "APK v1.3.2",
-                        bgColor = YukColors.Amber.copy(alpha = 0.2f),
-                        textColor = YukColors.AmberSoft,
-                    )
-                }
-                Text(
-                    text = "Yuk Main Android Native (Build 7 · Versi 1.3.2). Dikembangkan untuk menghidupkan suasana kumpul keluarga & tongkrongan Indonesia.",
-                    color = YukColors.TextSecondary,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
-                )
-            }
+                    Box(
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(YukEmblemFrameBrush)
+                            .padding(2.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(YukColors.SurfaceCard),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "IL",
+                                color = YukColors.AmberSoft,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                        }
+                    }
 
-            // Creator Hero
-            HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "Ilham Liorahmat",
+                            color = YukColors.TextPrimary,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                        Text(
+                            text = "Liorahmat · Kreator Yuk Main · Android v1.3.2",
+                            color = YukColors.TextSecondary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+
                 Text(
-                    text = "Ilham Liorahmat · Kreator Yuk Main · 100% Source Available*",
-                    color = YukColors.AmberSoft,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = "Membangun permainan tongkrongan yang hidup bersama teman.",
+                    text = "Merancang permainan kumpul bareng yang langsung terasa akrab.",
                     color = YukColors.TextPrimary,
-                    fontSize = 23.sp,
+                    fontSize = 22.sp,
                     lineHeight = 29.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
-                Text(
-                    text = "Halo, saya Ilham Liorahmat (Liorahmat). Yuk Main lahir dari kebutuhan sederhana saat kumpul bareng teman: ingin langsung main game sosial berbahasa Indonesia tanpa akun rumit, atau menunjuk satu orang jadi moderator yang tidak ikut bermain.",
-                    color = YukColors.TextSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 20.sp,
-                )
-            }
 
-            // External Links
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Halo! Yuk Main kami bangun lewat karya Ilham Liorahmat (Liorahmat). Bagi kami, game pesta yang seru seharusnya tidak menenggelamkan pemainnya ke layar masing-masing, melainkan membantu obrolan, tawa, dan tebak-tebakan tatap muka langsung mengalir.",
+                    color = YukColors.TextSecondary,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1005,9 +932,19 @@ fun NativeAboutScreen(
                     ) {
                         Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text("GitHub", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(
+                            text = "GitHub",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
                         Spacer(modifier = Modifier.size(4.dp))
-                        Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(14.dp), tint = YukColors.TextMuted)
+                        Icon(
+                            imageVector = Icons.Rounded.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = YukColors.TextMuted,
+                        )
                     }
 
                     OutlinedButton(
@@ -1028,7 +965,13 @@ fun NativeAboutScreen(
                     ) {
                         Icon(Icons.Rounded.Public, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text("liorahmat.xo.je", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            text = "liorahmat.xo.je",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
 
@@ -1037,171 +980,103 @@ fun NativeAboutScreen(
                 }
             }
 
-            // 10 Real Game Artworks
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "10 Game Aktif",
-                        color = YukColors.TextPrimary,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Text(
-                        text = "Karya Ilham Liorahmat",
-                        color = YukColors.TextMuted,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(YukColors.SurfaceCard)
-                        .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ABOUT_GAME_SHOWCASE.chunked(2).forEach { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            pair.forEach { item ->
-                                AboutGameCoverTile(
-                                    item = item,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Design Principles
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // 2. Why: Mengapa Yuk Main Dibuat?
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Text(
-                    text = "Prinsip di Balik Yuk Main",
+                    text = "Mengapa Yuk Main Dibuat?",
                     color = YukColors.TextPrimary,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
-                ABOUT_DESIGN_PRINCIPLES.forEach { principle ->
+                Text(
+                    text = "Saat nongkrong atau berkumpul bersama keluarga, sering kali keinginan untuk main bareng terhambat hal teknis: ada teman yang malas bikin akun, koneksi internet sedang tidak stabil, atau satu orang terpaksa mengalah jadi moderator dan tidak bisa ikut bermain.",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                )
+                Text(
+                    text = "Karena itu, kami merancang Yuk Main agar siapa pun bisa langsung bermain dalam hitungan detik. Kamu bisa bermain bergantian lewat satu ponsel dengan mode Oper HP lengkap dengan tirai privasi, atau menghubungkan beberapa ponsel sekaligus lewat Hotspot LAN tanpa kuota internet.",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                )
+            }
+
+            // 3. How: Bagaimana Kami Membangunnya?
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Bagaimana Kami Membangunnya?",
+                    color = YukColors.TextPrimary,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Text(
+                    text = "Supaya tetap gesit, hemat baterai, dan bisa dipakai meski tanpa sinyal, kami membangun versi Android ini dengan tiga fondasi utama:",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                )
+
+                ABOUT_ARCHITECTURE_LAYERS.forEachIndexed { index, layer ->
+                    if (index > 0) {
+                        HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+                    }
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(YukColors.SurfaceCard)
-                            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                text = principle.number,
-                                color = YukColors.AmberSoft,
-                                fontSize = 13.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                text = principle.title,
-                                color = YukColors.TextPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
                         Text(
-                            text = principle.description,
+                            text = layer.title,
+                            color = YukColors.AmberSoft,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = layer.description,
                             color = YukColors.TextSecondary,
-                            fontSize = 12.sp,
-                            lineHeight = 18.sp,
+                            fontSize = 13.sp,
+                            lineHeight = 20.sp,
                         )
                     }
                 }
             }
 
-            // License Explanation
-            HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Shield,
-                        contentDescription = null,
-                        tint = YukColors.AmberSoft,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = "PolyForm Noncommercial License 1.0.0",
-                        color = YukColors.AmberSoft,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+            // License & Source Transparency
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Text(
-                    text = "Kenapa \"100% Source Available*\"?",
+                    text = "100% Source Available · PolyForm Noncommercial 1.0.0",
+                    color = YukColors.Emerald,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "Terbuka untuk dipelajari, gratis untuk berkumpul.",
                     color = YukColors.TextPrimary,
-                    fontSize = 17.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(YukColors.SurfaceCard)
-                        .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = "Terbuka & Gratis untuk Pemakaian Non-Komersial",
-                        color = YukColors.TextPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = "Seluruh kode sumber Yuk Main dipublikasikan secara terbuka. Siapa pun bebas membaca, mempelajari arsitekturnya, membuat fork, memodifikasi, hingga melakukan self-hosting untuk keperluan pribadi, edukasi, riset, maupun nongkrong bersama komunitas tanpa biaya apa pun.",
-                        color = YukColors.TextSecondary,
-                        fontSize = 12.sp,
-                        lineHeight = 18.sp,
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(YukColors.SurfaceCard)
-                        .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = "Bukan Open-Source Komersial Tanpa Batas",
-                        color = YukColors.TextPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = "Lisensi PolyForm Noncommercial 1.0.0 tidak mengizinkan pihak lain memonetisasi, menjual ulang, memasang iklan, atau menghadirkan layanan komersial berbayar dari kode sumber Yuk Main tanpa izin tertulis dari Ilham Liorahmat.",
-                        color = YukColors.TextSecondary,
-                        fontSize = 12.sp,
-                        lineHeight = 18.sp,
-                    )
-                }
-
+                Text(
+                    text = "Kami membuka seluruh kode sumber Yuk Main agar siapa pun bebas membaca, memodifikasi, atau memasangnya sendiri untuk kebutuhan pribadi, belajar, dan komunitas tanpa biaya. Lisensi ini hanya menjaga agar karya ini tidak dijual ulang atau dimonetisasi secara komersial tanpa izin tertulis dari kami.",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                )
                 Button(
                     onClick = {
                         triggerHaptic()
@@ -1224,7 +1099,7 @@ fun NativeAboutScreen(
 
             HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
             Text(
-                text = "Yuk Main Android v1.3.2 · Hak Cipta (c) 2026 Ilham Liorahmat",
+                text = "Yuk Main Android v1.3.2 (Build 7) · Hak Cipta (c) 2026 Ilham Liorahmat",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
@@ -1261,50 +1136,6 @@ private fun NativeSubScreenTopBar(
             color = YukColors.TextPrimary,
             fontSize = 18.sp,
             fontWeight = FontWeight.ExtraBold,
-        )
-    }
-}
-
-@Composable
-private fun AboutGameCoverTile(
-    item: AboutGameArtItem,
-    modifier: Modifier = Modifier,
-) {
-    val coverBitmap = rememberAssetImage(item.assetPath)
-    Box(
-        modifier = modifier
-            .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(12.dp))
-            .background(YukColors.SurfaceElevated)
-            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(12.dp)),
-    ) {
-        if (coverBitmap != null) {
-            Image(
-                bitmap = coverBitmap,
-                contentDescription = item.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color(0xD90F1322)),
-                    ),
-                ),
-        )
-        Text(
-            text = item.title,
-            color = Color(0xFFF1F5F9),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
         )
     }
 }
