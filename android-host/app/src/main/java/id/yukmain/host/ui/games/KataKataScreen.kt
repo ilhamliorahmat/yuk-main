@@ -124,13 +124,27 @@ fun KataKataRoomScreen(
                 }
             }
             if (room.status != "round_end") {
+                val untimed = room.roundEndsAtMs <= 0L
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Rounded.Timer, contentDescription = null, tint = if (remainingSec <= 30) YukColors.Rose else YukColors.Amber, modifier = Modifier.size(16.dp))
+                    Icon(
+                        Icons.Rounded.Timer,
+                        contentDescription = null,
+                        tint = when {
+                            untimed -> YukColors.EmeraldLight
+                            remainingSec <= 30 -> YukColors.Rose
+                            else -> YukColors.Amber
+                        },
+                        modifier = Modifier.size(16.dp),
+                    )
                     Text(
-                        text = "%02d:%02d".format(remainingSec / 60, remainingSec % 60),
-                        color = if (remainingSec <= 30) YukColors.RoseLight else YukColors.AmberSoft,
-                        fontSize = 15.sp,
-                        fontFamily = FontFamily.Monospace,
+                        text = if (untimed) "Tanpa Batas" else "%02d:%02d".format(remainingSec / 60, remainingSec % 60),
+                        color = when {
+                            untimed -> YukColors.EmeraldLight
+                            remainingSec <= 30 -> YukColors.RoseLight
+                            else -> YukColors.AmberSoft
+                        },
+                        fontSize = if (untimed) 12.sp else 15.sp,
+                        fontFamily = if (untimed) FontFamily.Default else FontFamily.Monospace,
                         fontWeight = FontWeight.ExtraBold,
                     )
                 }
@@ -141,7 +155,7 @@ fun KataKataRoomScreen(
             Button(
                 onClick = { controller.dispatchAction("resolveKataKataTimeout") },
                 modifier = Modifier.fillMaxWidth().height(46.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.OnRose),
             ) {
                 Text("Waktu Habis! Selesaikan Ronde", fontWeight = FontWeight.Bold)
             }
@@ -162,7 +176,7 @@ fun KataKataRoomScreen(
                 YukPillTag(
                     text = if (res.winnerTeam == "warga") "WARGA MENANG" else "PENYUSUP MENANG",
                     bgColor = if (res.winnerTeam == "warga") YukColors.Emerald else YukColors.Rose,
-                    textColor = YukColors.BgDeep,
+                    textColor = if (res.winnerTeam == "warga") YukColors.OnEmerald else YukColors.OnRose,
                 )
                 Text(res.reason, color = YukColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 res.citizenWord?.let { Text("Kata Warga: $it", color = YukColors.Emerald, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
@@ -179,7 +193,7 @@ fun KataKataRoomScreen(
                         Button(
                             onClick = { controller.dispatchAction("startKataKataRound") },
                             modifier = Modifier.weight(1f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) { Text("Main Lagi", fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -308,7 +322,7 @@ fun KataKataRoomScreen(
                             },
                             enabled = lastChanceGuess.trim().isNotEmpty(),
                             modifier = Modifier.weight(1f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) { Text("Tebak Kata", fontWeight = FontWeight.Bold) }
                     }
                 } else {
@@ -335,7 +349,7 @@ fun KataKataRoomScreen(
                         YukPillTag(
                             text = if (el.wasSpy) "Penyusup" else "Warga",
                             bgColor = if (el.wasSpy) YukColors.Rose else YukColors.SurfaceElevated,
-                            textColor = if (el.wasSpy) YukColors.BgDeep else YukColors.TextPrimary,
+                            textColor = if (el.wasSpy) YukColors.OnRose else YukColors.TextPrimary,
                         )
                     }
                 }
@@ -368,7 +382,7 @@ fun KataKataRoomScreen(
                             modifier = Modifier.weight(1f).height(44.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (myVote == "yes") YukColors.Rose else YukColors.SurfaceElevated,
-                                contentColor = if (myVote == "yes") YukColors.BgDeep else YukColors.TextPrimary,
+                                contentColor = if (myVote == "yes") YukColors.OnRose else YukColors.TextPrimary,
                             ),
                         ) { Text("Setuju (${vote.votes.values.count { it == "yes" }})", fontWeight = FontWeight.Bold) }
                         Button(
@@ -381,7 +395,7 @@ fun KataKataRoomScreen(
                             modifier = Modifier.weight(1f).height(44.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (myVote == "no") YukColors.Emerald else YukColors.SurfaceElevated,
-                                contentColor = if (myVote == "no") YukColors.BgDeep else YukColors.TextPrimary,
+                                contentColor = if (myVote == "no") YukColors.OnEmerald else YukColors.TextPrimary,
                             ),
                         ) { Text("Tolak (${vote.votes.values.count { it == "no" }})", fontWeight = FontWeight.Bold) }
                     }
@@ -448,7 +462,9 @@ private fun KataKataLobbyView(
 ) {
     val room = snapshot.room
     val activePlayersCount = snapshot.players.count { !it.isBrb }
-    var durationMin by remember(room.roundDurationSec) { mutableStateOf((room.roundDurationSec / 60).coerceIn(2, 20)) }
+    var durationMin by remember(room.roundDurationSec) {
+        mutableStateOf(if (room.roundDurationSec <= 0) 0 else (room.roundDurationSec / 60).coerceIn(2, 20))
+    }
     var spyMode by remember(room.spyMode) { mutableStateOf(room.spyMode) }
     var selectedPacks by remember(room.enabledPacks) {
         mutableStateOf(room.enabledPacks.ifEmpty { listOf("kuliner", "keseharian") })
@@ -507,21 +523,39 @@ private fun KataKataLobbyView(
             }
 
             if (isHost) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Durasi Ronde: $durationMin menit", color = YukColors.TextSecondary, fontSize = 13.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(4, 6, 8, 10).forEach { m ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = if (durationMin == 0) "Durasi Ronde: Tanpa Batas" else "Durasi Ronde: $durationMin menit",
+                        color = YukColors.TextSecondary,
+                        fontSize = 13.sp,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf(0 to "Tanpa Batas", 4 to "4m", 6 to "6m", 8 to "8m", 10 to "10m").forEach { (m, label) ->
+                            val selected = durationMin == m
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(if (durationMin == m) YukColors.Amber else YukColors.BgDeep)
+                                    .background(if (selected) YukColors.Amber else YukColors.BgDeep)
+                                    .border(
+                                        1.dp,
+                                        if (selected) YukColors.Amber else YukColors.BorderSubtle,
+                                        RoundedCornerShape(8.dp),
+                                    )
                                     .clickable {
                                         durationMin = m
                                         saveSettings(nextDurMin = m)
                                     }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    .padding(horizontal = 10.dp, vertical = 7.dp),
                             ) {
-                                Text("${m}m", color = if (durationMin == m) YukColors.BgDeep else YukColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = label,
+                                    color = if (selected) YukColors.OnAmber else YukColors.TextSecondary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
                             }
                         }
                     }
@@ -542,7 +576,7 @@ private fun KataKataLobbyView(
                                 .padding(vertical = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(label, color = if (spyMode == id) YukColors.BgDeep else YukColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(label, color = if (spyMode == id) YukColors.OnAmber else YukColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -605,7 +639,8 @@ private fun KataKataLobbyView(
                     Text("+ Tambah Pasangan Kata", color = YukColors.Cyan, fontSize = 12.sp)
                 }
             } else {
-                Text("Durasi: $durationMin menit | Mode: ${room.spyMode}", color = YukColors.TextMuted, fontSize = 12.sp)
+                val durSummary = if (durationMin == 0) "Tanpa Batas" else "$durationMin menit"
+                Text("Durasi: $durSummary | Mode: ${room.spyMode}", color = YukColors.TextMuted, fontSize = 12.sp)
             }
         }
 
@@ -615,7 +650,7 @@ private fun KataKataLobbyView(
                 enabled = !uiState.actionPending && activePlayersCount >= 3,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(6.dp))

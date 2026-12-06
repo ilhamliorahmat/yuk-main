@@ -102,7 +102,7 @@ fun HostControlBar(
                 border = BorderStroke(1.dp, if (hotspotActive) YukColors.Emerald else YukColors.BorderStrong),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = if (hotspotActive) YukColors.Emerald else YukColors.BgDeep,
-                    contentColor = if (hotspotActive) YukColors.BgDeep else YukColors.TextPrimary,
+                    contentColor = if (hotspotActive) YukColors.OnEmerald else YukColors.TextPrimary,
                 ),
             ) {
                 Icon(
@@ -125,7 +125,7 @@ fun HostControlBar(
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = YukColors.Amber,
-                    contentColor = YukColors.BgDeep,
+                    contentColor = YukColors.OnAmber,
                 ),
             ) {
                 Icon(

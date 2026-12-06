@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuk Main — Hub Permainan Pesta & Tongkrongan</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            nusantara: {
+              indigo: '#0F1322',
+              slate: '#171C30',
+              card: '#1E243D',
+              ochre: '#F59E0B',
+              terracotta: '#E05A47',
+              emerald: '#10B981',
+              warungBg: '#F4EFE6',
+              warungCard: '#FFFFFF',
+              warungBorder: '#DCD3C1',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle batik/kawung inspired geometric background pattern */
+    .batik-pattern-dark {
+      background-color: #0F1322;
+      background-image: radial-gradient(rgba(245, 158, 11, 0.08) 1.5px, transparent 1.5px),
+                        radial-gradient(rgba(16, 185, 129, 0.06) 1.5px, #0F1322 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    .batik-pattern-light {
+      background-color: #F6F7FB;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1.5px, transparent 1.5px),
+                        radial-gradient(rgba(217, 119, 6, 0.07) 1.5px, #F6F7FB 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    /* Hide scrollbar for horizontal category chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth bottom sheet & modal transitions */
+    .sheet-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Tactile card press */
+    .game-card-press {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .game-card-press:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950 min-h-screen flex justify-center items-start sm:py-6">
+
+  <!-- Mobile App Container (Max 430px centered on desktop with device frame) -->
+  <div id="app-shell" class="relative w-full max-w-[430px] min-h-screen sm:min-h-[860px] sm:max-h-[880px] sm:rounded-[2.5rem] sm:border-[6px] sm:border-slate-800/90 sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col batik-pattern-dark text-slate-100 transition-colors duration-300">
+
+    <!-- Minimal Top Header (Theme Toggle Only) -->
+    <header id="app-header" class="sticky top-0 z-20 px-5 pt-5 pb-3 flex items-center justify-between transition-colors duration-300">
+      <div id="host-back-wrapper" class="hidden">
+        <button onclick="exitHostView()" id="host-back-btn" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Menu Utama</span>
+        </button>
+      </div>
+      <div id="header-spacer"></div>
+
+      <!-- Theme Toggle Button -->
+      <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Ganti Tema" title="Ganti Tema Nongkrong / Warung" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-amber-400 transition active:scale-95">
+        <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+      </button>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: MAIN MENU (CENTERED LOGO + 3 CORE BUTTONS)        -->
+    <!-- ========================================================= -->
+    <main id="main-menu-view" class="flex-1 flex flex-col items-center justify-center px-6 pb-12 text-center space-y-8">
+      <!-- Brand Emblem & Title -->
+      <div class="space-y-3 flex flex-col items-center">
+        <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 p-[3px] shadow-xl shadow-orange-500/20">
+          <div id="hero-logo-inner" class="w-full h-full rounded-[21px] bg-[#14192D] flex items-center justify-center transition-colors duration-300">
+            <i data-lucide="dice-5" class="w-12 h-12 text-amber-400"></i>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-3xl tracking-tight">Yuk Main</h1>
+          <p id="subtitle-text" class="text-xs text-slate-400 mt-1">Hub Permainan Pesta & Tongkrongan</p>
+        </div>
+      </div>
+
+      <!-- 3 Primary Action Buttons -->
+      <div class="w-full max-w-[300px] space-y-3">
+        <!-- Main (Play) -->
+        <button onclick="openPlayModeModal()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-display font-bold text-base shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2.5 hover:brightness-105 active:scale-[0.98] transition">
+          <i data-lucide="play" class="w-5 h-5 fill-slate-950"></i>
+          <span>Main</span>
+        </button>
+
+        <!-- Pengaturan (Settings) -->
+        <button id="menu-settings-btn" onclick="openSettingsModal()" class="w-full py-3.5 px-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-sm flex items-center justify-center gap-2.5 active:scale-[0.98] transition">
+          <i data-lucide="settings" class="w-4 h-4 text-amber-400"></i>
+          <span>Pengaturan</span>
+        </button>
+
+        <!-- Tentang Kami (About Us) -->
+        <button id="menu-about-btn" onclick="openAboutModal()" class="w-full py-3.5 px-5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 font-bold text-sm flex items-center justify-center gap-2.5 active:scale-[0.98] transition">
+          <i data-lucide="info" class="w-4 h-4 text-emerald-400"></i>
+          <span>Tentang Kami</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: HOST GAME CATALOG (SHOWN ONLY TO HOST)            -->
+    <!-- ========================================================= -->
+    <section id="host-games-view" class="hidden flex-1 flex flex-col overflow-hidden px-5 pb-6">
+      <div class="mb-3">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500">Mode Host • Lokal</span>
+        <h2 class="font-display font-bold text-xl">Pilih Permainan</h2>
+        <p id="host-subtitle" class="text-xs text-slate-400">Pilih game untuk memulai room bersama teman</p>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div id="category-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 shrink-0"></div>
+
+      <!-- Game Count Header -->
+      <div class="flex items-center justify-between text-[11px] opacity-70 pb-2 shrink-0">
+        <span id="game-count-label">Menampilkan 10 game</span>
+      </div>
+
+      <!-- 2-Column Game Grid -->
+      <div id="games-grid" class="grid grid-cols-2 gap-3 overflow-y-auto no-scrollbar pb-4 flex-1"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: PLAY MODE POPUP (LOKAL/ONLINE + HOST/JOIN)         -->
+    <!-- ========================================================= -->
+    <div id="play-mode-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div id="play-mode-card" class="w-full max-w-[380px] rounded-3xl bg-[#181E34] border border-white/15 p-5 shadow-2xl text-slate-100 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500">Mulai Bermain</span>
+            <h3 class="font-display font-bold text-lg">Pilih Mode Koneksi</h3>
+          </div>
+          <button onclick="closePlayModeModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/15 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Network Toggle: Lokal vs Online -->
+        <div id="network-toggle-box" class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-white/5 border border-white/10">
+          <button id="net-btn-local" onclick="setNetworkMode('local')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-amber-400 text-slate-950 shadow-sm transition">
+            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+            <span>Lokal</span>
+          </button>
+          <button id="net-btn-online" onclick="setNetworkMode('online')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 opacity-75 transition">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            <span>Online</span>
+          </button>
+        </div>
+
+        <!-- Host & Join Options Container (Covered when Online is toggled) -->
+        <div class="relative space-y-2.5">
+          <!-- Host Room Button -->
+          <button id="btn-host-room" onclick="enterHostView()" class="w-full p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-500/15 border border-amber-500/30 hover:border-amber-400 flex items-center justify-between text-left transition active:scale-[0.98] disabled:opacity-40">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
+                <i data-lucide="crown" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="font-display font-bold text-sm">Buat Room (Host)</p>
+                <p class="text-[11px] opacity-75">Pilih game & atur permainan</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-amber-400"></i>
+          </button>
+
+          <!-- Join Room Button -->
+          <button id="btn-join-room" onclick="openJoinRoomModal()" class="w-full p-4 rounded-2xl bg-gradient-to-r from-emerald-500/20 to-teal-500/15 border border-emerald-500/30 hover:border-emerald-400 flex items-center justify-between text-left transition active:scale-[0.98] disabled:opacity-40">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0">
+                <i data-lucide="log-in" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="font-display font-bold text-sm">Gabung Room</p>
+                <p class="text-[11px] opacity-75">Masuk ke room teman di sekitar</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-400"></i>
+          </button>
+
+          <!-- Transparent "Segera Hadir" Overlay for Online Mode -->
+          <div id="online-coming-soon-overlay" class="hidden absolute inset-0 rounded-2xl bg-slate-950/70 backdrop-blur-[3px] border border-white/15 flex flex-col items-center justify-center text-center p-4">
+            <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-extrabold text-xs tracking-wide shadow-md">
+              Segera Hadir
+            </span>
+            <p class="text-[11px] text-slate-200 mt-1.5 font-medium">Mode bermain jarak jauh via internet sedang disiapkan!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: JOIN ROOM (APK LOCAL LAN / HOTSPOT DISCOVERY)      -->
+    <!-- ========================================================= -->
+    <div id="join-room-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div id="join-room-card" class="w-full max-w-[390px] rounded-3xl bg-[#181E34] border border-white/15 p-5 shadow-2xl text-slate-100 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-500">Hotspot / Wi-Fi Lokal</span>
+            <h3 class="font-display font-bold text-lg flex items-center gap-2">
+              <span>Gabung Room</span>
+            </h3>
+          </div>
+          <button onclick="closeJoinRoomModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/15 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Player Name Input (As in APK) -->
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold uppercase tracking-wider opacity-75">Nama Pemain</label>
+          <input id="player-name-input" type="text" maxlength="16" placeholder="Masukkan namamu..." class="join-input w-full py-2.5 px-3.5 rounded-2xl bg-black/25 border border-white/15 text-sm font-semibold focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <!-- Nearby Rooms on Same Hotspot/Wi-Fi -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider opacity-75 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Room di Jaringan Lokal
+            </span>
+            <button onclick="refreshLocalRooms()" class="text-[11px] font-bold text-emerald-500 flex items-center gap-1 hover:underline">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Segarkan
+            </button>
+          </div>
+
+          <div id="discovered-rooms-list" class="space-y-2">
+            <button onclick="joinDiscoveredRoom('Room Bang Dimas', '192.168.43.1')" class="room-item w-full p-3 rounded-2xl bg-white/5 border border-white/10 hover:border-emerald-400 flex items-center justify-between text-left transition active:scale-[0.98]">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                  <i data-lucide="wifi" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="font-bold text-xs">Room Bang Dimas</p>
+                  <p class="text-[10px] opacity-65">192.168.43.1 • 3/8 Pemain</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[10px]">Gabung</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual Host IP / QR Scan Fallback (As in APK) -->
+        <div class="pt-1 border-t border-white/10 space-y-2">
+          <label class="text-[11px] font-bold uppercase tracking-wider opacity-75">Atau Alamat IP Host</label>
+          <div class="flex gap-2">
+            <input id="room-code-input" type="text" placeholder="192.168.43.1" class="join-input flex-1 py-2.5 px-3.5 rounded-2xl bg-black/25 border border-white/15 font-mono text-xs font-semibold focus:outline-none focus:border-emerald-400" />
+            <button onclick="simulateQrScan()" title="Scan QR Host" class="px-3.5 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-500 flex items-center justify-center hover:bg-amber-500/30 transition">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="submitJoinRoom()" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400 transition">
+          Gabung via IP
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- BOTTOM SHEET DRAWER: GAME LOBBY & RULES SETUP             -->
+    <!-- ========================================================= -->
+    <div id="game-drawer-backdrop" onclick="closeGameDrawer()" class="sheet-backdrop fixed inset-0 z-40 bg-black/70 backdrop-blur-xs hidden opacity-0"></div>
+    <div id="game-drawer-panel" class="sheet-panel fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 rounded-t-[2rem] bg-[#181E34] border-t border-white/15 p-5 pb-7 shadow-2xl translate-y-full text-slate-100">
+      <div class="w-12 h-1.5 rounded-full bg-slate-500/40 mx-auto mb-4"></div>
+      <div id="drawer-content">
+        <!-- Populated dynamically on game selection -->
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: MEJA DECK PREVIEW (20 CARDS FROM APK)              -->
+    <!-- ========================================================= -->
+    <div id="deck-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div id="deck-modal-card" class="w-full max-w-[390px] rounded-3xl bg-[#181E34] border border-white/15 p-5 shadow-2xl text-slate-100 max-h-[82vh] flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Aset Kartu Meja</span>
+            <h3 class="font-display font-bold text-lg">Koleksi Dek Meja (20)</h3>
+          </div>
+          <button onclick="closeDeckModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/15 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="deck-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-3"></div>
+        <div id="deck-cards-grid" class="grid grid-cols-2 gap-2.5 overflow-y-auto pr-1 no-scrollbar flex-1"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: PENGATURAN (SETTINGS)                              -->
+    <!-- ========================================================= -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div id="settings-modal-card" class="w-full max-w-[390px] rounded-3xl bg-[#181E34] border border-white/15 p-5 shadow-2xl text-slate-100 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h3 class="font-display font-bold text-lg flex items-center gap-2">
+            <i data-lucide="settings" class="w-5 h-5 text-amber-400"></i>
+            <span>Pengaturan</span>
+          </h3>
+          <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/15 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <!-- Efek Suara Toggle -->
+          <div class="settings-row flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="font-bold">Efek Suara</p>
+                <p class="text-[11px] opacity-70">Suara kartu, dadu, & timer</p>
+              </div>
+            </div>
+            <button id="toggle-sound" onclick="toggleSetting('sound')" class="w-11 h-6 rounded-full bg-emerald-500 p-0.5 transition-colors relative">
+              <span class="block w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+            </button>
+          </div>
+
+          <!-- Getaran / Haptic Toggle -->
+          <div class="settings-row flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
+                <i data-lucide="vibrate" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="font-bold">Getaran (Haptic)</p>
+                <p class="text-[11px] opacity-70">Umpan balik sentuhan & giliran</p>
+              </div>
+            </div>
+            <button id="toggle-haptic" onclick="toggleSetting('haptic')" class="w-11 h-6 rounded-full bg-emerald-500 p-0.5 transition-colors relative">
+              <span class="block w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+            </button>
+          </div>
+
+          <!-- Layar Tetap Menyala Toggle -->
+          <div class="settings-row flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center">
+                <i data-lucide="sun-medium" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="font-bold">Layar Tetap Menyala</p>
+                <p class="text-[11px] opacity-70">Cegah layar mati saat bermain</p>
+              </div>
+            </div>
+            <button id="toggle-wakelock" onclick="toggleSetting('wakelock')" class="w-11 h-6 rounded-full bg-emerald-500 p-0.5 transition-colors relative">
+              <span class="block w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+            </button>
+          </div>
+
+          <!-- Tema Tampilan Selector -->
+          <div class="settings-row p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="palette" class="w-4 h-4 text-amber-500"></i>
+              <p class="font-bold">Tema Tampilan</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="theme-opt-dark" onclick="setThemeExplicit('dark')" class="py-2 px-3 rounded-xl text-[11px] font-bold bg-amber-400 text-slate-950 transition">
+                Nongkrong Night
+              </button>
+              <button id="theme-opt-light" onclick="setThemeExplicit('light')" class="py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 opacity-75 transition">
+                Warung Tabletop
+              </button>
+            </div>
+          </div>
+
+          <!-- Bahasa Selector -->
+          <div class="settings-row flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                <i data-lucide="languages" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="font-bold">Bahasa</p>
+                <p class="text-[11px] opacity-70">Bahasa antarmuka & kartu</p>
+              </div>
+            </div>
+            <select id="language-select" onchange="changeLanguage(this.value)" class="px-2.5 py-1.5 rounded-xl bg-slate-900/70 border border-white/15 text-xs font-semibold text-amber-400 focus:outline-none">
+              <option value="id" selected>Indonesia</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="closeSettingsModal()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 transition">
+          Simpan & Tutup
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: TENTANG KAMI (ABOUT US & VERSION BREAKDOWN)        -->
+    <!-- ========================================================= -->
+    <div id="about-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div id="about-modal-card" class="w-full max-w-[390px] rounded-3xl bg-[#181E34] border border-white/15 p-5 shadow-2xl text-slate-100 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-lg flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+            <span>Tentang Kami</span>
+          </h3>
+          <button onclick="closeAboutModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/15">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs leading-relaxed opacity-95">
+          <div class="about-box p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+            <p class="font-bold text-amber-500">1. Mode 1 HP Oper-operan</p>
+            <p>Cukup pakai satu ponsel! Baca peran atau kartu rahasia secara bergantian lalu oper ke teman di sebelahmu.</p>
+          </div>
+          <div class="about-box p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+            <p class="font-bold text-emerald-500">2. Mode Hotspot LAN (Tanpa Kuota)</p>
+            <p>Nyalakan tethering hotspot dari satu HP, dan teman lain bisa langsung bergabung lewat browser lokal tanpa internet.</p>
+          </div>
+          <div class="about-box p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="font-bold text-rose-500">Informasi Versi Aplikasi</p>
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-500 font-mono text-[10px] font-bold">v2.4.18-p3</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
+              <div class="version-pill p-2 rounded-xl bg-black/20 border border-white/10">
+                <span class="block text-[9px] uppercase opacity-65">Version</span>
+                <span class="font-display font-bold text-xs text-amber-500">2.4</span>
+              </div>
+              <div class="version-pill p-2 rounded-xl bg-black/20 border border-white/10">
+                <span class="block text-[9px] uppercase opacity-65">Iteration</span>
+                <span class="font-display font-bold text-xs text-emerald-500">14</span>
+              </div>
+              <div class="version-pill p-2 rounded-xl bg-black/20 border border-white/10">
+                <span class="block text-[9px] uppercase opacity-65">Build</span>
+                <span class="font-display font-bold text-xs text-sky-500">20418</span>
+              </div>
+              <div class="version-pill p-2 rounded-xl bg-black/20 border border-white/10">
+                <span class="block text-[9px] uppercase opacity-65">Patch</span>
+                <span class="font-display font-bold text-xs text-rose-500">p3</span>
+              </div>
+            </div>
+            <p class="text-[11px] opacity-75 pt-1">Dikembangkan untuk menghidupkan suasana kumpul keluarga & tongkrongan Nusantara.</p>
+          </div>
+        </div>
+
+        <button onclick="closeAboutModal()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Toast Notification (Replaces alert()) -->
+    <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+      <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+      <span id="toast-message">Permainan dimulai!</span>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: ALL 10 GAMES FROM APK & CUSTOM ILLUSTRATED SVG ARTWORKS
+    // =========================================================================
+    const GAMES = [
+      {
+        id: 'spyfall',
+        title: 'Spyfall',
+        category: 'Sosial & Deduksi',
+        minPlayers: 3,
+        maxPlayers: 8,
+        duration: '10–15 mnt',
+        accent: 'from-indigo-500/30 to-purple-600/20',
+        badgeColor: 'text-indigo-300 bg-indigo-500/20 border-indigo-400/30',
+        rules: 'Semua pemain mendapat lokasi rahasia yang sama (misal: Stasiun Gambir atau Warung Tegal), kecuali satu Mata-Mata! Saling lempar pertanyaan cerdas untuk membongkar penyusup sebelum waktu habis.',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <circle cx="40" cy="40" r="30" fill="#312E81" opacity="0.6"/>
+                <path d="M22 36 Q40 24 58 36 L52 24 Q40 19 28 24 Z" fill="#F59E0B"/>
+                <rect x="20" y="35" width="40" height="4" rx="2" fill="#D97706"/>
+                <circle cx="32" cy="46" r="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                <circle cx="48" cy="46" r="5" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                <line x1="37" y1="46" x2="43" y2="46" stroke="#38BDF8" stroke-width="2"/>
+              </svg>`
+      },
+      {
+        id: 'bos-kaki-lima',
+        title: 'Bos Kaki Lima',
+        category: 'Kartu & Meja',
+        minPlayers: 2,
+        maxPlayers: 6,
+        duration: '15–20 mnt',
+        accent: 'from-amber-500/30 to-orange-600/20',
+        badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-400/30',
+        rules: 'Kelola gerobak kuliner andalanmu! Kumpulkan kartu bahan baku, hadapi razia Satpol PP atau hujan deras, dan raup omzet tertinggi di antara pedagang lainnya.',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <rect x="18" y="30" width="44" height="24" rx="4" fill="#F59E0B"/>
+                <path d="M14 30 L66 30 L60 18 L20 18 Z" fill="#E05A47"/>
+                <circle cx="28" cy="58" r="6" fill="#1E293B" stroke="#FBBF24" stroke-width="2"/>
+                <circle cx="52" cy="58" r="6" fill="#1E293B" stroke="#FBBF24" stroke-width="2"/>
+                <rect x="25" y="35" width="30" height="10" rx="2" fill="#FEF3C7"/>
+              </svg>`
+      },
+      {
+        id: 'meja-pembohong',
+        title: 'Meja Pembohong',
+        category: 'Kartu & Meja',
+        minPlayers: 3,
+        maxPlayers: 6,
+        duration: '10–15 mnt',
+        accent: 'from-rose-500/30 to-red-600/20',
+        badgeColor: 'text-rose-300 bg-rose-500/20 border-rose-400/30',
+        hasDeckPreview: true,
+        rules: 'Letakkan kartu dek Meja (Kota, Pasar Jajanan SD, Rumah, atau Remi) secara tertutup dan klaim nilainya. Jika lawan tidak percaya, buka kartunya—yang berbohong atau salah menuduh kena hukuman!',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <rect x="18" y="22" width="26" height="36" rx="4" transform="rotate(-10 18 22)" fill="#E05A47" stroke="#FDE68A" stroke-width="1.5"/>
+                <rect x="34" y="20" width="26" height="36" rx="4" transform="rotate(8 34 20)" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+                <text x="45" y="43" text-anchor="middle" fill="#FBBF24" font-size="16" font-weight="bold">?</text>
+              </svg>`
+      },
+      {
+        id: 'malam-siluman',
+        title: 'Malam Siluman',
+        category: 'Sosial & Deduksi',
+        minPlayers: 5,
+        maxPlayers: 12,
+        duration: '15–25 mnt',
+        accent: 'from-emerald-500/30 to-teal-700/20',
+        badgeColor: 'text-emerald-300 bg-emerald-500/20 border-emerald-400/30',
+        rules: 'Saat malam tiba di desa, para Siluman diam-diam mengincar warga. Di pagi hari, warga desa berdiskusi dan melakukan voting untuk mengusir siluman sebelum desa dikuasai.',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <path d="M46 18 A20 20 0 1 0 62 50 A16 16 0 1 1 46 18 Z" fill="#FBBF24"/>
+                <circle cx="33" cy="46" r="2.5" fill="#EF4444"/>
+                <circle cx="43" cy="46" r="2.5" fill="#EF4444"/>
+                <path d="M24 58 Q40 50 56 58" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </svg>`
+      },
+      {
+        id: 'pelukis-gadungan',
+        title: 'Pelukis Gadungan',
+        category: 'Sosial & Deduksi',
+        minPlayers: 4,
+        maxPlayers: 8,
+        duration: '10–15 mnt',
+        accent: 'from-pink-500/30 to-amber-500/20',
+        badgeColor: 'text-pink-300 bg-pink-500/20 border-pink-400/30',
+        rules: 'Semua seniman tahu kata rahasia dan menggambar satu garis bergantian pada kanvas bersama—kecuali satu Pelukis Gadungan yang ikut menggambar asal-asalan agar tidak ketahuan!',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <ellipse cx="40" cy="42" rx="24" ry="18" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                <circle cx="30" cy="36" r="3.5" fill="#EF4444"/>
+                <circle cx="42" cy="33" r="3.5" fill="#10B981"/>
+                <circle cx="51" cy="40" r="3.5" fill="#3B82F6"/>
+                <path d="M26 54 L54 24" stroke="#E05A47" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>`
+      },
+      {
+        id: 'satu-frekuensi',
+        title: 'Satu Frekuensi',
+        category: 'Tebak & Kata',
+        minPlayers: 2,
+        maxPlayers: 10,
+        duration: '15–20 mnt',
+        accent: 'from-cyan-500/30 to-blue-600/20',
+        badgeColor: 'text-cyan-300 bg-cyan-500/20 border-cyan-400/30',
+        rules: 'Beri petunjuk di antara dua kutub berlawanan (misal: "Panas" vs "Dingin", atau "Ndeso" vs "Skena"). Tim harus menebak posisi jarum spektrum yang tepat!',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <path d="M16 52 A24 24 0 0 1 64 52" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+                <path d="M34 29 A24 24 0 0 1 46 29" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+                <line x1="40" y1="52" x2="43" y2="26" stroke="#F43F5E" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="40" cy="52" r="4" fill="#F8FAFC"/>
+              </svg>`
+      },
+      {
+        id: 'kata-kata',
+        title: 'Kata-Kata',
+        category: 'Tebak & Kata',
+        minPlayers: 2,
+        maxPlayers: 8,
+        duration: '10–15 mnt',
+        accent: 'from-violet-500/30 to-fuchsia-600/20',
+        badgeColor: 'text-violet-300 bg-violet-500/20 border-violet-400/30',
+        rules: 'Susun petunjuk satu kata atau peragakan kata kunci khas Indonesia sebelum timer berbunyi! Cepat, heboh, dan menguji kekompakan tim.',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <rect x="16" y="20" width="34" height="24" rx="6" fill="#8B5CF6"/>
+                <polygon points="24,44 32,44 22,52" fill="#8B5CF6"/>
+                <rect x="32" y="34" width="32" height="22" rx="6" fill="#F59E0B"/>
+                <text x="48" y="49" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="bold">ABC</text>
+              </svg>`
+      },
+      {
+        id: 'ular-tangga',
+        title: 'Ular Tangga',
+        category: 'Pesta & Papan',
+        minPlayers: 2,
+        maxPlayers: 4,
+        duration: '15–20 mnt',
+        accent: 'from-lime-500/30 to-emerald-600/20',
+        badgeColor: 'text-lime-300 bg-lime-500/20 border-lime-400/30',
+        rules: 'Kocok dadu klasik nusantara! Naiki tangga keberuntungan menuju petak 100, namun waspadai kepala ular licin dan petak tantangan mendadak.',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <line x1="24" y1="58" x2="34" y2="20" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+                <line x1="34" y1="60" x2="44" y2="22" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+                <line x1="26" y1="48" x2="36" y2="50" stroke="#FBBF24" stroke-width="2.5"/>
+                <line x1="29" y1="36" x2="39" y2="38" stroke="#FBBF24" stroke-width="2.5"/>
+                <path d="M54 22 Q44 34 56 44 T48 60" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="54" cy="21" r="3" fill="#EF4444"/>
+              </svg>`
+      },
+      {
+        id: 'cuma-bercanda',
+        title: 'Cuma Bercanda',
+        category: 'Pesta & Papan',
+        minPlayers: 3,
+        maxPlayers: 10,
+        duration: '10–20 mnt',
+        accent: 'from-yellow-500/30 to-amber-600/20',
+        badgeColor: 'text-yellow-300 bg-yellow-500/20 border-yellow-400/30',
+        rules: 'Jawab situasi absurd ala tongkrongan dengan alasan paling masuk akal sekaligus paling kocak. Pemain lain memberikan voting untuk jawaban paling pecah!',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <circle cx="40" cy="40" r="22" fill="#FBBF24"/>
+                <path d="M29 35 L34 32 L34 38 Z" fill="#0F172A"/>
+                <path d="M51 35 L46 32 L46 38 Z" fill="#0F172A"/>
+                <path d="M28 45 Q40 58 52 45 Z" fill="#E05A47"/>
+              </svg>`
+      },
+      {
+        id: 'fakta-hari-ini',
+        title: 'Fakta Hari Ini',
+        category: 'Tebak & Kata',
+        minPlayers: 2,
+        maxPlayers: 8,
+        duration: '10–15 mnt',
+        accent: 'from-teal-500/30 to-sky-600/20',
+        badgeColor: 'text-teal-300 bg-teal-500/20 border-teal-400/30',
+        rules: 'Uji wawasan unik seputar budaya, kuliner, dan fakta mengejutkan! Tebak mana pernyataan yang benar-benar fakta dan mana yang cuma karangan.',
+        svg: `<svg viewBox="0 0 80 80" class="w-16 h-16">
+                <path d="M40 18 A16 16 0 0 1 50 47 L48 53 L32 53 L30 47 A16 16 0 0 1 40 18 Z" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/>
+                <rect x="34" y="55" width="12" height="5" rx="2" fill="#94A3B8"/>
+                <circle cx="40" cy="34" r="4" fill="#10B981"/>
+              </svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 2. DATA: MEJA DECK CARDS (From assets/meja_cards/ in APK)
+    // =========================================================================
+    const MEJA_DECKS = {
+      'Kota': [
+        { name: 'Kota Bandung', tag: 'Paris van Java', color: 'from-sky-500/25 to-indigo-500/20', icon: 'mountain' },
+        { name: 'Kota Jakarta', tag: 'Metropolitan', color: 'from-amber-500/25 to-orange-500/20', icon: 'building-2' },
+        { name: 'Kota Yogya', tag: 'Istimewa', color: 'from-emerald-500/25 to-teal-500/20', icon: 'landmark' },
+        { name: 'Kota Mudik', tag: 'Pulang Kampung', color: 'from-rose-500/25 to-red-500/20', icon: 'car' },
+      ],
+      'Pasar & Jajanan SD': [
+        { name: 'Pasar Klepon', tag: 'Gula Merah Lumer', color: 'from-emerald-500/25 to-lime-500/20', icon: 'circle-dot' },
+        { name: 'Pasar Lemper', tag: 'Ketan Ayam', color: 'from-amber-500/25 to-yellow-500/20', icon: 'package' },
+        { name: 'Pasar Risoles', tag: 'Mayones Hangat', color: 'from-orange-500/25 to-red-500/20', icon: 'flame' },
+        { name: 'Pasar Tampah', tag: 'Jajanan Tampah', color: 'from-teal-500/25 to-cyan-500/20', icon: 'disc' },
+        { name: 'SD Cimol', tag: 'Bumbu Pedas Asin', color: 'from-rose-500/25 to-pink-500/20', icon: 'sparkles' },
+        { name: 'SD Es Mambo', tag: 'Segar Pulang Sekolah', color: 'from-sky-500/25 to-blue-500/20', icon: 'snowflake' },
+        { name: 'SD Gerobak', tag: 'Abang Jajanan', color: 'from-amber-500/25 to-orange-500/20', icon: 'store' },
+        { name: 'SD Telur', tag: 'Telur Gulung', color: 'from-yellow-500/25 to-amber-500/20', icon: 'egg' },
+      ],
+      'Rumah': [
+        { name: 'Rumah Libur', tag: 'Santai Akhir Pekan', color: 'from-emerald-500/25 to-teal-500/20', icon: 'sofa' },
+        { name: 'Rumah Ngepel', tag: 'Lantai Kinclong', color: 'from-sky-500/25 to-cyan-500/20', icon: 'droplets' },
+        { name: 'Rumah Nyapu', tag: 'Sapu Lidi & Ijuk', color: 'from-amber-500/25 to-orange-500/20', icon: 'wind' },
+        { name: 'Rumah Piring', tag: 'Tumpukan Cucian', color: 'from-rose-500/25 to-pink-500/20', icon: 'utensils' },
+      ],
+      'Remi': [
+        { name: 'Remi As', tag: 'Kartu Tertinggi', color: 'from-amber-500/25 to-red-500/20', icon: 'spade' },
+        { name: 'Remi Joker', tag: 'Pengubah Nasib', color: 'from-purple-500/25 to-fuchsia-500/20', icon: 'smile-plus' },
+        { name: 'Remi Raja', tag: 'Sang Penguasa', color: 'from-yellow-500/25 to-amber-500/20', icon: 'crown' },
+        { name: 'Remi Ratu', tag: 'Strategi Elegan', color: 'from-rose-500/25 to-pink-500/20', icon: 'gem' },
+      ]
+    };
+
+    // =========================================================================
+    // 3. APP STATE
+    // =========================================================================
+    let currentCategory = 'Semua';
+    let currentTheme = 'dark'; // 'dark' (Nongkrong Night) | 'light' (Warung Tabletop)
+    let networkMode = 'local'; // 'local' | 'online'
+    let selectedGame = null;
+    let playerCount = 4;
+    let playMode = 'pass'; // 'pass' (1 HP Oper-operan) | 'lan' (Hotspot LAN)
+    let activeDeckCategory = 'Kota';
+    let appSettings = {
+      sound: true,
+      haptic: true,
+      wakelock: true,
+      language: 'id'
+    };
+
+    const CATEGORIES = [
+      { id: 'Semua', label: 'Semua (10)' },
+      { id: 'Sosial & Deduksi', label: 'Sosial & Deduksi' },
+      { id: 'Tebak & Kata', label: 'Tebak & Kata' },
+      { id: 'Kartu & Meja', label: 'Kartu & Meja' },
+      { id: 'Pesta & Papan', label: 'Pesta & Papan' },
+    ];
+
+    // =========================================================================
+    // 4. RENDER FUNCTIONS
+    // =========================================================================
+    function renderCategoryChips() {
+      const container = document.getElementById('category-chips');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = currentCategory === cat.id;
+        const activeClasses = isActive
+          ? 'bg-amber-500 text-slate-950 font-extrabold shadow-md shadow-amber-500/20 border-amber-500'
+          : currentTheme === 'dark'
+            ? 'bg-white/5 text-slate-300 hover:bg-white/10 border-white/10 font-medium'
+            : 'bg-white text-slate-700 hover:bg-slate-100 border-slate-200 font-semibold shadow-2xs';
+
+        return `
+          <button onclick="selectCategory('${cat.id}')" class="shrink-0 px-3.5 py-2 rounded-xl border text-xs transition active:scale-95 ${activeClasses}">
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderGamesGrid() {
+      const grid = document.getElementById('games-grid');
+      const filtered = currentCategory === 'Semua'
+        ? GAMES
+        : GAMES.filter(g => g.category === currentCategory);
+
+      document.getElementById('game-count-label').textContent = `Menampilkan ${filtered.length} game`;
+
+      grid.innerHTML = filtered.map(game => {
+        const cardBg = currentTheme === 'dark'
+          ? 'bg-[#1A2036]/90 border-white/10 hover:border-amber-400/40'
+          : 'bg-white border-slate-200/90 hover:border-amber-500 shadow-sm';
+
+        const artBoxBg = currentTheme === 'dark'
+          ? `bg-gradient-to-br ${game.accent} border-white/5`
+          : `bg-gradient-to-br ${game.accent} bg-slate-50 border-slate-200/70`;
+
+        const titleColor = currentTheme === 'dark' ? 'text-white' : 'text-slate-900';
+        const subColor = currentTheme === 'dark' ? 'text-slate-400' : 'text-slate-500';
+        const badgeStyle = currentTheme === 'dark'
+          ? game.badgeColor
+          : 'text-amber-800 bg-amber-50 border-amber-200';
+
+        return `
+          <button onclick="openGameDrawer('${game.id}')" class="game-card-press text-left rounded-3xl border ${cardBg} p-3 flex flex-col justify-between transition group relative overflow-hidden">
+            <!-- Illustrated Art Cover Box -->
+            <div class="w-full h-24 rounded-2xl ${artBoxBg} flex items-center justify-center relative overflow-hidden mb-2.5 border">
+              <div class="transform group-hover:scale-110 transition-transform duration-300">
+                ${game.svg}
+              </div>
+              <!-- Player Count Pill Overlay -->
+              <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-slate-950/80 backdrop-blur-xs text-white text-[10px] font-bold flex items-center gap-1">
+                <i data-lucide="users" class="w-2.5 h-2.5 text-amber-400"></i>
+                ${game.minPlayers}–${game.maxPlayers}
+              </span>
+            </div>
+
+            <!-- Text Info -->
+            <div class="space-y-1">
+              <span class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${badgeStyle}">
+                ${game.category}
+              </span>
+              <h4 class="font-display font-bold text-sm leading-snug ${titleColor} group-hover:text-amber-500 transition-colors">
+                ${game.title}
+              </h4>
+              <div class="flex items-center justify-between text-[11px] ${subColor} pt-0.5">
+                <span class="flex items-center gap-1">
+                  <i data-lucide="clock" class="w-3 h-3"></i>
+                  ${game.duration}
+                </span>
+                <span class="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                  Pilih <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                </span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION FLOW: PLAY MODE POPUP, HOST VIEW & JOIN MODAL
+    // =========================================================================
+    function openPlayModeModal() {
+      setNetworkMode('local');
+      const modal = document.getElementById('play-mode-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePlayModeModal() {
+      const modal = document.getElementById('play-mode-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setNetworkMode(mode) {
+      networkMode = mode;
+      const localBtn = document.getElementById('net-btn-local');
+      const onlineBtn = document.getElementById('net-btn-online');
+      const overlay = document.getElementById('online-coming-soon-overlay');
+      const hostBtn = document.getElementById('btn-host-room');
+      const joinBtn = document.getElementById('btn-join-room');
+
+      const inactiveBtnClass = currentTheme === 'dark'
+        ? 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 opacity-75 transition'
+        : 'py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-stone-600 hover:text-stone-900 transition';
+
+      if (mode === 'local') {
+        localBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-amber-400 text-slate-950 shadow-sm transition';
+        onlineBtn.className = inactiveBtnClass;
+        overlay.classList.add('hidden');
+        hostBtn.disabled = false;
+        joinBtn.disabled = false;
+      } else {
+        onlineBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-amber-400 text-slate-950 shadow-sm transition';
+        localBtn.className = inactiveBtnClass;
+        overlay.classList.remove('hidden');
+        hostBtn.disabled = true;
+        joinBtn.disabled = true;
+      }
+    }
+
+    function enterHostView() {
+      closePlayModeModal();
+      document.getElementById('main-menu-view').classList.add('hidden');
+      document.getElementById('host-games-view').classList.remove('hidden');
+      document.getElementById('host-back-wrapper').classList.remove('hidden');
+      document.getElementById('header-spacer').classList.add('hidden');
+      renderCategoryChips();
+      renderGamesGrid();
+      lucide.createIcons();
+    }
+
+    function exitHostView() {
+      document.getElementById('host-games-view').classList.add('hidden');
+      document.getElementById('main-menu-view').classList.remove('hidden');
+      document.getElementById('host-back-wrapper').classList.add('hidden');
+      document.getElementById('header-spacer').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openJoinRoomModal() {
+      closePlayModeModal();
+      const modal = document.getElementById('join-room-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeJoinRoomModal() {
+      const modal = document.getElementById('join-room-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitJoinRoom() {
+      const playerName = document.getElementById('player-name-input').value.trim() || 'Pemain';
+      const ip = document.getElementById('room-code-input').value.trim();
+      if (!ip) {
+        showToast('Masukkan alamat IP Host atau pilih room di atas');
+        return;
+      }
+      closeJoinRoomModal();
+      showToast(`${playerName} bergabung ke Host (${ip})...`);
+    }
+
+    function joinDiscoveredRoom(roomName, ip) {
+      const playerName = document.getElementById('player-name-input').value.trim() || 'Pemain';
+      closeJoinRoomModal();
+      showToast(`${playerName} masuk ke ${roomName} (${ip})!`);
+    }
+
+    function refreshLocalRooms() {
+      showToast('Memindai hotspot & Wi-Fi lokal...');
+    }
+
+    function simulateQrScan() {
+      document.getElementById('room-code-input').value = '192.168.43.1';
+      showToast('QR Host terpindai: 192.168.43.1');
+    }
+
+    // =========================================================================
+    // 6. FILTERS & REWORKED LIGHT / DARK THEME SWITCHING
+    // =========================================================================
+    function selectCategory(catId) {
+      currentCategory = catId;
+      renderCategoryChips();
+      renderGamesGrid();
+    }
+
+    function toggleTheme() {
+      setThemeExplicit(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    function setThemeExplicit(targetTheme) {
+      if (currentTheme === targetTheme) return;
+      const shell = document.getElementById('app-shell');
+      const icon = document.getElementById('theme-icon');
+      const heroLogoInner = document.getElementById('hero-logo-inner');
+      const subtitleText = document.getElementById('subtitle-text');
+      const hostSubtitle = document.getElementById('host-subtitle');
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+      const hostBackBtn = document.getElementById('host-back-btn');
+      const menuSettingsBtn = document.getElementById('menu-settings-btn');
+      const menuAboutBtn = document.getElementById('menu-about-btn');
+      const networkToggleBox = document.getElementById('network-toggle-box');
+      const langSelect = document.getElementById('language-select');
+
+      const modalCards = [
+        document.getElementById('game-drawer-panel'),
+        document.getElementById('deck-modal-card'),
+        document.getElementById('settings-modal-card'),
+        document.getElementById('about-modal-card'),
+        document.getElementById('play-mode-card'),
+        document.getElementById('join-room-card')
+      ];
+
+      if (targetTheme === 'light') {
+        currentTheme = 'light';
+        shell.classList.remove('batik-pattern-dark', 'text-slate-100');
+        shell.classList.add('batik-pattern-light', 'text-slate-900');
+
+        heroLogoInner.classList.remove('bg-[#14192D]');
+        heroLogoInner.classList.add('bg-white');
+
+        subtitleText.classList.remove('text-slate-400');
+        subtitleText.classList.add('text-slate-600');
+        hostSubtitle.classList.remove('text-slate-400');
+        hostSubtitle.classList.add('text-slate-600');
+
+        themeToggleBtn.classList.remove('bg-white/10', 'hover:bg-white/15', 'border-white/15', 'text-amber-400');
+        themeToggleBtn.classList.add('bg-white', 'hover:bg-slate-50', 'border-slate-200', 'text-amber-600', 'shadow-sm');
+
+        hostBackBtn.classList.remove('bg-white/10', 'hover:bg-white/15', 'border-white/15');
+        hostBackBtn.classList.add('bg-white', 'hover:bg-slate-50', 'border-slate-200', 'text-slate-800', 'shadow-sm');
+
+        [menuSettingsBtn, menuAboutBtn].forEach(btn => {
+          btn.classList.remove('bg-white/5', 'hover:bg-white/10', 'border-white/10');
+          btn.classList.add('bg-white', 'hover:bg-slate-50', 'border-slate-200', 'text-slate-800', 'shadow-sm');
+        });
+
+        networkToggleBox.classList.remove('bg-white/5', 'border-white/10');
+        networkToggleBox.classList.add('bg-slate-100', 'border-slate-200');
+
+        document.querySelectorAll('.join-input').forEach(inp => {
+          inp.classList.remove('bg-black/25', 'border-white/15');
+          inp.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-900');
+        });
+
+        langSelect.classList.remove('bg-slate-900/70', 'border-white/15', 'text-amber-400');
+        langSelect.classList.add('bg-slate-100', 'border-slate-200', 'text-amber-700');
+
+        document.querySelectorAll('.settings-row, .about-box, .room-item').forEach(el => {
+          el.classList.remove('bg-white/5', 'border-white/10');
+          el.classList.add('bg-slate-50', 'border-slate-200');
+        });
+
+        document.querySelectorAll('.version-pill').forEach(el => {
+          el.classList.remove('bg-black/20', 'border-white/10');
+          el.classList.add('bg-white', 'border-slate-200');
+        });
+
+        modalCards.forEach(el => {
+          el.classList.remove('bg-[#181E34]', 'text-slate-100', 'border-white/15');
+          el.classList.add('bg-white', 'text-slate-900', 'border-slate-200');
+        });
+
+        icon.setAttribute('data-lucide', 'moon');
+        showToast('Mode Terang aktif');
+      } else {
+        currentTheme = 'dark';
+        shell.classList.remove('batik-pattern-light', 'text-slate-900');
+        shell.classList.add('batik-pattern-dark', 'text-slate-100');
+
+        heroLogoInner.classList.remove('bg-white');
+        heroLogoInner.classList.add('bg-[#14192D]');
+
+        subtitleText.classList.remove('text-slate-600');
+        subtitleText.classList.add('text-slate-400');
+        hostSubtitle.classList.remove('text-slate-600');
+        hostSubtitle.classList.add('text-slate-400');
+
+        themeToggleBtn.classList.remove('bg-white', 'hover:bg-slate-50', 'border-slate-200', 'text-amber-600', 'shadow-sm');
+        themeToggleBtn.classList.add('bg-white/10', 'hover:bg-white/15', 'border-white/15', 'text-amber-400');
+
+        hostBackBtn.classList.remove('bg-white', 'hover:bg-slate-50', 'border-slate-200', 'text-slate-800', 'shadow-sm');
+        hostBackBtn.classList.add('bg-white/10', 'hover:bg-white/15', 'border-white/15');
+
+        [menuSettingsBtn, menuAboutBtn].forEach(btn => {
+          btn.classList.remove('bg-white', 'hover:bg-slate-50', 'border-slate-200', 'text-slate-800', 'shadow-sm');
+          btn.classList.add('bg-white/5', 'hover:bg-white/10', 'border-white/10');
+        });
+
+        networkToggleBox.classList.remove('bg-slate-100', 'border-slate-200');
+        networkToggleBox.classList.add('bg-white/5', 'border-white/10');
+
+        document.querySelectorAll('.join-input').forEach(inp => {
+          inp.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-900');
+          inp.classList.add('bg-black/25', 'border-white/15');
+        });
+
+        langSelect.classList.remove('bg-slate-100', 'border-slate-200', 'text-amber-700');
+        langSelect.classList.add('bg-slate-900/70', 'border-white/15', 'text-amber-400');
+
+        document.querySelectorAll('.settings-row, .about-box, .room-item').forEach(el => {
+          el.classList.remove('bg-slate-50', 'border-slate-200');
+          el.classList.add('bg-white/5', 'border-white/10');
+        });
+
+        document.querySelectorAll('.version-pill').forEach(el => {
+          el.classList.remove('bg-white', 'border-slate-200');
+          el.classList.add('bg-black/20', 'border-white/10');
+        });
+
+        modalCards.forEach(el => {
+          el.classList.remove('bg-white', 'text-slate-900', 'border-slate-200');
+          el.classList.add('bg-[#181E34]', 'text-slate-100', 'border-white/15');
+        });
+
+        icon.setAttribute('data-lucide', 'sun');
+        showToast('Mode Gelap aktif');
+      }
+
+      setNetworkMode(networkMode);
+      updateThemeButtonsUI();
+      renderCategoryChips();
+      renderGamesGrid();
+      lucide.createIcons();
+    }
+
+    function updateThemeButtonsUI() {
+      const darkBtn = document.getElementById('theme-opt-dark');
+      const lightBtn = document.getElementById('theme-opt-light');
+      if (!darkBtn || !lightBtn) return;
+
+      if (currentTheme === 'dark') {
+        darkBtn.className = 'py-2 px-3 rounded-xl text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+        lightBtn.className = 'py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 opacity-75 transition';
+      } else {
+        lightBtn.className = 'py-2 px-3 rounded-xl text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+        darkBtn.className = 'py-2 px-3 rounded-xl text-[11px] font-bold bg-[#E8E0D0] text-stone-700 transition';
+      }
+    }
+
+    // =========================================================================
+    // 7. BOTTOM SHEET DRAWER & DECK EXPLORER LOGIC
+    // =========================================================================
+    // 5. INTERACTIONS: FILTERS, THEME, LAN STATUS, RANDOMIZER
+    // =========================================================================
+    function selectCategory(catId) {
+      currentCategory = catId;
+      renderCategoryChips();
+      renderGamesGrid();
+    }
+
+    function resetFilters() {
+      selectCategory('Semua');
+    }
+
+    function toggleTheme() {
+      setThemeExplicit(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    function setThemeExplicit(targetTheme) {
+      if (currentTheme === targetTheme) return;
+      const shell = document.getElementById('app-shell');
+      const header = document.getElementById('app-header');
+      const icon = document.getElementById('theme-icon');
+      const drawerPanel = document.getElementById('game-drawer-panel');
+      const deckModalCard = document.getElementById('deck-modal-card');
+      const settingsModalCard = document.getElementById('settings-modal-card');
+      const aboutModalCard = document.getElementById('about-modal-card');
+
+      if (targetTheme === 'light') {
+        currentTheme = 'light';
+        shell.classList.remove('batik-pattern-dark', 'text-slate-100');
+        shell.classList.add('batik-pattern-light', 'text-stone-900');
+
+        header.classList.remove('bg-[#0F1322]/85', 'border-white/10');
+        header.classList.add('bg-[#FAF5EC]/90', 'border-stone-200');
+
+        [drawerPanel, deckModalCard, settingsModalCard, aboutModalCard].forEach(el => {
+          el.classList.remove('bg-[#181E34]', 'text-slate-100', 'border-white/15');
+          el.classList.add('bg-[#FFFDF9]', 'text-stone-900', 'border-stone-200');
+        });
+
+        icon.setAttribute('data-lucide', 'moon');
+        showToast('Tema Warung Tabletop aktif');
+      } else {
+        currentTheme = 'dark';
+        shell.classList.remove('batik-pattern-light', 'text-stone-900');
+        shell.classList.add('batik-pattern-dark', 'text-slate-100');
+
+        header.classList.remove('bg-[#FAF5EC]/90', 'border-stone-200');
+        header.classList.add('bg-[#0F1322]/85', 'border-white/10');
+
+        [drawerPanel, deckModalCard, settingsModalCard, aboutModalCard].forEach(el => {
+          el.classList.remove('bg-[#FFFDF9]', 'text-stone-900', 'border-stone-200');
+          el.classList.add('bg-[#181E34]', 'text-slate-100', 'border-white/15');
+        });
+
+        icon.setAttribute('data-lucide', 'sun');
+        showToast('Tema Nongkrong Night aktif');
+      }
+
+      updateThemeButtonsUI();
+      renderCategoryChips();
+      renderGamesGrid();
+      lucide.createIcons();
+    }
+
+    function updateThemeButtonsUI() {
+      const darkBtn = document.getElementById('theme-opt-dark');
+      const lightBtn = document.getElementById('theme-opt-light');
+      if (!darkBtn || !lightBtn) return;
+
+      if (currentTheme === 'dark') {
+        darkBtn.className = 'py-2 px-3 rounded-xl text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+        lightBtn.className = 'py-2 px-3 rounded-xl text-[11px] font-bold bg-white/10 opacity-75 transition';
+      } else {
+        lightBtn.className = 'py-2 px-3 rounded-xl text-[11px] font-bold bg-amber-400 text-slate-950 transition';
+        darkBtn.className = 'py-2 px-3 rounded-xl text-[11px] font-bold bg-stone-200 text-stone-700 transition';
+      }
+    }
+
+    function pickRandomGame() {
+      const random = GAMES[Math.floor(Math.random() * GAMES.length)];
+      openGameDrawer(random.id);
+    }
+
+    // =========================================================================
+    // 6. BOTTOM SHEET DRAWER LOGIC (GAME SETUP & LOBBY)
+    // =========================================================================
+    function openGameDrawer(gameId) {
+      selectedGame = GAMES.find(g => g.id === gameId);
+      if (!selectedGame) return;
+
+      playerCount = Math.min(Math.max(4, selectedGame.minPlayers), selectedGame.maxPlayers);
+      playMode = 'pass';
+
+      renderDrawerContent();
+
+      const backdrop = document.getElementById('game-drawer-backdrop');
+      const panel = document.getElementById('game-drawer-panel');
+
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeGameDrawer() {
+      const backdrop = document.getElementById('game-drawer-backdrop');
+      const panel = document.getElementById('game-drawer-panel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 280);
+    }
+
+    function updatePlayerCount(delta) {
+      if (!selectedGame) return;
+      const next = playerCount + delta;
+      if (next >= selectedGame.minPlayers && next <= selectedGame.maxPlayers) {
+        playerCount = next;
+        renderDrawerContent();
+      }
+    }
+
+    function setPlayMode(mode) {
+      playMode = mode;
+      renderDrawerContent();
+    }
+
+    function renderDrawerContent() {
+      if (!selectedGame) return;
+      const boxBg = currentTheme === 'dark' ? 'bg-white/5 border-white/10' : 'bg-stone-100 border-stone-200';
+      const subText = currentTheme === 'dark' ? 'text-slate-300' : 'text-stone-600';
+
+      document.getElementById('drawer-content').innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${selectedGame.accent} flex items-center justify-center border border-white/10 shrink-0">
+              ${selectedGame.svg}
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500">${selectedGame.category}</span>
+              <h3 class="font-display text-xl font-bold leading-tight">${selectedGame.title}</h3>
+              <p class="text-xs ${subText} mt-0.5">${selectedGame.minPlayers}–${selectedGame.maxPlayers} Pemain • ${selectedGame.duration}</p>
+            </div>
+          </div>
+          <button onclick="closeGameDrawer()" class="p-2 rounded-xl ${boxBg} border">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Rules Summary -->
+        <div class="p-3.5 rounded-2xl border ${boxBg} mb-4">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-500 flex items-center gap-1">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Aturan Singkat
+            </span>
+            ${selectedGame.hasDeckPreview ? `
+              <button onclick="closeGameDrawer(); openDeckModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-[11px] font-bold text-emerald-600 dark:text-emerald-300 flex items-center gap-1 hover:bg-emerald-500/30 transition">
+                <i data-lucide="layers" class="w-3 h-3"></i>
+                <span>Lihat Kartu Dek (20)</span>
+              </button>
+            ` : ''}
+          </div>
+          <p class="text-xs leading-relaxed ${subText}">${selectedGame.rules}</p>
+        </div>
+
+        <!-- Player Count Stepper -->
+        <div class="flex items-center justify-between p-3.5 rounded-2xl border ${boxBg} mb-3">
+          <div>
+            <p class="text-xs font-bold">Jumlah Pemain</p>
+            <p class="text-[11px] ${subText}">Min ${selectedGame.minPlayers}, Maks ${selectedGame.maxPlayers} orang</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="updatePlayerCount(-1)" ${playerCount <= selectedGame.minPlayers ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-500 font-bold flex items-center justify-center disabled:opacity-30 active:scale-90 transition">
+              <i data-lucide="minus" class="w-4 h-4"></i>
+            </button>
+            <span class="font-display text-lg font-bold w-6 text-center">${playerCount}</span>
+            <button onclick="updatePlayerCount(1)" ${playerCount >= selectedGame.maxPlayers ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-500 font-bold flex items-center justify-center disabled:opacity-30 active:scale-90 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Mode Toggle: 1 HP Oper-operan vs Hotspot LAN -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl border ${boxBg} mb-5">
+          <button onclick="setPlayMode('pass')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${playMode === 'pass' ? 'bg-amber-400 text-slate-950 shadow-sm' : 'opacity-70'}">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>1 HP Oper-operan</span>
+          </button>
+          <button onclick="setPlayMode('lan')" class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${playMode === 'lan' ? 'bg-emerald-400 text-slate-950 shadow-sm' : 'opacity-70'}">
+            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+            <span>Hotspot LAN</span>
+          </button>
+        </div>
+
+        <!-- Primary Launch Button -->
+        <button onclick="startGameSession()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <i data-lucide="play" class="w-4 h-4 fill-slate-950"></i>
+          <span>Buat Room (${playerCount} Pemain)</span>
+        </button>
+      `;
+
+      lucide.createIcons();
+    }
+
+    function openDeckModal() {
+      const modal = document.getElementById('deck-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderDeckExplorer();
+    }
+
+    function closeDeckModal() {
+      const modal = document.getElementById('deck-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderDeckExplorer() {
+      const tabsContainer = document.getElementById('deck-tabs');
+      const cardsGrid = document.getElementById('deck-cards-grid');
+      const deckCategories = Object.keys(MEJA_DECKS);
+
+      tabsContainer.innerHTML = deckCategories.map(cat => {
+        const isActive = activeDeckCategory === cat;
+        const cls = isActive
+          ? 'bg-emerald-500 text-slate-950 font-bold'
+          : currentTheme === 'dark'
+            ? 'bg-white/10 text-slate-300'
+            : 'bg-[#F4EFE6] text-stone-700 border border-[#DCD3C1]';
+        return `<button onclick="activeDeckCategory='${cat}'; renderDeckExplorer()" class="shrink-0 px-3 py-1.5 rounded-xl text-xs transition ${cls}">${cat}</button>`;
+      }).join('');
+
+      const cards = MEJA_DECKS[activeDeckCategory] || [];
+      cardsGrid.innerHTML = cards.map(c => {
+        const cardSurface = currentTheme === 'dark'
+          ? `bg-gradient-to-br ${c.color} border-white/10`
+          : 'bg-[#F7F2E9] border-[#DCD3C1]';
+        return `
+          <div class="p-3 rounded-2xl border ${cardSurface} flex flex-col gap-1.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center">
+              <i data-lucide="${c.icon}" class="w-4 h-4"></i>
+            </div>
+            <p class="font-display font-bold text-xs">${c.name}</p>
+            <p class="text-[10px] opacity-70">${c.tag}</p>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function startGameSession() {
+      const modeLabel = playMode === 'pass' ? '1 HP Oper-operan' : 'Hotspot LAN';
+      closeGameDrawer();
+      showToast(`Memuat ${selectedGame.title} (${playerCount} Pemain • ${modeLabel})...`);
+    }
+
+    // =========================================================================
+    // 8. SETTINGS & ABOUT MODALS + TOAST HELPER
+    // =========================================================================
+    function openSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateThemeButtonsUI();
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleSetting(key) {
+      appSettings[key] = !appSettings[key];
+      const btn = document.getElementById(`toggle-${key}`);
+      const knob = btn.querySelector('span');
+
+      if (appSettings[key]) {
+        btn.classList.remove('bg-slate-600');
+        btn.classList.add('bg-emerald-500');
+        knob.classList.add('translate-x-5');
+      } else {
+        btn.classList.remove('bg-emerald-500');
+        btn.classList.add('bg-slate-600');
+        knob.classList.remove('translate-x-5');
+      }
+
+      const labels = {
+        sound: 'Efek Suara',
+        haptic: 'Getaran (Haptic)',
+        wakelock: 'Layar Tetap Menyala'
+      };
+      showToast(`${labels[key]}: ${appSettings[key] ? 'Aktif' : 'Nonaktif'}`);
+    }
+
+    function changeLanguage(lang) {
+      appSettings.language = lang;
+      showToast(lang === 'id' ? 'Bahasa diubah ke Indonesia' : 'Language switched to English');
+    }
+
+    function openAboutModal() {
+      const modal = document.getElementById('about-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAboutModal() {
+      const modal = document.getElementById('about-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2600);
+    }
+
+    // Initialize UI on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryChips();
+      renderGamesGrid();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

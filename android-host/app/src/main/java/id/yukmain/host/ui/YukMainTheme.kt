@@ -22,6 +22,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -44,13 +47,18 @@ data class YukColorPalette(
     val BorderStrong: Color,
     val Amber: Color,
     val AmberSoft: Color,
+    val OnAmber: Color,
+    val Terracotta: Color,
     val Cyan: Color,
+    val OnCyan: Color,
     val Emerald: Color,
     val EmeraldLight: Color,
+    val OnEmerald: Color,
     val Rose: Color,
     val RoseLight: Color,
     val OnRose: Color,
     val Violet: Color,
+    val OnViolet: Color,
     val TextPrimary: Color,
     val TextSecondary: Color,
     val TextMuted: Color,
@@ -60,60 +68,84 @@ data class YukColorPalette(
     val QrScannerPillBg: Color,
 )
 
-// Editorial Tabletop 5-Color Light Palette
 val LightYukColors = YukColorPalette(
     isDark = false,
-    BgDeep = Color(0xFFF5EDF0),
-    SurfaceCard = Color(0xFFD1CCDC),
-    SurfaceElevated = Color(0xFFE7DFEA),
-    BorderSubtle = Color(0x55886F68),
-    BorderStrong = Color(0xFF886F68),
-    Amber = Color(0xFF3D2C2E),
-    AmberSoft = Color(0xFF6E514A),
-    Cyan = Color(0xFF2C5968),
-    Emerald = Color(0xFF166534),
-    EmeraldLight = Color(0xFF166534),
-    Rose = Color(0xFF9F1239),
-    RoseLight = Color(0xFF9F1239),
-    OnRose = Color(0xFFF5EDF0),
-    Violet = Color(0xFF5B4670),
-    TextPrimary = Color(0xFF3D2C2E),
-    TextSecondary = Color(0xFF424C55),
-    TextMuted = Color(0xFF564B4D),
-    TextDim = Color(0xFF564B4D),
+    BgDeep = Color(0xFFF6F7FB),
+    SurfaceCard = Color(0xFFFFFFFF),
+    SurfaceElevated = Color(0xFFF1F5F9),
+    BorderSubtle = Color(0xFFE2E8F0),
+    BorderStrong = Color(0xFFCBD5E1),
+    Amber = Color(0xFFF59E0B),
+    AmberSoft = Color(0xFFB45309),
+    OnAmber = Color(0xFF0F172A),
+    Terracotta = Color(0xFFE05A47),
+    Cyan = Color(0xFF0284C7),
+    OnCyan = Color(0xFFFFFFFF),
+    Emerald = Color(0xFF047857),
+    EmeraldLight = Color(0xFF059669),
+    OnEmerald = Color(0xFFFFFFFF),
+    Rose = Color(0xFFBE123C),
+    RoseLight = Color(0xFFE11D48),
+    OnRose = Color(0xFFFFFFFF),
+    Violet = Color(0xFF6D28D9),
+    OnViolet = Color(0xFFFFFFFF),
+    TextPrimary = Color(0xFF0F172A),
+    TextSecondary = Color(0xFF334155),
+    TextMuted = Color(0xFF475569),
+    TextDim = Color(0xFF64748B),
     GoldAccent = Color(0xFFB45309),
-    CurtainOverlay = Color(0xFAF5EDF0),
-    QrScannerPillBg = Color(0xEEF5EDF0),
+    CurtainOverlay = Color(0xFAF6F7FB),
+    QrScannerPillBg = Color(0xEEFFFFFF),
 )
 
-// Nocturne Inverted 5-Color Dark Palette (#3D2C2E canvas, #424C55 slate surface, #F5EDF0/#D1CCDC ink, #886F68 hairlines)
 val DarkYukColors = YukColorPalette(
     isDark = true,
-    BgDeep = Color(0xFF3D2C2E),
-    SurfaceCard = Color(0xFF424C55),
-    SurfaceElevated = Color(0xFF535E69),
-    BorderSubtle = Color(0x66886F68),
-    BorderStrong = Color(0xFF886F68),
-    Amber = Color(0xFFF5EDF0),
-    AmberSoft = Color(0xFFD1CCDC),
-    Cyan = Color(0xFF93C5D4),
-    Emerald = Color(0xFF86EFAC),
-    EmeraldLight = Color(0xFF86EFAC),
-    Rose = Color(0xFFFDA4AF),
+    BgDeep = Color(0xFF0F1322),
+    SurfaceCard = Color(0xFF181E34),
+    SurfaceElevated = Color(0xFF222A45),
+    BorderSubtle = Color(0x1EFFFFFF),
+    BorderStrong = Color(0x38FFFFFF),
+    Amber = Color(0xFFF59E0B),
+    AmberSoft = Color(0xFFFBBF24),
+    OnAmber = Color(0xFF0F172A),
+    Terracotta = Color(0xFFE05A47),
+    Cyan = Color(0xFF38BDF8),
+    OnCyan = Color(0xFF0F172A),
+    Emerald = Color(0xFF10B981),
+    EmeraldLight = Color(0xFF34D399),
+    OnEmerald = Color(0xFF052E16),
+    Rose = Color(0xFFFB7185),
     RoseLight = Color(0xFFFDA4AF),
-    OnRose = Color(0xFF3D2C2E),
-    Violet = Color(0xFFD1CCDC),
-    TextPrimary = Color(0xFFF5EDF0),
-    TextSecondary = Color(0xFFD1CCDC),
-    TextMuted = Color(0xFFC5BBC9),
-    TextDim = Color(0xFFC5BBC9),
+    OnRose = Color(0xFF0F172A),
+    Violet = Color(0xFFC4B5FD),
+    OnViolet = Color(0xFF1E1B4B),
+    TextPrimary = Color(0xFFF1F5F9),
+    TextSecondary = Color(0xFFCBD5E1),
+    TextMuted = Color(0xFF94A3B8),
+    TextDim = Color(0xFF94A3B8),
     GoldAccent = Color(0xFFFBBF24),
-    CurtainOverlay = Color(0xFA3D2C2E),
-    QrScannerPillBg = Color(0xEE3D2C2E),
+    CurtainOverlay = Color(0xFA0F1322),
+    QrScannerPillBg = Color(0xEE181E34),
 )
 
-val LocalYukColors = staticCompositionLocalOf { LightYukColors }
+val LocalYukColors = staticCompositionLocalOf { DarkYukColors }
 val LocalHapticEnabled = staticCompositionLocalOf { true }
+
+val YukPrimaryGradientBrush = Brush.horizontalGradient(
+    colors = listOf(
+        Color(0xFFFBBF24),
+        Color(0xFFF97316),
+        Color(0xFFF43F5E),
+    ),
+)
+
+val YukEmblemFrameBrush = Brush.linearGradient(
+    colors = listOf(
+        Color(0xFFFBBF24),
+        Color(0xFFF97316),
+        Color(0xFFF43F5E),
+    ),
+)
 
 object YukColors {
     val isDark: Boolean
@@ -132,12 +164,20 @@ object YukColors {
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.Amber
     val AmberSoft: Color
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.AmberSoft
+    val OnAmber: Color
+        @Composable @ReadOnlyComposable get() = LocalYukColors.current.OnAmber
+    val Terracotta: Color
+        @Composable @ReadOnlyComposable get() = LocalYukColors.current.Terracotta
     val Cyan: Color
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.Cyan
+    val OnCyan: Color
+        @Composable @ReadOnlyComposable get() = LocalYukColors.current.OnCyan
     val Emerald: Color
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.Emerald
     val EmeraldLight: Color
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.EmeraldLight
+    val OnEmerald: Color
+        @Composable @ReadOnlyComposable get() = LocalYukColors.current.OnEmerald
     val Rose: Color
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.Rose
     val RoseLight: Color
@@ -146,6 +186,8 @@ object YukColors {
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.OnRose
     val Violet: Color
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.Violet
+    val OnViolet: Color
+        @Composable @ReadOnlyComposable get() = LocalYukColors.current.OnViolet
     val TextPrimary: Color
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.TextPrimary
     val TextSecondary: Color
@@ -160,6 +202,35 @@ object YukColors {
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.CurtainOverlay
     val QrScannerPillBg: Color
         @Composable @ReadOnlyComposable get() = LocalYukColors.current.QrScannerPillBg
+}
+
+@Composable
+fun Modifier.yukKawungBackground(): Modifier {
+    val bg = YukColors.BgDeep
+    val isDark = YukColors.isDark
+    val dotColorA = if (isDark) Color(0x14F59E0B) else Color(0x12D97706)
+    val dotColorB = if (isDark) Color(0x0F10B981) else Color(0x0F0F172A)
+    return this
+        .background(bg)
+        .drawBehind {
+            val stepPx = 28.dp.toPx()
+            val halfStep = stepPx / 2f
+            val dotRadius = 1.4.dp.toPx()
+            var y = 0f
+            while (y <= size.height) {
+                var x = 0f
+                while (x <= size.width) {
+                    drawCircle(color = dotColorA, radius = dotRadius, center = Offset(x, y))
+                    drawCircle(
+                        color = dotColorB,
+                        radius = dotRadius,
+                        center = Offset(x + halfStep, y + halfStep),
+                    )
+                    x += stepPx
+                }
+                y += stepPx
+            }
+        }
 }
 
 @Composable
@@ -181,13 +252,13 @@ fun yukMainTextFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors
     unfocusedTextColor = YukColors.TextPrimary,
     focusedBorderColor = YukColors.Amber,
     unfocusedBorderColor = YukColors.BorderStrong,
-    focusedContainerColor = YukColors.BgDeep,
-    unfocusedContainerColor = YukColors.BgDeep,
-    focusedLabelColor = YukColors.Amber,
+    focusedContainerColor = YukColors.SurfaceElevated,
+    unfocusedContainerColor = YukColors.SurfaceElevated,
+    focusedLabelColor = YukColors.AmberSoft,
     unfocusedLabelColor = YukColors.TextMuted,
     focusedPlaceholderColor = YukColors.TextMuted,
     unfocusedPlaceholderColor = YukColors.TextMuted,
-    cursorColor = YukColors.Amber,
+    cursorColor = YukColors.AmberSoft,
 )
 
 fun parseHexColor(hex: String?, fallback: Color = LightYukColors.Amber): Color {
@@ -269,9 +340,9 @@ fun StatusBanner(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(bg)
-            .border(1.dp, border, RoundedCornerShape(10.dp))
+            .border(1.dp, border, RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,

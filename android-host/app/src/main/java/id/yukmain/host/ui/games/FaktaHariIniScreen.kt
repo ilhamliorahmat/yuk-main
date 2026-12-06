@@ -138,7 +138,7 @@ fun FaktaHariIniRoomScreen(
                 YukPillTag(
                     text = if (won) "PENEBAK BENAR!" else "TIM BLUFFER MENANG!",
                     bgColor = if (won) YukColors.Emerald else YukColors.Rose,
-                    textColor = YukColors.BgDeep,
+                    textColor = if (won) YukColors.OnEmerald else YukColors.OnRose,
                 )
                 Text("Pembawa Fakta Asli: ${fa.revealedTruthTellerName ?: "-"}", color = YukColors.EmeraldLight, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text("Pilihan Penebak: ${fa.pickedName ?: "-"}", color = YukColors.TextSecondary, fontSize = 13.sp)
@@ -172,7 +172,7 @@ fun FaktaHariIniRoomScreen(
                         Button(
                             onClick = { controller.dispatchAction("startFaktaHariIniRound") },
                             modifier = Modifier.weight(1f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) { Text("Ronde Berikutnya", fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -208,7 +208,7 @@ fun FaktaHariIniRoomScreen(
                             },
                             modifier = Modifier.fillMaxWidth().height(46.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
                             Text("Pilih ${b.displayName}", fontWeight = FontWeight.ExtraBold)
                         }
@@ -324,7 +324,7 @@ fun FaktaHariIniRoomScreen(
                                 )
                             },
                             modifier = Modifier.fillMaxWidth().height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) { Text("Lanjut ke Fase Menebak", fontWeight = FontWeight.Bold) }
                     } else {
                         OutlinedButton(
@@ -451,7 +451,7 @@ private fun FaktaHariIniLobbyView(
                 enabled = !uiState.actionPending && activePlayersCount >= 3,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(6.dp))

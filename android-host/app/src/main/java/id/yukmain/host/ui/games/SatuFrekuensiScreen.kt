@@ -232,7 +232,7 @@ fun SatuFrekuensiRoomScreen(
                             },
                             enabled = clueDraft.trim().isNotEmpty(),
                             modifier = Modifier.weight(1f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) { Text("Kirim Petunjuk", fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -280,7 +280,7 @@ fun SatuFrekuensiRoomScreen(
                         modifier = Modifier.fillMaxWidth().height(46.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isLocked) YukColors.Emerald else YukColors.Cyan,
-                            contentColor = YukColors.BgDeep,
+                            contentColor = if (isLocked) YukColors.OnEmerald else YukColors.OnCyan,
                         ),
                     ) {
                         Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -318,7 +318,7 @@ fun SatuFrekuensiRoomScreen(
                                 )
                             },
                             modifier = Modifier.fillMaxWidth().height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) { Text("Lanjut ke Fase Putar Jarum", fontWeight = FontWeight.Bold) }
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -339,7 +339,7 @@ fun SatuFrekuensiRoomScreen(
                                     )
                                 },
                                 modifier = Modifier.weight(1f).height(44.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.BgDeep),
+                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
                             ) { Text("Buka Tabir (${fs.lockedUids.size} kunci)", fontWeight = FontWeight.Bold, fontSize = 12.sp) }
                         }
                     }
@@ -373,7 +373,7 @@ fun SatuFrekuensiRoomScreen(
                         Button(
                             onClick = { controller.dispatchAction("startSatuFrekuensiRound") },
                             modifier = Modifier.weight(1f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) { Text("Ronde Berikutnya", fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -594,7 +594,7 @@ private fun SatuFrekuensiLobbyView(
                 enabled = !uiState.actionPending && activePlayersCount >= 2,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(6.dp))

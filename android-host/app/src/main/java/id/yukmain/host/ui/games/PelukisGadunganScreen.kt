@@ -222,7 +222,7 @@ fun PelukisGadunganRoomScreen(
                             onClick = { controller.dispatchAction("startPelukisRound") },
                             enabled = !uiState.actionPending,
                             modifier = Modifier.weight(1f).height(46.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
                             Text("Ronde Berikutnya", fontWeight = FontWeight.Bold)
                         }
@@ -357,7 +357,7 @@ fun PelukisGadunganRoomScreen(
                         )
                     }
                     if (active) {
-                        YukPillTag("Menggambar", YukColors.Amber, YukColors.BgDeep)
+                        YukPillTag("Menggambar", YukColors.Amber, YukColors.OnAmber)
                     } else if (uid in lukisan.submittedVoteUids && lukisan.phase == "voting") {
                         YukPillTag("Sudah Vote", YukColors.Emerald.copy(alpha = 0.14f), YukColors.Emerald)
                     }
@@ -440,8 +440,8 @@ fun PelukisGadunganRoomScreen(
                     while (gx < 1000f) {
                         val px = (gx / 1000f) * size.width
                         val py = (gx / 1000f) * size.height
-                        drawLine(Color(0x28886F68), Offset(px, 0f), Offset(px, size.height), strokeWidth = 1f)
-                        drawLine(Color(0x28886F68), Offset(0f, py), Offset(size.width, py), strokeWidth = 1f)
+                        drawLine(Color(0x2864748B), Offset(px, 0f), Offset(px, size.height), strokeWidth = 1f)
+                        drawLine(Color(0x2864748B), Offset(0f, py), Offset(size.width, py), strokeWidth = 1f)
                         gx += gridStep
                     }
 
@@ -518,7 +518,7 @@ fun PelukisGadunganRoomScreen(
                         enabled = draftPoints.size >= 4 && !uiState.actionPending,
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.BgDeep),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
                     ) {
                         Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.size(6.dp))
@@ -608,7 +608,7 @@ fun PelukisGadunganRoomScreen(
                         enabled = selectedSuspectUid != null && !uiState.actionPending,
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                     ) {
                         Text("Kunci Pilihan Tersangka", fontWeight = FontWeight.ExtraBold)
                     }
@@ -662,7 +662,7 @@ fun PelukisGadunganRoomScreen(
                         },
                         enabled = guessWordText.isNotBlank() && !uiState.actionPending,
                         modifier = Modifier.fillMaxWidth().height(48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                     ) {
                         Text("Kunci Tebakan Terakhir", fontWeight = FontWeight.Bold)
                     }
@@ -766,7 +766,7 @@ private fun PelukisGadunganLobbyView(
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, color = if (chosen) YukColors.BgDeep else YukColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(label, color = if (chosen) YukColors.OnAmber else YukColors.TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -788,7 +788,7 @@ private fun PelukisGadunganLobbyView(
                             .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, color = if (chosen) YukColors.BgDeep else YukColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(label, color = if (chosen) YukColors.OnAmber else YukColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -862,7 +862,7 @@ private fun PelukisGadunganLobbyView(
                 enabled = canStart && !uiState.actionPending,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))

@@ -1552,10 +1552,11 @@ export function dispatchRoomActionBridge(
     // ===================== SETTINGS =====================
     case 'updateSpyfallSettings': {
       requireHost(senderUid, room);
-      const duration = Math.min(
-        1200,
-        Math.max(120, Math.round(Number(payload.roundDurationSec ?? 480))),
-      );
+      const rawDur = Number(payload.roundDurationSec ?? 480);
+      const duration =
+        Number.isFinite(rawDur) && rawDur === 0
+          ? 0
+          : Math.min(1200, Math.max(120, Math.round(rawDur)));
       const spyMode: SpyMode =
         payload.spyMode === 'double' || payload.spyMode === 'random'
           ? payload.spyMode
@@ -1583,10 +1584,11 @@ export function dispatchRoomActionBridge(
 
     case 'updateKataKataSettings': {
       requireHost(senderUid, room);
-      const duration = Math.min(
-        1200,
-        Math.max(120, Math.round(Number(payload.roundDurationSec ?? 480))),
-      );
+      const rawDur = Number(payload.roundDurationSec ?? 480);
+      const duration =
+        Number.isFinite(rawDur) && rawDur === 0
+          ? 0
+          : Math.min(1200, Math.max(120, Math.round(rawDur)));
       const spyMode: SpyMode =
         payload.spyMode === 'double' || payload.spyMode === 'random'
           ? payload.spyMode
@@ -1732,7 +1734,11 @@ export function dispatchRoomActionBridge(
       room.status = 'playing';
       room.roundNumber = nextRound;
       room.currentRoundId = roundId;
-      room.roundEndsAtMs = now + (room.roundDurationSec || 480) * 1000;
+      const configuredDurSec =
+        typeof room.roundDurationSec === 'number' && Number.isFinite(room.roundDurationSec)
+          ? room.roundDurationSec
+          : 480;
+      room.roundEndsAtMs = configuredDurSec > 0 ? now + configuredDurSec * 1000 : 0;
       room.firstSpeakerUid = dealt.firstSpeakerUid;
       room.selectedLocationNames = dealt.selectedLocationNames;
       room.activeVote = null;
@@ -1871,6 +1877,9 @@ export function dispatchRoomActionBridge(
 
     case 'resolveRoundTimeout': {
       if (room.status !== 'playing' || !serverState) break;
+      if ((room.roundEndsAtMs ?? 0) <= 0) {
+        throw new BridgeError('Ronde ini berjalan tanpa batas waktu.');
+      }
       const active = filterActivePlayers(players);
       scoreDeltas = calculateRoundScoreDeltas({
         playerUids: active.map((p) => p.uid),
@@ -1946,7 +1955,11 @@ export function dispatchRoomActionBridge(
       room.status = 'playing';
       room.roundNumber = nextRound;
       room.currentRoundId = roundId;
-      room.roundEndsAtMs = now + (room.roundDurationSec || 480) * 1000;
+      const configuredKataDurSec =
+        typeof room.roundDurationSec === 'number' && Number.isFinite(room.roundDurationSec)
+          ? room.roundDurationSec
+          : 480;
+      room.roundEndsAtMs = configuredKataDurSec > 0 ? now + configuredKataDurSec * 1000 : 0;
       room.firstSpeakerUid = dealt.firstSpeakerUid;
       room.eliminatedUids = [];
       room.eliminationLog = [];
@@ -2114,6 +2127,9 @@ export function dispatchRoomActionBridge(
 
     case 'resolveKataKataTimeout': {
       if (room.status !== 'playing' || !serverState) break;
+      if ((room.roundEndsAtMs ?? 0) <= 0) {
+        throw new BridgeError('Ronde ini berjalan tanpa batas waktu.');
+      }
       const active = filterActivePlayers(players);
       scoreDeltas = calculateKataKataScoreDeltas({
         playerUids: active.map((p) => p.uid),

@@ -153,27 +153,27 @@ private fun bosColRowToTileIndex(col: Int, row: Int): Int? = when {
 
 private fun bosTileSurfaceColor(kind: String, isDark: Boolean): Color = if (isDark) {
     when (kind) {
-        "cfd" -> Color(0xFF354A42)
-        "lapas" -> Color(0xFF4B444E)
-        "parkir_gratis" -> Color(0xFF4F423B)
-        "satpol_pp" -> Color(0xFF563A43)
-        "kena_palak", "pajak_penghasilan" -> Color(0xFF523C42)
-        "nasib" -> Color(0xFF4B4257)
-        "rejeki" -> Color(0xFF364852)
-        "transport" -> Color(0xFF3F4852)
-        else -> Color(0xFF424C55)
+        "cfd" -> Color(0xFF14352B)
+        "lapas" -> Color(0xFF282E42)
+        "parkir_gratis" -> Color(0xFF382C1E)
+        "satpol_pp" -> Color(0xFF3E1E2C)
+        "kena_palak", "pajak_penghasilan" -> Color(0xFF37222D)
+        "nasib" -> Color(0xFF2B2145)
+        "rejeki" -> Color(0xFF172F46)
+        "transport" -> Color(0xFF1E2942)
+        else -> Color(0xFF222A45)
     }
 } else {
     when (kind) {
-        "cfd" -> Color(0xFFE3EFE8)
-        "lapas" -> Color(0xFFDFDADF)
-        "parkir_gratis" -> Color(0xFFEFE4D6)
-        "satpol_pp" -> Color(0xFFF3DFE4)
-        "kena_palak", "pajak_penghasilan" -> Color(0xFFF1E2E6)
-        "nasib" -> Color(0xFFE8DFEF)
-        "rejeki" -> Color(0xFFDEE9EC)
-        "transport" -> Color(0xFFE3E4EA)
-        else -> Color(0xFFF5EDF0)
+        "cfd" -> Color(0xFFD1FAE5)
+        "lapas" -> Color(0xFFE2E8F0)
+        "parkir_gratis" -> Color(0xFFFEF3C7)
+        "satpol_pp" -> Color(0xFFFFE4E6)
+        "kena_palak", "pajak_penghasilan" -> Color(0xFFFEE2E2)
+        "nasib" -> Color(0xFFEDE9FE)
+        "rejeki" -> Color(0xFFE0F2FE)
+        "transport" -> Color(0xFFF1F5F9)
+        else -> Color(0xFFFFFFFF)
     }
 }
 
@@ -219,7 +219,7 @@ fun BosKakiLimaRoomScreen(
     val myPlayer = state.playersByUid[activeSeatUid]
     val isMyTurn = room.status == "playing" && state.currentTurnUid == activeSeatUid
 
-    // Detect if another owned Numpang seat needs immediate attention
+    // Detect if another owned Oper HP seat needs immediate attention
     val attentionSeatUid = remember(state, activeSeatUid, ownedSeatUids) {
         ownedSeatUids.firstOrNull { uid ->
             if (uid == activeSeatUid) return@firstOrNull false
@@ -296,7 +296,7 @@ fun BosKakiLimaRoomScreen(
                     },
                     textColor = when {
                         state.phase == "GAME_OVER" || room.status == "round_end" -> YukColors.Emerald
-                        isMyTurn -> YukColors.BgDeep
+                        isMyTurn -> YukColors.OnAmber
                         else -> YukColors.TextPrimary
                     },
                 )
@@ -305,7 +305,7 @@ fun BosKakiLimaRoomScreen(
             if (attentionSeatUid != null) {
                 val seatName = snapshot.players.firstOrNull { it.uid == attentionSeatUid }?.displayName ?: attentionSeatUid
                 StatusBanner(
-                    text = "Ada giliran, lelang, atau tawaran dagang untuk kursi Numpang: $seatName. Ketuk nama kursi di atas untuk ganti layar.",
+                    text = "Ada giliran, lelang, atau tawaran dagang untuk kursi Oper HP: $seatName. Ketuk nama kursi di atas untuk ganti layar.",
                     isError = false,
                 )
             }
@@ -375,7 +375,7 @@ fun BosKakiLimaRoomScreen(
                                 .weight(1f)
                                 .height(46.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
                             Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.size(6.dp))
@@ -499,7 +499,7 @@ fun BosKakiLimaRoomScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
                         ) {
                             Text("Terima Dagang", fontWeight = FontWeight.Bold)
                         }
@@ -539,7 +539,7 @@ fun BosKakiLimaRoomScreen(
                                 .fillMaxWidth()
                                 .height(52.dp),
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
                             Icon(Icons.Rounded.Casino, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.size(8.dp))
@@ -588,7 +588,7 @@ fun BosKakiLimaRoomScreen(
                                         .weight(1f)
                                         .height(48.dp),
                                     shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.BgDeep),
+                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
                                 ) {
                                     Text(if (canAfford) "Beli Tunai" else "Kas Kurang", fontWeight = FontWeight.ExtraBold)
                                 }
@@ -652,7 +652,7 @@ fun BosKakiLimaRoomScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(46.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                                     ) {
                                         Text("Tawar ${YukMainPhase2bMeta.formatRupiahShort(minBid)}", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                                     }
@@ -688,7 +688,7 @@ fun BosKakiLimaRoomScreen(
                                         },
                                         enabled = parsedBid >= minBid && (myPlayer?.cash ?: 0) >= parsedBid && !uiState.actionPending,
                                         modifier = Modifier.height(50.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.BgDeep),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
                                     ) {
                                         Text("Kirim", fontWeight = FontWeight.Bold)
                                     }
@@ -735,7 +735,7 @@ fun BosKakiLimaRoomScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(46.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                             ) {
                                 Text("Bayar Tebusan (${YukMainPhase2bMeta.formatRupiahShort(fine)})", fontWeight = FontWeight.Bold)
                             }
@@ -768,7 +768,7 @@ fun BosKakiLimaRoomScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(46.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.BgDeep),
+                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
                                 ) {
                                     Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.size(6.dp))
@@ -822,7 +822,7 @@ fun BosKakiLimaRoomScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(48.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.BgDeep),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
                                     ) {
                                         Text("Ambil Baru: ${sc.drawnCard.title}", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -868,7 +868,7 @@ fun BosKakiLimaRoomScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(46.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.BgDeep),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
                                     ) {
                                         Text("Tawar ${YukMainPhase2bMeta.formatRupiahShort(minBid)}", fontWeight = FontWeight.Bold)
                                     }
@@ -940,7 +940,7 @@ fun BosKakiLimaRoomScreen(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(44.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.BgDeep),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
                                     ) {
                                         Text("Bayar Hutang", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                                     }
@@ -1254,14 +1254,14 @@ internal fun BosKakiLimaBoardCanvas(
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
-            color = android.graphics.Color.parseColor("#3D2C2E")
+            color = android.graphics.Color.parseColor("#0F172A")
         }
     }
     val subPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
             textAlign = Paint.Align.CENTER
-            color = android.graphics.Color.parseColor("#424C55")
+            color = android.graphics.Color.parseColor("#475569")
         }
     }
 
@@ -1588,7 +1588,7 @@ private fun BosKakiLimaLobbyView(
                     ) {
                         Text(
                             text = label,
-                            color = if (active) YukColors.BgDeep else YukColors.TextSecondary,
+                            color = if (active) YukColors.OnAmber else YukColors.TextSecondary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -1613,7 +1613,7 @@ private fun BosKakiLimaLobbyView(
                     ) {
                         Text(
                             text = label,
-                            color = if (active) YukColors.BgDeep else YukColors.TextSecondary,
+                            color = if (active) YukColors.OnCyan else YukColors.TextSecondary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -1635,7 +1635,7 @@ private fun BosKakiLimaLobbyView(
                     onCheckedChange = { updateSettings(JSONObject().put("enableSpecialDice", it)) },
                     enabled = isHost && !uiState.actionPending,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = YukColors.BgDeep,
+                        checkedThumbColor = YukColors.OnAmber,
                         checkedTrackColor = YukColors.Amber,
                         uncheckedThumbColor = YukColors.BorderStrong,
                         uncheckedTrackColor = YukColors.BgDeep,
@@ -1666,7 +1666,7 @@ private fun BosKakiLimaLobbyView(
                     ) {
                         Text(
                             text = label,
-                            color = if (active) YukColors.BgDeep else YukColors.TextSecondary,
+                            color = if (active) YukColors.OnViolet else YukColors.TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -1760,7 +1760,7 @@ private fun BosKakiLimaLobbyView(
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.size(6.dp))
@@ -1851,7 +1851,7 @@ private fun BosTileInspectorSheet(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(42.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.BgDeep),
+                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
                             ) {
                                 Text("Upgrade (${YukMainPhase2bMeta.formatRupiahShort(upgCost)})", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
@@ -1883,7 +1883,7 @@ private fun BosTileInspectorSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(42.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
                         ) {
                             Text("Tebus Hipotek (${YukMainPhase2bMeta.formatRupiahShort(unmortCost)})", fontWeight = FontWeight.Bold)
                         }
@@ -1980,7 +1980,7 @@ private fun BosPropertyManagerSheet(
                                         enabled = myPlayer.cash >= (tile.upgradeCost ?: 0),
                                         modifier = Modifier.height(34.dp),
                                         contentPadding = PaddingValues(horizontal = 8.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.BgDeep),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
                                     ) {
                                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Text("Up (${YukMainPhase2bMeta.formatRupiahShort(tile.upgradeCost ?: 0)})", fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -2011,7 +2011,7 @@ private fun BosPropertyManagerSheet(
                                         enabled = myPlayer.cash >= unmortCost,
                                         modifier = Modifier.height(34.dp),
                                         contentPadding = PaddingValues(horizontal = 8.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.BgDeep),
+                                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
                                     ) {
                                         Text("Tebus (${YukMainPhase2bMeta.formatRupiahShort(unmortCost)})", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -2088,7 +2088,7 @@ private fun BosTradeBuilderSheet(
                         ) {
                             Text(
                                 text = t.displayName,
-                                color = if (active) YukColors.BgDeep else YukColors.TextSecondary,
+                                color = if (active) YukColors.OnCyan else YukColors.TextSecondary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -2166,7 +2166,7 @@ private fun BosTradeBuilderSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                 ) {
                     Text("Kirim Tawaran Dagang", fontWeight = FontWeight.ExtraBold)
                 }

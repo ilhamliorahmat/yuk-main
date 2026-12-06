@@ -577,4 +577,69 @@ describe('android-bridge engine dispatcher', () => {
     });
     expect(nextClash.room.activeRecap?.tiebreakerDuel?.clashNumber).toBe(2);
   });
+
+  it('supports optional untimed rounds (roundDurationSec = 0) for Spyfall and Kata-Kata', () => {
+    const players = makePlayers(4);
+    const spyRoom = buildDefaultRoomDoc({
+      roomId: 'rm_untimed_1',
+      code: 'UNT001',
+      gameType: 'spyfall',
+      hostUid: 'u_1',
+      nowMs: 1000,
+    });
+    const spyUpdated = dispatchRoomActionBridge({
+      room: spyRoom,
+      players,
+      senderUid: 'u_1',
+      action: 'updateSpyfallSettings',
+      payload: { roundDurationSec: 0, spyMode: 'single', enabledPacks: ['nusantara'] },
+      nowMs: 2000,
+    });
+    expect(spyUpdated.room.roundDurationSec).toBe(0);
+
+    const spyStarted = dispatchRoomActionBridge({
+      room: spyUpdated.room,
+      players,
+      senderUid: 'u_1',
+      action: 'startSpyfallRound',
+      nowMs: 3000,
+    });
+    expect(spyStarted.room.roundEndsAtMs).toBe(0);
+    expect(() =>
+      dispatchRoomActionBridge({
+        room: spyStarted.room,
+        players,
+        senderUid: 'u_1',
+        action: 'resolveRoundTimeout',
+        serverState: spyStarted.saveServerState,
+        nowMs: 4000,
+      }),
+    ).toThrow(BridgeError);
+
+    const kataRoom = buildDefaultRoomDoc({
+      roomId: 'rm_untimed_2',
+      code: 'UNT002',
+      gameType: 'kata_kata',
+      hostUid: 'u_1',
+      nowMs: 1000,
+    });
+    const kataUpdated = dispatchRoomActionBridge({
+      room: kataRoom,
+      players,
+      senderUid: 'u_1',
+      action: 'updateKataKataSettings',
+      payload: { roundDurationSec: 0, spyMode: 'single', enabledPacks: ['kuliner'] },
+      nowMs: 2000,
+    });
+    expect(kataUpdated.room.roundDurationSec).toBe(0);
+
+    const kataStarted = dispatchRoomActionBridge({
+      room: kataUpdated.room,
+      players,
+      senderUid: 'u_1',
+      action: 'startKataKataRound',
+      nowMs: 3000,
+    });
+    expect(kataStarted.room.roundEndsAtMs).toBe(0);
+  });
 });

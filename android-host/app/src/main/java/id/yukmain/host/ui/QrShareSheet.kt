@@ -213,7 +213,7 @@ fun QrShareSheet(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFF5EDF0))
+                            .background(Color.White)
                             .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(12.dp))
                             .padding(10.dp),
                     ) {
@@ -343,7 +343,7 @@ fun QrShareSheet(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = YukColors.Amber,
-                        contentColor = YukColors.BgDeep,
+                        contentColor = YukColors.OnAmber,
                     ),
                 ) {
                     Icon(
@@ -380,7 +380,7 @@ private fun ShareTabButton(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (selected) YukColors.Amber else Color.Transparent,
-            contentColor = if (selected) YukColors.BgDeep else YukColors.TextSecondary,
+            contentColor = if (selected) YukColors.OnAmber else YukColors.TextSecondary,
             disabledContainerColor = Color.Transparent,
             disabledContentColor = YukColors.TextMuted.copy(alpha = 0.55f),
         ),
@@ -405,8 +405,8 @@ private fun generateQrBitmap(content: String, sizePx: Int): ImageBitmap? {
         val hints = mapOf(EncodeHintType.MARGIN to 1)
         val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
         val pixels = IntArray(sizePx * sizePx)
-        val dark: Int = AndroidColor.rgb(61, 44, 46)
-        val light: Int = AndroidColor.rgb(245, 237, 240)
+        val dark: Int = AndroidColor.rgb(15, 19, 34)
+        val light: Int = AndroidColor.rgb(255, 255, 255)
         for (y in 0 until sizePx) {
             val rowOffset: Int = y * sizePx
             for (x in 0 until sizePx) {

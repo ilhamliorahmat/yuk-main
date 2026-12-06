@@ -191,7 +191,7 @@ fun CumaBercandaRoomScreen(
                             onClick = { controller.dispatchAction("startCumaBercandaRound") },
                             enabled = !uiState.actionPending,
                             modifier = Modifier.weight(1f).height(46.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
                             Text("Ronde Berikutnya", fontWeight = FontWeight.Bold)
                         }
@@ -342,7 +342,7 @@ fun CumaBercandaRoomScreen(
                             },
                             enabled = mulliganIds.isNotEmpty() && !uiState.actionPending,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
                         ) {
                             Text("Tukar ${mulliganIds.size} Kartu Terpilih", fontWeight = FontWeight.Bold)
                         }
@@ -371,7 +371,7 @@ fun CumaBercandaRoomScreen(
                             },
                             enabled = chosenCard != null && (chosenCard.kind != "diy" || diyText.trim().isNotEmpty()) && !uiState.actionPending,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
                             Text("Pasang Kartu Jawaban", fontWeight = FontWeight.ExtraBold)
                         }
@@ -457,7 +457,7 @@ fun CumaBercandaRoomScreen(
                                     else -> "Anonim"
                                 }
                                 Text(authorLabel, color = YukColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                YukPillTag("+${entry.totalPoints} poin", YukColors.Amber, YukColors.BgDeep)
+                                YukPillTag("+${entry.totalPoints} poin", YukColors.Amber, YukColors.OnAmber)
                             }
                         } else if (isParticipant && !hasVoted) {
                             if (isMine) {
@@ -495,7 +495,7 @@ fun CumaBercandaRoomScreen(
                                             },
                                             enabled = !uiState.actionPending,
                                             modifier = Modifier.height(44.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                                         ) {
                                             Icon(Icons.Rounded.Star, contentDescription = null, modifier = Modifier.size(15.dp))
                                             Spacer(modifier = Modifier.size(4.dp))
@@ -631,7 +631,7 @@ private fun CumaBercandaLobbyView(
                             .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, color = if (chosen) YukColors.BgDeep else YukColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(label, color = if (chosen) YukColors.OnAmber else YukColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -650,7 +650,7 @@ private fun CumaBercandaLobbyView(
                     onCheckedChange = { v -> if (isHost) { allowGolden = v; pushSettings(golden = v) } },
                     enabled = isHost,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = YukColors.BgDeep,
+                        checkedThumbColor = YukColors.OnAmber,
                         checkedTrackColor = YukColors.Amber,
                         uncheckedThumbColor = YukColors.BorderStrong,
                         uncheckedTrackColor = YukColors.BgDeep,
@@ -673,7 +673,7 @@ private fun CumaBercandaLobbyView(
                     onCheckedChange = { v -> if (isHost) { allowGhost = v; pushSettings(ghost = v) } },
                     enabled = isHost,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = YukColors.BgDeep,
+                        checkedThumbColor = YukColors.OnCyan,
                         checkedTrackColor = YukColors.Cyan,
                         uncheckedThumbColor = YukColors.BorderStrong,
                         uncheckedTrackColor = YukColors.BgDeep,
@@ -765,7 +765,7 @@ private fun CumaBercandaLobbyView(
                 enabled = canStart && !uiState.actionPending,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))

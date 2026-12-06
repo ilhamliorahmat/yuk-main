@@ -11,11 +11,6 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,34 +30,38 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiTethering
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -71,10 +70,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -100,33 +101,29 @@ import id.yukmain.host.network.ParsedClientTarget
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-private enum class PlaySheetStep {
-    CHOOSE_ROLE,
-    JOIN_CLIENT,
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModeChooserScreen(
     recentHosts: List<String>,
+    defaultNickname: String,
+    isDarkMode: Boolean,
     initialHostInput: String,
     initialError: String?,
+    onToggleDarkMode: () -> Unit,
     onStartHostMode: () -> Unit,
-    onConnectClient: (ParsedClientTarget) -> Unit,
+    onConnectClient: (ParsedClientTarget, String?) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
     val context = LocalContext.current
     val triggerHaptic = rememberYukHapticTrigger()
+    var playerNameInput by remember(defaultNickname) { mutableStateOf(defaultNickname) }
     var hostInput by remember(initialHostInput) { mutableStateOf(initialHostInput) }
     var roomCodeInput by remember { mutableStateOf("") }
+    var joinAsStage by remember { mutableStateOf(false) }
     var errorMsg by remember(initialError) { mutableStateOf(initialError) }
-    var showPlaySheet by remember(initialError) { mutableStateOf(initialError != null) }
-    var playStep by remember(initialError) {
-        mutableStateOf(
-            if (initialError != null) PlaySheetStep.JOIN_CLIENT else PlaySheetStep.CHOOSE_ROLE,
-        )
-    }
+    var showPlayModal by remember { mutableStateOf(false) }
+    var isOnlineMode by remember { mutableStateOf(false) }
+    var showJoinModal by remember(initialError) { mutableStateOf(initialError != null) }
     var showQrScanner by remember { mutableStateOf(false) }
 
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
@@ -147,8 +144,9 @@ fun ModeChooserScreen(
             }
             is ClientTargetParseResult.Success -> {
                 errorMsg = null
-                showPlaySheet = false
-                onConnectClient(parsed.target)
+                showJoinModal = false
+                val finalTarget = parsed.target.copy(isStage = parsed.target.isStage || joinAsStage)
+                onConnectClient(finalTarget, playerNameInput.trim())
             }
         }
     }
@@ -166,398 +164,222 @@ fun ModeChooserScreen(
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(YukColors.BgDeep)
+            .yukKawungBackground()
             .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 28.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+            .navigationBarsPadding(),
     ) {
-        // Editorial Top Identity & Primary Play Action
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "Yuk Main",
-                    color = YukColors.TextPrimary,
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.5).sp,
-                )
-                Text(
-                    text = "Kumpul bareng teman, satu meja tanpa ribet.",
-                    color = YukColors.TextSecondary,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(YukColors.SurfaceCard)
-                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(22.dp))
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+            // Minimal Top Header (Theme Toggle Only)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "Siap mulai bermain?",
-                    color = YukColors.TextPrimary,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = "Pilih apakah kamu ingin membuka ruang baru sebagai Host atau ikut masuk ke ruang teman.",
-                    color = YukColors.TextSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                )
-
-                Button(
+                IconButton(
                     onClick = {
                         triggerHaptic()
-                        playStep = PlaySheetStep.CHOOSE_ROLE
-                        showPlaySheet = true
+                        onToggleDarkMode()
                     },
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = YukColors.Amber,
-                        contentColor = YukColors.BgDeep,
-                    ),
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(YukColors.SurfaceCard)
+                        .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(14.dp)),
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = "Main",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        imageVector = if (isDarkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                        contentDescription = if (isDarkMode) "Aktifkan Mode Terang" else "Aktifkan Mode Gelap",
+                        tint = YukColors.AmberSoft,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
-        }
 
-        // Secondary Menu Rows: Settings & About Me
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+            Spacer(modifier = Modifier.weight(1f, fill = true))
 
+            // Centered Brand Emblem + Title + 3 Core Buttons
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(YukColors.SurfaceCard)
-                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp)),
+                    .padding(vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
-                MainMenuNavigationRow(
-                    icon = Icons.Rounded.Settings,
-                    title = "Pengaturan",
-                    subtitle = "Tampilan, nama default & kenyamanan",
-                    onClick = {
-                        triggerHaptic()
-                        onOpenSettings()
-                    },
-                )
-                HorizontalDivider(
-                    color = YukColors.BorderSubtle,
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-                MainMenuNavigationRow(
-                    icon = Icons.Rounded.Person,
-                    title = "Tentang Kreator",
-                    subtitle = "Ilham Liorahmat & lisensi Yuk Main",
-                    onClick = {
-                        triggerHaptic()
-                        onOpenAbout()
-                    },
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(96.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(YukEmblemFrameBrush)
+                            .padding(3.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(23.dp))
+                                .background(YukColors.SurfaceCard),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Casino,
+                                contentDescription = "Logo Yuk Main",
+                                tint = YukColors.AmberSoft,
+                                modifier = Modifier.size(48.dp),
+                            )
+                        }
+                    }
+
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "Yuk Main",
+                            color = YukColors.TextPrimary,
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = (-0.5).sp,
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Hub Permainan Pesta & Tongkrongan",
+                            color = YukColors.TextMuted,
+                            fontSize = 13.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+
+                // 3 Primary Stacked Action Buttons
+                Column(
+                    modifier = Modifier.widthIn(max = 310.dp).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    // Main (Primary Gradient CTA)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(YukPrimaryGradientBrush)
+                            .clickable(role = Role.Button) {
+                                triggerHaptic()
+                                isOnlineMode = false
+                                showPlayModal = true
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = null,
+                                tint = Color(0xFF0F172A),
+                                modifier = Modifier.size(22.dp),
+                            )
+                            Text(
+                                text = "Main",
+                                color = Color(0xFF0F172A),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                        }
+                    }
+
+                    // Pengaturan
+                    MainMenuSecondaryButton(
+                        icon = Icons.Rounded.Settings,
+                        iconTint = YukColors.AmberSoft,
+                        label = "Pengaturan",
+                        onClick = {
+                            triggerHaptic()
+                            onOpenSettings()
+                        },
+                    )
+
+                    // Tentang Kami
+                    MainMenuSecondaryButton(
+                        icon = Icons.Rounded.Info,
+                        iconTint = YukColors.Emerald,
+                        label = "Tentang Kami",
+                        onClick = {
+                            triggerHaptic()
+                            onOpenAbout()
+                        },
+                    )
+                }
             }
+
+            Spacer(modifier = Modifier.weight(1f, fill = true))
         }
     }
 
-    if (showPlaySheet) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(
-            onDismissRequest = { showPlaySheet = false },
-            sheetState = sheetState,
-            containerColor = YukColors.BgDeep,
-            contentColor = YukColors.TextPrimary,
-            dragHandle = { BottomSheetDefaults.DragHandle(color = YukColors.BorderStrong) },
-        ) {
-            AnimatedContent(
-                targetState = playStep,
-                transitionSpec = {
-                    fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(140))
-                },
-                label = "PlaySheetStepTransition",
-            ) { step ->
-                when (step) {
-                    PlaySheetStep.CHOOSE_ROLE -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .navigationBarsPadding()
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    text = "Mau main sebagai apa?",
-                                    color = YukColors.TextPrimary,
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
-                                Text(
-                                    text = "Tentukan peran HP ini sebelum masuk ke ruang permainan.",
-                                    color = YukColors.TextSecondary,
-                                    fontSize = 13.sp,
-                                )
-                            }
+    if (showPlayModal) {
+        PlayModeDialog(
+            isOnlineMode = isOnlineMode,
+            onSelectNetworkMode = { online ->
+                triggerHaptic()
+                isOnlineMode = online
+            },
+            onHostClick = {
+                triggerHaptic()
+                showPlayModal = false
+                onStartHostMode()
+            },
+            onJoinClick = {
+                triggerHaptic()
+                showPlayModal = false
+                errorMsg = null
+                showJoinModal = true
+            },
+            onDismiss = { showPlayModal = false },
+        )
+    }
 
-                            RoleChoiceCard(
-                                icon = Icons.Rounded.WifiTethering,
-                                iconTint = YukColors.Amber,
-                                title = "Jadi Host",
-                                description = "Buka ruang main di HP ini dan bagikan QR ke teman sekitar (atau browser teman tanpa APK).",
-                                onClick = {
-                                    triggerHaptic()
-                                    showPlaySheet = false
-                                    onStartHostMode()
-                                },
-                            )
-
-                            RoleChoiceCard(
-                                icon = Icons.Rounded.Smartphone,
-                                iconTint = YukColors.Cyan,
-                                title = "Ikut Main (Pemain)",
-                                description = "Gabung ke ruang yang sudah dibuat Host lewat Scan QR atau alamat Host.",
-                                onClick = {
-                                    triggerHaptic()
-                                    playStep = PlaySheetStep.JOIN_CLIENT
-                                },
-                            )
-
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
-                    }
-
-                    PlaySheetStep.JOIN_CLIENT -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .navigationBarsPadding()
-                                .imePadding()
-                                .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 20.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                IconButton(
-                                    onClick = { playStep = PlaySheetStep.CHOOSE_ROLE },
-                                    modifier = Modifier.size(48.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ArrowBack,
-                                        contentDescription = "Kembali pilih peran",
-                                        tint = YukColors.TextPrimary,
-                                    )
-                                }
-                                Column {
-                                    Text(
-                                        text = "Gabung sebagai Pemain",
-                                        color = YukColors.TextPrimary,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                    )
-                                    Text(
-                                        text = "Pastikan terhubung ke Wi-Fi atau Hotspot Host.",
-                                        color = YukColors.TextSecondary,
-                                        fontSize = 12.sp,
-                                    )
-                                }
-                            }
-
-                            Button(
-                                onClick = { openQrScanner() },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(52.dp),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = YukColors.Amber,
-                                    contentColor = YukColors.BgDeep,
-                                ),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.QrCodeScanner,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(modifier = Modifier.size(8.dp))
-                                Text(
-                                    text = "Scan QR dari HP Host",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-
-                            if (recentHosts.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.History,
-                                            contentDescription = null,
-                                            tint = YukColors.TextMuted,
-                                            modifier = Modifier.size(15.dp),
-                                        )
-                                        Text(
-                                            text = "Host Terakhir",
-                                            color = YukColors.TextMuted,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                    }
-
-                                    recentHosts.forEach { savedUrl ->
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .defaultMinSize(minHeight = 48.dp)
-                                                .clip(RoundedCornerShape(12.dp))
-                                                .background(YukColors.SurfaceCard)
-                                                .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(12.dp))
-                                                .clickable {
-                                                    hostInput = savedUrl
-                                                    tryConnect(savedUrl, "")
-                                                }
-                                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                        ) {
-                                            Text(
-                                                text = savedUrl,
-                                                color = YukColors.TextPrimary,
-                                                fontSize = 12.sp,
-                                                fontFamily = FontFamily.Monospace,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                            Spacer(modifier = Modifier.size(8.dp))
-                                            Text(
-                                                text = "Masuk",
-                                                color = YukColors.AmberSoft,
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
-
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(
-                                    text = "Atau masukkan alamat Host secara manual",
-                                    color = YukColors.TextSecondary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-
-                                OutlinedTextField(
-                                    value = hostInput,
-                                    onValueChange = {
-                                        hostInput = it
-                                        errorMsg = null
-                                    },
-                                    label = { Text("Alamat IP atau URL Host", fontSize = 12.sp) },
-                                    placeholder = { Text("Contoh: 192.168.43.1", fontSize = 13.sp) },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                                    colors = yukMainTextFieldColors(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-
-                                OutlinedTextField(
-                                    value = roomCodeInput,
-                                    onValueChange = { raw ->
-                                        roomCodeInput = raw.uppercase().filter { it.isLetterOrDigit() }.take(10)
-                                        errorMsg = null
-                                    },
-                                    label = { Text("Kode Ruang (Opsional)", fontSize = 12.sp) },
-                                    placeholder = { Text("Mis. ABC123", fontSize = 13.sp) },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(
-                                        capitalization = KeyboardCapitalization.Characters,
-                                        imeAction = ImeAction.Done,
-                                    ),
-                                    colors = yukMainTextFieldColors(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-
-                            errorMsg?.let { err ->
-                                StatusBanner(text = err, isError = true)
-                            }
-
-                            OutlinedButton(
-                                onClick = { tryConnect(hostInput, roomCodeInput) },
-                                enabled = hostInput.isNotBlank(),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(50.dp),
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (hostInput.isNotBlank()) YukColors.Amber else YukColors.BorderSubtle,
-                                ),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = YukColors.SurfaceCard,
-                                    contentColor = YukColors.TextPrimary,
-                                    disabledContainerColor = YukColors.SurfaceElevated,
-                                    disabledContentColor = YukColors.TextMuted,
-                                ),
-                            ) {
-                                Text(
-                                    text = "Hubungkan ke Host",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
-                    }
-                }
-            }
-        }
+    if (showJoinModal) {
+        JoinRoomDialog(
+            playerNameInput = playerNameInput,
+            onPlayerNameChange = { playerNameInput = it.take(32) },
+            recentHosts = recentHosts,
+            hostInput = hostInput,
+            onHostInputChange = {
+                hostInput = it
+                errorMsg = null
+            },
+            roomCodeInput = roomCodeInput,
+            onRoomCodeChange = { raw ->
+                roomCodeInput = raw.uppercase().filter { it.isLetterOrDigit() }.take(10)
+                errorMsg = null
+            },
+            joinAsStage = joinAsStage,
+            onToggleStage = { joinAsStage = !joinAsStage },
+            errorMsg = errorMsg,
+            onSelectRecentHost = { savedUrl ->
+                triggerHaptic()
+                hostInput = savedUrl
+                tryConnect(savedUrl, roomCodeInput)
+            },
+            onOpenQrScanner = {
+                triggerHaptic()
+                openQrScanner()
+            },
+            onSubmitJoin = {
+                triggerHaptic()
+                tryConnect(hostInput, roomCodeInput)
+            },
+            onDismiss = { showJoinModal = false },
+        )
     }
 
     if (showQrScanner) {
@@ -573,113 +395,625 @@ fun ModeChooserScreen(
 }
 
 @Composable
-private fun MainMenuNavigationRow(
+private fun MainMenuSecondaryButton(
     icon: ImageVector,
-    title: String,
-    subtitle: String,
+    iconTint: Color,
+    label: String,
     onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 60.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .height(52.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(YukColors.SurfaceCard)
+            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(19.dp),
+        )
+        Spacer(modifier = Modifier.size(10.dp))
+        Text(
+            text = label,
+            color = YukColors.TextPrimary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun PlayModeDialog(
+    isOnlineMode: Boolean,
+    onSelectNetworkMode: (Boolean) -> Unit,
+    onHostClick: () -> Unit,
+    onJoinClick: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .widthIn(max = 390.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(24.dp))
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text(
+                            text = "MULAI BERMAIN",
+                            color = YukColors.AmberSoft,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.8.sp,
+                        )
+                        Text(
+                            text = "Pilih Mode Koneksi",
+                            color = YukColors.TextPrimary,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                    }
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(YukColors.SurfaceElevated),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Tutup",
+                            tint = YukColors.TextPrimary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+
+                // Network Toggle: Lokal vs Online
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(YukColors.SurfaceElevated)
+                        .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
+                        .padding(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    NetworkModeChip(
+                        icon = Icons.Rounded.Wifi,
+                        label = "Lokal",
+                        selected = !isOnlineMode,
+                        onClick = { onSelectNetworkMode(false) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    NetworkModeChip(
+                        icon = Icons.Rounded.Public,
+                        label = "Online",
+                        selected = isOnlineMode,
+                        onClick = { onSelectNetworkMode(true) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                // Host & Join Cards + Disabled Frosted "Segera Hadir" Overlay for Online
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .alpha(if (isOnlineMode) 0.35f else 1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        PlayActionOptionCard(
+                            icon = Icons.Rounded.WifiTethering,
+                            accent = YukColors.Amber,
+                            accentFg = YukColors.OnAmber,
+                            title = "Buat Room (Host)",
+                            subtitle = "Pilih game & atur permainan",
+                            enabled = !isOnlineMode,
+                            onClick = onHostClick,
+                        )
+                        PlayActionOptionCard(
+                            icon = Icons.Rounded.Smartphone,
+                            accent = YukColors.Emerald,
+                            accentFg = YukColors.OnEmerald,
+                            title = "Gabung Room",
+                            subtitle = "Masuk ke room teman di sekitar",
+                            enabled = !isOnlineMode,
+                            onClick = onJoinClick,
+                        )
+                    }
+
+                    if (isOnlineMode) {
+                        Column(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(YukColors.BgDeep.copy(alpha = 0.88f))
+                                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(16.dp))
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            YukPillTag(
+                                text = "Segera Hadir",
+                                bgColor = YukColors.Amber,
+                                textColor = YukColors.OnAmber,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Mode bermain jarak jauh via internet sedang disiapkan.",
+                                color = YukColors.TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NetworkModeChip(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .height(44.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) YukColors.Amber else Color.Transparent)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) YukColors.OnAmber else YukColors.TextMuted,
+            modifier = Modifier.size(16.dp),
+        )
+        Spacer(modifier = Modifier.size(6.dp))
+        Text(
+            text = label,
+            color = if (selected) YukColors.OnAmber else YukColors.TextMuted,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.ExtraBold,
+        )
+    }
+}
+
+@Composable
+private fun PlayActionOptionCard(
+    icon: ImageVector,
+    accent: Color,
+    accentFg: Color,
+    title: String,
+    subtitle: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 72.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(accent.copy(alpha = 0.14f))
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(YukColors.BgDeep)
-                .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(12.dp)),
+                .background(accent),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = YukColors.TextPrimary,
-                modifier = Modifier.size(20.dp),
+                tint = accentFg,
+                modifier = Modifier.size(21.dp),
             )
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
                 color = YukColors.TextPrimary,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.ExtraBold,
             )
             Text(
                 text = subtitle,
                 color = YukColors.TextSecondary,
-                fontSize = 12.sp,
+                fontSize = 11.sp,
             )
         }
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
-            tint = YukColors.TextMuted,
-            modifier = Modifier.size(22.dp),
+            tint = accent,
+            modifier = Modifier.size(20.dp),
         )
     }
 }
 
 @Composable
-private fun RoleChoiceCard(
-    icon: ImageVector,
-    iconTint: Color,
-    title: String,
-    description: String,
-    onClick: () -> Unit,
+private fun JoinRoomDialog(
+    playerNameInput: String,
+    onPlayerNameChange: (String) -> Unit,
+    recentHosts: List<String>,
+    hostInput: String,
+    onHostInputChange: (String) -> Unit,
+    roomCodeInput: String,
+    onRoomCodeChange: (String) -> Unit,
+    joinAsStage: Boolean,
+    onToggleStage: () -> Unit,
+    errorMsg: String?,
+    onSelectRecentHost: (String) -> Unit,
+    onOpenQrScanner: () -> Unit,
+    onSubmitJoin: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 76.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(YukColors.SurfaceCard)
-            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(
             modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(13.dp))
-                .background(YukColors.BgDeep)
-                .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(13.dp)),
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 16.dp)
+                .widthIn(max = 400.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(23.dp),
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderStrong, RoundedCornerShape(24.dp))
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text(
+                            text = "HOTSPOT / WI-FI LOKAL",
+                            color = YukColors.Emerald,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.8.sp,
+                        )
+                        Text(
+                            text = "Gabung Room",
+                            color = YukColors.TextPrimary,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                    }
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(YukColors.SurfaceElevated),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Tutup",
+                            tint = YukColors.TextPrimary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+
+                // Player Name Field
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "NAMA PEMAIN",
+                        color = YukColors.TextMuted,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                    )
+                    OutlinedTextField(
+                        value = playerNameInput,
+                        onValueChange = onPlayerNameChange,
+                        placeholder = { Text("Masukkan namamu...", fontSize = 13.sp) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Words,
+                            imeAction = ImeAction.Next,
+                        ),
+                        colors = yukMainTextFieldColors(),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                // Local Network Room Discovery: Disabled & Flagged "Segera Hadir" (No mock rooms)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "ROOM DI JARINGAN LOKAL",
+                            color = YukColors.TextMuted,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp,
+                        )
+                        YukPillTag(
+                            text = "Segera Hadir",
+                            bgColor = YukColors.SurfaceElevated,
+                            textColor = YukColors.TextMuted,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .alpha(0.7f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(YukColors.SurfaceElevated)
+                            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(14.dp))
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(YukColors.BgDeep),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Wifi,
+                                contentDescription = null,
+                                tint = YukColors.TextMuted,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Text(
+                            text = "Pemindaian room otomatis sedang disiapkan. Gunakan Host Terakhir, Scan QR, atau IP manual di bawah.",
+                            color = YukColors.TextMuted,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+
+                // Real Recent Hosts (if available)
+                if (recentHosts.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.History,
+                                contentDescription = null,
+                                tint = YukColors.TextMuted,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(
+                                text = "HOST TERAKHIR",
+                                color = YukColors.TextMuted,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.6.sp,
+                            )
+                        }
+
+                        recentHosts.forEach { savedUrl ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(YukColors.SurfaceElevated)
+                                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(14.dp))
+                                    .clickable { onSelectRecentHost(savedUrl) }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = savedUrl,
+                                    color = YukColors.TextPrimary,
+                                    fontSize = 12.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Spacer(modifier = Modifier.size(8.dp))
+                                YukPillTag(
+                                    text = "Gabung",
+                                    bgColor = YukColors.Emerald,
+                                    textColor = YukColors.OnEmerald,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+
+                // Manual IP + QR Button + Optional Room Code + Stage Mode
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "ATAU ALAMAT IP HOST",
+                        color = YukColors.TextMuted,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = hostInput,
+                            onValueChange = onHostInputChange,
+                            placeholder = { Text("192.168.43.1", fontSize = 13.sp) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            colors = yukMainTextFieldColors(),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(
+                            onClick = onOpenQrScanner,
+                            modifier = Modifier
+                                .size(54.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(YukColors.Amber.copy(alpha = 0.16f))
+                                .border(1.dp, YukColors.Amber.copy(alpha = 0.4f), RoundedCornerShape(14.dp)),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.QrCodeScanner,
+                                contentDescription = "Scan QR Host",
+                                tint = YukColors.AmberSoft,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = roomCodeInput,
+                        onValueChange = onRoomCodeChange,
+                        label = { Text("Kode Ruang (Opsional)", fontSize = 12.sp) },
+                        placeholder = { Text("Mis. ABC123", fontSize = 13.sp) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Characters,
+                            imeAction = ImeAction.Done,
+                        ),
+                        colors = yukMainTextFieldColors(),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(YukColors.SurfaceElevated)
+                            .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Switch, onClick = onToggleStage)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tv,
+                                contentDescription = null,
+                                tint = if (joinAsStage) YukColors.AmberSoft else YukColors.TextMuted,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = "Gabung sebagai Layar Panggung (TV)",
+                                color = YukColors.TextPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        Switch(
+                            checked = joinAsStage,
+                            onCheckedChange = { onToggleStage() },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = YukColors.OnAmber,
+                                checkedTrackColor = YukColors.Amber,
+                                uncheckedThumbColor = YukColors.TextPrimary,
+                                uncheckedTrackColor = YukColors.BgDeep,
+                                uncheckedBorderColor = YukColors.BorderStrong,
+                            ),
+                        )
+                    }
+                }
+
+                errorMsg?.let { err ->
+                    StatusBanner(text = err, isError = true)
+                }
+
+                Button(
+                    onClick = onSubmitJoin,
+                    enabled = hostInput.isNotBlank(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = YukColors.Emerald,
+                        contentColor = YukColors.OnEmerald,
+                        disabledContainerColor = YukColors.SurfaceElevated,
+                        disabledContentColor = YukColors.TextMuted,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(17.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(
+                        text = "Gabung via IP",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+            }
         }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-                text = title,
-                color = YukColors.TextPrimary,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = description,
-                color = YukColors.TextSecondary,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
-            )
-        }
-        Icon(
-            imageVector = Icons.Rounded.ArrowForward,
-            contentDescription = null,
-            tint = YukColors.TextPrimary,
-            modifier = Modifier.size(20.dp),
-        )
     }
 }
 
@@ -719,7 +1053,7 @@ private fun QrScannerDialog(
                         mapOf(
                             DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
                             DecodeHintType.TRY_HARDER to true,
-                        )
+                        ),
                     )
                 }
                 val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
@@ -810,7 +1144,7 @@ private fun QrScannerDialog(
                 Box(
                     modifier = Modifier
                         .size(240.dp)
-                        .border(3.dp, Color(0xFFF5EDF0), RoundedCornerShape(20.dp)),
+                        .border(3.dp, Color(0xFFF59E0B), RoundedCornerShape(20.dp)),
                 )
 
                 Column(

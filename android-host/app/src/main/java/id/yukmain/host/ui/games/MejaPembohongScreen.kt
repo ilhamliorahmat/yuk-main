@@ -239,7 +239,7 @@ fun MejaPembohongRoomScreen(
                             onClick = { controller.dispatchAction("startMejaPembohongRound") },
                             enabled = !uiState.actionPending,
                             modifier = Modifier.weight(1f).height(46.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
                             Text("Main Lagi", fontWeight = FontWeight.Bold)
                         }
@@ -315,7 +315,7 @@ fun MejaPembohongRoomScreen(
                         onClick = { controller.dispatchAction("nextMejaPembohongSubRound") },
                         enabled = !uiState.actionPending,
                         modifier = Modifier.fillMaxWidth().height(48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                     ) {
                         Text("Bagikan Tangan Berikutnya", fontWeight = FontWeight.ExtraBold)
                     }
@@ -376,7 +376,7 @@ fun MejaPembohongRoomScreen(
                         enabled = !uiState.actionPending,
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.BgDeep),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.OnRose),
                     ) {
                         Icon(Icons.Rounded.Campaign, contentDescription = null)
                         Spacer(modifier = Modifier.size(8.dp))
@@ -394,7 +394,7 @@ fun MejaPembohongRoomScreen(
                         },
                         enabled = !uiState.actionPending,
                         modifier = Modifier.fillMaxWidth().height(46.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.BgDeep),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
                     ) {
                         Text("Kartu ${mp.currentTurnName} Habis! Bagikan Ulang", fontWeight = FontWeight.Bold)
                     }
@@ -496,7 +496,7 @@ fun MejaPembohongRoomScreen(
                                                 .background(YukColors.Amber),
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            Icon(Icons.Rounded.Check, contentDescription = null, tint = YukColors.BgDeep, modifier = Modifier.size(14.dp))
+                                            Icon(Icons.Rounded.Check, contentDescription = null, tint = YukColors.OnAmber, modifier = Modifier.size(14.dp))
                                         }
                                     }
                                 }
@@ -527,7 +527,7 @@ fun MejaPembohongRoomScreen(
                             },
                             enabled = validSelected.size in 1..3 && !uiState.actionPending,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Emerald, contentColor = YukColors.OnEmerald),
                         ) {
                             Text(
                                 text = "Taruh ${validSelected.size} Kartu & Klaim ${tableRankLabel}",
@@ -664,7 +664,7 @@ private fun MejaPembohongLobbyView(
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, color = if (chosen) YukColors.BgDeep else YukColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(label, color = if (chosen) YukColors.OnAmber else YukColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -712,7 +712,7 @@ private fun MejaPembohongLobbyView(
                 enabled = canStart && !uiState.actionPending,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))

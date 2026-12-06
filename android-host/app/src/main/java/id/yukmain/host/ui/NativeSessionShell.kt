@@ -93,13 +93,13 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 private val AVATAR_PALETTE = listOf(
-    "#3D2C2E",
-    "#2C5968",
-    "#9F1239",
-    "#166534",
-    "#5B4670",
-    "#6E514A",
-    "#424C55",
+    "#F59E0B",
+    "#0284C7",
+    "#10B981",
+    "#E11D48",
+    "#7C3AED",
+    "#EA580C",
+    "#0D9488",
 )
 
 @Composable
@@ -304,7 +304,7 @@ fun NativeRoomShell(
                                 ) {
                                     Text(
                                         text = seat.displayName,
-                                        color = if (selected) YukColors.BgDeep else YukColors.TextSecondary,
+                                        color = if (selected) YukColors.OnAmber else YukColors.TextSecondary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
@@ -335,7 +335,7 @@ fun NativeRoomShell(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Icon(Icons.Rounded.PersonAdd, contentDescription = null, tint = YukColors.Cyan, modifier = Modifier.size(13.dp))
-                                Text("Numpang", color = YukColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Oper HP", color = YukColors.Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -472,7 +472,7 @@ fun NativeRoomShell(
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Button(
                                     onClick = { showGameSwitcher = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                                 ) {
                                     Text("Pilih Game Native", fontWeight = FontWeight.Bold)
                                 }
@@ -503,7 +503,7 @@ fun NativeRoomShell(
                         modifier = Modifier.size(48.dp),
                     )
                     Text(
-                        text = "Tirai Privasi Numpang",
+                        text = "Tirai Privasi Oper HP",
                         color = YukColors.TextPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -518,7 +518,7 @@ fun NativeRoomShell(
                         onClick = { privacyCurtainSeatName = null },
                         modifier = Modifier.height(50.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                     ) {
                         Icon(Icons.Rounded.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.size(8.dp))
@@ -568,7 +568,7 @@ fun NativeRoomShell(
             onDismissRequest = { showNumpangDialog = false },
             containerColor = YukColors.SurfaceCard,
             titleContentColor = YukColors.TextPrimary,
-            title = { Text("Tambah Pemain Numpang", fontWeight = FontWeight.Bold) },
+            title = { Text("Tambah Pemain Oper HP", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
@@ -594,7 +594,7 @@ fun NativeRoomShell(
                                     .background(c)
                                     .border(
                                         if (idx == colorIdx) 2.5.dp else 1.dp,
-                                        if (idx == colorIdx) YukColors.BgDeep else YukColors.BorderSubtle,
+                                        if (idx == colorIdx) YukColors.TextPrimary else YukColors.BorderSubtle,
                                         CircleShape,
                                     )
                                     .clickable { colorIdx = idx },
@@ -619,7 +619,7 @@ fun NativeRoomShell(
                         }
                     },
                     enabled = guestName.trim().length >= 2,
-                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.BgDeep),
+                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
                 ) {
                     Text("Tambahkan", fontWeight = FontWeight.Bold)
                 }
@@ -738,7 +738,7 @@ fun LobbyPlayersSection(
                             contentPadding = PaddingValues(horizontal = 10.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (mePlayer.isReady) YukColors.Emerald else YukColors.SurfaceElevated,
-                                contentColor = if (mePlayer.isReady) YukColors.BgDeep else YukColors.TextPrimary,
+                                contentColor = if (mePlayer.isReady) YukColors.OnEmerald else YukColors.TextPrimary,
                             ),
                         ) {
                             Text(if (mePlayer.isReady) "Siap!" else "Siap?", fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -788,7 +788,7 @@ fun LobbyPlayersSection(
                     }
                     val tags = buildList {
                         if (player.isHost) add("Host")
-                        if (player.isNumpang) add("Numpang")
+                        if (player.isNumpang) add("Oper HP")
                         if (player.isBrb) add("BRB")
                         else if (player.isReady || player.isHost) add("Siap")
                         else add("Aktif")
@@ -817,7 +817,7 @@ fun LobbyPlayersSection(
                         },
                         modifier = Modifier.size(30.dp),
                     ) {
-                        Icon(Icons.Rounded.Delete, contentDescription = "Hapus Numpang", tint = YukColors.RoseLight, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Delete, contentDescription = "Hapus Oper HP", tint = YukColors.RoseLight, modifier = Modifier.size(16.dp))
                     }
                 }
             }
@@ -944,7 +944,7 @@ private fun RoomChatBottomSheet(
                     enabled = draft.isNotBlank(),
                     modifier = Modifier.height(50.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.BgDeep),
+                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
                 ) {
                     Icon(Icons.Rounded.Send, contentDescription = "Kirim", modifier = Modifier.size(18.dp))
                 }
@@ -1023,9 +1023,9 @@ private fun GameSwitcherBottomSheet(
                         )
                     }
                     when {
-                        isCurrent -> YukPillTag("Aktif", YukColors.Amber, YukColors.BgDeep)
+                        isCurrent -> YukPillTag("Aktif", YukColors.Amber, YukColors.OnAmber)
                         g.isNativePlayable -> YukPillTag("Pilih", YukColors.SurfaceElevated, YukColors.Cyan)
-                        else -> YukPillTag("Segera Hadir", YukColors.Violet, YukColors.BgDeep)
+                        else -> YukPillTag("Segera Hadir", YukColors.Violet, YukColors.OnViolet)
                     }
                 }
             }
@@ -1091,7 +1091,7 @@ private fun SessionRecapBottomSheet(
                             .fillMaxWidth()
                             .height(48.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                        colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                     ) {
                         Text("Buka Rekap Permainan", fontWeight = FontWeight.Bold)
                     }
@@ -1110,14 +1110,14 @@ private fun SessionRecapBottomSheet(
                     ) {
                         Text(
                             text = "JUARA SESI YUK MAIN",
-                            color = YukColors.SurfaceCard,
+                            color = YukColors.OnAmber.copy(alpha = 0.8f),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.2.sp,
                         )
                         Text(
                             text = recap.mvpNames.joinToString(" & "),
-                            color = YukColors.BgDeep,
+                            color = YukColors.OnAmber,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
                             textAlign = TextAlign.Center,
@@ -1209,7 +1209,7 @@ private fun SessionRecapBottomSheet(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(44.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                                 ) {
                                     Text("Lanjut Bentrok Berikutnya", fontWeight = FontWeight.Bold)
                                 }

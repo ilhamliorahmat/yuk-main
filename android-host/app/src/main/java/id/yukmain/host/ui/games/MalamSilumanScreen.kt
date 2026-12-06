@@ -202,7 +202,7 @@ fun MalamSilumanRoomScreen(
                             onClick = { controller.dispatchAction("startMalamSilumanRound") },
                             enabled = !uiState.actionPending,
                             modifier = Modifier.weight(1f).height(46.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
                             Text("Main Lagi", fontWeight = FontWeight.Bold)
                         }
@@ -407,7 +407,7 @@ fun MalamSilumanRoomScreen(
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (isWolf) YukColors.Rose else YukColors.Emerald,
-                                    contentColor = YukColors.BgDeep,
+                                    contentColor = if (isWolf) YukColors.OnRose else YukColors.OnEmerald,
                                 ),
                             ) {
                                 Text(myRoleMeta?.nightActionTitle ?: "Kirim Aksi Malam", fontWeight = FontWeight.Bold)
@@ -422,7 +422,7 @@ fun MalamSilumanRoomScreen(
                                 },
                                 enabled = !uiState.actionPending,
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.BgDeep),
+                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Violet, contentColor = YukColors.OnViolet),
                             ) {
                                 Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.size(6.dp))
@@ -482,7 +482,7 @@ fun MalamSilumanRoomScreen(
                                     },
                                     enabled = !uiState.actionPending,
                                     modifier = Modifier.weight(1f).height(46.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.BgDeep),
+                                    colors = ButtonDefaults.buttonColors(containerColor = YukColors.Cyan, contentColor = YukColors.OnCyan),
                                 ) {
                                     Text("Mulai Diskusi Siang", fontWeight = FontWeight.Bold)
                                 }
@@ -496,7 +496,7 @@ fun MalamSilumanRoomScreen(
                                 },
                                 enabled = !uiState.actionPending,
                                 modifier = Modifier.weight(1f).height(46.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                             ) {
                                 Text("Buka Voting Eksekusi", fontWeight = FontWeight.Bold)
                             }
@@ -574,7 +574,7 @@ fun MalamSilumanRoomScreen(
                             },
                             enabled = selectedVoteTarget != null && !uiState.actionPending,
                             modifier = Modifier.fillMaxWidth().height(48.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.BgDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.OnRose),
                         ) {
                             Text("Kirim Suara Eksekusi", fontWeight = FontWeight.ExtraBold)
                         }
@@ -640,7 +640,7 @@ fun MalamSilumanRoomScreen(
                                 },
                                 enabled = selectedHunterTarget != null && !uiState.actionPending,
                                 modifier = Modifier.weight(1f).height(46.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.BgDeep),
+                                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Rose, contentColor = YukColors.OnRose),
                             ) {
                                 Text("Lepaskan Tembakan!", fontWeight = FontWeight.Bold)
                             }
@@ -797,7 +797,7 @@ private fun MalamSilumanLobbyView(
                             .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(label, color = if (chosen) YukColors.BgDeep else YukColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(label, color = if (chosen) YukColors.OnAmber else YukColors.TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -821,7 +821,7 @@ private fun MalamSilumanLobbyView(
                     },
                     enabled = isHost,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = YukColors.BgDeep,
+                        checkedThumbColor = YukColors.OnAmber,
                         checkedTrackColor = YukColors.Amber,
                         uncheckedThumbColor = YukColors.BorderStrong,
                         uncheckedTrackColor = YukColors.BgDeep,
@@ -865,7 +865,7 @@ private fun MalamSilumanLobbyView(
                         },
                         enabled = isHost,
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = YukColors.BgDeep,
+                            checkedThumbColor = YukColors.OnCyan,
                             checkedTrackColor = YukColors.Cyan,
                             uncheckedThumbColor = YukColors.BorderStrong,
                             uncheckedTrackColor = YukColors.SurfaceElevated,
@@ -882,7 +882,7 @@ private fun MalamSilumanLobbyView(
                 enabled = canStart && !uiState.actionPending,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.BgDeep),
+                colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))

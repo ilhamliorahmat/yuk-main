@@ -81,6 +81,7 @@ import id.yukmain.host.ui.NativeRoomShell
 import id.yukmain.host.ui.NativeSettingsScreen
 import id.yukmain.host.ui.QrShareSheet
 import id.yukmain.host.ui.YukColors
+import id.yukmain.host.ui.yukKawungBackground
 import org.json.JSONArray
 
 private enum class AppMode {
@@ -103,12 +104,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(
-                AndroidColor.rgb(209, 204, 220),
-                AndroidColor.rgb(61, 44, 46),
+                AndroidColor.rgb(246, 247, 251),
+                AndroidColor.rgb(15, 19, 34),
             ),
             navigationBarStyle = SystemBarStyle.light(
-                AndroidColor.rgb(245, 237, 240),
-                AndroidColor.rgb(61, 44, 46),
+                AndroidColor.rgb(246, 247, 251),
+                AndroidColor.rgb(15, 19, 34),
             ),
         )
         super.onCreate(savedInstanceState)
@@ -120,18 +121,18 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(settings.isDarkMode) {
                 if (settings.isDarkMode) {
                     enableEdgeToEdge(
-                        statusBarStyle = SystemBarStyle.dark(AndroidColor.rgb(66, 76, 85)),
-                        navigationBarStyle = SystemBarStyle.dark(AndroidColor.rgb(61, 44, 46)),
+                        statusBarStyle = SystemBarStyle.dark(AndroidColor.rgb(15, 19, 34)),
+                        navigationBarStyle = SystemBarStyle.dark(AndroidColor.rgb(15, 19, 34)),
                     )
                 } else {
                     enableEdgeToEdge(
                         statusBarStyle = SystemBarStyle.light(
-                            AndroidColor.rgb(209, 204, 220),
-                            AndroidColor.rgb(61, 44, 46),
+                            AndroidColor.rgb(246, 247, 251),
+                            AndroidColor.rgb(15, 19, 34),
                         ),
                         navigationBarStyle = SystemBarStyle.light(
-                            AndroidColor.rgb(245, 237, 240),
-                            AndroidColor.rgb(61, 44, 46),
+                            AndroidColor.rgb(246, 247, 251),
+                            AndroidColor.rgb(15, 19, 34),
                         ),
                     )
                 }
@@ -142,7 +143,7 @@ class MainActivity : ComponentActivity() {
                     background = palette.BgDeep,
                     surface = palette.SurfaceCard,
                     primary = palette.Amber,
-                    onPrimary = palette.BgDeep,
+                    onPrimary = palette.OnAmber,
                     onBackground = palette.TextPrimary,
                     onSurface = palette.TextPrimary,
                     secondary = palette.TextSecondary,
@@ -154,7 +155,7 @@ class MainActivity : ComponentActivity() {
                     background = palette.BgDeep,
                     surface = palette.SurfaceCard,
                     primary = palette.Amber,
-                    onPrimary = palette.BgDeep,
+                    onPrimary = palette.OnAmber,
                     onBackground = palette.TextPrimary,
                     onSurface = palette.TextPrimary,
                     secondary = palette.TextSecondary,
@@ -289,6 +290,7 @@ private fun YukMainRootScreen(
     var mode by remember { mutableStateOf(AppMode.PICKER) }
     var recentHosts by remember { mutableStateOf(initialRecentHosts) }
     var clientTarget by remember { mutableStateOf<ParsedClientTarget?>(null) }
+    var clientEnteredName by remember { mutableStateOf(settings.defaultNickname) }
     var pickerHostDraft by remember { mutableStateOf(initialRecentHosts.firstOrNull().orEmpty()) }
     var pickerError by remember { mutableStateOf<String?>(null) }
 
@@ -303,19 +305,23 @@ private fun YukMainRootScreen(
             AppMode.PICKER -> {
                 ModeChooserScreen(
                     recentHosts = recentHosts,
+                    defaultNickname = settings.defaultNickname,
+                    isDarkMode = settings.isDarkMode,
                     initialHostInput = pickerHostDraft,
                     initialError = pickerError,
+                    onToggleDarkMode = { preferencesStore.setDarkMode(!settings.isDarkMode) },
                     onStartHostMode = {
                         pickerError = null
                         onStartHost()
                         mode = AppMode.HOST
                     },
-                    onConnectClient = { target ->
+                    onConnectClient = { target, playerName ->
                         onStopHost()
                         recentHosts = onSaveRecentHost(target.url)
                         pickerHostDraft = target.url
                         pickerError = null
                         clientTarget = target
+                        clientEnteredName = playerName?.takeIf { it.isNotBlank() } ?: settings.defaultNickname
                         mode = AppMode.CLIENT
                     },
                     onOpenSettings = {
@@ -355,6 +361,8 @@ private fun YukMainRootScreen(
                 HostModeScreen(
                     keepScreenOn = settings.keepScreenOn,
                     defaultNickname = settings.defaultNickname,
+                    isDarkMode = settings.isDarkMode,
+                    onToggleDarkMode = { preferencesStore.setDarkMode(!settings.isDarkMode) },
                     onStartHotspot = onStartHotspot,
                     onStopHotspot = onStopHotspot,
                     onRefreshIp = onRefreshIp,
@@ -374,7 +382,7 @@ private fun YukMainRootScreen(
                     ClientModeScreen(
                         target = activeTarget,
                         keepScreenOn = settings.keepScreenOn,
-                        defaultNickname = settings.defaultNickname,
+                        defaultNickname = clientEnteredName,
                         onSwitchMode = { err ->
                             pickerError = err
                             mode = AppMode.PICKER
@@ -401,6 +409,8 @@ private fun KeepScreenOnEffect(enabled: Boolean) {
 private fun HostModeScreen(
     keepScreenOn: Boolean,
     defaultNickname: String,
+    isDarkMode: Boolean,
+    onToggleDarkMode: () -> Unit,
     onStartHotspot: () -> Unit,
     onStopHotspot: () -> Unit,
     onRefreshIp: () -> Unit,
@@ -429,6 +439,21 @@ private fun HostModeScreen(
         }
     }
 
+    val controller = remember(uiState.isRunning) {
+        if (!uiState.isRunning) null
+        else NativeSessionController(
+            context = context,
+            baseUrl = "http://127.0.0.1:${LocalGameServer.DEFAULT_PORT}",
+            initialRoomCode = null,
+            initialIsStage = false,
+        )
+    }
+    DisposableEffect(controller) {
+        onDispose { controller?.close() }
+    }
+
+    val sessionState = controller?.state?.collectAsState()?.value
+
     BackHandler {
         if (showQrSheet) {
             showQrSheet = false
@@ -440,43 +465,46 @@ private fun HostModeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(YukColors.BgDeep)
+            .yukKawungBackground()
             .navigationBarsPadding(),
     ) {
-        HostControlBar(
-            uiState = uiState,
-            onToggleHotspot = {
-                if (uiState.hotspotCredentials != null) {
-                    onStopHotspot()
-                } else {
-                    val missing = hotspotPerms.any { perm ->
-                        ContextCompat.checkSelfPermission(context, perm) != PackageManager.PERMISSION_GRANTED
-                    }
-                    if (missing) {
-                        permissionLauncher.launch(hotspotPerms)
+        if (sessionState?.snapshot != null) {
+            HostControlBar(
+                uiState = uiState,
+                onToggleHotspot = {
+                    if (uiState.hotspotCredentials != null) {
+                        onStopHotspot()
                     } else {
-                        onStartHotspot()
+                        val missing = hotspotPerms.any { perm ->
+                            ContextCompat.checkSelfPermission(context, perm) != PackageManager.PERMISSION_GRANTED
+                        }
+                        if (missing) {
+                            permissionLauncher.launch(hotspotPerms)
+                        } else {
+                            onStartHotspot()
+                        }
                     }
-                }
-            },
-            onOpenQrSheet = { showQrSheet = true },
-            onSwitchMode = onSwitchMode,
-        )
-
-        HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+                },
+                onOpenQrSheet = { showQrSheet = true },
+                onSwitchMode = onSwitchMode,
+            )
+            HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+        }
 
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
-                .background(YukColors.BgDeep),
+                .fillMaxWidth(),
         ) {
-            if (uiState.isRunning) {
-                NativePlayViewport(
-                    baseUrl = "http://127.0.0.1:${LocalGameServer.DEFAULT_PORT}",
+            if (uiState.isRunning && controller != null) {
+                NativePlayBody(
+                    controller = controller,
                     initialRoomCode = null,
                     initialIsStage = false,
                     defaultNickname = defaultNickname,
+                    isHostMode = true,
+                    isDarkMode = isDarkMode,
+                    onToggleDarkMode = onToggleDarkMode,
                     onExitToPicker = onSwitchMode,
                 )
             } else {
@@ -502,14 +530,19 @@ private fun HostModeScreen(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = onRetryStartHost,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = YukColors.Amber,
-                                contentColor = YukColors.BgDeep,
-                            ),
-                        ) {
-                            Text("Coba Nyalakan Ulang", fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = onSwitchMode) {
+                                Text("Menu Utama", color = YukColors.TextPrimary)
+                            }
+                            Button(
+                                onClick = onRetryStartHost,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = YukColors.Amber,
+                                    contentColor = YukColors.OnAmber,
+                                ),
+                            ) {
+                                Text("Coba Nyalakan Ulang", fontWeight = FontWeight.Bold)
+                            }
                         }
                     } else {
                         CircularProgressIndicator(
@@ -518,7 +551,7 @@ private fun HostModeScreen(
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
-                            text = "Menyalakan server LAN Yuk Main...",
+                            text = "Menyiapkan server LAN Yuk Main...",
                             color = YukColors.TextPrimary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -569,7 +602,7 @@ private fun ClientModeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(YukColors.BgDeep)
+            .yukKawungBackground()
             .navigationBarsPadding(),
     ) {
         ClientControlBar(
@@ -584,48 +617,20 @@ private fun ClientModeScreen(
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
-                .background(YukColors.BgDeep),
+                .fillMaxWidth(),
         ) {
             NativePlayBody(
                 controller = controller,
                 initialRoomCode = target.roomCode,
                 initialIsStage = target.isStage,
                 defaultNickname = defaultNickname,
+                isHostMode = false,
+                isDarkMode = YukColors.isDark,
+                onToggleDarkMode = {},
                 onExitToPicker = { onSwitchMode(null) },
             )
         }
     }
-}
-
-@Composable
-private fun NativePlayViewport(
-    baseUrl: String,
-    initialRoomCode: String?,
-    initialIsStage: Boolean,
-    defaultNickname: String,
-    onExitToPicker: () -> Unit,
-) {
-    val context = LocalContext.current
-    val controller = remember(baseUrl, initialRoomCode, initialIsStage) {
-        NativeSessionController(
-            context = context,
-            baseUrl = baseUrl,
-            initialRoomCode = initialRoomCode,
-            initialIsStage = initialIsStage,
-        )
-    }
-    DisposableEffect(controller) {
-        onDispose { controller.close() }
-    }
-
-    NativePlayBody(
-        controller = controller,
-        initialRoomCode = initialRoomCode,
-        initialIsStage = initialIsStage,
-        defaultNickname = defaultNickname,
-        onExitToPicker = onExitToPicker,
-    )
 }
 
 @Composable
@@ -634,9 +639,40 @@ private fun NativePlayBody(
     initialRoomCode: String?,
     initialIsStage: Boolean,
     defaultNickname: String,
+    isHostMode: Boolean,
+    isDarkMode: Boolean,
+    onToggleDarkMode: () -> Unit,
     onExitToPicker: () -> Unit,
 ) {
     val uiState by controller.state.collectAsState()
+    var autoAuthAttempted by remember(controller) { mutableStateOf(false) }
+
+    // Streamline prototype flow: Host automatically enters catalog using defaultNickname (or "Host"),
+    // and Clients who provided a nickname in the Join dialog skip the manual auth step.
+    LaunchedEffect(
+        uiState.serverReachable,
+        uiState.user,
+        uiState.authPending,
+        uiState.authError,
+        isHostMode,
+        defaultNickname,
+    ) {
+        if (!autoAuthAttempted &&
+            uiState.serverReachable &&
+            uiState.user == null &&
+            !uiState.authPending &&
+            uiState.authError == null
+        ) {
+            val cleanName = defaultNickname.trim()
+            if (isHostMode) {
+                autoAuthAttempted = true
+                controller.guestLogin(cleanName.ifBlank { "Host" })
+            } else if (cleanName.length >= 2) {
+                autoAuthAttempted = true
+                controller.guestLogin(cleanName)
+            }
+        }
+    }
 
     when {
         uiState.isConnectingServer -> {
@@ -689,7 +725,7 @@ private fun NativePlayBody(
                         onClick = { controller.bootstrap() },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = YukColors.Amber,
-                            contentColor = YukColors.BgDeep,
+                            contentColor = YukColors.OnAmber,
                         ),
                     ) {
                         Text("Coba Lagi", fontWeight = FontWeight.Bold)
@@ -699,13 +735,32 @@ private fun NativePlayBody(
         }
 
         uiState.user == null -> {
-            NativeAuthScreen(
-                uiState = uiState,
-                controller = controller,
-                pendingRoomCode = initialRoomCode,
-                pendingIsStage = initialIsStage,
-                defaultNickname = defaultNickname,
-            )
+            if (isHostMode && uiState.authPending) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(34.dp), color = YukColors.Amber)
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = "Membuka katalog Host...",
+                        color = YukColors.TextPrimary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            } else {
+                NativeAuthScreen(
+                    uiState = uiState,
+                    controller = controller,
+                    pendingRoomCode = initialRoomCode,
+                    pendingIsStage = initialIsStage,
+                    defaultNickname = defaultNickname,
+                )
+            }
         }
 
         uiState.snapshot != null -> {
@@ -721,6 +776,10 @@ private fun NativePlayBody(
                 user = uiState.user!!,
                 uiState = uiState,
                 controller = controller,
+                isHostMode = isHostMode,
+                isDarkMode = isDarkMode,
+                onToggleDarkMode = onToggleDarkMode,
+                onExitToMenu = onExitToPicker,
             )
         }
     }
