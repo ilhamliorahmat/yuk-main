@@ -29,9 +29,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Group
@@ -39,6 +43,7 @@ import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Tv
@@ -50,6 +55,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -57,9 +63,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +76,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -83,6 +92,10 @@ import id.yukmain.host.client.GameCatalog
 import id.yukmain.host.client.GameCatalogItem
 import id.yukmain.host.client.NativeSessionController
 import id.yukmain.host.client.NativeSessionUiState
+import id.yukmain.host.data.GamePackInstallInfo
+import id.yukmain.host.data.PackInstallStatus
+import id.yukmain.host.data.PackManager
+import kotlinx.coroutines.launch
 
 private enum class AuthTab {
     GUEST,
@@ -391,6 +404,10 @@ fun NativeHubScreen(
     onToggleDarkMode: () -> Unit = {},
     onExitToMenu: () -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val packManager = remember(context) { PackManager.getInstance(context) }
+    val packState by packManager.state.collectAsState()
+    val hubScope = rememberCoroutineScope()
     val triggerHaptic = rememberYukHapticTrigger()
     var selectedCategory by remember { mutableStateOf("all") }
     var joinCode by remember { mutableStateOf("") }
@@ -631,6 +648,118 @@ fun NativeHubScreen(
                 }
             }
 
+            // Pack Manager Summary Bar ("Unduh Semua" / "Cek Pembaruan")
+            val missingCount = packState.missingGameIds.size
+            val missingBytes = packState.missingGameIds.sumOf { id ->
+                packState.games[id]?.remoteSizeBytes ?: 0L
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "${packState.installedGameCount}/${GameCatalog.ALL_GAMES.size} Paket Game Terpasang",
+                            color = YukColors.TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = when {
+                                packState.isDownloadingAll -> "Sedang mengunduh paket yang belum lengkap..."
+                                missingCount > 0 && missingBytes > 0L -> "Tersisa $missingCount paket (~${PackManager.formatBytes(missingBytes)})"
+                                missingCount > 0 -> "Tersisa $missingCount paket game di server"
+                                else -> "Semua paket siap dimainkan (${PackManager.formatBytes(packState.totalStorageBytes)})"
+                            },
+                            color = YukColors.TextMuted,
+                            fontSize = 11.sp,
+                        )
+                    }
+                    Spacer(modifier = Modifier.size(8.dp))
+                    if (missingCount > 0) {
+                        Button(
+                            onClick = {
+                                triggerHaptic()
+                                hubScope.launch { packManager.downloadAllMissingGames() }
+                            },
+                            enabled = !packState.isDownloadingAll,
+                            modifier = Modifier.height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = YukColors.Amber,
+                                contentColor = YukColors.OnAmber,
+                            ),
+                        ) {
+                            if (packState.isDownloadingAll) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    color = YukColors.OnAmber,
+                                    strokeWidth = 2.dp,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.CloudDownload,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = if (packState.isDownloadingAll) "Mengunduh..." else "Unduh Semua",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = {
+                                triggerHaptic()
+                                hubScope.launch { packManager.refreshManifest(force = true) }
+                            },
+                            enabled = !packState.isRefreshingManifest,
+                            modifier = Modifier.height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = null,
+                                tint = YukColors.EmeraldLight,
+                                modifier = Modifier.size(15.dp),
+                            )
+                            Spacer(modifier = Modifier.size(5.dp))
+                            Text(
+                                text = if (packState.isRefreshingManifest) "Memeriksa..." else "Cek Pembaruan",
+                                color = YukColors.TextPrimary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+                packState.manifestError?.takeIf { missingCount > 0 }?.let { err ->
+                    Text(
+                        text = err,
+                        color = YukColors.Rose,
+                        fontSize = 11.sp,
+                    )
+                }
+            }
+
             // Category Filter Chips
             Row(
                 modifier = Modifier
@@ -684,6 +813,7 @@ fun NativeHubScreen(
                         pair.forEach { game ->
                             GameCatalogCard(
                                 game = game,
+                                packInfo = packState.games[game.id],
                                 onOpenDrawer = {
                                     triggerHaptic()
                                     drawerGame = game
@@ -703,9 +833,19 @@ fun NativeHubScreen(
     }
 
     drawerGame?.let { game ->
+        val activePackInfo = packState.games[game.id]
         GameRulesBottomSheet(
             game = game,
+            packInfo = activePackInfo,
             actionPending = uiState.actionPending,
+            onDownloadPack = {
+                triggerHaptic()
+                hubScope.launch { packManager.downloadGamePack(game.id) }
+            },
+            onDeletePack = {
+                triggerHaptic()
+                hubScope.launch { packManager.deleteGamePack(game.id) }
+            },
             onOpenDeckModal = {
                 drawerGame = null
                 showDeckModal = true
@@ -766,11 +906,13 @@ fun NativeHubScreen(
 @Composable
 private fun GameCatalogCard(
     game: GameCatalogItem,
+    packInfo: GamePackInstallInfo?,
     onOpenDrawer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val coverBitmap = rememberAssetImage("art/${game.id}_cover.webp")
     val cardAlpha = if (game.isNativePlayable) 1f else 0.75f
+    val status = packInfo?.status ?: PackInstallStatus.NOT_INSTALLED
 
     Column(
         modifier = modifier
@@ -782,7 +924,7 @@ private fun GameCatalogCard(
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Real Artwork Container + Player Count Overlay
+        // Real Artwork Container + Pack Badge & Player Count Overlay
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -798,6 +940,21 @@ private fun GameCatalogCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Casino,
+                        contentDescription = null,
+                        tint = YukColors.AmberSoft.copy(alpha = 0.6f),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
             }
             Box(
                 modifier = Modifier
@@ -808,6 +965,34 @@ private fun GameCatalogCard(
                         ),
                     ),
             )
+            // Top-left Pack Install Status Pill
+            val (badgeLabel, badgeBg, badgeFg) = when (status) {
+                PackInstallStatus.INSTALLED -> Triple("Siap", Color(0xDD047857), Color(0xFFFFFFFF))
+                PackInstallStatus.UPDATE_AVAILABLE -> Triple("Perbarui", Color(0xEEF59E0B), Color(0xFF0F172A))
+                PackInstallStatus.DOWNLOADING -> {
+                    val pct = ((packInfo?.progress ?: 0f) * 100).toInt()
+                    Triple("$pct%", Color(0xEEF59E0B), Color(0xFF0F172A))
+                }
+                PackInstallStatus.ERROR -> Triple("Gagal", Color(0xDDBE123C), Color(0xFFFFFFFF))
+                PackInstallStatus.NOT_INSTALLED -> {
+                    val sz = packInfo?.remoteSizeBytes ?: 0L
+                    val lbl = if (sz > 0L) "Unduh · ${PackManager.formatBytes(sz)}" else "Belum Unduh"
+                    Triple(lbl, Color(0xCC0F1322), Color(0xFFF1F5F9))
+                }
+            }
+            Text(
+                text = badgeLabel,
+                color = badgeFg,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(badgeBg)
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
+            )
+
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -905,7 +1090,10 @@ private fun GameCatalogCard(
 @Composable
 private fun GameRulesBottomSheet(
     game: GameCatalogItem,
+    packInfo: GamePackInstallInfo?,
     actionPending: Boolean,
+    onDownloadPack: () -> Unit,
+    onDeletePack: () -> Unit,
     onOpenDeckModal: () -> Unit,
     onCreateRoom: () -> Unit,
     onDismiss: () -> Unit,
@@ -913,6 +1101,8 @@ private fun GameRulesBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coverBitmap = rememberAssetImage("art/${game.id}_cover.webp")
     var preferredPlayStyle by remember(game.id) { mutableStateOf("lan") }
+    val packStatus = packInfo?.status ?: PackInstallStatus.NOT_INSTALLED
+    val isPackReady = packStatus == PackInstallStatus.INSTALLED || packStatus == PackInstallStatus.UPDATE_AVAILABLE
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -945,6 +1135,7 @@ private fun GameRulesBottomSheet(
                             .clip(RoundedCornerShape(16.dp))
                             .background(YukColors.SurfaceElevated)
                             .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center,
                     ) {
                         if (coverBitmap != null) {
                             Image(
@@ -952,6 +1143,13 @@ private fun GameRulesBottomSheet(
                                 contentDescription = game.title,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Casino,
+                                contentDescription = null,
+                                tint = YukColors.AmberSoft,
+                                modifier = Modifier.size(28.dp),
                             )
                         }
                     }
@@ -980,7 +1178,7 @@ private fun GameRulesBottomSheet(
                 IconButton(
                     onClick = onDismiss,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(YukColors.SurfaceElevated),
                 ) {
@@ -1149,6 +1347,135 @@ private fun GameRulesBottomSheet(
                 )
             }
 
+            // Per-Game Pack Status & Download Controls
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(YukColors.SurfaceElevated)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(16.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "DATA PAKET GAME",
+                            color = YukColors.AmberSoft,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 0.6.sp,
+                        )
+                        val statusText = when (packStatus) {
+                            PackInstallStatus.INSTALLED -> "Terpasang (${PackManager.formatBytes(packInfo?.installedSizeBytes ?: 0L)})"
+                            PackInstallStatus.UPDATE_AVAILABLE -> "Pembaruan paket tersedia (${PackManager.formatBytes(packInfo?.remoteSizeBytes ?: 0L)})"
+                            PackInstallStatus.DOWNLOADING -> "Mengunduh paket (${((packInfo?.progress ?: 0f) * 100).toInt()}%)..."
+                            PackInstallStatus.ERROR -> "Gagal mengunduh paket"
+                            PackInstallStatus.NOT_INSTALLED -> {
+                                val remoteSz = packInfo?.remoteSizeBytes ?: 0L
+                                if (remoteSz > 0L) "Belum diunduh (${PackManager.formatBytes(remoteSz)})" else "Belum diunduh"
+                            }
+                        }
+                        Text(
+                            text = statusText,
+                            color = YukColors.TextPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    if (packStatus == PackInstallStatus.INSTALLED) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = "Terpasang",
+                            tint = YukColors.EmeraldLight,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+
+                if (packStatus == PackInstallStatus.DOWNLOADING) {
+                    LinearProgressIndicator(
+                        progress = { packInfo?.progress ?: 0f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = YukColors.Amber,
+                        trackColor = YukColors.BgDeep,
+                    )
+                }
+
+                packInfo?.error?.let { err ->
+                    Text(
+                        text = err,
+                        color = YukColors.Rose,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (packStatus != PackInstallStatus.INSTALLED) {
+                        Button(
+                            onClick = onDownloadPack,
+                            enabled = packStatus != PackInstallStatus.DOWNLOADING,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (packStatus == PackInstallStatus.UPDATE_AVAILABLE) YukColors.Emerald else YukColors.Amber,
+                                contentColor = if (packStatus == PackInstallStatus.UPDATE_AVAILABLE) YukColors.OnEmerald else YukColors.OnAmber,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CloudDownload,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = when (packStatus) {
+                                    PackInstallStatus.UPDATE_AVAILABLE -> "Perbarui Paket"
+                                    PackInstallStatus.DOWNLOADING -> "Mengunduh..."
+                                    else -> "Unduh Paket"
+                                },
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                        }
+                    }
+
+                    if (isPackReady && packStatus != PackInstallStatus.DOWNLOADING) {
+                        OutlinedButton(
+                            onClick = onDeletePack,
+                            modifier = Modifier.height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, YukColors.BorderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = YukColors.SurfaceCard,
+                                contentColor = YukColors.Rose,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Text("Hapus Paket", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
             if (game.isNativePlayable) {
                 Box(
                     modifier = Modifier
@@ -1156,7 +1483,11 @@ private fun GameRulesBottomSheet(
                         .height(52.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(YukPrimaryGradientBrush)
-                        .clickable(enabled = !actionPending, role = Role.Button, onClick = onCreateRoom),
+                        .clickable(
+                            enabled = !actionPending && packStatus != PackInstallStatus.DOWNLOADING,
+                            role = Role.Button,
+                            onClick = onCreateRoom,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(
@@ -1170,7 +1501,11 @@ private fun GameRulesBottomSheet(
                             modifier = Modifier.size(20.dp),
                         )
                         Text(
-                            text = if (actionPending) "Membuat Ruang..." else "Buat Room ${game.title}",
+                            text = when {
+                                actionPending -> "Menyiapkan Ruang..."
+                                !isPackReady -> "Unduh & Buat Room ${game.title}"
+                                else -> "Buat Room ${game.title}"
+                            },
                             color = Color(0xFF0F172A),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -1311,6 +1646,7 @@ private fun MejaDeckExplorerDialog(
                                             .aspectRatio(3f / 4f)
                                             .clip(RoundedCornerShape(12.dp))
                                             .background(YukColors.BgDeep),
+                                        contentAlignment = Alignment.Center,
                                     ) {
                                         if (bmp != null) {
                                             Image(
@@ -1318,6 +1654,13 @@ private fun MejaDeckExplorerDialog(
                                                 contentDescription = card.title,
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier.fillMaxSize(),
+                                            )
+                                        } else {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Layers,
+                                                contentDescription = null,
+                                                tint = YukColors.TextMuted.copy(alpha = 0.5f),
+                                                modifier = Modifier.size(28.dp),
                                             )
                                         }
                                     }

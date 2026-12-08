@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import id.yukmain.host.data.PackManager
 import id.yukmain.host.network.HotspotCredentials
 import kotlinx.coroutines.delay
 
@@ -78,6 +80,8 @@ fun QrShareSheet(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val packManager = remember(context) { PackManager.getInstance(context) }
+    val packState by packManager.state.collectAsState()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedTab by remember { mutableStateOf(ShareTab.GUEST) }
     var copiedLabel by remember { mutableStateOf<String?>(null) }
@@ -249,6 +253,14 @@ fun QrShareSheet(
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center,
                         )
+                        if (!packState.webHostReady) {
+                            Text(
+                                text = "Tamu memakai browser tanpa APK? Aktifkan Paket Browser Tamu di Pengaturan agar antarmuka web tersedia.",
+                                color = YukColors.AmberSoft,
+                                fontSize = 11.sp,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
 
                     ShareTab.STAGE -> {

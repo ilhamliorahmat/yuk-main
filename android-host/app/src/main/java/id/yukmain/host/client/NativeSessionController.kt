@@ -1,6 +1,8 @@
 package id.yukmain.host.client
 
 import android.content.Context
+import id.yukmain.host.BuildConfig
+import id.yukmain.host.data.PackManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -11,11 +13,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.Closeable
+import java.util.concurrent.ConcurrentHashMap
 
 data class NativeSessionUiState(
     val isConnectingServer: Boolean = true,
@@ -41,11 +45,14 @@ class NativeSessionController(
     private val initialIsStage: Boolean = false,
 ) : Closeable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val packManager = PackManager.getInstance(context)
     private val api = NativeSessionClient(context, baseUrl)
+    private val isLocalHostServer = baseUrl.contains("127.0.0.1") || baseUrl.contains("localhost")
+    private val attemptedRoomPackSync = ConcurrentHashMap.newKeySet<String>()
 
     private val _state = MutableStateFlow(
         NativeSessionUiState(
-            packCatalog = GameCatalog.loadPackCatalog(context.assets),
+            packCatalog = packManager.loadMergedPackCatalog(),
         )
     )
     val state: StateFlow<NativeSessionUiState> = _state.asStateFlow()
@@ -57,6 +64,16 @@ class NativeSessionController(
     private var pendingAutoStage: Boolean = initialIsStage
 
     init {
+        if (!isLocalHostServer) {
+            packManager.setLanMirror("${api.baseUrl}/packs")
+        }
+        scope.launch {
+            packManager.state.collectLatest {
+                _state.value = _state.value.copy(
+                    packCatalog = packManager.loadMergedPackCatalog(),
+                )
+            }
+        }
         bootstrap()
     }
 
@@ -204,19 +221,36 @@ class NativeSessionController(
     fun createRoom(gameType: String) {
         if (gameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
             _state.value = _state.value.copy(
-                bannerInfo = "Jenis permainan belum tersedia di katalog native v1.3.3.",
+                bannerInfo = "Jenis permainan belum tersedia di katalog native v${BuildConfig.VERSION_NAME}.",
             )
             return
         }
         scope.launch {
-            _state.value = _state.value.copy(actionPending = true, bannerError = null)
+            _state.value = _state.value.copy(actionPending = true, bannerError = null, bannerInfo = null)
             try {
+                if (!packManager.isGamePackReady(gameType)) {
+                    val gameTitle = GameCatalog.getGame(gameType).title
+                    _state.value = _state.value.copy(bannerInfo = "Mengunduh paket $gameTitle...")
+                    val downloaded = packManager.downloadGamePack(gameType)
+                    if (!downloaded) {
+                        val err = packManager.state.value.games[gameType]?.error
+                            ?: "Gagal mengunduh paket $gameTitle."
+                        _state.value = _state.value.copy(
+                            actionPending = false,
+                            bannerInfo = null,
+                            bannerError = err,
+                        )
+                        return@launch
+                    }
+                    _state.value = _state.value.copy(bannerInfo = null)
+                }
                 val (roomId, _) = api.createRoom(gameType)
                 startRoomSync(roomId = roomId, isStage = false)
                 _state.value = _state.value.copy(actionPending = false)
             } catch (t: Throwable) {
                 _state.value = _state.value.copy(
                     actionPending = false,
+                    bannerInfo = null,
                     bannerError = t.message ?: "Gagal membuat ruang.",
                 )
             }
@@ -270,8 +304,28 @@ class NativeSessionController(
     fun switchGameType(nextGameType: String) {
         if (nextGameType !in GameCatalog.NATIVE_PLAYABLE_IDS) {
             _state.value = _state.value.copy(
-                bannerInfo = "Jenis permainan belum tersedia di katalog native v1.3.3.",
+                bannerInfo = "Jenis permainan belum tersedia di katalog native v${BuildConfig.VERSION_NAME}.",
             )
+            return
+        }
+        if (!packManager.isGamePackReady(nextGameType)) {
+            scope.launch {
+                val gameTitle = GameCatalog.getGame(nextGameType).title
+                _state.value = _state.value.copy(actionPending = true, bannerInfo = "Mengunduh paket $gameTitle...")
+                val ok = packManager.downloadGamePack(nextGameType)
+                if (!ok) {
+                    val err = packManager.state.value.games[nextGameType]?.error
+                        ?: "Paket $gameTitle belum diunduh."
+                    _state.value = _state.value.copy(
+                        actionPending = false,
+                        bannerInfo = null,
+                        bannerError = err,
+                    )
+                    return@launch
+                }
+                _state.value = _state.value.copy(actionPending = false, bannerInfo = null)
+                dispatchAction("switchRoomGameType", JSONObject().put("nextGameType", nextGameType))
+            }
             return
         }
         dispatchAction("switchRoomGameType", JSONObject().put("nextGameType", nextGameType))
@@ -375,6 +429,12 @@ class NativeSessionController(
                         activeSeatUid = resolvedSeat,
                         connectionError = null,
                     )
+                    val activeGameType = res.snapshot.room.gameType
+                    if (!packManager.isGamePackReady(activeGameType) && attemptedRoomPackSync.add(activeGameType)) {
+                        scope.launch {
+                            packManager.downloadGamePack(activeGameType)
+                        }
+                    }
                 }
 
                 is SnapshotPollResult.Unchanged -> {
@@ -424,6 +484,9 @@ class NativeSessionController(
 
     override fun close() {
         stopRoomSync()
+        if (!isLocalHostServer) {
+            packManager.setLanMirror(null)
+        }
         api.close()
         scope.cancel()
     }

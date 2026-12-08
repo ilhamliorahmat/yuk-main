@@ -14,6 +14,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import id.yukmain.host.MainActivity
 import id.yukmain.host.R
+import id.yukmain.host.data.PackManager
 import id.yukmain.host.data.YukMainDbHelper
 import id.yukmain.host.engine.QuickJsEngineBridge
 import id.yukmain.host.network.HotspotCredentials
@@ -41,6 +42,7 @@ data class HostServerUiState(
     val hotspotCredentials: HotspotCredentials? = null,
     val hotspotError: String? = null,
     val startupError: String? = null,
+    val missingCorePack: Boolean = false,
 )
 
 object HostRuntimeCoordinator {
@@ -81,6 +83,9 @@ class HostServerService : Service() {
             ACTION_START_HOTSPOT -> networkMonitor?.startLocalOnlyHotspot()
             ACTION_STOP_HOTSPOT -> networkMonitor?.stopLocalOnlyHotspot()
             ACTION_REFRESH_IP -> networkMonitor?.refreshNetworkIp()
+            ACTION_RETRY_BOOT -> if (!HostRuntimeCoordinator.state.value.isRunning) {
+                bootServerStack()
+            }
             ACTION_STOP_SERVICE -> {
                 stopSelf()
                 return START_NOT_STICKY
@@ -92,7 +97,9 @@ class HostServerService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
-        HostRuntimeCoordinator.update { it.copy(isRunning = false) }
+        HostRuntimeCoordinator.update {
+            it.copy(isRunning = false, missingCorePack = false, startupError = null)
+        }
         HostRuntimeCoordinator.networkMonitor = null
 
         runCatching { server?.stop() }
@@ -106,13 +113,15 @@ class HostServerService : Service() {
 
     private fun bootServerStack() {
         try {
-            val script = assets.open("engines.js").bufferedReader().use { it.readText() }
+            val packManager = PackManager.getInstance(this)
+            val script = packManager.readEnginesScript()
+                ?: throw MissingCorePackException("Data inti mesin permainan belum diunduh. Unduh Data Inti (~73 KB) untuk menyalakan mode Host.")
             val db = YukMainDbHelper(this)
             val bridge = QuickJsEngineBridge(script)
             val hub = WsConnectionHub()
             val repo = RoomRepository(dbHelper = db, engineBridge = bridge, wsHub = hub)
             val gameServer = LocalGameServer(
-                assetManager = assets,
+                packManager = packManager,
                 dbHelper = db,
                 roomRepository = repo,
                 wsHub = hub,
@@ -137,16 +146,27 @@ class HostServerService : Service() {
                     lanIp = monitor.lanIp.value,
                     lanUrl = monitor.lanUrl.value,
                     startupError = null,
+                    missingCorePack = false,
                 )
             }
 
             observeTelemetry(monitor, repo, hub)
             updateNotification("Aktif di ${monitor.lanUrl.value}")
+        } catch (m: MissingCorePackException) {
+            HostRuntimeCoordinator.update {
+                it.copy(
+                    isRunning = false,
+                    startupError = m.message,
+                    missingCorePack = true,
+                )
+            }
+            updateNotification("Menunggu unduhan data inti")
         } catch (t: Throwable) {
             HostRuntimeCoordinator.update {
                 it.copy(
                     isRunning = false,
                     startupError = t.message ?: "Gagal menyalakan server lokal Yuk Main.",
+                    missingCorePack = false,
                 )
             }
             updateNotification("Gagal menyalakan server lokal")
@@ -271,6 +291,9 @@ class HostServerService : Service() {
         const val ACTION_START_HOTSPOT = "id.yukmain.host.START_HOTSPOT"
         const val ACTION_STOP_HOTSPOT = "id.yukmain.host.STOP_HOTSPOT"
         const val ACTION_REFRESH_IP = "id.yukmain.host.REFRESH_IP"
+        const val ACTION_RETRY_BOOT = "id.yukmain.host.RETRY_BOOT"
         const val ACTION_STOP_SERVICE = "id.yukmain.host.STOP_SERVICE"
     }
 }
+
+private class MissingCorePackException(message: String) : IllegalStateException(message)

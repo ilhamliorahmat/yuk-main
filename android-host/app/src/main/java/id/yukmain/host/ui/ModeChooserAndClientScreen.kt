@@ -57,6 +57,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -95,6 +96,9 @@ import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
+import id.yukmain.host.data.PackInstallStatus
+import id.yukmain.host.data.PackManager
+import id.yukmain.host.data.PackManagerState
 import id.yukmain.host.network.ClientTargetParseResult
 import id.yukmain.host.network.ClientTargetParser
 import id.yukmain.host.network.ParsedClientTarget
@@ -108,6 +112,8 @@ fun ModeChooserScreen(
     isDarkMode: Boolean,
     initialHostInput: String,
     initialError: String?,
+    packState: PackManagerState = PackManagerState(),
+    onRetryCoreBootstrap: () -> Unit = {},
     onToggleDarkMode: () -> Unit,
     onStartHostMode: () -> Unit,
     onConnectClient: (ParsedClientTarget, String?) -> Unit,
@@ -318,6 +324,14 @@ fun ModeChooserScreen(
                             onOpenAbout()
                         },
                     )
+
+                    CorePackBootstrapBanner(
+                        packState = packState,
+                        onRetry = {
+                            triggerHaptic()
+                            onRetryCoreBootstrap()
+                        },
+                    )
                 }
             }
 
@@ -391,6 +405,136 @@ fun ModeChooserScreen(
             },
             onDismiss = { showQrScanner = false },
         )
+    }
+}
+
+@Composable
+private fun CorePackBootstrapBanner(
+    packState: PackManagerState,
+    onRetry: () -> Unit,
+) {
+    val isDownloading = packState.isBootstrappingCore || packState.coreStatus == PackInstallStatus.DOWNLOADING
+    val needsDownload = !packState.coreReady
+    val hasUpdate = packState.coreStatus == PackInstallStatus.UPDATE_AVAILABLE
+
+    if (!isDownloading && !needsDownload && !hasUpdate) return
+
+    val borderColor = when {
+        isDownloading -> YukColors.Amber.copy(alpha = 0.5f)
+        needsDownload -> YukColors.Rose.copy(alpha = 0.5f)
+        else -> YukColors.Emerald.copy(alpha = 0.5f)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(YukColors.SurfaceCard)
+            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        when {
+            isDownloading -> {
+                val pct = ((packState.coreProgress ?: 0f) * 100).toInt()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Menyiapkan Data Inti Mesin...",
+                        color = YukColors.TextPrimary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "$pct%",
+                        color = YukColors.AmberSoft,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { packState.coreProgress ?: 0f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(4.dp)),
+                    color = YukColors.Amber,
+                    trackColor = YukColors.SurfaceElevated,
+                )
+            }
+
+            needsDownload -> {
+                val sizeLabel = PackManager.formatBytes(packState.coreSizeBytes.takeIf { it > 0L } ?: 74752L)
+                Text(
+                    text = "Data Inti Mesin Belum Terpasang ($sizeLabel)",
+                    color = YukColors.TextPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                packState.coreError?.let { err ->
+                    Text(
+                        text = err,
+                        color = YukColors.Rose,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                    )
+                }
+                Button(
+                    onClick = onRetry,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = YukColors.Amber,
+                        contentColor = YukColors.OnAmber,
+                    ),
+                ) {
+                    Text(
+                        text = if (packState.coreError != null) "Coba Unduh Ulang" else "Unduh Data Inti",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+            }
+
+            hasUpdate -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Pembaruan Data Inti Tersedia",
+                            color = YukColors.TextPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "Ukuran ~${PackManager.formatBytes(packState.coreSizeBytes)}",
+                            color = YukColors.TextMuted,
+                            fontSize = 11.sp,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = onRetry,
+                        modifier = Modifier.height(44.dp),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Text(
+                            text = "Perbarui",
+                            color = YukColors.AmberSoft,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

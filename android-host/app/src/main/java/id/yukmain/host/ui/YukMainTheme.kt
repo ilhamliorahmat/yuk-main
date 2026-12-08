@@ -30,12 +30,15 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.yukmain.host.data.PackManager
 
 @Immutable
 data class YukColorPalette(
@@ -275,9 +278,11 @@ fun parseHexColor(hex: String?, fallback: Color = LightYukColors.Amber): Color {
 @Composable
 fun rememberAssetImage(assetPath: String): ImageBitmap? {
     val context = LocalContext.current
-    return remember(assetPath) {
+    val packManager = remember(context) { PackManager.getInstance(context) }
+    val packState by packManager.state.collectAsState()
+    return remember(assetPath, packState.catalogRevision) {
         runCatching {
-            context.assets.open(assetPath).use { stream ->
+            packManager.openPackAssetStream(assetPath)?.use { stream ->
                 BitmapFactory.decodeStream(stream)?.asImageBitmap()
             }
         }.getOrNull()

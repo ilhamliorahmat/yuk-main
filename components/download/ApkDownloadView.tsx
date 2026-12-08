@@ -24,6 +24,7 @@ export interface ApkMetadata {
   versionName: string;
   sizeBytes: number;
   downloadUrl?: string;
+  mirrorDownloadUrl?: string;
 }
 
 type LoadStatus = 'loading' | 'ready' | 'unavailable';
@@ -90,9 +91,10 @@ export function ApkDownloadView() {
         if (!cancelled) {
           setMeta({
             fileName: parsed.fileName,
-            versionName: typeof parsed.versionName === 'string' ? parsed.versionName : '1.3.3',
+            versionName: typeof parsed.versionName === 'string' ? parsed.versionName : '1.3.4',
             sizeBytes: parsed.sizeBytes,
             downloadUrl: resolveDownloadUrl(parsed.downloadUrl),
+            mirrorDownloadUrl: resolveDownloadUrl(parsed.mirrorDownloadUrl),
           });
           setStatus('ready');
         }
@@ -191,10 +193,10 @@ export function ApkDownloadView() {
               </h1>
 
               <p className="text-sm sm:text-base text-[#424C55] leading-relaxed max-w-2xl">
-                Satu berkas <span className="font-mono-tabular text-[#3D2C2E] font-semibold">yuk-main.apk</span> bisa
-                dipakai sebagai <strong className="text-[#3D2C2E]">Mode Host</strong> (menyalakan server lokal dengan 10
-                permainan pesta) maupun <strong className="text-[#3D2C2E]">Mode Pemain</strong> (langsung pindai QR atau
-                ketik IP Host dari aplikasi). Teman tanpa aplikasi tetap bebas ikut lewat browser HP.
+                Satu berkas ringan <span className="font-mono-tabular text-[#3D2C2E] font-semibold">yuk-main.apk</span> berisi
+                kerangka aplikasi ringkas (<strong className="text-[#3D2C2E]">Mode Host</strong> dan{' '}
+                <strong className="text-[#3D2C2E]">Mode Pemain</strong>). Saat dibuka pertama kali, aplikasi otomatis mengunduh
+                data inti mesin (~73 KB), lalu setiap permainan bisa diunduh satuan sesuai kebutuhan (33 hingga 680 KB per game).
               </p>
             </div>
 
@@ -337,6 +339,16 @@ export function ApkDownloadView() {
                       Permintaan unduhan dikirim. Periksa notifikasi atau menu Unduhan di browser Anda.
                     </span>
                   </div>
+                )}
+
+                {meta?.mirrorDownloadUrl && meta.mirrorDownloadUrl !== downloadHref && (
+                  <a
+                    href={meta.mirrorDownloadUrl}
+                    referrerPolicy="no-referrer"
+                    className="block text-center text-xs font-semibold text-[#6E514A] hover:text-[#3D2C2E] underline underline-offset-4 cursor-pointer"
+                  >
+                    Tautan cadangan (GitHub Release)
+                  </a>
                 )}
 
                 <p className="text-xs text-[#424C55] leading-relaxed">

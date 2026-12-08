@@ -36,6 +36,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -49,6 +50,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,10 +64,14 @@ import androidx.core.content.ContextCompat
 import id.yukmain.host.client.NativeSessionController
 import id.yukmain.host.data.AppPreferencesStore
 import id.yukmain.host.data.AppSettingsState
+import id.yukmain.host.data.PackInstallStatus
+import id.yukmain.host.data.PackManager
+import id.yukmain.host.data.PackManagerState
 import id.yukmain.host.network.ParsedClientTarget
 import id.yukmain.host.server.LocalGameServer
 import id.yukmain.host.service.HostRuntimeCoordinator
 import id.yukmain.host.service.HostServerService
+import kotlinx.coroutines.launch
 import id.yukmain.host.ui.ClientControlBar
 import id.yukmain.host.ui.DarkYukColors
 import id.yukmain.host.ui.FirstLaunchDefaultsScreen
@@ -116,7 +122,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val settings by preferencesStore.state.collectAsState()
+            val packManager = remember(applicationContext) { PackManager.getInstance(applicationContext) }
+            val packState by packManager.state.collectAsState()
+            val appScope = rememberCoroutineScope()
             val palette = if (settings.isDarkMode) DarkYukColors else LightYukColors
+
+            LaunchedEffect(Unit) {
+                packManager.autoBootstrapCoreOnStartup()
+            }
 
             LaunchedEffect(settings.isDarkMode) {
                 if (settings.isDarkMode) {
@@ -186,12 +199,21 @@ class MainActivity : ComponentActivity() {
                         YukMainRootScreen(
                             settings = settings,
                             preferencesStore = preferencesStore,
+                            packManager = packManager,
+                            packState = packState,
+                            onRetryCoreBootstrap = {
+                                appScope.launch { packManager.retryCoreBootstrap() }
+                            },
                             initialRecentHosts = loadRecentHosts(),
                             onSaveRecentHost = { saveRecentHost(it) },
                             onClearRecentHosts = { clearRecentHosts() },
                             onStartHost = {
                                 requestNotificationPermissionIfNeeded()
                                 startHostService(action = null)
+                            },
+                            onRetryBootHost = {
+                                requestNotificationPermissionIfNeeded()
+                                startHostService(action = HostServerService.ACTION_RETRY_BOOT)
                             },
                             onStopHost = {
                                 stopHostService()
@@ -278,15 +300,20 @@ class MainActivity : ComponentActivity() {
 private fun YukMainRootScreen(
     settings: AppSettingsState,
     preferencesStore: AppPreferencesStore,
+    packManager: PackManager,
+    packState: PackManagerState,
+    onRetryCoreBootstrap: () -> Unit,
     initialRecentHosts: List<String>,
     onSaveRecentHost: (String) -> List<String>,
     onClearRecentHosts: () -> List<String>,
     onStartHost: () -> Unit,
+    onRetryBootHost: () -> Unit,
     onStopHost: () -> Unit,
     onStartHotspot: () -> Unit,
     onStopHotspot: () -> Unit,
     onRefreshIp: () -> Unit,
 ) {
+    val rootScope = rememberCoroutineScope()
     var mode by remember { mutableStateOf(AppMode.PICKER) }
     var recentHosts by remember { mutableStateOf(initialRecentHosts) }
     var clientTarget by remember { mutableStateOf<ParsedClientTarget?>(null) }
@@ -309,6 +336,8 @@ private fun YukMainRootScreen(
                     isDarkMode = settings.isDarkMode,
                     initialHostInput = pickerHostDraft,
                     initialError = pickerError,
+                    packState = packState,
+                    onRetryCoreBootstrap = onRetryCoreBootstrap,
                     onToggleDarkMode = { preferencesStore.setDarkMode(!settings.isDarkMode) },
                     onStartHostMode = {
                         pickerError = null
@@ -339,6 +368,7 @@ private fun YukMainRootScreen(
                 NativeSettingsScreen(
                     settings = settings,
                     recentHostsCount = recentHosts.size,
+                    packState = packState,
                     onSetDarkMode = { preferencesStore.setDarkMode(it) },
                     onSetDefaultNickname = { preferencesStore.setDefaultNickname(it) },
                     onSetKeepScreenOn = { preferencesStore.setKeepScreenOn(it) },
@@ -347,6 +377,16 @@ private fun YukMainRootScreen(
                         recentHosts = onClearRecentHosts()
                         pickerHostDraft = ""
                     },
+                    onSetCustomPackBaseUrl = { url ->
+                        preferencesStore.setCustomPackBaseUrl(url)
+                        rootScope.launch { packManager.refreshManifest(force = true) }
+                    },
+                    onDownloadCore = { rootScope.launch { packManager.downloadCore() } },
+                    onDownloadWebHost = { rootScope.launch { packManager.downloadWebHost() } },
+                    onDeleteWebHost = { rootScope.launch { packManager.deleteWebHost() } },
+                    onDownloadAllGames = { rootScope.launch { packManager.downloadAllMissingGames() } },
+                    onRefreshManifest = { rootScope.launch { packManager.refreshManifest(force = true) } },
+                    onClearAllPacks = { rootScope.launch { packManager.clearAllPacks() } },
                     onBack = { mode = AppMode.PICKER },
                 )
             }
@@ -366,7 +406,7 @@ private fun YukMainRootScreen(
                     onStartHotspot = onStartHotspot,
                     onStopHotspot = onStopHotspot,
                     onRefreshIp = onRefreshIp,
-                    onRetryStartHost = onStartHost,
+                    onRetryStartHost = onRetryBootHost,
                     onSwitchMode = {
                         onStopHost()
                         mode = AppMode.PICKER
@@ -421,7 +461,16 @@ private fun HostModeScreen(
 
     val context = LocalContext.current
     val uiState by HostRuntimeCoordinator.state.collectAsState()
+    val packManager = remember(context) { PackManager.getInstance(context) }
+    val packState by packManager.state.collectAsState()
+    val hostScope = rememberCoroutineScope()
     var showQrSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.missingCorePack, packState.coreReady, uiState.isRunning) {
+        if (uiState.missingCorePack && !uiState.isRunning && packState.coreReady) {
+            onRetryStartHost()
+        }
+    }
 
     val hotspotPerms = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -508,6 +557,7 @@ private fun HostModeScreen(
                     onExitToPicker = onSwitchMode,
                 )
             } else {
+                val downloadingCore = packState.isBootstrappingCore || packState.coreStatus == PackInstallStatus.DOWNLOADING
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -515,7 +565,69 @@ private fun HostModeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    if (uiState.startupError != null) {
+                    if (uiState.startupError != null && uiState.missingCorePack) {
+                        Text(
+                            text = if (downloadingCore) "Mengunduh Data Inti Mesin" else "Data Inti Mesin Belum Tersedia",
+                            color = if (downloadingCore) YukColors.AmberSoft else YukColors.Rose,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = packState.coreError ?: uiState.startupError ?: "",
+                            color = YukColors.TextSecondary,
+                            fontSize = 13.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                        if (downloadingCore) {
+                            Spacer(modifier = Modifier.height(14.dp))
+                            LinearProgressIndicator(
+                                progress = { packState.coreProgress ?: 0f },
+                                modifier = Modifier
+                                    .fillMaxWidth(0.75f)
+                                    .height(6.dp),
+                                color = YukColors.Amber,
+                                trackColor = YukColors.SurfaceElevated,
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "${((packState.coreProgress ?: 0f) * 100).toInt()}%",
+                                color = YukColors.AmberSoft,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(18.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = onSwitchMode,
+                                modifier = Modifier.height(48.dp),
+                            ) {
+                                Text("Menu Utama", color = YukColors.TextPrimary)
+                            }
+                            Button(
+                                onClick = {
+                                    hostScope.launch {
+                                        if (packManager.retryCoreBootstrap()) {
+                                            onRetryStartHost()
+                                        }
+                                    }
+                                },
+                                enabled = !downloadingCore,
+                                modifier = Modifier.height(48.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = YukColors.Amber,
+                                    contentColor = YukColors.OnAmber,
+                                ),
+                            ) {
+                                Text(
+                                    text = if (downloadingCore) "Mengunduh..." else "Unduh Data Inti (~${PackManager.formatBytes(packState.coreSizeBytes.takeIf { it > 0L } ?: 74752L)})",
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                    } else if (uiState.startupError != null) {
                         Text(
                             text = "Server Lokal Gagal Dimulai",
                             color = YukColors.Rose,

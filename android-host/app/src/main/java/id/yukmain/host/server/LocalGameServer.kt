@@ -1,8 +1,8 @@
 package id.yukmain.host.server
 
-import android.content.res.AssetManager
 import id.yukmain.host.data.ApiHttpException
 import id.yukmain.host.data.AuthUser
+import id.yukmain.host.data.PackManager
 import id.yukmain.host.data.YukMainDbHelper
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -28,20 +28,19 @@ import io.ktor.server.websocket.pingPeriod
 import io.ktor.server.websocket.timeout
 import io.ktor.server.websocket.webSocket
 import org.json.JSONObject
-import java.io.IOException
 import java.net.URLDecoder
 import java.net.URLEncoder
 import kotlin.time.Duration.Companion.seconds
 
 class LocalGameServer(
-    private val assetManager: AssetManager,
+    private val packManager: PackManager,
     private val dbHelper: YukMainDbHelper,
     private val roomRepository: RoomRepository,
     private val wsHub: WsConnectionHub,
     private val port: Int = DEFAULT_PORT,
 ) {
     private var engine: EmbeddedServer<*, *>? = null
-    private val botDirector = NativeBotDirector(assetManager, roomRepository)
+    private val botDirector = NativeBotDirector(packManager, roomRepository)
 
     fun start() {
         if (engine != null) return
@@ -84,6 +83,34 @@ class LocalGameServer(
                     } finally {
                         wsHub.unregister(roomId, this)
                     }
+                }
+
+                get("/packs/{file}") {
+                    val fileName = call.parameters["file"].orEmpty()
+                    val file = packManager.getLanServeFile(fileName)
+                    if (file == null) {
+                        call.respondText(
+                            text = """{"error":"Paket belum tersedia di Host."}""",
+                            contentType = ContentType.Application.Json.withParameter("charset", "utf-8"),
+                            status = HttpStatusCode.NotFound,
+                        )
+                        return@get
+                    }
+                    val isManifest = fileName == "manifest.json"
+                    call.response.header(
+                        HttpHeaders.CacheControl,
+                        if (isManifest) "no-cache" else "public, max-age=3600",
+                    )
+                    val contentType = if (isManifest) {
+                        ContentType.Application.Json.withParameter("charset", "utf-8")
+                    } else {
+                        ContentType.Application.Zip
+                    }
+                    call.respondBytes(
+                        bytes = file.readBytes(),
+                        contentType = contentType,
+                        status = HttpStatusCode.OK,
+                    )
                 }
 
                 get("/{...}") {
@@ -371,33 +398,33 @@ class LocalGameServer(
 
         val cleanPath = safeSegments.joinToString("/")
         val candidates = if (cleanPath.isEmpty()) {
-            listOf("web/index.html")
+            listOf("index.html")
         } else {
             val lastSeg = safeSegments.last()
             if (lastSeg.contains('.')) {
-                listOf("web/$cleanPath")
+                listOf(cleanPath)
             } else {
                 listOf(
-                    "web/$cleanPath.html",
-                    "web/$cleanPath/index.html",
-                    "web/index.html",
+                    "$cleanPath.html",
+                    "$cleanPath/index.html",
+                    "index.html",
                 )
             }
         }
 
-        for (assetPath in candidates) {
-            val bytes = readAssetBytesOrNull(assetPath) ?: continue
-            val contentType = contentTypeForAsset(assetPath)
-            if (assetPath.startsWith("web/_next/static/")) {
+        for (relPath in candidates) {
+            val bytes = packManager.readWebAssetBytes(relPath) ?: continue
+            val contentType = contentTypeForAsset(relPath)
+            if (relPath.startsWith("_next/static/")) {
                 call.response.header(HttpHeaders.CacheControl, "public, max-age=31536000, immutable")
-            } else if (assetPath.endsWith(".html")) {
+            } else if (relPath.endsWith(".html")) {
                 call.response.header(HttpHeaders.CacheControl, "no-cache")
             }
             call.respondBytes(bytes = bytes, contentType = contentType, status = HttpStatusCode.OK)
             return
         }
 
-        val fallback404 = readAssetBytesOrNull("web/404.html")
+        val fallback404 = packManager.readWebAssetBytes("404.html")
         if (fallback404 != null) {
             call.respondBytes(
                 bytes = fallback404,
@@ -407,15 +434,36 @@ class LocalGameServer(
             return
         }
 
-        call.respondText("Halaman tidak ditemukan.", status = HttpStatusCode.NotFound)
-    }
+        val missingWebHostHtml = """
+            <!doctype html>
+            <html lang="id">
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1" />
+              <title>Yuk Main Host LAN</title>
+              <style>
+                body { font-family: system-ui, sans-serif; background: #0F1322; color: #F1F5F9; margin: 0; padding: 24px; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+                .card { max-width: 440px; background: #181E34; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 22px; line-height: 1.55; }
+                h1 { margin: 0 0 8px; font-size: 20px; color: #FBBF24; }
+                p { margin: 0 0 12px; font-size: 14px; color: #CBD5E1; }
+                code { background: #222A45; padding: 2px 6px; border-radius: 6px; color: #FBBF24; }
+              </style>
+            </head>
+            <body>
+              <div class="card">
+                <h1>Server LAN Yuk Main Aktif</h1>
+                <p>Pemain yang memakai aplikasi Android <strong>Yuk Main</strong> sudah dapat langsung bergabung lewat IP atau QR Code ini.</p>
+                <p>Untuk bergabung lewat browser HP (Chrome/Safari) tanpa memasang APK, minta Host mengunduh <code>Paket Browser Tamu</code> di menu <strong>Pengaturan &gt; Kelola Paket Game</strong>.</p>
+              </div>
+            </body>
+            </html>
+        """.trimIndent()
 
-    private fun readAssetBytesOrNull(assetPath: String): ByteArray? {
-        return try {
-            assetManager.open(assetPath).use { it.readBytes() }
-        } catch (_: IOException) {
-            null
-        }
+        call.respondText(
+            text = missingWebHostHtml,
+            contentType = ContentType.Text.Html.withParameter("charset", "utf-8"),
+            status = HttpStatusCode.OK,
+        )
     }
 
     private fun contentTypeForAsset(path: String): ContentType {

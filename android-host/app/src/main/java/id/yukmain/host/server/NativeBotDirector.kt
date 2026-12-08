@@ -1,9 +1,8 @@
 package id.yukmain.host.server
 
-import android.content.res.AssetManager
-import id.yukmain.host.client.GameCatalog
 import id.yukmain.host.client.GamePackCatalog
 import id.yukmain.host.client.YukMainPhase2bMeta
+import id.yukmain.host.data.PackManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,7 +20,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 class NativeBotDirector(
-    private val assetManager: AssetManager,
+    private val packManager: PackManager,
     private val roomRepository: RoomRepository,
 ) {
     private val scheduleMutex = Mutex()
@@ -29,8 +28,8 @@ class NativeBotDirector(
     private val pendingRescans = ConcurrentHashMap.newKeySet<String>()
 
     private var directorScope: CoroutineScope? = null
-    private val catalog: GamePackCatalog by lazy { GameCatalog.loadPackCatalog(assetManager) }
-    private val bosTilesByIndex by lazy { catalog.bosTiles.associateBy { it.index } }
+    private val catalog: GamePackCatalog get() = packManager.loadMergedPackCatalog()
+    private val bosTilesByIndex get() = catalog.bosTiles.associateBy { it.index }
 
     fun start() {
         if (directorScope != null) return

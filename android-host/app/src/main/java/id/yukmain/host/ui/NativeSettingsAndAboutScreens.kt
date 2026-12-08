@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -39,15 +40,19 @@ import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -73,7 +78,12 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.yukmain.host.BuildConfig
+import id.yukmain.host.client.GameCatalog
 import id.yukmain.host.data.AppSettingsState
+import id.yukmain.host.data.PackInstallStatus
+import id.yukmain.host.data.PackManager
+import id.yukmain.host.data.PackManagerState
 
 private const val CREATOR_GITHUB_URL = "https://github.com/ilhamliorahmat/"
 private const val CREATOR_WEBSITE_URL = "https://liorahmat.xo.je"
@@ -302,16 +312,27 @@ fun FirstLaunchDefaultsScreen(
 fun NativeSettingsScreen(
     settings: AppSettingsState,
     recentHostsCount: Int,
+    packState: PackManagerState = PackManagerState(),
     onSetDarkMode: (Boolean) -> Unit,
     onSetDefaultNickname: (String) -> Unit,
     onSetKeepScreenOn: (Boolean) -> Unit,
     onSetHapticEnabled: (Boolean) -> Unit,
     onClearRecentHosts: () -> Unit,
+    onSetCustomPackBaseUrl: (String) -> Unit = {},
+    onDownloadCore: () -> Unit = {},
+    onDownloadWebHost: () -> Unit = {},
+    onDeleteWebHost: () -> Unit = {},
+    onDownloadAllGames: () -> Unit = {},
+    onRefreshManifest: () -> Unit = {},
+    onClearAllPacks: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     BackHandler { onBack() }
     var nicknameInput by remember(settings.defaultNickname) { mutableStateOf(settings.defaultNickname) }
+    var packUrlInput by remember(settings.customPackBaseUrl) { mutableStateOf(settings.customPackBaseUrl) }
     var clearedBanner by remember { mutableStateOf(false) }
+    var urlSavedBanner by remember { mutableStateOf(false) }
+    var showClearPacksConfirm by remember { mutableStateOf(false) }
     val triggerHaptic = rememberYukHapticTrigger()
 
     Column(
@@ -535,7 +556,341 @@ fun NativeSettingsScreen(
                 )
             }
 
-            // Section 4: Koneksi & Data Lokal
+            // Section 4: Data & Paket Game
+            SettingsSectionLabel(title = "DATA & PAKET GAME")
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(YukColors.SurfaceCard)
+                    .border(1.dp, YukColors.BorderSubtle, RoundedCornerShape(18.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        SettingsIconBadge(icon = Icons.Rounded.Storage, tint = YukColors.Cyan)
+                        Column {
+                            Text(
+                                text = "Penyimpanan Paket",
+                                color = YukColors.TextPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "${packState.installedGameCount}/${GameCatalog.ALL_GAMES.size} game terpasang · ${PackManager.formatBytes(packState.totalStorageBytes)}",
+                                color = YukColors.TextSecondary,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            triggerHaptic()
+                            onRefreshManifest()
+                        },
+                        enabled = !packState.isRefreshingManifest,
+                        modifier = Modifier.height(44.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = "Segarkan Manifest",
+                            tint = YukColors.AmberSoft,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+
+                packState.manifestError?.let { err ->
+                    StatusBanner(text = err, isError = true)
+                }
+
+                HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+
+                // Core Pack row
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Data Inti Mesin (Host & Bot)",
+                                color = YukColors.TextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            val coreDesc = when (packState.coreStatus) {
+                                PackInstallStatus.INSTALLED -> "Siap (${PackManager.formatBytes(packState.coreSizeBytes)})"
+                                PackInstallStatus.UPDATE_AVAILABLE -> "Pembaruan tersedia (${PackManager.formatBytes(packState.coreSizeBytes)})"
+                                PackInstallStatus.DOWNLOADING -> "Mengunduh (${((packState.coreProgress ?: 0f) * 100).toInt()}%)..."
+                                PackInstallStatus.ERROR -> "Gagal mengunduh"
+                                PackInstallStatus.NOT_INSTALLED -> "Belum terpasang (~73 KB)"
+                            }
+                            Text(text = coreDesc, color = YukColors.TextSecondary, fontSize = 11.sp)
+                        }
+                        if (packState.coreStatus != PackInstallStatus.INSTALLED) {
+                            Button(
+                                onClick = {
+                                    triggerHaptic()
+                                    onDownloadCore()
+                                },
+                                enabled = packState.coreStatus != PackInstallStatus.DOWNLOADING,
+                                modifier = Modifier.height(44.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = YukColors.Amber,
+                                    contentColor = YukColors.OnAmber,
+                                ),
+                            ) {
+                                Text(
+                                    text = if (packState.coreStatus == PackInstallStatus.UPDATE_AVAILABLE) "Perbarui" else "Unduh",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        } else {
+                            YukPillTag(
+                                text = "Siap",
+                                bgColor = YukColors.Emerald.copy(alpha = 0.16f),
+                                textColor = YukColors.EmeraldLight,
+                            )
+                        }
+                    }
+                    if (packState.coreStatus == PackInstallStatus.DOWNLOADING) {
+                        LinearProgressIndicator(
+                            progress = { packState.coreProgress ?: 0f },
+                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(4.dp)),
+                            color = YukColors.Amber,
+                            trackColor = YukColors.SurfaceElevated,
+                        )
+                    }
+                    packState.coreError?.let { err ->
+                        Text(text = err, color = YukColors.Rose, fontSize = 11.sp)
+                    }
+                }
+
+                HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+
+                // Optional Guest Browser Pack row
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Paket Browser Tamu (Opsional)",
+                                color = YukColors.TextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Aktifkan jika teman bergabung lewat browser HP tanpa APK Yuk Main.",
+                                color = YukColors.TextSecondary,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                            )
+                            val webSize = PackManager.formatBytes(packState.webHostSizeBytes)
+                            if (packState.webHostSizeBytes > 0L) {
+                                Text(
+                                    text = "Ukuran paket: $webSize",
+                                    color = YukColors.TextMuted,
+                                    fontSize = 11.sp,
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.size(8.dp))
+                        if (packState.webHostReady && packState.webHostStatus != PackInstallStatus.UPDATE_AVAILABLE) {
+                            OutlinedButton(
+                                onClick = {
+                                    triggerHaptic()
+                                    onDeleteWebHost()
+                                },
+                                modifier = Modifier.height(44.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = YukColors.Rose),
+                            ) {
+                                Text("Hapus", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        } else {
+                            Button(
+                                onClick = {
+                                    triggerHaptic()
+                                    onDownloadWebHost()
+                                },
+                                enabled = packState.webHostStatus != PackInstallStatus.DOWNLOADING,
+                                modifier = Modifier.height(44.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = YukColors.Emerald,
+                                    contentColor = YukColors.OnEmerald,
+                                ),
+                            ) {
+                                Text(
+                                    text = when (packState.webHostStatus) {
+                                        PackInstallStatus.DOWNLOADING -> "${((packState.webHostProgress ?: 0f) * 100).toInt()}%"
+                                        PackInstallStatus.UPDATE_AVAILABLE -> "Perbarui"
+                                        else -> "Pasang"
+                                    },
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                    }
+                    if (packState.webHostStatus == PackInstallStatus.DOWNLOADING) {
+                        LinearProgressIndicator(
+                            progress = { packState.webHostProgress ?: 0f },
+                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(4.dp)),
+                            color = YukColors.Emerald,
+                            trackColor = YukColors.SurfaceElevated,
+                        )
+                    }
+                    packState.webHostError?.let { err ->
+                        Text(text = err, color = YukColors.Rose, fontSize = 11.sp)
+                    }
+                }
+
+                HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+
+                // Bulk Actions
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(
+                        onClick = {
+                            triggerHaptic()
+                            onDownloadAllGames()
+                        },
+                        enabled = !packState.isDownloadingAll && packState.missingGameIds.isNotEmpty(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = YukColors.Amber,
+                            contentColor = YukColors.OnAmber,
+                            disabledContainerColor = YukColors.SurfaceElevated,
+                            disabledContentColor = YukColors.TextMuted,
+                        ),
+                    ) {
+                        Icon(Icons.Rounded.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text(
+                            text = if (packState.isDownloadingAll) "Mengunduh..." else "Unduh Semua Game",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            triggerHaptic()
+                            showClearPacksConfirm = true
+                        },
+                        enabled = packState.totalStorageBytes > 0L,
+                        modifier = Modifier.height(46.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            if (packState.totalStorageBytes > 0L) YukColors.BorderStrong else YukColors.BorderSubtle,
+                        ),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = YukColors.SurfaceElevated,
+                            contentColor = YukColors.Rose,
+                            disabledContainerColor = YukColors.SurfaceElevated,
+                            disabledContentColor = YukColors.TextMuted,
+                        ),
+                    ) {
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.size(4.dp))
+                        Text("Bersihkan", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
+
+                // Custom Pack Server URL
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "URL Server Paket Kustom (Opsional)",
+                        color = YukColors.TextPrimary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "Kosongkan untuk memakai server bawaan (${BuildConfig.DEFAULT_PACK_BASE_URL}).",
+                        color = YukColors.TextMuted,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                    )
+                    OutlinedTextField(
+                        value = packUrlInput,
+                        onValueChange = {
+                            packUrlInput = it.trim()
+                            urlSavedBanner = false
+                        },
+                        placeholder = { Text(BuildConfig.DEFAULT_PACK_BASE_URL, fontSize = 12.sp) },
+                        singleLine = true,
+                        colors = yukMainTextFieldColors(),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (urlSavedBanner) {
+                        StatusBanner(text = "URL server paket tersimpan dan manifest disegarkan.", isError = false)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                triggerHaptic()
+                                packUrlInput = ""
+                                onSetCustomPackBaseUrl("")
+                                urlSavedBanner = true
+                            },
+                            enabled = settings.customPackBaseUrl.isNotBlank() || packUrlInput.isNotBlank(),
+                            modifier = Modifier.height(44.dp),
+                            shape = RoundedCornerShape(10.dp),
+                        ) {
+                            Text("Reset Default", color = YukColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Button(
+                            onClick = {
+                                triggerHaptic()
+                                onSetCustomPackBaseUrl(packUrlInput)
+                                urlSavedBanner = true
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = YukColors.Cyan,
+                                contentColor = YukColors.OnCyan,
+                            ),
+                        ) {
+                            Text("Simpan URL Server", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Section 5: Koneksi & Data Lokal
             SettingsSectionLabel(title = "KONEKSI & DATA LOKAL")
             Column(
                 modifier = Modifier
@@ -605,12 +960,48 @@ fun NativeSettingsScreen(
 
             HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
             Text(
-                text = "Yuk Main Android · Versi 1.3.3",
+                text = "Yuk Main Android · Versi ${BuildConfig.VERSION_NAME}",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
             )
         }
+    }
+
+    if (showClearPacksConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearPacksConfirm = false },
+            containerColor = YukColors.SurfaceCard,
+            titleContentColor = YukColors.TextPrimary,
+            title = { Text("Bersihkan Semua Data Paket?", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    text = "Data Inti Mesin, seluruh paket game yang terunduh, dan Paket Browser Tamu akan dihapus untuk menghemat ruang (${PackManager.formatBytes(packState.totalStorageBytes)}). Anda dapat mengunduhnya kembali kapan saja.",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showClearPacksConfirm = false
+                        onClearAllPacks()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = YukColors.Rose,
+                        contentColor = YukColors.OnRose,
+                    ),
+                ) {
+                    Text("Bersihkan Semua", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearPacksConfirm = false }) {
+                    Text("Batal", color = YukColors.TextMuted)
+                }
+            },
+        )
     }
 }
 
@@ -887,7 +1278,7 @@ fun NativeAboutScreen(
                             fontWeight = FontWeight.ExtraBold,
                         )
                         Text(
-                            text = "Liorahmat · Kreator Yuk Main · Android v1.3.3",
+                            text = "Liorahmat · Kreator Yuk Main · Android v${BuildConfig.VERSION_NAME}",
                             color = YukColors.TextSecondary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
@@ -1099,7 +1490,7 @@ fun NativeAboutScreen(
 
             HorizontalDivider(color = YukColors.BorderSubtle, thickness = 1.dp)
             Text(
-                text = "Yuk Main Android v1.3.3 (Build 8) · Hak Cipta (c) 2026 Ilham Liorahmat",
+                text = "Yuk Main Android v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · Hak Cipta (c) 2026 Ilham Liorahmat",
                 color = YukColors.TextMuted,
                 fontSize = 12.sp,
                 lineHeight = 18.sp,

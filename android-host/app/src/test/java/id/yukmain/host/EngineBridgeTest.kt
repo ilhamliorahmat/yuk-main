@@ -18,21 +18,23 @@ class EngineBridgeTest {
 
     private fun loadEngineScript(): String {
         val candidates = listOf(
-            File("src/main/assets/engines.js"),
-            File("app/src/main/assets/engines.js"),
+            File("pack-assets/engines.js"),
+            File("../pack-assets/engines.js"),
+            File("android-host/pack-assets/engines.js"),
         )
         val file = candidates.firstOrNull { it.exists() }
-            ?: error("Could not locate engines.js in src/main/assets or app/src/main/assets")
+            ?: error("Could not locate engines.js in pack-assets (run `npm run build:android-packs` first)")
         return file.readText()
     }
 
     private fun loadPackCatalogJson(): String {
         val candidates = listOf(
-            File("src/main/assets/game-packs.json"),
-            File("app/src/main/assets/game-packs.json"),
+            File("../public/api/lib/game-packs.json"),
+            File("../../public/api/lib/game-packs.json"),
+            File("public/api/lib/game-packs.json"),
         )
         val file = candidates.firstOrNull { it.exists() }
-            ?: error("Could not locate game-packs.json in src/main/assets or app/src/main/assets")
+            ?: error("Could not locate game-packs.json in public/api/lib")
         return file.readText()
     }
 

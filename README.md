@@ -1,6 +1,6 @@
 # Yuk Main: Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `4.3.2.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.3.3`  
+> **Current Release:** `4.4.0.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.3.4`  
 > **License:** PolyForm Noncommercial License 1.0.0 · Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -33,7 +33,7 @@ It unites **10 Indonesian party games** in one cohesive platform (**Game #1: Yan
   - **Selective Numpang:** Pass-the-phone co-seat protocol with privacy curtains.
   - **BRB & Rekap Permainan:** Pause players via BRB and close sessions with XP scorecards, exportable PNG posters, and Best-of-3 Suit (Rock-Paper-Scissors) tiebreaker duels.
 - **Installable PWA & Static PHP/MySQL Backend:** PWA Service Worker, Web App Manifest, offline notice banner, and PHP 8 + PDO MySQL authoritative state management.
-- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.3.3):** 100% native Kotlin + Jetpack Compose UI (`android-host/`, zero `WebView`) designed for local Wi-Fi / Hotspot gatherings over HTTP + Ktor Client WebSockets. All **10 games (#1 through #10)** run natively with dual-mode Light & Dark themes, first-launch defaults onboarding, working **Pengaturan** & **Tentang Kreator**, Compose Canvas 3D dice arenas with zero-scroll in-board command cockpits in *Ular Tangga RP* and *Bos Kaki Lima*, optional Host-managed **Bot AI** opponents (up to 3 bots in board games, isolated from Oper HP), QR scanner & invite sheets, Oper HP privacy curtains, Layar Panggung, Chat, and Rekap + Suit Duel. Also includes `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) so guests without the APK can still play from any mobile browser. Downloadable from `/download`.
+- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.3.4):** 100% native Kotlin + Jetpack Compose UI (`android-host/`, zero `WebView`) designed for local Wi-Fi / Hotspot gatherings over HTTP + Ktor Client WebSockets. Ships as a **slim barebone APK (`< 10 MB`, hostable directly on InfinityFree)** with **zero pre-packed game assets**: on first launch it automatically bootstraps `core.zip` (`engines.js` ~73 KB), allows per-game on-demand downloads (`33-680 KB` each, plus *Unduh Semua*, cache cleanup, and optional `web-host.zip` for browser guests), and serves downloaded packs directly to LAN Client phones over `/packs/*` with dual InfinityFree + GitHub Release fallback origins. All **10 games (#1 through #10)** run natively with dual-mode Light & Dark themes, first-launch defaults onboarding, working **Pengaturan** & **Tentang Kreator**, Compose Canvas 3D dice arenas with zero-scroll in-board command cockpits in *Ular Tangga RP* and *Bos Kaki Lima*, optional Host-managed **Bot AI** opponents, QR scanner & invite sheets, Oper HP privacy curtains, Layar Panggung, Chat, and Rekap + Suit Duel. Downloadable from `/download`.
 
 ---
 
@@ -67,6 +67,10 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Maintenance patch | Minor updates, functions, bug fixes, and documentation refinements. |
 
 #### Changelog
+- **`4.4.0.0` (Android APK `v1.3.4`)**:
+  - Re-architected the Android build into a **Slim Barebone Installer (`< 10 MB`)** (`yuk-main.apk` v1.3.4) with **zero pre-packed game or web assets** inside `assets/`, allowing `yuk-main.apk` to be hosted directly on InfinityFree within the 10 MB per-file cap with automatic GitHub Release mirror fallback.
+  - Added deterministic ZIP pack splitting (`scripts/build-android-packs.mjs`, `scripts/lib/zip-writer.mjs`) emitting SHA-256 verified `core.zip` (~73 KB), 10 individual `<gameId>.zip` packs (`33-678 KB`), optional `web-host.zip` for browser-only LAN guests, and `manifest.json` hosted across InfinityFree (`/downloads/packs/`) and GitHub Release (`yuk-main-packs`).
+  - Added native **First-Launch Core Auto-Bootstrap** (`PackManager.kt`) with HTTP anti-bot HTML detection, redirect handling, SHA-256 verification, atomic directory staging, Host-to-Client LAN pack mirroring (`GET /packs/{file}`), **Unduh Semua** & per-game **Unduh Paket / Hapus Paket** controls in the Hub and Game Rules drawer, and a **Data & Paket Game** management panel in Settings (storage meter, optional Guest Browser pack toggle, cache clear, and custom pack server URL).
 - **`4.3.2.0` (Android APK `v1.3.3`)**:
   - Added a native **Compose Canvas 3D Dice Engine** (`NativeDiceArena.kt`) for both **Ular Tangga RP** (studio pedestal with scenario-themed palettes `nusantara` / `cyber` / `mistis`, 2.5 parabolic bounce, shrinking contact shadow, and authoritative top-pip lock) and **Bos Kaki Lima** (3D carved wooden stick dice `Pasa` / `Batang`, cubic `Prisma D6`, and 6-face `Dadu Spesial` cube with staggered landings), paired with synced bounce-impact haptics, optional procedural clack audio, and impact-timed pawn hops.
   - Redesigned both native board screens into **In-Board Zero-Scroll Command Cockpits**:
@@ -140,7 +144,7 @@ Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu pengalaman t
   - **Numpang Selektif:** Berbagi HP dengan tirai privasi penuh.
   - **BRB & Rekap Permainan:** Istirahat via BRB dan penutupan sesi dengan rekap XP, poster PNG, serta duel Suit (Batu-Gunting-Kertas) Best-of-3.
 - **PWA Siap Pasang & Arsitektur PHP/MySQL:** Service Worker PWA, Web App Manifest, offline banner, dan backend otoritatif PHP 8 + PDO MySQL.
-- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.3.3):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) yang terhubung lewat HTTP + WebSocket Ktor Client. Seluruh **10 permainan (#1 sampai #10)** kini berjalan 100% native dengan pilihan tema Terang & Gelap, alur pengaturan awal, **Pengaturan** aktif, halaman **Tentang Kreator**, animasi dadu 3D & kokpit kontrol langsung di dalam papan pada *Ular Tangga RP* dan *Bos Kaki Lima*, lawan **Bot AI** taktis opsional buatan Host (hingga 3 bot pada game papan, terpisah dari Oper HP), pemindai QR, tirai privasi Oper HP, Layar Panggung, Obrolan, serta Rekap + Suit Duel. Tetap menjalankan `LocalGameServer` (Ktor CIO + SQLite WAL + QuickJS `engines.js`) agar teman tanpa APK tetap bisa ikut lewat browser HP. Unduh APK tersedia di halaman `/download`.
+- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.3.4):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) yang terhubung lewat HTTP + WebSocket Ktor Client. Hadir sebagai **APK kerangka ringan (`< 10 MB`, muat di hosting InfinityFree)** tanpa aset game bawaan: otomatis mengunduh `core.zip` (`engines.js` ~73 KB) saat pertama dibuka, mendukung unduhan satuan per game (`33-680 KB`, plus *Unduh Semua*, pembersih cache, dan *Paket Browser Tamu* `web-host.zip` opsional), serta mendistribusikan paket antar HP via mirror LAN Host (`/packs/*`) maupun fallback GitHub Release. Seluruh **10 permainan (#1 sampai #10)** berjalan 100% native dengan pilihan tema Terang & Gelap, alur pengaturan awal, **Pengaturan** aktif, halaman **Tentang Kreator**, animasi dadu 3D & kokpit kontrol dalam papan pada *Ular Tangga RP* dan *Bos Kaki Lima*, lawan **Bot AI** taktis opsional buatan Host, pemindai QR, tirai privasi Oper HP, Layar Panggung, Obrolan, serta Rekap + Suit Duel. Unduh APK tersedia di halaman `/download`.
 
 ---
 
@@ -174,6 +178,10 @@ Yuk Main menggunakan format 4 bagian: **`Version.Iteration.Build.Patch`**
 | **`Patch`** | Perbaikan pemeliharaan | Pembaruan kecil, fungsi, perbaikan bug, dan penyempurnaan dokumentasi. |
 
 #### Riwayat Pembaruan (Changelog)
+- **`4.4.0.0` (Android APK `v1.3.4`)**:
+  - Merombak APK Android menjadi **Kerangka Ringkas (`< 10 MB`)** (`yuk-main.apk` v1.3.4) dengan **nol aset game atau web tertanam** di `assets/`, sehingga berkas APK muat langsung di batas 10 MB per berkas InfinityFree dengan tautan cadangan GitHub Release otomatis.
+  - Menambahkan skrip pemecah paket ZIP deterministik (`scripts/build-android-packs.mjs`, `scripts/lib/zip-writer.mjs`) yang menghasilkan `core.zip` (~73 KB), 10 paket `<gameId>.zip` (`33-678 KB`), `web-host.zip` opsional untuk tamu browser, dan `manifest.json` berchecksum SHA-256 pada host InfinityFree (`/downloads/packs/`) dan GitHub Release (`yuk-main-packs`).
+  - Menambahkan **Auto-Bootstrap Data Inti** saat aplikasi pertama dibuka (`PackManager.kt`) lengkap dengan deteksi HTML anti-bot, verifikasi SHA-256, staging atomik, mirror paket LAN antar HP (`GET /packs/{file}`), tombol **Unduh Semua** & **Unduh/Hapus Paket** per game di katalog, serta panel **Data & Paket Game** di Pengaturan (meter penyimpanan, toggle Paket Browser Tamu, pembersih cache, dan URL server paket kustom).
 - **`4.3.2.0` (Android APK `v1.3.3`)**:
   - Menambahkan **Mesin Dadu 3D Compose Canvas Native** (`NativeDiceArena.kt`) untuk **Ular Tangga RP** (panggung pedestal dengan palet tema `nusantara` / `cyber` / `mistis`, pantulan parabola 2.5x, bayangan kontak dinamis, dan kuncian mata dadu otoritatif) serta **Bos Kaki Lima** (batang kayu 3D `Pasa` / `Batang`, kubus `Prisma D6`, dan kubus 6-sisi `Dadu Spesial`), lengkap dengan getar sentuhan tiap pantulan, tombol efek suara ketukan opsional, dan jeda sinkronisasi lompatan pion papan.
   - Merombak kedua layar game papan native menjadi **Kokpit Kontrol Dalam Papan Tanpa Gulir**:

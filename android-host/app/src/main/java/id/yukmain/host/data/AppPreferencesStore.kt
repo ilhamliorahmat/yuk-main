@@ -11,6 +11,7 @@ data class AppSettingsState(
     val defaultNickname: String = "",
     val keepScreenOn: Boolean = true,
     val hapticEnabled: Boolean = true,
+    val customPackBaseUrl: String = "",
 )
 
 class AppPreferencesStore(context: Context) {
@@ -25,6 +26,7 @@ class AppPreferencesStore(context: Context) {
         defaultNickname = prefs.getString(KEY_DEFAULT_NICKNAME, "").orEmpty().take(32),
         keepScreenOn = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true),
         hapticEnabled = prefs.getBoolean(KEY_HAPTIC_ENABLED, true),
+        customPackBaseUrl = prefs.getString(KEY_CUSTOM_PACK_BASE_URL, "").orEmpty().trim().take(240),
     )
 
     fun completeOnboarding(
@@ -41,7 +43,7 @@ class AppPreferencesStore(context: Context) {
             .putBoolean(KEY_KEEP_SCREEN_ON, keepScreenOn)
             .putBoolean(KEY_HAPTIC_ENABLED, hapticEnabled)
             .apply()
-        _state.value = AppSettingsState(
+        _state.value = _state.value.copy(
             hasCompletedOnboarding = true,
             isDarkMode = isDarkMode,
             defaultNickname = cleanNick,
@@ -72,6 +74,12 @@ class AppPreferencesStore(context: Context) {
         _state.value = _state.value.copy(hapticEnabled = enabled)
     }
 
+    fun setCustomPackBaseUrl(raw: String) {
+        val cleaned = raw.trim().trimEnd('/').take(240)
+        prefs.edit().putString(KEY_CUSTOM_PACK_BASE_URL, cleaned).apply()
+        _state.value = _state.value.copy(customPackBaseUrl = cleaned)
+    }
+
     companion object {
         private const val PREFS_NAME = "yukmain_app_settings"
         private const val KEY_ONBOARDING_DONE = "has_completed_onboarding"
@@ -79,5 +87,6 @@ class AppPreferencesStore(context: Context) {
         private const val KEY_DEFAULT_NICKNAME = "default_nickname"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_HAPTIC_ENABLED = "haptic_enabled"
+        private const val KEY_CUSTOM_PACK_BASE_URL = "custom_pack_base_url"
     }
 }

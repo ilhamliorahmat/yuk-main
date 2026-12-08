@@ -35,12 +35,22 @@ android {
         keyAliasProp.isNotBlank() &&
         keyPasswordProp.isNotBlank()
 
+    val resolvedPackBaseUrl = ((project.findProperty("yukmainPackBaseUrl") as String?)
+        ?: System.getenv("YUKMAIN_PACK_BASE_URL")
+        ?: "https://liorahmat.xo.je/downloads/packs").trim().trimEnd('/')
+    val resolvedPackMirrorUrl = ((project.findProperty("yukmainPackMirrorUrl") as String?)
+        ?: System.getenv("YUKMAIN_PACK_MIRROR_URL")
+        ?: "https://github.com/ilhamliorahmat/yuk-main/releases/download/yuk-main-packs").trim().trimEnd('/')
+
     defaultConfig {
         applicationId = "id.yukmain.host"
         minSdk = 26
         targetSdk = 35
         versionCode = resolvedVersionCode
-        versionName = "1.3.3"
+        versionName = "1.3.4"
+
+        buildConfigField("String", "DEFAULT_PACK_BASE_URL", "\"${resolvedPackBaseUrl.replace("\"", "\\\"")}\"")
+        buildConfigField("String", "FALLBACK_PACK_MIRROR_URL", "\"${resolvedPackMirrorUrl.replace("\"", "\\\"")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -83,6 +93,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     androidResources {
