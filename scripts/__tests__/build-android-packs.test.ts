@@ -59,4 +59,41 @@ describe('buildAndroidPacks', () => {
       expect(fs.existsSync(path.join(apkAssetsDir, forbidden))).toBe(false);
     }
   });
+
+  it('builds a valid web-host.zip and downscales oversized _next/static/media JPEGs', async () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yukmain-webhost-test-'));
+    tempDirs.push(tmpRoot);
+    const fakeWeb = path.join(tmpRoot, 'web');
+    const outPacks = path.join(tmpRoot, 'packs');
+    const mediaDir = path.join(fakeWeb, '_next/static/media');
+    fs.mkdirSync(mediaDir, { recursive: true });
+    fs.mkdirSync(path.join(fakeWeb, 'api'), { recursive: true });
+    fs.writeFileSync(path.join(fakeWeb, 'index.html'), '<html><body>Yuk Main</body></html>');
+    fs.writeFileSync(path.join(fakeWeb, '.htaccess'), 'RewriteEngine On');
+    fs.writeFileSync(path.join(fakeWeb, 'api/index.php'), '<?php echo 1;');
+
+    const realLargeJpg = path.resolve(
+      process.cwd(),
+      'src/assets/images/yukmain_bos_cover_1795959097954.jpg',
+    );
+    const destMediaJpg = path.join(mediaDir, 'bos_cover.test123.jpg');
+    fs.copyFileSync(realLargeJpg, destMediaJpg);
+    const originalSize = fs.statSync(destMediaJpg).size;
+
+    const { manifest } = await buildAndroidPacks({
+      rootDir: process.cwd(),
+      outDir: outPacks,
+      webSourceDir: fakeWeb,
+    });
+
+    expect(manifest.webHost).not.toBeNull();
+    const webZipPath = path.join(outPacks, manifest.webHost!.file);
+    const webZipBuf = fs.readFileSync(webZipPath);
+    expect(webZipBuf[0]).toBe(0x50);
+    expect(webZipBuf[1]).toBe(0x4b);
+    expect(crypto.createHash('sha256').update(webZipBuf).digest('hex')).toBe(manifest.webHost!.sha256);
+    // Compressed web-host.zip with the 1.2 MB source JPG must shrink dramatically below 400 KB
+    expect(originalSize).toBeGreaterThan(800 * 1024);
+    expect(manifest.webHost!.sizeBytes).toBeLessThan(400 * 1024);
+  });
 });

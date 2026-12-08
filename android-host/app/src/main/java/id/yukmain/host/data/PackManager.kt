@@ -24,6 +24,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -128,6 +129,7 @@ class PackManager private constructor(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val ioMutex = Mutex()
     private val autoBootstrapStarted = AtomicBoolean(false)
+    private val activeDownloadKeys = ConcurrentHashMap.newKeySet<String>()
 
     @Volatile
     private var lanMirrorUrl: String? = null
@@ -150,6 +152,9 @@ class PackManager private constructor(context: Context) {
     init {
         archivesDir.mkdirs()
         gamesDir.mkdirs()
+        // web-host.zip is served from extracted web/ only; prune any legacy duplicate archive or leftover staging files
+        File(archivesDir, "web-host.zip").delete()
+        if (stagingDir.exists()) stagingDir.deleteRecursively()
         reconcileDiskStateAndPublish(catalogIncrement = true)
     }
 
@@ -234,25 +239,31 @@ class PackManager private constructor(context: Context) {
         }
 
         val entry = manifest.core
+        activeDownloadKeys.add("core")
         _state.value = _state.value.copy(
             coreStatus = PackInstallStatus.DOWNLOADING,
             coreProgress = 0f,
             coreError = null,
         )
 
-        val res = downloadAndExtractArchive(
-            entry = entry,
-            onProgress = { pct ->
-                _state.value = _state.value.copy(coreProgress = pct)
-            },
-            verifyExtracted = { stage ->
-                val scriptFile = File(stage, "engines.js")
-                scriptFile.isFile && scriptFile.length() > 1024L
-            },
-            commitTarget = { stage ->
-                replaceDirectoryAtomic(stage, coreDir)
-            },
-        )
+        val res = try {
+            downloadAndExtractArchive(
+                entry = entry,
+                keepArchive = true,
+                onProgress = { pct ->
+                    _state.value = _state.value.copy(coreProgress = pct)
+                },
+                verifyExtracted = { stage ->
+                    val scriptFile = File(stage, "engines.js")
+                    scriptFile.isFile && scriptFile.length() > 1024L
+                },
+                commitTarget = { stage ->
+                    replaceDirectoryAtomic(stage, coreDir)
+                },
+            )
+        } finally {
+            activeDownloadKeys.remove("core")
+        }
 
         return if (res.isSuccess) {
             saveInstalledRecord(
@@ -290,6 +301,7 @@ class PackManager private constructor(context: Context) {
             return false
         }
 
+        activeDownloadKeys.add(gameId)
         updateSingleGameState(gameId) { info ->
             info.copy(
                 status = PackInstallStatus.DOWNLOADING,
@@ -299,19 +311,24 @@ class PackManager private constructor(context: Context) {
         }
 
         val targetGameDir = File(gamesDir, gameId)
-        val res = downloadAndExtractArchive(
-            entry = entry,
-            onProgress = { pct ->
-                updateSingleGameState(gameId) { it.copy(progress = pct) }
-            },
-            verifyExtracted = { stage ->
-                val packJson = File(stage, "pack.json")
-                packJson.isFile && packJson.length() > 10L
-            },
-            commitTarget = { stage ->
-                replaceDirectoryAtomic(stage, targetGameDir)
-            },
-        )
+        val res = try {
+            downloadAndExtractArchive(
+                entry = entry,
+                keepArchive = true,
+                onProgress = { pct ->
+                    updateSingleGameState(gameId) { it.copy(progress = pct) }
+                },
+                verifyExtracted = { stage ->
+                    val packJson = File(stage, "pack.json")
+                    packJson.isFile && packJson.length() > 10L
+                },
+                commitTarget = { stage ->
+                    replaceDirectoryAtomic(stage, targetGameDir)
+                },
+            )
+        } finally {
+            activeDownloadKeys.remove(gameId)
+        }
 
         return if (res.isSuccess) {
             saveInstalledRecord(
@@ -375,26 +392,33 @@ class PackManager private constructor(context: Context) {
                 return@withContext false
             }
 
+            activeDownloadKeys.add("web_host")
             _state.value = _state.value.copy(
                 webHostStatus = PackInstallStatus.DOWNLOADING,
                 webHostProgress = 0f,
                 webHostError = null,
             )
 
-            val res = downloadAndExtractArchive(
-                entry = entry,
-                onProgress = { pct ->
-                    _state.value = _state.value.copy(webHostProgress = pct)
-                },
-                verifyExtracted = { stage ->
-                    File(stage, "index.html").isFile
-                },
-                commitTarget = { stage ->
-                    replaceDirectoryAtomic(stage, webDir)
-                },
-            )
+            val res = try {
+                downloadAndExtractArchive(
+                    entry = entry,
+                    keepArchive = false,
+                    onProgress = { pct ->
+                        _state.value = _state.value.copy(webHostProgress = pct)
+                    },
+                    verifyExtracted = { stage ->
+                        File(stage, "index.html").isFile
+                    },
+                    commitTarget = { stage ->
+                        replaceDirectoryAtomic(stage, webDir)
+                    },
+                )
+            } finally {
+                activeDownloadKeys.remove("web_host")
+            }
 
             if (res.isSuccess) {
+                File(archivesDir, "web-host.zip").delete()
                 saveInstalledRecord(
                     "web_host",
                     InstalledRecord(entry.version, entry.sha256, entry.sizeBytes, entry.file),
@@ -552,6 +576,7 @@ class PackManager private constructor(context: Context) {
 
     private fun downloadAndExtractArchive(
         entry: RemotePackEntry,
+        keepArchive: Boolean,
         onProgress: (Float) -> Unit,
         verifyExtracted: (File) -> Boolean,
         commitTarget: (File) -> Unit,
@@ -582,11 +607,15 @@ class PackManager private constructor(context: Context) {
 
                 commitTarget(stageExtract)
 
-                archivesDir.mkdirs()
-                val destArchive = File(archivesDir, entry.file)
-                if (destArchive.exists()) destArchive.delete()
-                if (!stageTmpZip.renameTo(destArchive)) {
-                    stageTmpZip.copyTo(destArchive, overwrite = true)
+                if (keepArchive) {
+                    archivesDir.mkdirs()
+                    val destArchive = File(archivesDir, entry.file)
+                    if (destArchive.exists()) destArchive.delete()
+                    if (!stageTmpZip.renameTo(destArchive)) {
+                        stageTmpZip.copyTo(destArchive, overwrite = true)
+                        stageTmpZip.delete()
+                    }
+                } else {
                     stageTmpZip.delete()
                 }
                 return Result.success(Unit)
@@ -624,20 +653,24 @@ class PackManager private constructor(context: Context) {
         val coreRec = records["core"]
         val coreDiskReady = hasCoreFilesOnDisk()
         val coreRemote = manifest?.core
-        val coreStatus = when {
-            !coreDiskReady -> PackInstallStatus.NOT_INSTALLED
-            coreRemote != null && coreRec != null && coreRec.version != coreRemote.version -> PackInstallStatus.UPDATE_AVAILABLE
-            else -> PackInstallStatus.INSTALLED
-        }
+        val coreDownloading = activeDownloadKeys.contains("core")
+        val coreStatus = resolveEffectiveStatus(
+            diskReady = coreDiskReady,
+            installedVersion = coreRec?.version,
+            remoteVersion = coreRemote?.version,
+            isActivelyDownloading = coreDownloading,
+        )
 
         val webRec = records["web_host"]
         val webDiskReady = hasWebHostFilesOnDisk()
         val webRemote = manifest?.webHost
-        val webStatus = when {
-            !webDiskReady -> PackInstallStatus.NOT_INSTALLED
-            webRemote != null && webRec != null && webRec.version != webRemote.version -> PackInstallStatus.UPDATE_AVAILABLE
-            else -> PackInstallStatus.INSTALLED
-        }
+        val webDownloading = activeDownloadKeys.contains("web_host")
+        val webStatus = resolveEffectiveStatus(
+            diskReady = webDiskReady,
+            installedVersion = webRec?.version,
+            remoteVersion = webRemote?.version,
+            isActivelyDownloading = webDownloading,
+        )
 
         val gameMap = linkedMapOf<String, GamePackInstallInfo>()
         for (game in GameCatalog.ALL_GAMES) {
@@ -645,35 +678,41 @@ class PackManager private constructor(context: Context) {
             val rec = records[id]
             val diskReady = hasGameFilesOnDisk(id)
             val remote = manifest?.games?.get(id)
-            val st = when {
-                !diskReady -> PackInstallStatus.NOT_INSTALLED
-                remote != null && rec != null && rec.version != remote.version -> PackInstallStatus.UPDATE_AVAILABLE
-                else -> PackInstallStatus.INSTALLED
-            }
+            val gameDownloading = activeDownloadKeys.contains(id)
+            val st = resolveEffectiveStatus(
+                diskReady = diskReady,
+                installedVersion = rec?.version,
+                remoteVersion = remote?.version,
+                isActivelyDownloading = gameDownloading,
+            )
             val prev = _state.value.games[id]
             gameMap[id] = GamePackInstallInfo(
                 gameId = id,
-                status = if (prev?.status == PackInstallStatus.DOWNLOADING) PackInstallStatus.DOWNLOADING else st,
+                status = st,
                 remoteVersion = remote?.version,
                 installedVersion = rec?.version,
                 remoteSizeBytes = remote?.sizeBytes ?: prev?.remoteSizeBytes ?: 0L,
                 installedSizeBytes = if (diskReady) directorySizeBytes(File(gamesDir, id)) else 0L,
-                progress = if (prev?.status == PackInstallStatus.DOWNLOADING) prev.progress else null,
-                error = prev?.error?.takeIf { st == PackInstallStatus.ERROR },
+                progress = if (gameDownloading) prev?.progress else null,
+                error = if (diskReady || gameDownloading) null else prev?.error,
             )
         }
 
         val nextRev = if (catalogIncrement) _state.value.catalogRevision + 1L else _state.value.catalogRevision
         _state.value = _state.value.copy(
             manifest = manifest,
-            coreStatus = if (_state.value.coreStatus == PackInstallStatus.DOWNLOADING) PackInstallStatus.DOWNLOADING else coreStatus,
+            coreStatus = coreStatus,
             coreRemoteVersion = coreRemote?.version,
             coreInstalledVersion = coreRec?.version,
             coreSizeBytes = coreRemote?.sizeBytes ?: coreRec?.sizeBytes ?: 0L,
-            webHostStatus = if (_state.value.webHostStatus == PackInstallStatus.DOWNLOADING) PackInstallStatus.DOWNLOADING else webStatus,
+            coreProgress = if (coreDownloading) _state.value.coreProgress else null,
+            coreError = if (coreDiskReady || coreDownloading) null else _state.value.coreError,
+            webHostStatus = webStatus,
             webHostRemoteVersion = webRemote?.version,
             webHostInstalledVersion = webRec?.version,
             webHostSizeBytes = webRemote?.sizeBytes ?: webRec?.sizeBytes ?: 0L,
+            webHostProgress = if (webDownloading) _state.value.webHostProgress else null,
+            webHostError = if (webDiskReady || webDownloading) null else _state.value.webHostError,
             games = gameMap,
             totalStorageBytes = directorySizeBytes(rootDir),
             catalogRevision = nextRev,
@@ -784,6 +823,20 @@ class PackManager private constructor(context: Context) {
                 bytes < 1024L * 1024L -> "${(bytes / 1024.0).toInt().coerceAtLeast(1)} KB"
                 else -> String.format("%.1f MB", bytes / (1024.0 * 1024.0))
             }
+        }
+
+        internal fun resolveEffectiveStatus(
+            diskReady: Boolean,
+            installedVersion: String?,
+            remoteVersion: String?,
+            isActivelyDownloading: Boolean,
+        ): PackInstallStatus {
+            if (isActivelyDownloading) return PackInstallStatus.DOWNLOADING
+            if (!diskReady) return PackInstallStatus.NOT_INSTALLED
+            if (remoteVersion != null && installedVersion != null && installedVersion != remoteVersion) {
+                return PackInstallStatus.UPDATE_AVAILABLE
+            }
+            return PackInstallStatus.INSTALLED
         }
 
         internal fun parseManifest(rawJson: String): PackManifest? {

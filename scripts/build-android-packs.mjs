@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
@@ -106,6 +107,61 @@ function shouldIncludeWebHostFile(relPath) {
   return true;
 }
 
+function optimizeWebMediaBuffer(fullPath, relPath, rawBuf) {
+  if (!relPath.startsWith('_next/static/media/') || rawBuf.length <= 48 * 1024) {
+    return rawBuf;
+  }
+  const extMatch = relPath.match(/\.(jpe?g|png)$/i);
+  if (!extMatch) return rawBuf;
+  const ext = extMatch[1].toLowerCase();
+  const isJpeg = ext === 'jpg' || ext === 'jpeg';
+
+  const useConvert = hasBinary('convert');
+  const useFfmpeg = !useConvert && hasBinary('ffmpeg');
+  if (!useConvert && !useFfmpeg) return rawBuf;
+
+  const tmpOut = path.join(
+    os.tmpdir(),
+    `yukmain-webmedia-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`,
+  );
+  try {
+    if (useConvert) {
+      const args = [fullPath, '-strip', '-auto-orient', '-resize', '800x800>'];
+      if (isJpeg) {
+        args.push('-quality', '75', '-sampling-factor', '4:2:0', '-interlace', 'Plane');
+      }
+      args.push(tmpOut);
+      execFileSync('convert', args, { stdio: 'ignore' });
+    } else {
+      const args = [
+        '-y',
+        '-i',
+        fullPath,
+        '-vf',
+        "scale='min(800,iw)':'min(800,ih)':force_original_aspect_ratio=decrease",
+      ];
+      if (isJpeg) {
+        args.push('-q:v', '6');
+      }
+      args.push(tmpOut);
+      execFileSync('ffmpeg', args, { stdio: 'ignore' });
+    }
+    if (fs.existsSync(tmpOut)) {
+      const optimized = fs.readFileSync(tmpOut);
+      if (optimized.length > 0 && optimized.length < rawBuf.length) {
+        return optimized;
+      }
+    }
+  } catch {
+    // Fall back safely to rawBuf if image tool rejects a mock or unusual image
+  } finally {
+    if (fs.existsSync(tmpOut)) {
+      fs.rmSync(tmpOut, { force: true });
+    }
+  }
+  return rawBuf;
+}
+
 function collectFilesRecursive(dir, baseDir = dir, acc = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
@@ -113,7 +169,8 @@ function collectFilesRecursive(dir, baseDir = dir, acc = []) {
     if (entry.isDirectory()) {
       collectFilesRecursive(fullPath, baseDir, acc);
     } else if (entry.isFile() && shouldIncludeWebHostFile(relPath)) {
-      acc.push({ name: relPath, data: fs.readFileSync(fullPath) });
+      const rawBuf = fs.readFileSync(fullPath);
+      acc.push({ name: relPath, data: optimizeWebMediaBuffer(fullPath, relPath, rawBuf) });
     }
   }
   return acc;

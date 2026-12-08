@@ -832,7 +832,7 @@ fun NativeSettingsScreen(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Kosongkan untuk memakai server bawaan (${BuildConfig.DEFAULT_PACK_BASE_URL}).",
+                        text = "Kosongkan untuk menggunakan game pack resmi.",
                         color = YukColors.TextMuted,
                         fontSize = 11.sp,
                         lineHeight = 15.sp,
@@ -843,7 +843,7 @@ fun NativeSettingsScreen(
                             packUrlInput = it.trim()
                             urlSavedBanner = false
                         },
-                        placeholder = { Text(BuildConfig.DEFAULT_PACK_BASE_URL, fontSize = 12.sp) },
+                        placeholder = { Text("https://domain-anda.com/packs", fontSize = 12.sp) },
                         singleLine = true,
                         colors = yukMainTextFieldColors(),
                         shape = RoundedCornerShape(12.dp),
