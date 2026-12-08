@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
+import sharp from 'sharp';
 import { buildZipBuffer } from './lib/zip-writer.mjs';
 
 const GAME_IDS = [
@@ -107,7 +108,7 @@ function shouldIncludeWebHostFile(relPath) {
   return true;
 }
 
-function optimizeWebMediaBuffer(fullPath, relPath, rawBuf) {
+async function optimizeWebMediaBuffer(fullPath, relPath, rawBuf) {
   if (!relPath.startsWith('_next/static/media/') || rawBuf.length <= 48 * 1024) {
     return rawBuf;
   }
@@ -116,22 +117,37 @@ function optimizeWebMediaBuffer(fullPath, relPath, rawBuf) {
   const ext = extMatch[1].toLowerCase();
   const isJpeg = ext === 'jpg' || ext === 'jpeg';
 
-  const useConvert = hasBinary('convert');
-  const useFfmpeg = !useConvert && hasBinary('ffmpeg');
-  if (!useConvert && !useFfmpeg) return rawBuf;
+  try {
+    let pipeline = sharp(rawBuf)
+      .rotate()
+      .resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true });
+    pipeline = isJpeg
+      ? pipeline.jpeg({ quality: 75, progressive: true })
+      : pipeline.png({ compressionLevel: 9, palette: true });
+    const optimized = await pipeline.toBuffer();
+    if (optimized.length > 0 && optimized.length < rawBuf.length) {
+      return optimized;
+    }
+  } catch {
+    // Fall back to CLI tools or rawBuf below
+  }
+
+  const convertBin = hasBinary('magick') ? 'magick' : hasBinary('convert') ? 'convert' : null;
+  const useFfmpeg = !convertBin && hasBinary('ffmpeg');
+  if (!convertBin && !useFfmpeg) return rawBuf;
 
   const tmpOut = path.join(
     os.tmpdir(),
     `yukmain-webmedia-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`,
   );
   try {
-    if (useConvert) {
+    if (convertBin) {
       const args = [fullPath, '-strip', '-auto-orient', '-resize', '800x800>'];
       if (isJpeg) {
         args.push('-quality', '75', '-sampling-factor', '4:2:0', '-interlace', 'Plane');
       }
       args.push(tmpOut);
-      execFileSync('convert', args, { stdio: 'ignore' });
+      execFileSync(convertBin, args, { stdio: 'ignore' });
     } else {
       const args = [
         '-y',
@@ -162,15 +178,15 @@ function optimizeWebMediaBuffer(fullPath, relPath, rawBuf) {
   return rawBuf;
 }
 
-function collectFilesRecursive(dir, baseDir = dir, acc = []) {
+async function collectFilesRecursive(dir, baseDir = dir, acc = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
     const relPath = path.relative(baseDir, fullPath).replace(/\\/g, '/');
     if (entry.isDirectory()) {
-      collectFilesRecursive(fullPath, baseDir, acc);
+      await collectFilesRecursive(fullPath, baseDir, acc);
     } else if (entry.isFile() && shouldIncludeWebHostFile(relPath)) {
       const rawBuf = fs.readFileSync(fullPath);
-      acc.push({ name: relPath, data: optimizeWebMediaBuffer(fullPath, relPath, rawBuf) });
+      acc.push({ name: relPath, data: await optimizeWebMediaBuffer(fullPath, relPath, rawBuf) });
     }
   }
   return acc;
@@ -320,7 +336,7 @@ export async function buildAndroidPacks({
     ? path.resolve(rootDir, webSourceDir)
     : path.resolve(rootDir, 'out');
   if (fs.existsSync(path.join(candidateWebDir, 'index.html'))) {
-    const webEntries = collectFilesRecursive(candidateWebDir);
+    const webEntries = await collectFilesRecursive(candidateWebDir);
     if (webEntries.length > 0) {
       const webZipBuf = buildZipBuffer(webEntries);
       const webSha = sha256Hex(webZipBuf);

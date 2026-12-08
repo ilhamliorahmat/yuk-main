@@ -80,9 +80,6 @@ jobs:
           test -f out/api/.htaccess
           test -f out/api/lib/.htaccess
           test -f out/api/index.php
-          if ! command -v convert >/dev/null 2>&1 && ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
-          fi
           node scripts/build-android-packs.mjs --out-dir out/downloads/packs --web-dir out
           test -f android-host/pack-assets/engines.js
           test -f out/downloads/packs/manifest.json
