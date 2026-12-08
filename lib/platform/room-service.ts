@@ -5,6 +5,7 @@ import { sanitizeCumaBercandaSettings } from '@/lib/games/cuma-bercanda/packs';
 import { sanitizeMejaPembohongSettings } from '@/lib/games/meja-pembohong/engine';
 import { sanitizeUlarTanggaSettings } from '@/lib/games/ular-tangga/packs';
 import { sanitizeBosKakiLimaSettings } from '@/lib/games/bos-kaki-lima/engine';
+import { sanitizeSerikatDagangSettings } from '@/lib/games/serikat-dagang/engine';
 import type {
   BosKakiLimaSettings,
   BosPawnId,
@@ -24,6 +25,8 @@ import type {
   RoomActionName,
   RoomDoc,
   RoomPlayerDoc,
+  SerikatDagangSettings,
+  SerikatResourceId,
   SpyMode,
   SuitPick,
   UlarHeroClassId,
@@ -1034,6 +1037,158 @@ export async function returnBosKakiLimaToLobby(params: {
   roomId: string;
 }): Promise<void> {
   await dispatchRoomAction(params.roomId, 'returnBosKakiLimaToLobby', {});
+}
+
+// --- Settings & Actions: Game #11 (Serikat Dagang / serikat_dagang) ---
+
+export async function updateSerikatDagangSettings(params: {
+  roomId: string;
+  settings: Partial<SerikatDagangSettings>;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'updateSerikatDagangSettings', {
+    settings: sanitizeSerikatDagangSettings(params.settings),
+  });
+}
+
+export async function startSerikatDagangRound(params: {
+  roomId: string;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'startSerikatDagangRound', {});
+}
+
+export async function placeSerikatInitial(params: {
+  roomId: string;
+  actorUid: string;
+  targetId: number;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'placeSerikatInitial', {
+    targetId: params.targetId,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function rollSerikatDice(params: {
+  roomId: string;
+  actorUid: string;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'rollSerikatDice', {
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function discardSerikatResources(params: {
+  roomId: string;
+  actorUid: string;
+  discard: Partial<Record<SerikatResourceId, number>>;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'discardSerikatResources', {
+    discard: params.discard,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function moveSerikatPirate(params: {
+  roomId: string;
+  actorUid: string;
+  hexIndex: number;
+  victimUid?: string | null;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'moveSerikatPirate', {
+    hexIndex: params.hexIndex,
+    ...(params.victimUid ? { victimUid: params.victimUid } : {}),
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function buildSerikatStructure(params: {
+  roomId: string;
+  actorUid: string;
+  kind: 'jalur' | 'kampung' | 'benteng';
+  targetId: number;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'buildSerikatStructure', {
+    kind: params.kind,
+    targetId: params.targetId,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function tradeSerikatBank(params: {
+  roomId: string;
+  actorUid: string;
+  giveResource: SerikatResourceId;
+  receiveResource: SerikatResourceId;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'tradeSerikatBank', {
+    giveResource: params.giveResource,
+    receiveResource: params.receiveResource,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function proposeSerikatTrade(params: {
+  roomId: string;
+  actorUid: string;
+  targetUid: string | null;
+  offer: Partial<Record<SerikatResourceId, number>>;
+  request: Partial<Record<SerikatResourceId, number>>;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'proposeSerikatTrade', {
+    targetUid: params.targetUid,
+    offer: params.offer,
+    request: params.request,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function respondSerikatTrade(params: {
+  roomId: string;
+  actorUid: string;
+  decision: 'accept' | 'reject' | 'cancel';
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'respondSerikatTrade', {
+    decision: params.decision,
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function buySerikatCard(params: {
+  roomId: string;
+  actorUid: string;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'buySerikatCard', {
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function playSerikatCard(params: {
+  roomId: string;
+  actorUid: string;
+  cardId: string;
+  resource?: SerikatResourceId;
+  secondResource?: SerikatResourceId;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'playSerikatCard', {
+    cardId: params.cardId,
+    ...(params.resource ? { resource: params.resource } : {}),
+    ...(params.secondResource ? { secondResource: params.secondResource } : {}),
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function endSerikatTurn(params: {
+  roomId: string;
+  actorUid: string;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'endSerikatTurn', {
+    actAsUid: params.actorUid,
+  });
+}
+
+export async function returnSerikatDagangToLobby(params: {
+  roomId: string;
+}): Promise<void> {
+  await dispatchRoomAction(params.roomId, 'returnSerikatDagangToLobby', {});
 }
 
 // --- Session & Cross-Game Actions (v3.1.0) ---

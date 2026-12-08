@@ -86,6 +86,8 @@ import id.yukmain.host.ui.games.MalamSilumanRoomScreen
 import id.yukmain.host.ui.games.MejaPembohongRoomScreen
 import id.yukmain.host.ui.games.PelukisGadunganRoomScreen
 import id.yukmain.host.ui.games.SatuFrekuensiRoomScreen
+import id.yukmain.host.ui.games.SerikatDagangBoardCanvas
+import id.yukmain.host.ui.games.SerikatDagangRoomScreen
 import id.yukmain.host.ui.games.SpyfallRoomScreen
 import id.yukmain.host.ui.games.UlarTanggaBoardCanvas
 import id.yukmain.host.ui.games.UlarTanggaRoomScreen
@@ -446,6 +448,15 @@ fun NativeRoomShell(
                         controller = controller,
                         ownedSeatUids = ownedSeats.map { it.uid },
                     )
+                    "serikat_dagang" -> SerikatDagangRoomScreen(
+                        snapshot = snapshot,
+                        myUid = myUid,
+                        activeSeatUid = activeSeatUid,
+                        secret = activeSecret,
+                        uiState = uiState,
+                        controller = controller,
+                        ownedSeatUids = ownedSeats.map { it.uid },
+                    )
                     else -> {
                         Column(
                             modifier = Modifier
@@ -463,7 +474,7 @@ fun NativeRoomShell(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Host dapat memilih salah satu dari 10 permainan di katalog native Yuk Main.",
+                                text = "Host dapat memilih salah satu dari 11 permainan di katalog native Yuk Main.",
                                 color = YukColors.TextMuted,
                                 fontSize = 13.sp,
                                 textAlign = TextAlign.Center,
@@ -748,9 +759,15 @@ fun LobbyPlayersSection(
             }
         }
 
-        val isBoardGame = room.gameType == "ular_tangga" || room.gameType == "bos_kaki_lima"
+        val isBoardGame = room.gameType == "ular_tangga" ||
+            room.gameType == "bos_kaki_lima" ||
+            room.gameType == "serikat_dagang"
         val isHost = room.hostUid == myUid
-        val maxRoomPlayers = if (room.gameType == "bos_kaki_lima") 8 else 12
+        val maxRoomPlayers = when (room.gameType) {
+            "bos_kaki_lima" -> 8
+            "serikat_dagang" -> 6
+            else -> 12
+        }
         val botCount = snapshot.players.count { it.isBot }
 
         if (room.status == "lobby" && isBoardGame) {
@@ -1544,6 +1561,36 @@ fun LayarPanggungScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f),
+                )
+            }
+
+            room.serikatDagangState?.let { sd ->
+                val topo = remember(sd.activeBoardSize) {
+                    YukMainPhase2bMeta.getSerikatTopology(sd.activeBoardSize)
+                }
+                Text(
+                    text = "Putaran #${sd.turnNumber} | Target ${sd.settings.targetVp} VP | Giliran: ${sd.currentTurnName}",
+                    color = YukColors.TextSecondary,
+                    fontSize = 13.sp,
+                )
+                sd.lastRoll?.let { roll ->
+                    Text(
+                        text = "Dadu ${roll.d1} + ${roll.d2} = ${roll.sum} | ${roll.summary}",
+                        color = YukColors.Cyan,
+                        fontSize = 12.sp,
+                    )
+                }
+                SerikatDagangBoardCanvas(
+                    state = sd,
+                    topology = topo,
+                    actorUid = null,
+                    interactionMode = "none",
+                    onSelectVertex = null,
+                    onSelectEdge = null,
+                    onSelectHex = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1.06f),
                 )
             }
 

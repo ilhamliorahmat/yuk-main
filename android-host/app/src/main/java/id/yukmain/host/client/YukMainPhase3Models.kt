@@ -330,6 +330,228 @@ data class BosKakiLimaStateItem(
     val eventLog: List<String>,
 )
 
+// ===================== GAME #11: SERIKAT DAGANG =====================
+
+data class SerikatDagangSettingsItem(
+    val boardSize: String = "auto",
+    val targetVp: Int = 10,
+    val setupMode: String = "draft",
+    val friendlyPirate: Boolean = false,
+)
+
+data class SerikatHexTileItem(
+    val index: Int,
+    val q: Int,
+    val r: Int,
+    val terrain: String,
+    val token: Int?,
+    val name: String,
+    val vertexIds: List<Int>,
+)
+
+data class SerikatBuildingSlotItem(
+    val ownerUid: String,
+    val kind: String,
+)
+
+data class SerikatDevCardItem(
+    val id: String,
+    val type: String,
+    val boughtTurn: Int,
+)
+
+data class SerikatResourceBundleItem(
+    val kayu: Int = 0,
+    val batu: Int = 0,
+    val rempah: Int = 0,
+    val padi: Int = 0,
+    val emas: Int = 0,
+) {
+    fun total(): Int = kayu + batu + rempah + padi + emas
+    fun countOf(res: String): Int = when (res) {
+        "kayu" -> kayu
+        "batu" -> batu
+        "rempah" -> rempah
+        "padi" -> padi
+        "emas" -> emas
+        else -> 0
+    }
+    fun withRes(res: String, value: Int): SerikatResourceBundleItem = when (res) {
+        "kayu" -> copy(kayu = value)
+        "batu" -> copy(batu = value)
+        "rempah" -> copy(rempah = value)
+        "padi" -> copy(padi = value)
+        "emas" -> copy(emas = value)
+        else -> this
+    }
+    fun canAfford(cost: SerikatResourceBundleItem): Boolean =
+        kayu >= cost.kayu && batu >= cost.batu && rempah >= cost.rempah && padi >= cost.padi && emas >= cost.emas
+}
+
+data class SerikatPlayerStateItem(
+    val uid: String,
+    val displayName: String,
+    val avatarColor: String,
+    val resources: SerikatResourceBundleItem,
+    val kampungCount: Int,
+    val bentengCount: Int,
+    val jalurCount: Int,
+    val knightsPlayed: Int,
+    val devCardCount: Int,
+    val secretVpCount: Int,
+    val visibleVp: Int,
+    val longestRouteLength: Int,
+    val hasLongestRoute: Boolean,
+    val hasLargestFleet: Boolean,
+)
+
+data class SerikatRollInfoItem(
+    val rollSeq: Int,
+    val actorUid: String,
+    val actorName: String,
+    val d1: Int,
+    val d2: Int,
+    val sum: Int,
+    val summary: String,
+)
+
+data class SerikatPendingTradeItem(
+    val tradeId: String,
+    val proposerUid: String,
+    val proposerName: String,
+    val targetUid: String?,
+    val offer: SerikatResourceBundleItem,
+    val request: SerikatResourceBundleItem,
+    val declinedByUids: List<String>,
+    val createdAtMs: Long,
+)
+
+data class SerikatDagangStateItem(
+    val phase: String,
+    val activeBoardSize: String,
+    val settings: SerikatDagangSettingsItem,
+    val turnOrder: List<String>,
+    val currentTurnIndex: Int,
+    val currentTurnUid: String,
+    val currentTurnName: String,
+    val turnNumber: Int,
+    val actionSeq: Int,
+    val setupOrder: List<String>,
+    val setupStepIndex: Int,
+    val setupLastVertexByUid: Map<String, Int>,
+    val setupSettlementRoundByUid: Map<String, Int>,
+    val pirateHexIndex: Int,
+    val pirateReturnPhase: String? = null,
+    val hexes: List<SerikatHexTileItem>,
+    val ownersByVertex: Map<String, SerikatBuildingSlotItem>,
+    val ownersByEdge: Map<String, String>,
+    val playersByUid: Map<String, SerikatPlayerStateItem>,
+    val pendingDiscardUids: List<String>,
+    val devDeckRemaining: Int,
+    val devCardPlayedThisTurn: Boolean,
+    val freeRoadsRemaining: Int,
+    val longestRouteUid: String?,
+    val largestFleetUid: String?,
+    val pendingTrade: SerikatPendingTradeItem?,
+    val lastRoll: SerikatRollInfoItem?,
+    val winnerUids: List<String>,
+    val winnerNames: List<String>,
+    val revealedSecretVpByUid: Map<String, Int> = emptyMap(),
+    val eventLog: List<String>,
+)
+
+data class SerikatVertexTopo(
+    val id: Int,
+    val vx: Int,
+    val vy: Int,
+    val hexIndices: List<Int>,
+    val adjacentVertexIds: List<Int>,
+    val adjacentEdgeIds: List<Int>,
+    val harborKind: String,
+)
+
+data class SerikatEdgeTopo(
+    val id: Int,
+    val vA: Int,
+    val vB: Int,
+    val hexIndices: List<Int>,
+)
+
+data class SerikatHarborTopo(
+    val edgeId: Int,
+    val vA: Int,
+    val vB: Int,
+    val kind: String,
+    val label: String,
+    val nx: Double,
+    val ny: Double,
+)
+
+data class SerikatBoardTopology(
+    val boardSize: String,
+    val axialCoords: List<Pair<Int, Int>>,
+    val hexCorners: List<List<Int>>,
+    val vertices: List<SerikatVertexTopo>,
+    val edges: List<SerikatEdgeTopo>,
+    val harbors: List<SerikatHarborTopo>,
+    val minX: Double,
+    val minY: Double,
+    val width: Double,
+    val height: Double,
+) {
+    fun getLegalSettlementVertices(
+        uid: String,
+        ownersByVertex: Map<String, SerikatBuildingSlotItem>,
+        ownersByEdge: Map<String, String>,
+        requireConnectedRoad: Boolean,
+    ): List<Int> = vertices.filter { v ->
+        if (ownersByVertex.containsKey(v.id.toString())) return@filter false
+        if (v.adjacentVertexIds.any { adj -> ownersByVertex.containsKey(adj.toString()) }) return@filter false
+        if (!requireConnectedRoad) return@filter true
+        v.adjacentEdgeIds.any { eid -> ownersByEdge[eid.toString()] == uid }
+    }.map { it.id }
+
+    fun getLegalRoadEdges(
+        uid: String,
+        ownersByVertex: Map<String, SerikatBuildingSlotItem>,
+        ownersByEdge: Map<String, String>,
+        mustAttachVertexId: Int? = null,
+    ): List<Int> = edges.filter { e ->
+        if (ownersByEdge.containsKey(e.id.toString())) return@filter false
+        if (mustAttachVertexId != null) {
+            return@filter e.vA == mustAttachVertexId || e.vB == mustAttachVertexId
+        }
+        val endpoints = listOf(e.vA, e.vB)
+        endpoints.any { vid ->
+            val vOwner = ownersByVertex[vid.toString()]
+            if (vOwner != null) {
+                vOwner.ownerUid == uid
+            } else {
+                vertices[vid].adjacentEdgeIds.any { eid -> ownersByEdge[eid.toString()] == uid }
+            }
+        }
+    }.map { it.id }
+
+    fun getLegalBentengVertices(
+        uid: String,
+        ownersByVertex: Map<String, SerikatBuildingSlotItem>,
+    ): List<Int> = ownersByVertex.entries
+        .filter { it.value.ownerUid == uid && it.value.kind == "kampung" }
+        .mapNotNull { it.key.toIntOrNull() }
+
+    fun getHarborRate(uid: String, res: String, ownersByVertex: Map<String, SerikatBuildingSlotItem>): Int {
+        var best = 4
+        for ((vidKey, slot) in ownersByVertex) {
+            if (slot.ownerUid != uid) continue
+            val vid = vidKey.toIntOrNull() ?: continue
+            val harbor = vertices.getOrNull(vid)?.harborKind ?: "none"
+            if (harbor == res) return 2
+            if (harbor == "umum_3_1" && best > 3) best = 3
+        }
+        return best
+    }
+}
+
 object YukMainPhase2bMeta {
     val ULAR_HERO_ORDER = listOf("ksatria", "pencuri", "penyihir", "tabib")
     val ULAR_ITEM_ORDER = listOf("ramuan_hp", "jimat_anti_ular", "sepatu_kilat", "bom_ular", "gulungan_tukar")
@@ -481,6 +703,212 @@ object YukMainPhase2bMeta {
             val own = ownersByTile[idx.toString()]
             own != null && own.ownerUid == uid && !own.mortgaged
         }
+    }
+
+    val SERIKAT_RESOURCES = listOf("kayu", "batu", "rempah", "padi", "emas")
+    val SERIKAT_RESOURCE_LABELS = mapOf(
+        "kayu" to "Kayu",
+        "batu" to "Batu",
+        "rempah" to "Rempah",
+        "padi" to "Padi",
+        "emas" to "Emas",
+    )
+    val SERIKAT_COSTS = mapOf(
+        "jalur" to SerikatResourceBundleItem(kayu = 1, batu = 1),
+        "kampung" to SerikatResourceBundleItem(kayu = 1, batu = 1, rempah = 1, padi = 1),
+        "benteng" to SerikatResourceBundleItem(padi = 2, emas = 3),
+        "kartu_niaga" to SerikatResourceBundleItem(rempah = 1, padi = 1, emas = 1),
+    )
+    val SERIKAT_DEV_META = mapOf(
+        "kawal_armada" to Pair("Kawal Armada", "Pindahkan Bajak Laut dan curi 1 kartu. 3+ terbuka memberi Armada Terbesar (+2 VP)."),
+        "monopoli" to Pair("Monopoli Rempah", "Tarik semua stok 1 komoditas pilihan dari seluruh lawan."),
+        "bangun_jalan" to Pair("Ekspedisi Phinisi", "Bangun hingga 2 Jalur Perahu gratis di giliran ini."),
+        "panen_melimpah" to Pair("Panen Melimpah", "Ambil 2 komoditas pilihanmu langsung dari Bank."),
+        "piagam_kejayaan" to Pair("Piagam Kejayaan", "+1 VP rahasia yang dihitung menuju kemenangan."),
+    )
+
+    private val serikatTopoCache = HashMap<String, SerikatBoardTopology>()
+
+    fun getSerikatTopology(boardSize: String): SerikatBoardTopology {
+        val norm = if (boardSize == "raya") "raya" else "standar"
+        serikatTopoCache[norm]?.let { return it }
+
+        val axialCoords = if (norm == "standar") {
+            buildList {
+                for (r in -2..2) {
+                    val qMin = maxOf(-2, -r - 2)
+                    val qMax = minOf(2, -r + 2)
+                    for (q in qMin..qMax) add(q to r)
+                }
+            }
+        } else {
+            val ranges = mapOf(-2 to (0..4), -1 to (-1..4), 0 to (-2..4), 1 to (-2..3), 2 to (-2..2))
+            buildList {
+                for (r in -2..2) {
+                    for (q in (ranges[r] ?: (0..0))) add(q to r)
+                }
+            }
+        }
+
+        val cornerOffsets = listOf(0 to -2, 1 to -1, 1 to 1, 0 to 2, -1 to 1, -1 to -1)
+        val vertPosByKey = LinkedHashMap<String, Pair<Int, Int>>()
+        val hexCornerKeys = ArrayList<List<String>>()
+        for ((q, r) in axialCoords) {
+            val hx = 2 * q + r
+            val hy = 3 * r
+            val keys = ArrayList<String>(6)
+            for ((dx, dy) in cornerOffsets) {
+                val vx = hx + dx
+                val vy = hy + dy
+                val k = "$vx,$vy"
+                keys.add(k)
+                vertPosByKey.putIfAbsent(k, vx to vy)
+            }
+            hexCornerKeys.add(keys)
+        }
+
+        val sortedVerts = vertPosByKey.entries.sortedWith(compareBy({ it.value.second }, { it.value.first }))
+        val vidByKey = HashMap<String, Int>()
+        val vxArr = IntArray(sortedVerts.size)
+        val vyArr = IntArray(sortedVerts.size)
+        val vHexes = Array(sortedVerts.size) { ArrayList<Int>() }
+        val vAdjV = Array(sortedVerts.size) { LinkedHashSet<Int>() }
+        val vAdjE = Array(sortedVerts.size) { LinkedHashSet<Int>() }
+        val vHarbor = Array(sortedVerts.size) { "none" }
+
+        sortedVerts.forEachIndexed { idx, entry ->
+            vidByKey[entry.key] = idx
+            vxArr[idx] = entry.value.first
+            vyArr[idx] = entry.value.second
+        }
+
+        val hexCorners = hexCornerKeys.mapIndexed { hIdx, keys ->
+            keys.map { k ->
+                val vid = vidByKey[k]!!
+                vHexes[vid].add(hIdx)
+                vid
+            }
+        }
+
+        val edgeMap = LinkedHashMap<String, Triple<Int, Int, ArrayList<Int>>>()
+        hexCorners.forEachIndexed { hIdx, corners ->
+            for (c in 0 until 6) {
+                val a = corners[c]
+                val b = corners[(c + 1) % 6]
+                val lo = minOf(a, b)
+                val hi = maxOf(a, b)
+                val key = "$lo-$hi"
+                val existing = edgeMap[key]
+                if (existing == null) {
+                    edgeMap[key] = Triple(lo, hi, arrayListOf(hIdx))
+                } else {
+                    existing.third.add(hIdx)
+                }
+            }
+        }
+
+        val sortedEdges = edgeMap.entries.sortedWith(compareBy({ it.value.first }, { it.value.second }))
+        val edges = ArrayList<SerikatEdgeTopo>(sortedEdges.size)
+        sortedEdges.forEachIndexed { eIdx, entry ->
+            val (va, vb, hList) = entry.value
+            edges.add(SerikatEdgeTopo(eIdx, va, vb, hList.toList()))
+            vAdjV[va].add(vb)
+            vAdjV[vb].add(va)
+            vAdjE[va].add(eIdx)
+            vAdjE[vb].add(eIdx)
+        }
+
+        val sqrt3 = kotlin.math.sqrt(3.0)
+        var minX = Double.POSITIVE_INFINITY
+        var maxX = Double.NEGATIVE_INFINITY
+        var minY = Double.POSITIVE_INFINITY
+        var maxY = Double.NEGATIVE_INFINITY
+        for (i in sortedVerts.indices) {
+            val sx = (sqrt3 / 2.0) * vxArr[i]
+            val sy = 0.5 * vyArr[i]
+            if (sx < minX) minX = sx
+            if (sx > maxX) maxX = sx
+            if (sy < minY) minY = sy
+            if (sy > maxY) maxY = sy
+        }
+        val cx = (minX + maxX) / 2.0
+        val cy = (minY + maxY) / 2.0
+
+        data class BoundaryCandidate(val edge: SerikatEdgeTopo, val angle: Double, val nx: Double, val ny: Double)
+        val boundary = edges.filter { it.hexIndices.size == 1 }.map { e ->
+            val xA = (sqrt3 / 2.0) * vxArr[e.vA]
+            val yA = 0.5 * vyArr[e.vA]
+            val xB = (sqrt3 / 2.0) * vxArr[e.vB]
+            val yB = 0.5 * vyArr[e.vB]
+            val mx = (xA + xB) / 2.0
+            val my = (yA + yB) / 2.0
+            val hc = axialCoords[e.hexIndices[0]]
+            val hcx = (sqrt3 / 2.0) * (2 * hc.first + hc.second)
+            val hcy = 0.5 * (3 * hc.second)
+            val dx = mx - hcx
+            val dy = my - hcy
+            val len = kotlin.math.hypot(dx, dy).coerceAtLeast(1e-6)
+            BoundaryCandidate(e, kotlin.math.atan2(my - cy, mx - cx), dx / len, dy / len)
+        }.sortedBy { it.angle }
+
+        val harborSpecs = if (norm == "standar") {
+            listOf(
+                "umum_3_1" to "3:1", "kayu" to "2:1 Kayu", "umum_3_1" to "3:1",
+                "batu" to "2:1 Batu", "rempah" to "2:1 Rempah", "umum_3_1" to "3:1",
+                "padi" to "2:1 Padi", "emas" to "2:1 Emas", "umum_3_1" to "3:1",
+            )
+        } else {
+            listOf(
+                "umum_3_1" to "3:1", "kayu" to "2:1 Kayu", "umum_3_1" to "3:1",
+                "batu" to "2:1 Batu", "umum_3_1" to "3:1", "rempah" to "2:1 Rempah",
+                "umum_3_1" to "3:1", "padi" to "2:1 Padi", "umum_3_1" to "3:1",
+                "emas" to "2:1 Emas", "umum_3_1" to "3:1",
+            )
+        }
+
+        val stride = boundary.size.toDouble() / harborSpecs.size.toDouble()
+        val harbors = harborSpecs.mapIndexed { idx, spec ->
+            val chosen = boundary[(kotlin.math.floor(idx * stride).toInt()) % boundary.size]
+            vHarbor[chosen.edge.vA] = spec.first
+            vHarbor[chosen.edge.vB] = spec.first
+            SerikatHarborTopo(
+                edgeId = chosen.edge.id,
+                vA = chosen.edge.vA,
+                vB = chosen.edge.vB,
+                kind = spec.first,
+                label = spec.second,
+                nx = chosen.nx,
+                ny = chosen.ny,
+            )
+        }
+
+        val vertices = sortedVerts.indices.map { i ->
+            SerikatVertexTopo(
+                id = i,
+                vx = vxArr[i],
+                vy = vyArr[i],
+                hexIndices = vHexes[i].toList(),
+                adjacentVertexIds = vAdjV[i].toList(),
+                adjacentEdgeIds = vAdjE[i].toList(),
+                harborKind = vHarbor[i],
+            )
+        }
+
+        val pad = 1.2
+        val topo = SerikatBoardTopology(
+            boardSize = norm,
+            axialCoords = axialCoords,
+            hexCorners = hexCorners,
+            vertices = vertices,
+            edges = edges,
+            harbors = harbors,
+            minX = minX - pad,
+            minY = minY - pad,
+            width = (maxX - minX) + pad * 2.0,
+            height = (maxY - minY) + pad * 2.0,
+        )
+        serikatTopoCache[norm] = topo
+        return topo
     }
 }
 
@@ -939,6 +1367,163 @@ object YukMainPhase3JsonParser {
             winnerUids = jsonArrayToStrings(obj.optJSONArray("winnerUids")),
             winnerNames = jsonArrayToStrings(obj.optJSONArray("winnerNames")),
             winReason = obj.optStringOrNull("winReason"),
+            eventLog = jsonArrayToStrings(obj.optJSONArray("eventLog")),
+        )
+    }
+
+    fun parseSerikatDagangSettings(obj: JSONObject?): SerikatDagangSettingsItem? {
+        if (obj == null) return null
+        return SerikatDagangSettingsItem(
+            boardSize = obj.optString("boardSize", "auto"),
+            targetVp = obj.optInt("targetVp", 10),
+            setupMode = obj.optString("setupMode", "draft"),
+            friendlyPirate = obj.optBoolean("friendlyPirate", false),
+        )
+    }
+
+    private fun parseSerikatBundle(obj: JSONObject?): SerikatResourceBundleItem {
+        if (obj == null) return SerikatResourceBundleItem()
+        return SerikatResourceBundleItem(
+            kayu = obj.optInt("kayu", 0),
+            batu = obj.optInt("batu", 0),
+            rempah = obj.optInt("rempah", 0),
+            padi = obj.optInt("padi", 0),
+            emas = obj.optInt("emas", 0),
+        )
+    }
+
+    fun parseSerikatHand(arr: JSONArray?): List<SerikatDevCardItem> = buildList {
+        if (arr == null) return@buildList
+        for (i in 0 until arr.length()) {
+            val c = arr.optJSONObject(i) ?: continue
+            add(
+                SerikatDevCardItem(
+                    id = c.optString("id"),
+                    type = c.optString("type", "kawal_armada"),
+                    boughtTurn = c.optInt("boughtTurn", 1),
+                )
+            )
+        }
+    }
+
+    fun parseSerikatDagangState(obj: JSONObject?): SerikatDagangStateItem? {
+        if (obj == null) return null
+        val settings = parseSerikatDagangSettings(obj.optJSONObject("settings")) ?: SerikatDagangSettingsItem()
+
+        val hexes = buildList {
+            val arr = obj.optJSONArray("hexes") ?: JSONArray()
+            for (i in 0 until arr.length()) {
+                val h = arr.optJSONObject(i) ?: continue
+                add(
+                    SerikatHexTileItem(
+                        index = h.optInt("index", i),
+                        q = h.optInt("q", 0),
+                        r = h.optInt("r", 0),
+                        terrain = h.optString("terrain", "kayu"),
+                        token = if (h.has("token") && !h.isNull("token")) h.optInt("token") else null,
+                        name = h.optString("name", "Pulau"),
+                        vertexIds = jsonArrayToInts(h.optJSONArray("vertexIds")),
+                    )
+                )
+            }
+        }
+
+        val ownersByVertex = LinkedHashMap<String, SerikatBuildingSlotItem>()
+        obj.optJSONObject("ownersByVertex")?.let { ov ->
+            val keys = ov.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val slot = ov.optJSONObject(k) ?: continue
+                ownersByVertex[k] = SerikatBuildingSlotItem(
+                    ownerUid = slot.optString("ownerUid"),
+                    kind = slot.optString("kind", "kampung"),
+                )
+            }
+        }
+
+        val playersMap = LinkedHashMap<String, SerikatPlayerStateItem>()
+        obj.optJSONObject("playersByUid")?.let { po ->
+            val keys = po.keys()
+            while (keys.hasNext()) {
+                val u = keys.next()
+                val p = po.optJSONObject(u) ?: continue
+                playersMap[u] = SerikatPlayerStateItem(
+                    uid = p.optString("uid", u),
+                    displayName = p.optString("displayName", "Nakhoda"),
+                    avatarColor = p.optString("avatarColor", "#F59E0B"),
+                    resources = parseSerikatBundle(p.optJSONObject("resources")),
+                    kampungCount = p.optInt("kampungCount", 0),
+                    bentengCount = p.optInt("bentengCount", 0),
+                    jalurCount = p.optInt("jalurCount", 0),
+                    knightsPlayed = p.optInt("knightsPlayed", 0),
+                    devCardCount = p.optInt("devCardCount", 0),
+                    secretVpCount = p.optInt("secretVpCount", 0),
+                    visibleVp = p.optInt("visibleVp", 0),
+                    longestRouteLength = p.optInt("longestRouteLength", 0),
+                    hasLongestRoute = p.optBoolean("hasLongestRoute", false),
+                    hasLargestFleet = p.optBoolean("hasLargestFleet", false),
+                )
+            }
+        }
+
+        val rollObj = obj.optJSONObject("lastRoll")
+        val lastRoll = if (rollObj != null) {
+            SerikatRollInfoItem(
+                rollSeq = rollObj.optInt("rollSeq", 0),
+                actorUid = rollObj.optString("actorUid"),
+                actorName = rollObj.optString("actorName"),
+                d1 = rollObj.optInt("d1", 1),
+                d2 = rollObj.optInt("d2", 1),
+                sum = rollObj.optInt("sum", 2),
+                summary = rollObj.optString("summary", ""),
+            )
+        } else null
+
+        val tradeObj = obj.optJSONObject("pendingTrade")
+        val pendingTrade = if (tradeObj != null) {
+            SerikatPendingTradeItem(
+                tradeId = tradeObj.optString("tradeId"),
+                proposerUid = tradeObj.optString("proposerUid"),
+                proposerName = tradeObj.optString("proposerName"),
+                targetUid = tradeObj.optStringOrNull("targetUid"),
+                offer = parseSerikatBundle(tradeObj.optJSONObject("offer")),
+                request = parseSerikatBundle(tradeObj.optJSONObject("request")),
+                declinedByUids = jsonArrayToStrings(tradeObj.optJSONArray("declinedByUids")),
+                createdAtMs = tradeObj.optLong("createdAtMs", 0L),
+            )
+        } else null
+
+        return SerikatDagangStateItem(
+            phase = obj.optString("phase", "ROLL"),
+            activeBoardSize = obj.optString("activeBoardSize", "standar"),
+            settings = settings,
+            turnOrder = jsonArrayToStrings(obj.optJSONArray("turnOrder")),
+            currentTurnIndex = obj.optInt("currentTurnIndex", 0),
+            currentTurnUid = obj.optString("currentTurnUid"),
+            currentTurnName = obj.optString("currentTurnName"),
+            turnNumber = obj.optInt("turnNumber", 1),
+            actionSeq = obj.optInt("actionSeq", 0),
+            setupOrder = jsonArrayToStrings(obj.optJSONArray("setupOrder")),
+            setupStepIndex = obj.optInt("setupStepIndex", 0),
+            setupLastVertexByUid = jsonObjectToIntMap(obj.optJSONObject("setupLastVertexByUid")),
+            setupSettlementRoundByUid = jsonObjectToIntMap(obj.optJSONObject("setupSettlementRoundByUid")),
+            pirateHexIndex = obj.optInt("pirateHexIndex", 0),
+            pirateReturnPhase = obj.optStringOrNull("pirateReturnPhase"),
+            hexes = hexes,
+            ownersByVertex = ownersByVertex,
+            ownersByEdge = jsonObjectToStringMap(obj.optJSONObject("ownersByEdge")),
+            playersByUid = playersMap,
+            pendingDiscardUids = jsonArrayToStrings(obj.optJSONArray("pendingDiscardUids")),
+            devDeckRemaining = obj.optInt("devDeckRemaining", 0),
+            devCardPlayedThisTurn = obj.optBoolean("devCardPlayedThisTurn", false),
+            freeRoadsRemaining = obj.optInt("freeRoadsRemaining", 0),
+            longestRouteUid = obj.optStringOrNull("longestRouteUid"),
+            largestFleetUid = obj.optStringOrNull("largestFleetUid"),
+            pendingTrade = pendingTrade,
+            lastRoll = lastRoll,
+            winnerUids = jsonArrayToStrings(obj.optJSONArray("winnerUids")),
+            winnerNames = jsonArrayToStrings(obj.optJSONArray("winnerNames")),
+            revealedSecretVpByUid = jsonObjectToIntMap(obj.optJSONObject("revealedSecretVpByUid")),
             eventLog = jsonArrayToStrings(obj.optJSONArray("eventLog")),
         )
     }

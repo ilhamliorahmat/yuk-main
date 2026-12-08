@@ -642,4 +642,89 @@ describe('android-bridge engine dispatcher', () => {
     });
     expect(kataStarted.room.roundEndsAtMs).toBe(0);
   });
+
+  it('runs Serikat Dagang lifecycle with secret Kartu Niaga isolation', () => {
+    const players = makePlayers(3, 'rm_sd');
+    let room: RoomDoc = buildDefaultRoomDoc({
+      roomId: 'rm_sd',
+      code: 'SDK888',
+      gameType: 'serikat_dagang',
+      hostUid: 'u_1',
+      nowMs: 1000,
+    });
+    expect(room.gameType).toBe('serikat_dagang');
+    expect(room.enabledPacks).toEqual(['kepulauan_nusantara']);
+
+    const upd = dispatchRoomActionBridge({
+      room,
+      players,
+      senderUid: 'u_1',
+      action: 'updateSerikatDagangSettings',
+      payload: { setupMode: 'cepat', targetVp: 10 },
+      nowMs: 1500,
+    });
+    room = upd.room;
+    expect(room.serikatDagangSettings?.setupMode).toBe('cepat');
+
+    const started = dispatchRoomActionBridge({
+      room,
+      players,
+      senderUid: 'u_1',
+      action: 'startSerikatDagangRound',
+      nowMs: 2000,
+    });
+    room = started.room;
+    let serverState = started.saveServerState!;
+    const secrets = { ...(started.replaceRoundSecrets?.secretsByUid ?? {}) };
+    expect(room.status).toBe('playing');
+    expect(room.serikatDagangState?.phase).toBe('ROLL');
+
+    const turnUid = room.serikatDagangState!.currentTurnUid;
+    const rolled = dispatchRoomActionBridge({
+      room,
+      players,
+      senderUid: turnUid,
+      action: 'rollSerikatDice',
+      serverState,
+      playerSecretsByUid: secrets,
+      nowMs: 2500,
+    });
+    room = rolled.room;
+    expect(room.serikatDagangState?.lastRoll).not.toBeNull();
+
+    // Force MAIN_ACTIONS & resource stock to test buySerikatCard secret isolation
+    room.serikatDagangState!.phase = 'MAIN_ACTIONS';
+    room.serikatDagangState!.playersByUid[turnUid].resources = {
+      kayu: 0,
+      batu: 0,
+      rempah: 1,
+      padi: 1,
+      emas: 1,
+    };
+    const bought = dispatchRoomActionBridge({
+      room,
+      players,
+      senderUid: turnUid,
+      action: 'buySerikatCard',
+      serverState,
+      actorSecret: secrets[turnUid],
+      playerSecretsByUid: secrets,
+      nowMs: 3000,
+    });
+    room = bought.room;
+    serverState = bought.saveServerState!;
+    expect(bought.upsertSecrets?.[turnUid]?.serikatHand).toHaveLength(1);
+    expect(room.serikatDagangState?.playersByUid[turnUid].devCardCount).toBe(1);
+
+    const ended = dispatchRoomActionBridge({
+      room,
+      players,
+      senderUid: turnUid,
+      action: 'endSerikatTurn',
+      serverState,
+      nowMs: 3500,
+    });
+    expect(ended.room.serikatDagangState?.phase).toBe('ROLL');
+    expect(ended.room.serikatDagangState?.turnNumber).toBe(2);
+  });
 });

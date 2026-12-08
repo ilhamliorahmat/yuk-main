@@ -4739,5 +4739,29 @@
       { "id": "rejeki_14", "deck": "rejeki", "title": "Minyak Goreng Tumpah", "description": "Ganti stok dadakan seharga Rp 550.000 ke Dana Patungan.", "effect": "cash_pay_pot", "amount": 550000 },
       { "id": "rejeki_15", "deck": "rejeki", "title": "Pelanggan Borong Oleh-Oleh", "description": "Rombongan wisata belanja besar! Terima Rp 1.500.000.", "effect": "cash_gain", "amount": 1500000 }
     ]
+  },
+  "serikat_dagang": {
+    "packs": ["kepulauan_nusantara"],
+    "resources": [
+      { "id": "kayu", "label": "Kayu Jati", "terrainLabel": "Hutan Jati" },
+      { "id": "batu", "label": "Batu Andesit", "terrainLabel": "Tambang Batu" },
+      { "id": "rempah", "label": "Rempah Pala", "terrainLabel": "Kebun Rempah" },
+      { "id": "padi", "label": "Padi Subak", "terrainLabel": "Sawah Subak" },
+      { "id": "emas", "label": "Emas Nusantara", "terrainLabel": "Teluk Emas" }
+    ],
+    "islands": [
+      "Banda Neira", "Ternate", "Palembang", "Banjarmasin", "Cirebon", "Makassar",
+      "Surabaya", "Malaka", "Subak Ubud", "Samarinda", "Tanjung Perak", "Ambon",
+      "Kupang", "Lombok", "Belitung", "Manado", "Bengkulu", "Tidore",
+      "Sunda Kelapa", "Pontianak", "Gorontalo", "Labuan Bajo", "Sorong", "Aceh",
+      "Semarang", "Padang", "Madura", "Sumbawa", "Halmahera"
+    ],
+    "devCards": [
+      { "type": "kawal_armada", "title": "Kawal Armada", "count": 14 },
+      { "type": "piagam_kejayaan", "title": "Piagam Kejayaan", "count": 5 },
+      { "type": "bangun_jalan", "title": "Ekspedisi Phinisi", "count": 2 },
+      { "type": "panen_melimpah", "title": "Panen Melimpah", "count": 2 },
+      { "type": "monopoli", "title": "Monopoli Rempah", "count": 2 }
+    ]
   }
 }

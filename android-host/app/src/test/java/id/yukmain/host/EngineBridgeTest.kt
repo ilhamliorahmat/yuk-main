@@ -711,6 +711,56 @@ class EngineBridgeTest {
     }
 
     @Test
+    fun bridgeSerikatDagangFlowParsesCleanly() = runTest {
+        QuickJsEngineBridge(loadEngineScript()).use { bridge ->
+            var room = bridge.buildDefaultRoom("rm_sd", "SD1234", "serikat_dagang", "u_1", 1000L)
+            val players = makePlayers(3, "rm_sd")
+
+            val setRes = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", "u_1")
+                put("action", "updateSerikatDagangSettings")
+                put("payload", JSONObject().put("setupMode", "cepat").put("targetVp", 10))
+                put("nowMs", 1500L)
+                put("randomHex", "aa99bb88")
+            })
+            room = setRes.getJSONObject("room")
+
+            val started = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", "u_1")
+                put("action", "startSerikatDagangRound")
+                put("payload", JSONObject())
+                put("nowMs", 2000L)
+                put("randomHex", "cc77dd66")
+            })
+            room = started.getJSONObject("room")
+            val serverState = started.getJSONObject("saveServerState")
+            val secrets = started.getJSONObject("replaceRoundSecrets").getJSONObject("secretsByUid")
+
+            val firstTurnUid = room.getJSONObject("serikatDagangState").getString("currentTurnUid")
+            val rolled = bridge.dispatchRoomAction(JSONObject().apply {
+                put("room", room)
+                put("players", players)
+                put("senderUid", firstTurnUid)
+                put("action", "rollSerikatDice")
+                put("payload", JSONObject())
+                put("serverState", serverState)
+                put("playerSecretsByUid", secrets)
+                put("nowMs", 2500L)
+                put("randomHex", "ee55ff44")
+            })
+            room = rolled.getJSONObject("room")
+            val snapshot = YukMainJsonParser.parseSnapshot(wrapSnapshot(room, players, secrets))
+            assertNotNull(snapshot.room.serikatDagangState)
+            assertEquals("standar", snapshot.room.serikatDagangState!!.activeBoardSize)
+            assertNotNull(snapshot.room.serikatDagangState!!.lastRoll)
+        }
+    }
+
+    @Test
     fun gameCatalogParsesBundledPhase2Packs() {
         val catalog = GameCatalog.parsePackCatalogJson(loadPackCatalogJson())
         assertTrue(catalog.drawingPrompts.isNotEmpty())
@@ -724,9 +774,9 @@ class EngineBridgeTest {
         assertEquals(40, catalog.bosTiles.size)
         assertEquals(20, catalog.bosNasibDeck.size)
         assertEquals(20, catalog.bosRejekiDeck.size)
-        assertEquals(10, GameCatalog.NATIVE_PLAYABLE_IDS.size)
+        assertEquals(11, GameCatalog.NATIVE_PLAYABLE_IDS.size)
         assertTrue(GameCatalog.NATIVE_PLAYABLE_IDS.containsAll(
-            listOf("pelukis_gadungan", "malam_siluman", "ular_tangga", "cuma_bercanda", "meja_pembohong", "bos_kaki_lima")
+            listOf("pelukis_gadungan", "malam_siluman", "ular_tangga", "cuma_bercanda", "meja_pembohong", "bos_kaki_lima", "serikat_dagang")
         ))
     }
 }

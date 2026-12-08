@@ -6,6 +6,7 @@ import {
   BookOpenCheck,
   Brush,
   Check,
+  Compass,
   Dices,
   Eye,
   Flame,
@@ -135,6 +136,15 @@ const GAME_OPTIONS: Array<{
     playersHint: '2-8 pemain',
     icon: Store,
     accent: 'text-ym-accent',
+  },
+  {
+    id: 'serikat_dagang',
+    category: getPartyGame('serikat_dagang').category,
+    title: 'Serikat Dagang',
+    subtitle: 'Kepulauan heksagonal perdagangan rempah, Pelabuhan & Bajak Laut.',
+    playersHint: '2-6 pemain',
+    icon: Compass,
+    accent: 'text-ym-cyan',
   },
 ];
 

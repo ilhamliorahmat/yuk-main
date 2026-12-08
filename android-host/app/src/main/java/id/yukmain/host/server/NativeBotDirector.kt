@@ -127,6 +127,7 @@ class NativeBotDirector(
         return when (ctx.room.optString("gameType", "")) {
             "ular_tangga" -> decideUlarTanggaAction(ctx)
             "bos_kaki_lima" -> decideBosKakiLimaAction(ctx)
+            "serikat_dagang" -> decideSerikatDagangAction(ctx)
             else -> null
         }
     }
@@ -542,6 +543,289 @@ class NativeBotDirector(
 
             else -> null
         }
+    }
+
+    private fun decideSerikatDagangAction(ctx: BotDecisionContext): BotAction? {
+        val state = ctx.room.optJSONObject("serikatDagangState") ?: return null
+        val phase = state.optString("phase", "")
+        if (phase == "GAME_OVER") return null
+
+        val playersByUid = state.optJSONObject("playersByUid") ?: return null
+        val ownersByVertex = state.optJSONObject("ownersByVertex") ?: JSONObject()
+        val ownersByEdge = state.optJSONObject("ownersByEdge") ?: JSONObject()
+        val activeBoardSize = state.optString("activeBoardSize", "standar")
+        val topo = YukMainPhase2bMeta.getSerikatTopology(activeBoardSize)
+
+        // 0. Incoming P2P Barter targeting a bot
+        val trade = state.optJSONObject("pendingTrade")
+        if (trade != null && !state.isNull("pendingTrade")) {
+            val proposerUid = trade.optString("proposerUid", "")
+            val explicitTarget = if (trade.isNull("targetUid")) null else trade.optString("targetUid", "")
+            val declined = jsonArrayToList(trade.optJSONArray("declinedByUids")).toSet()
+            val offer = trade.optJSONObject("offer") ?: JSONObject()
+            val req = trade.optJSONObject("request") ?: JSONObject()
+
+            val candidateBot = if (!explicitTarget.isNullOrEmpty()) {
+                if (RoomRepository.isBotUid(explicitTarget) && explicitTarget !in declined) explicitTarget else null
+            } else {
+                val turnOrder = jsonArrayToList(state.optJSONArray("turnOrder"))
+                turnOrder.firstOrNull { uid ->
+                    RoomRepository.isBotUid(uid) && uid != proposerUid && uid !in declined
+                }
+            }
+            if (candidateBot != null) {
+                val res = playersByUid.optJSONObject(candidateBot)?.optJSONObject("resources") ?: JSONObject()
+                val canAfford = YukMainPhase2bMeta.SERIKAT_RESOURCES.all { r ->
+                    res.optInt(r, 0) >= req.optInt(r, 0)
+                }
+                var offerTotal = 0
+                var reqTotal = 0
+                YukMainPhase2bMeta.SERIKAT_RESOURCES.forEach { r ->
+                    offerTotal += offer.optInt(r, 0)
+                    reqTotal += req.optInt(r, 0)
+                }
+                val accept = canAfford && offerTotal >= reqTotal
+                return BotAction(
+                    action = "respondSerikatTrade",
+                    payload = JSONObject()
+                        .put("actAsUid", candidateBot)
+                        .put("decision", if (accept) "accept" else "reject"),
+                    delayMs = 900L,
+                )
+            }
+        }
+
+        // 1. Roll 7 Discard
+        if (phase == "DISCARD_WAIT") {
+            val pending = jsonArrayToList(state.optJSONArray("pendingDiscardUids"))
+            val botUid = pending.firstOrNull { RoomRepository.isBotUid(it) } ?: return null
+            val res = playersByUid.optJSONObject(botUid)?.optJSONObject("resources") ?: return null
+            val total = YukMainPhase2bMeta.SERIKAT_RESOURCES.sumOf { res.optInt(it, 0) }
+            var need = total / 2
+            val discardObj = JSONObject()
+            val sortedRes = YukMainPhase2bMeta.SERIKAT_RESOURCES.sortedByDescending { res.optInt(it, 0) }
+            for (r in sortedRes) {
+                val avail = res.optInt(r, 0)
+                val take = min(avail, need)
+                if (take > 0) {
+                    discardObj.put(r, take)
+                    need -= take
+                }
+            }
+            return BotAction(
+                action = "discardSerikatResources",
+                payload = JSONObject().put("actAsUid", botUid).put("discard", discardObj),
+                delayMs = 850L,
+            )
+        }
+
+        // 2. Turn-based actions
+        val turnUid = state.optString("currentTurnUid", "")
+        if (!RoomRepository.isBotUid(turnUid)) return null
+        val me = playersByUid.optJSONObject(turnUid) ?: return null
+        val res = me.optJSONObject("resources") ?: JSONObject()
+
+        when (phase) {
+            "SETUP_PLACE_SETTLEMENT" -> {
+                val hexes = state.optJSONArray("hexes")
+                var bestVid: Int? = null
+                var bestScore = -1
+                for (v in topo.vertices) {
+                    if (ownersByVertex.has(v.id.toString())) continue
+                    if (v.adjacentVertexIds.any { ownersByVertex.has(it.toString()) }) continue
+                    var pipSum = 0
+                    for (hIdx in v.hexIndices) {
+                        val hObj = hexes?.optJSONObject(hIdx) ?: continue
+                        val tok = if (hObj.has("token") && !hObj.isNull("token")) hObj.optInt("token", 0) else 0
+                        if (tok > 0) pipSum += max(0, 6 - kotlin.math.abs(7 - tok))
+                    }
+                    val harborBonus = if (v.harborKind != "none") 1 else 0
+                    val score = pipSum * 10 + harborBonus
+                    if (score > bestScore) {
+                        bestScore = score
+                        bestVid = v.id
+                    }
+                }
+                val chosen = bestVid ?: return null
+                return BotAction(
+                    action = "placeSerikatInitial",
+                    payload = JSONObject().put("actAsUid", turnUid).put("targetId", chosen),
+                    delayMs = 850L,
+                )
+            }
+
+            "SETUP_PLACE_ROAD" -> {
+                val lastV = state.optJSONObject("setupLastVertexByUid")?.optInt(turnUid, -1) ?: -1
+                if (lastV < 0) return null
+                val chosenEdge = topo.edges.firstOrNull { e ->
+                    !ownersByEdge.has(e.id.toString()) && (e.vA == lastV || e.vB == lastV)
+                }?.id ?: return null
+                return BotAction(
+                    action = "placeSerikatInitial",
+                    payload = JSONObject().put("actAsUid", turnUid).put("targetId", chosenEdge),
+                    delayMs = 850L,
+                )
+            }
+
+            "ROLL" -> {
+                return BotAction(
+                    action = "rollSerikatDice",
+                    payload = JSONObject().put("actAsUid", turnUid),
+                    delayMs = 1_000L,
+                )
+            }
+
+            "MOVE_PIRATE" -> {
+                val currentPirate = state.optInt("pirateHexIndex", 0)
+                val hexes = state.optJSONArray("hexes")
+                var bestHex = if (currentPirate == 0) 1 else 0
+                var bestVictim: String? = null
+                var bestScore = Int.MIN_VALUE
+                val count = hexes?.length() ?: 0
+                for (i in 0 until count) {
+                    if (i == currentPirate) continue
+                    val hObj = hexes?.optJSONObject(i) ?: continue
+                    val vIds = jsonArrayToIntList(hObj.optJSONArray("vertexIds"))
+                    var rivalWeight = 0
+                    var selfPenalty = 0
+                    var candidateVictim: String? = null
+                    for (vid in vIds) {
+                        val slot = ownersByVertex.optJSONObject(vid.toString()) ?: continue
+                        val oUid = slot.optString("ownerUid", "")
+                        if (oUid == turnUid) {
+                            selfPenalty += 10
+                        } else if (oUid.isNotEmpty()) {
+                            rivalWeight += 5
+                            val rRes = playersByUid.optJSONObject(oUid)?.optJSONObject("resources")
+                            val rTotal = if (rRes != null) {
+                                YukMainPhase2bMeta.SERIKAT_RESOURCES.sumOf { rRes.optInt(it, 0) }
+                            } else 0
+                            if (rTotal > 0) {
+                                rivalWeight += rTotal
+                                candidateVictim = oUid
+                            }
+                        }
+                    }
+                    val score = rivalWeight - selfPenalty
+                    if (score > bestScore) {
+                        bestScore = score
+                        bestHex = i
+                        bestVictim = candidateVictim
+                    }
+                }
+                return BotAction(
+                    action = "moveSerikatPirate",
+                    payload = JSONObject()
+                        .put("actAsUid", turnUid)
+                        .put("hexIndex", bestHex)
+                        .apply { if (bestVictim != null) put("victimUid", bestVictim) },
+                    delayMs = 950L,
+                )
+            }
+
+            "MAIN_ACTIONS" -> {
+                val freeRoads = state.optInt("freeRoadsRemaining", 0)
+                val kayu = res.optInt("kayu", 0)
+                val batu = res.optInt("batu", 0)
+                val rempah = res.optInt("rempah", 0)
+                val padi = res.optInt("padi", 0)
+                val emas = res.optInt("emas", 0)
+
+                if (freeRoads > 0) {
+                    val edgeId = findLegalSerikatRoadEdge(topo, turnUid, ownersByVertex, ownersByEdge)
+                    if (edgeId != null) {
+                        return BotAction(
+                            action = "buildSerikatStructure",
+                            payload = JSONObject().put("actAsUid", turnUid).put("kind", "jalur").put("targetId", edgeId),
+                            delayMs = 800L,
+                        )
+                    }
+                }
+
+                // 1. Upgrade Kampung -> Benteng
+                if (padi >= 2 && emas >= 3 && me.optInt("bentengCount", 0) < 4) {
+                    val vKeys = ownersByVertex.keys()
+                    while (vKeys.hasNext()) {
+                        val vk = vKeys.next()
+                        val slot = ownersByVertex.optJSONObject(vk) ?: continue
+                        if (slot.optString("ownerUid") == turnUid && slot.optString("kind") == "kampung") {
+                            val vid = vk.toIntOrNull() ?: continue
+                            return BotAction(
+                                action = "buildSerikatStructure",
+                                payload = JSONObject().put("actAsUid", turnUid).put("kind", "benteng").put("targetId", vid),
+                                delayMs = 900L,
+                            )
+                        }
+                    }
+                }
+
+                // 2. Build Kampung
+                if (kayu >= 1 && batu >= 1 && rempah >= 1 && padi >= 1 && me.optInt("kampungCount", 0) < 5) {
+                    val legalV = topo.vertices.firstOrNull { v ->
+                        !ownersByVertex.has(v.id.toString()) &&
+                            v.adjacentVertexIds.none { ownersByVertex.has(it.toString()) } &&
+                            v.adjacentEdgeIds.any { ownersByEdge.optString(it.toString()) == turnUid }
+                    }?.id
+                    if (legalV != null) {
+                        return BotAction(
+                            action = "buildSerikatStructure",
+                            payload = JSONObject().put("actAsUid", turnUid).put("kind", "kampung").put("targetId", legalV),
+                            delayMs = 900L,
+                        )
+                    }
+                }
+
+                // 3. Build Jalur
+                if (kayu >= 1 && batu >= 1 && me.optInt("jalurCount", 0) < 15) {
+                    val edgeId = findLegalSerikatRoadEdge(topo, turnUid, ownersByVertex, ownersByEdge)
+                    if (edgeId != null) {
+                        return BotAction(
+                            action = "buildSerikatStructure",
+                            payload = JSONObject().put("actAsUid", turnUid).put("kind", "jalur").put("targetId", edgeId),
+                            delayMs = 850L,
+                        )
+                    }
+                }
+
+                // 4. Buy Kartu Niaga
+                if (rempah >= 1 && padi >= 1 && emas >= 1 && state.optInt("devDeckRemaining", 0) > 0) {
+                    return BotAction(
+                        action = "buySerikatCard",
+                        payload = JSONObject().put("actAsUid", turnUid),
+                        delayMs = 850L,
+                    )
+                }
+
+                return BotAction(
+                    action = "endSerikatTurn",
+                    payload = JSONObject().put("actAsUid", turnUid),
+                    delayMs = 850L,
+                )
+            }
+
+            else -> return null
+        }
+    }
+
+    private fun findLegalSerikatRoadEdge(
+        topo: id.yukmain.host.client.SerikatBoardTopology,
+        actorUid: String,
+        ownersByVertex: JSONObject,
+        ownersByEdge: JSONObject,
+    ): Int? {
+        return topo.edges.firstOrNull { edge ->
+            if (ownersByEdge.has(edge.id.toString())) return@firstOrNull false
+            listOf(edge.vA, edge.vB).any { vid ->
+                val slot = ownersByVertex.optJSONObject(vid.toString())
+                if (slot != null) {
+                    slot.optString("ownerUid") == actorUid
+                } else {
+                    topo.vertices[vid].adjacentEdgeIds.any { eid ->
+                        ownersByEdge.optString(eid.toString()) == actorUid
+                    }
+                }
+            }
+        }?.id
     }
 
     private fun findUlarLeaderOpponent(heroesByUid: JSONObject, selfUid: String): JSONObject? {

@@ -50,6 +50,7 @@ function yukmain_default_packs_for_game(string $gameType): array
         'cuma_bercanda'    => ['tongkrongan', 'kantor_kampus'],
         'meja_pembohong'   => ['klasik'],
         'bos_kaki_lima'    => ['nusantara_kaki_lima'],
+        'serikat_dagang'   => ['kepulauan_nusantara'],
         default            => ['nusantara', 'klasik'],
     };
 }
@@ -341,6 +342,42 @@ function yukmain_sanitize_bos_kaki_lima_settings($raw): array
         'yearCapLimit'        => $yearCapLimit,
         'targetWealthAmount'  => $targetWealthAmount,
         'pawnSelectionByUid'  => empty($cleanPawns) ? new stdClass() : $cleanPawns,
+    ];
+}
+
+function yukmain_default_serikat_dagang_settings(): array
+{
+    return [
+        'boardSize'      => 'auto',
+        'targetVp'       => 10,
+        'setupMode'      => 'draft',
+        'friendlyPirate' => false,
+    ];
+}
+
+function yukmain_sanitize_serikat_dagang_settings($raw): array
+{
+    $def = yukmain_default_serikat_dagang_settings();
+    if (!is_array($raw)) {
+        return $def;
+    }
+
+    $rawSize = (string) ($raw['boardSize'] ?? $def['boardSize']);
+    $boardSize = in_array($rawSize, ['auto', 'standar', 'raya'], true) ? $rawSize : 'auto';
+
+    $rawVp = (int) ($raw['targetVp'] ?? $def['targetVp']);
+    $targetVp = in_array($rawVp, [8, 10, 12], true) ? $rawVp : 10;
+
+    $setupMode = (($raw['setupMode'] ?? '') === 'cepat') ? 'cepat' : 'draft';
+    $friendlyPirate = isset($raw['friendlyPirate']) && is_bool($raw['friendlyPirate'])
+        ? $raw['friendlyPirate']
+        : $def['friendlyPirate'];
+
+    return [
+        'boardSize'      => $boardSize,
+        'targetVp'       => $targetVp,
+        'setupMode'      => $setupMode,
+        'friendlyPirate' => $friendlyPirate,
     ];
 }
 

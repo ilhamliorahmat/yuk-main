@@ -547,11 +547,15 @@ class RoomRepository(
             }
             val gameType = room.optString("gameType", "")
             if (gameType !in BOARD_GAME_TYPES) {
-                throw ApiHttpException(400, "Bot AI hanya tersedia untuk Ular Tangga RP dan Bos Kaki Lima.")
+                throw ApiHttpException(400, "Bot AI hanya tersedia untuk Ular Tangga RP, Bos Kaki Lima, dan Serikat Dagang.")
             }
 
             val players = loadPlayersJsonLocked(db, roomId)
-            val maxAllowed = if (gameType == "bos_kaki_lima") 8 else 12
+            val maxAllowed = when (gameType) {
+                "bos_kaki_lima" -> 8
+                "serikat_dagang" -> 6
+                else -> 12
+            }
             if (players.length() >= maxAllowed) {
                 throw ApiHttpException(400, "Kapasitas pemain ruang sudah penuh (maksimal $maxAllowed).")
             }
@@ -672,7 +676,7 @@ class RoomRepository(
     fun listActiveBotCandidateRoomIds(): List<String> {
         val ids = ArrayList<String>()
         dbHelper.readableDatabase.rawQuery(
-            "SELECT id FROM rooms WHERE status = 'playing' AND game_type IN ('ular_tangga', 'bos_kaki_lima')",
+            "SELECT id FROM rooms WHERE status = 'playing' AND game_type IN ('ular_tangga', 'bos_kaki_lima', 'serikat_dagang')",
             null,
         ).use { c ->
             while (c.moveToNext()) {
@@ -1709,7 +1713,7 @@ class RoomRepository(
 
         fun isBotUid(uid: String): Boolean = uid.startsWith("bot_")
 
-        private val BOARD_GAME_TYPES = setOf("ular_tangga", "bos_kaki_lima")
+        private val BOARD_GAME_TYPES = setOf("ular_tangga", "bos_kaki_lima", "serikat_dagang")
 
         private val BOT_NAME_POOL = listOf(
             "Juragan Budi",
@@ -1742,6 +1746,7 @@ class RoomRepository(
             "cuma_bercanda",
             "meja_pembohong",
             "bos_kaki_lima",
+            "serikat_dagang",
         )
     }
 }

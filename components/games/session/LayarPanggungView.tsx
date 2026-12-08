@@ -5,6 +5,7 @@ import {
   BookOpenCheck,
   Brush,
   Coffee,
+  Compass,
   Dices,
   Flame,
   LogOut,
@@ -22,6 +23,8 @@ import {
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { BosFullBoardViewport } from '@/components/games/bos-kaki-lima/BosFullBoardViewport';
+import { SerikatDagangBoard } from '@/components/games/serikat-dagang/SerikatDagangBoard';
+import { SerikatDagangPlayersPanel } from '@/components/games/serikat-dagang/SerikatDagangPlayersPanel';
 import {
   BercandaCompletedSentenceCard,
   BercandaPromptCardView,
@@ -72,6 +75,7 @@ const GAME_META: Record<
   cuma_bercanda: { title: 'Cuma Bercanda', icon: SmilePlus, accent: 'text-ym-accent' },
   meja_pembohong: { title: 'Meja Pembohong', icon: Flame, accent: 'text-ym-emerald' },
   bos_kaki_lima: { title: 'Bos Kaki Lima', icon: Store, accent: 'text-ym-accent' },
+  serikat_dagang: { title: 'Serikat Dagang', icon: Compass, accent: 'text-ym-cyan' },
 };
 
 function formatClock(sec: number): string {
@@ -169,6 +173,12 @@ export function LayarPanggungView({
       return winners.length > 0
         ? `${winners.join(' & ')} Dinobatkan Bos Kaki Lima!`
         : 'Bos Kaki Lima Selesai!';
+    }
+    if (room.gameType === 'serikat_dagang') {
+      const winners = room.serikatDagangState?.winnerNames ?? [];
+      return winners.length > 0
+        ? `${winners.join(' & ')} Meraih Kejayaan Serikat Dagang!`
+        : 'Serikat Dagang Selesai!';
     }
     return `Hasil Ronde #${res.roundNumber}`;
   }, [room]);
@@ -1133,6 +1143,55 @@ export function LayarPanggungView({
                       selectedTileIndex={null}
                       stageMode
                     />
+                  </div>
+                );
+              })()}
+
+              {/* GAME #11: SERIKAT DAGANG STAGE (Public Hex Map & Standings, Zero Secret Kartu Niaga) */}
+              {room.gameType === 'serikat_dagang' && room.serikatDagangState && (() => {
+                const sd = room.serikatDagangState;
+                return (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl bg-ym-surface border border-ym-border/50 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <p className="text-xs font-bold text-ym-cyan">
+                          Putaran #{sd.turnNumber} · Target {sd.settings.targetVp} VP · Peta{' '}
+                          {sd.activeBoardSize === 'raya' ? 'Nusantara Raya (29 Heks)' : 'Standar (19 Heks)'}
+                        </p>
+                        <h2 className="text-xl sm:text-2xl font-black text-ym-ink">
+                          {sd.phase === 'GAME_OVER'
+                            ? `Pemenang: ${sd.winnerNames.join(' & ')}`
+                            : `Giliran: ${sd.currentTurnName}`}
+                        </h2>
+                        {sd.lastRoll && (
+                          <p className="text-xs sm:text-sm text-ym-secondary leading-snug">
+                            Dadu {sd.lastRoll.d1} + {sd.lastRoll.d2} = {sd.lastRoll.sum} · {sd.lastRoll.summary}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                      <div className="xl:col-span-8">
+                        <SerikatDagangBoard state={sd} interactionMode="none" />
+                      </div>
+                      <div className="xl:col-span-4 space-y-3">
+                        <div className="rounded-2xl bg-ym-surface border border-ym-border/50 p-4 space-y-3">
+                          <p className="text-xs font-bold text-ym-dim">Klasemen Nakhoda</p>
+                          <SerikatDagangPlayersPanel state={sd} roomPlayers={players} myUid="" />
+                        </div>
+                        <div className="rounded-2xl bg-ym-surface border border-ym-border/50 p-4 space-y-2">
+                          <p className="text-xs font-bold text-ym-dim">Catatan Terbaru</p>
+                          <ul className="space-y-1 text-xs text-ym-secondary">
+                            {sd.eventLog.slice(0, 5).map((line, i) => (
+                              <li key={i} className={i === 0 ? 'font-bold text-ym-ink' : 'text-ym-dim'}>
+                                {line}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 );
               })()}

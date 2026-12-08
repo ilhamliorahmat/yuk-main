@@ -234,6 +234,35 @@ export const PARTY_GAMES: PartyGameDefinition[] = [
       'Dana Patungan di Parkir Gratis Monas (#21) terisi dari Kena Palak, Pajak Penghasilan 5% per Tahun (#13 & #29), tebusan, 50% sewa Tahanan Rumah, dan pajak bid—dan HANYA bisa diklaim saat ke-22 lapak dagangan sudah habis terjual.',
     ],
   },
+  {
+    id: 'serikat_dagang',
+    number: 11,
+    category: 'permainan_papan',
+    title: 'Serikat Dagang',
+    subtitle: 'Kepulauan Heks Modular, Panen Serentak & Barter Meja',
+    description:
+      'Bangun jaringan jalur perahu dan pos dagang di kepulauan heksagonal Nusantara yang teracak tiap ronde. Panen sumber daya serentak dari setiap lemparan dadu, barter langsung dengan lawan, dan kirim Bajak Laut ke pulau rival.',
+    minPlayers: 2,
+    maxPlayers: 6,
+    durationLabel: '15–25 Menit · Peta Kepulauan',
+    available: true,
+    rulesSummary: [
+      'Minimal 2 pemain (maksimal 6 pemain aktif di papan). Host memilih peta Standar (19 heks untuk 2–4 pemain), Nusantara Raya (29 heks untuk 5–6 pemain), target Poin Kejayaan (8/10/12), serta mode penempatan awal (Draft Ular atau Penempatan Cepat).',
+      'Setiap giliran diawali lemparan 2 dadu. Semua pemain yang memiliki Pos Kampung (+1) atau Benteng Kota (+2) di sudut pulau bernomor sama langsung memanen Kayu, Batu, Rempah, Padi, atau Emas secara serentak!',
+      'Jika dadu berjumlah 7, pemain dengan lebih dari 7 kartu wajib membuang separuhnya (dibulatkan ke bawah), lalu pemain aktif memindahkan kapal Bajak Laut ke pulau lain dan mencuri 1 sumber daya acak dari pemilik bangunan di pulau itu.',
+      'Di fase Aksi Utama, pemain boleh membangun Jalur Perahu (1 Kayu + 1 Batu), Pos Kampung (1 Kayu + 1 Batu + 1 Rempah + 1 Padi, jarak minimal 2 tepi), Benteng Kota (2 Padi + 3 Emas), membeli Kartu Niaga rahasia, berdagang di Pelabuhan (2:1 / 3:1 / 4:1), atau mengajukan barter antar pemain.',
+      'Raih gelar Raja Jalur (+2 Poin untuk minimal 5 jalur tersambung terpanjang) dan Armada Terbesar (+2 Poin untuk minimal 3 Kawal Armada). Pemain pertama yang mencapai target Poin Kejayaan (termasuk Piagam Kejayaan rahasia) di gilirannya menang!',
+    ],
+    behindTheGame: {
+      title: 'Di Balik Serikat Dagang',
+      lead: 'Permainan rute peta sering terasa pasif bila pemain hanya mengumpulkan kartu sendirian. Serikat Dagang menggabungkan peta kepulauan heksagonal acak dengan panen serentak dan negosiasi barter meja agar seluruh pemain aktif di setiap lemparan dadu.',
+      points: [
+        'Peta Acak Setiap Ronde: Susunan pulau penghasil kayu, batu, rempah, padi, emas, serta angka peluang selalu berubah tiap permainan.',
+        'Target Ketuk Cerdas di Ponsel: Titik bangunan dan jalur perahu otomatis tersaring sesuai aksi yang kamu pilih agar mudah diketuk di layar kecil tanpa salah sentuh.',
+        'Rahasia Aman di Server: Kartu Niaga termasuk Piagam Kejayaan +1 Poin disimpan terpisah per pemain hingga papan mencapai garis kemenangan.',
+      ],
+    },
+  },
 ];
 
 export function getPartyGame(gameType: GameType): PartyGameDefinition {

@@ -606,6 +606,109 @@ class NativeSessionController(
         )
     }
 
+    fun dispatchSerikatPlaceInitial(actAsUid: String, targetId: Int) {
+        dispatchAction(
+            "placeSerikatInitial",
+            JSONObject().put("actAsUid", actAsUid).put("targetId", targetId),
+        )
+    }
+
+    fun dispatchSerikatRollDice(actAsUid: String) {
+        dispatchAction("rollSerikatDice", JSONObject().put("actAsUid", actAsUid))
+    }
+
+    fun dispatchSerikatDiscard(actAsUid: String, discard: Map<String, Int>) {
+        val obj = JSONObject()
+        discard.forEach { (k, v) -> obj.put(k, v) }
+        dispatchAction(
+            "discardSerikatResources",
+            JSONObject().put("actAsUid", actAsUid).put("discard", obj),
+        )
+    }
+
+    fun dispatchSerikatMovePirate(actAsUid: String, hexIndex: Int, victimUid: String? = null) {
+        dispatchAction(
+            "moveSerikatPirate",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("hexIndex", hexIndex)
+                .apply { if (!victimUid.isNullOrBlank()) put("victimUid", victimUid) },
+        )
+    }
+
+    fun dispatchSerikatBuild(actAsUid: String, kind: String, targetId: Int) {
+        dispatchAction(
+            "buildSerikatStructure",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("kind", kind)
+                .put("targetId", targetId),
+        )
+    }
+
+    fun dispatchSerikatBankTrade(actAsUid: String, giveResource: String, receiveResource: String) {
+        dispatchAction(
+            "tradeSerikatBank",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("giveResource", giveResource)
+                .put("receiveResource", receiveResource),
+        )
+    }
+
+    fun dispatchSerikatProposeTrade(
+        actAsUid: String,
+        targetUid: String?,
+        offer: Map<String, Int>,
+        request: Map<String, Int>,
+    ) {
+        val offerObj = JSONObject().apply { offer.forEach { (k, v) -> put(k, v) } }
+        val reqObj = JSONObject().apply { request.forEach { (k, v) -> put(k, v) } }
+        dispatchAction(
+            "proposeSerikatTrade",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .apply {
+                    if (targetUid.isNullOrBlank()) put("targetUid", JSONObject.NULL) else put("targetUid", targetUid)
+                }
+                .put("offer", offerObj)
+                .put("request", reqObj),
+        )
+    }
+
+    fun dispatchSerikatRespondTrade(actAsUid: String, decision: String) {
+        dispatchAction(
+            "respondSerikatTrade",
+            JSONObject().put("actAsUid", actAsUid).put("decision", decision),
+        )
+    }
+
+    fun dispatchSerikatBuyCard(actAsUid: String) {
+        dispatchAction("buySerikatCard", JSONObject().put("actAsUid", actAsUid))
+    }
+
+    fun dispatchSerikatPlayCard(
+        actAsUid: String,
+        cardId: String,
+        resource: String? = null,
+        secondResource: String? = null,
+    ) {
+        dispatchAction(
+            "playSerikatCard",
+            JSONObject()
+                .put("actAsUid", actAsUid)
+                .put("cardId", cardId)
+                .apply {
+                    if (!resource.isNullOrBlank()) put("resource", resource)
+                    if (!secondResource.isNullOrBlank()) put("secondResource", secondResource)
+                },
+        )
+    }
+
+    fun dispatchSerikatEndTurn(actAsUid: String) {
+        dispatchAction("endSerikatTurn", JSONObject().put("actAsUid", actAsUid))
+    }
+
     companion object {
         fun stringArray(items: List<String>): JSONArray = JSONArray().apply {
             items.forEach { put(it) }

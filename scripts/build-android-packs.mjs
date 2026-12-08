@@ -18,6 +18,7 @@ const GAME_IDS = [
   'cuma_bercanda',
   'meja_pembohong',
   'bos_kaki_lima',
+  'serikat_dagang',
 ];
 
 const COVER_MAP = {
@@ -31,6 +32,7 @@ const COVER_MAP = {
   cuma_bercanda: 'src/assets/images/yukmain_bercanda_cover_1795948258837.jpg',
   meja_pembohong: 'src/assets/images/yukmain_meja_cover_1795790293388.jpg',
   bos_kaki_lima: 'src/assets/images/yukmain_bos_cover_1795959097954.jpg',
+  serikat_dagang: 'src/assets/images/yukmain_serikat_cover_1796743750054.jpg',
 };
 
 function parseCliArgs(argv) {

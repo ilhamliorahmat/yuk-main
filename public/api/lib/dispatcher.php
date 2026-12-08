@@ -8,6 +8,7 @@ require_once __DIR__ . '/engine_ular_tangga.php';
 require_once __DIR__ . '/engine_cuma_bercanda.php';
 require_once __DIR__ . '/engine_meja_pembohong.php';
 require_once __DIR__ . '/engine_bos_kaki_lima.php';
+require_once __DIR__ . '/engine_serikat_dagang.php';
 
 function yukmain_owns_seat(string $deviceUid, string $targetUid, array $playersByUid): bool
 {
@@ -307,6 +308,14 @@ function yukmain_dispatch_room_action(
                     }
                     yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $remainingByUid, $room['bosKakiLimaState'], $now, $pushSys);
                 }
+                if (($room['status'] ?? 'lobby') === 'playing' && !empty($room['serikatDagangState'])) {
+                    yukmain_serikat_reconcile_departure($room, $remaining);
+                    $remainingByUid = [];
+                    foreach ($remaining as $rp) {
+                        $remainingByUid[$rp['uid']] = $rp;
+                    }
+                    yukmain_finalize_serikat_if_game_over($tx, $roomId, $room, $remainingByUid, $room['serikatDagangState'], $now, $pushSys);
+                }
                 $room['updatedAt'] = $now;
                 $pushSys("{$target['displayName']} (Numpang) keluar dari ruang.");
                 break;
@@ -392,6 +401,14 @@ function yukmain_dispatch_room_action(
                         $remainingByUid[$rp['uid']] = $rp;
                     }
                     yukmain_finalize_bos_if_game_over($tx, $roomId, $room, $remainingByUid, $room['bosKakiLimaState'], $now, $pushSys);
+                }
+                if (($room['status'] ?? 'lobby') === 'playing' && !empty($room['serikatDagangState'])) {
+                    yukmain_serikat_reconcile_departure($room, $remaining);
+                    $remainingByUid = [];
+                    foreach ($remaining as $rp) {
+                        $remainingByUid[$rp['uid']] = $rp;
+                    }
+                    yukmain_finalize_serikat_if_game_over($tx, $roomId, $room, $remainingByUid, $room['serikatDagangState'], $now, $pushSys);
                 }
                 $room['updatedAt'] = $now;
                 $pushSys("{$playersByUid[$senderUid]['displayName']} keluar dari ruang.");
@@ -2697,6 +2714,262 @@ function yukmain_dispatch_room_action(
                 break;
             }
 
+            // ===================== GAME #11: SERIKAT DAGANG =====================
+            case 'updateSerikatDagangSettings': {
+                yukmain_require_host($senderUid, $room);
+                $existing = yukmain_sanitize_serikat_dagang_settings($room['serikatDagangSettings'] ?? null);
+                $incoming = is_array($payload['settings'] ?? null) ? $payload['settings'] : $payload;
+                $room['serikatDagangSettings'] = yukmain_sanitize_serikat_dagang_settings(array_merge($existing, $incoming));
+                $room['updatedAt'] = $now;
+                break;
+            }
+
+            case 'startSerikatDagangRound': {
+                yukmain_require_host($senderUid, $room);
+                if (($room['gameType'] ?? '') !== 'serikat_dagang') {
+                    throw new RuntimeException('Ruang tidak disetel untuk Serikat Dagang.');
+                }
+                $activePlayers = yukmain_filter_active_players($players);
+                if (count($activePlayers) < 2) {
+                    throw new RuntimeException('Serikat Dagang membutuhkan minimal 2 pemain aktif.');
+                }
+                $nextRoundNum = ((int) ($room['roundNumber'] ?? 0)) + 1;
+                $roundId = "r_{$now}_{$nextRoundNum}";
+                $settings = yukmain_sanitize_serikat_dagang_settings($room['serikatDagangSettings'] ?? null);
+                $created = yukmain_serikat_create_match($activePlayers, $settings);
+                $serikatState = $created['state'];
+
+                yukmain_save_server_state($tx, $roomId, $roundId, [
+                    'roundId'            => $roundId,
+                    'roundNumber'        => $nextRoundNum,
+                    'locationName'       => 'Kepulauan Serikat Dagang',
+                    'spyUids'            => [],
+                    'spyNames'           => [],
+                    'serikatDevDeck'     => $created['devDeck'],
+                    'serikatHandsByUid'  => $created['handsByUid'],
+                    'createdAtMs'        => $now,
+                ], $now);
+
+                $secretsByUid = [];
+                foreach ($serikatState['turnOrder'] as $pUid) {
+                    $secretsByUid[$pUid] = [
+                        'uid'         => $pUid,
+                        'roundId'     => $roundId,
+                        'gameType'    => 'serikat_dagang',
+                        'serikatHand' => $created['handsByUid'][$pUid] ?? [],
+                    ];
+                }
+                yukmain_save_round_secrets($tx, $roomId, $roundId, $secretsByUid, $now);
+
+                $room['status'] = 'playing';
+                $room['roundNumber'] = $nextRoundNum;
+                $room['currentRoundId'] = $roundId;
+                $room['roundEndsAtMs'] = 0;
+                $room['firstSpeakerUid'] = $serikatState['currentTurnUid'];
+                $room['serikatDagangSettings'] = $settings;
+                $room['serikatDagangState'] = $serikatState;
+                $room['activeVote'] = null;
+                $room['pendingSpyGuess'] = null;
+                $room['lastRoundResult'] = null;
+                $room['updatedAt'] = $now;
+
+                $pushSys("Serikat Dagang dimulai! Giliran pertama: {$serikatState['currentTurnName']}.");
+                $result = ['roundId' => $roundId, 'roundNumber' => $nextRoundNum];
+                break;
+            }
+
+            case 'placeSerikatInitial': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $targetId = (int) ($payload['targetId'] ?? -1);
+                $nextState = yukmain_serikat_place_initial($room['serikatDagangState'], $actor['uid'], $targetId);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase'], 'actionSeq' => $nextState['actionSeq']];
+                break;
+            }
+
+            case 'rollSerikatDice': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $nextState = yukmain_serikat_roll_dice($room['serikatDagangState'], $actor['uid']);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase'], 'lastRoll' => $nextState['lastRoll']];
+                break;
+            }
+
+            case 'discardSerikatResources': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $discardRaw = is_array($payload['discard'] ?? null) ? $payload['discard'] : [];
+                $nextState = yukmain_serikat_discard_resources($room['serikatDagangState'], $actor['uid'], $discardRaw);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'moveSerikatPirate': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $hexIndex = (int) ($payload['hexIndex'] ?? -1);
+                $victimUid = isset($payload['victimUid']) && is_string($payload['victimUid']) && $payload['victimUid'] !== ''
+                    ? $payload['victimUid']
+                    : null;
+                $nextState = yukmain_serikat_move_pirate($room['serikatDagangState'], $actor['uid'], $hexIndex, $victimUid);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'buildSerikatStructure': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $kind = (string) ($payload['kind'] ?? '');
+                $targetId = (int) ($payload['targetId'] ?? -1);
+                $nextState = yukmain_serikat_build_structure($room['serikatDagangState'], $actor['uid'], $kind, $targetId);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                yukmain_finalize_serikat_if_game_over($tx, $roomId, $room, $playersByUid, $nextState, $now, $pushSys);
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'tradeSerikatBank': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $giveRes = (string) ($payload['giveResource'] ?? '');
+                $recvRes = (string) ($payload['receiveResource'] ?? '');
+                $nextState = yukmain_serikat_trade_bank($room['serikatDagangState'], $actor['uid'], $giveRes, $recvRes);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'proposeSerikatTrade': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $targetUid = isset($payload['targetUid']) && is_string($payload['targetUid']) && $payload['targetUid'] !== ''
+                    ? $payload['targetUid']
+                    : null;
+                $offerRaw = is_array($payload['offer'] ?? null) ? $payload['offer'] : [];
+                $reqRaw = is_array($payload['request'] ?? null) ? $payload['request'] : [];
+                $nextState = yukmain_serikat_propose_trade($room['serikatDagangState'], $actor['uid'], $targetUid, $offerRaw, $reqRaw, $now);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'respondSerikatTrade': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $decision = (string) ($payload['decision'] ?? '');
+                $nextState = yukmain_serikat_respond_trade($room['serikatDagangState'], $actor['uid'], $decision);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase']];
+                break;
+            }
+
+            case 'buySerikatCard': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $roundId = (string) ($room['currentRoundId'] ?? '');
+                $serverState = yukmain_load_server_state($tx, $roomId, $roundId);
+                if (!is_array($serverState)) {
+                    throw new RuntimeException('Data ronde rahasia tidak ditemukan.');
+                }
+                $devDeck = is_array($serverState['serikatDevDeck'] ?? null) ? $serverState['serikatDevDeck'] : [];
+                $handsByUid = is_array($serverState['serikatHandsByUid'] ?? null) ? $serverState['serikatHandsByUid'] : [];
+
+                $out = yukmain_serikat_buy_card($room['serikatDagangState'], $devDeck, $handsByUid, $actor['uid']);
+                $serverState['serikatDevDeck'] = $out['devDeck'];
+                $serverState['serikatHandsByUid'] = $out['handsByUid'];
+                yukmain_save_server_state($tx, $roomId, $roundId, $serverState, $now);
+
+                $sec = yukmain_load_round_secret($tx, $roomId, $roundId, $actor['uid']) ?? [
+                    'uid'      => $actor['uid'],
+                    'roundId'  => $roundId,
+                    'gameType' => 'serikat_dagang',
+                ];
+                $sec['serikatHand'] = $out['handsByUid'][$actor['uid']] ?? [];
+                yukmain_save_round_secret_single($tx, $roomId, $roundId, $actor['uid'], $sec, $now);
+
+                $room['serikatDagangState'] = $out['state'];
+                $room['updatedAt'] = $now;
+                yukmain_finalize_serikat_if_game_over($tx, $roomId, $room, $playersByUid, $out['state'], $now, $pushSys);
+                $result = ['phase' => $out['state']['phase'], 'devDeckRemaining' => $out['state']['devDeckRemaining']];
+                break;
+            }
+
+            case 'playSerikatCard': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $roundId = (string) ($room['currentRoundId'] ?? '');
+                $serverState = yukmain_load_server_state($tx, $roomId, $roundId);
+                if (!is_array($serverState)) {
+                    throw new RuntimeException('Data ronde rahasia tidak ditemukan.');
+                }
+                $handsByUid = is_array($serverState['serikatHandsByUid'] ?? null) ? $serverState['serikatHandsByUid'] : [];
+                $cardId = (string) ($payload['cardId'] ?? '');
+                $res = isset($payload['resource']) && is_string($payload['resource']) ? $payload['resource'] : null;
+                $res2 = isset($payload['secondResource']) && is_string($payload['secondResource']) ? $payload['secondResource'] : null;
+
+                $out = yukmain_serikat_play_card($room['serikatDagangState'], $handsByUid, $actor['uid'], $cardId, $res, $res2);
+                $serverState['serikatHandsByUid'] = $out['handsByUid'];
+                yukmain_save_server_state($tx, $roomId, $roundId, $serverState, $now);
+
+                $sec = yukmain_load_round_secret($tx, $roomId, $roundId, $actor['uid']) ?? [
+                    'uid'      => $actor['uid'],
+                    'roundId'  => $roundId,
+                    'gameType' => 'serikat_dagang',
+                ];
+                $sec['serikatHand'] = $out['handsByUid'][$actor['uid']] ?? [];
+                yukmain_save_round_secret_single($tx, $roomId, $roundId, $actor['uid'], $sec, $now);
+
+                $room['serikatDagangState'] = $out['state'];
+                $room['updatedAt'] = $now;
+                yukmain_finalize_serikat_if_game_over($tx, $roomId, $room, $playersByUid, $out['state'], $now, $pushSys);
+                $result = ['phase' => $out['state']['phase']];
+                break;
+            }
+
+            case 'endSerikatTurn': {
+                $actor = yukmain_resolve_actor($senderUid, $payload, $playersByUid);
+                if (($room['status'] ?? '') !== 'playing' || empty($room['serikatDagangState'])) {
+                    throw new RuntimeException('Permainan Serikat Dagang belum dimulai.');
+                }
+                $nextState = yukmain_serikat_end_turn($room['serikatDagangState'], $actor['uid']);
+                $room['serikatDagangState'] = $nextState;
+                $room['updatedAt'] = $now;
+                $result = ['phase' => $nextState['phase'], 'turnNumber' => $nextState['turnNumber']];
+                break;
+            }
+
             // ===================== RETURN TO LOBBY =====================
             case 'returnRoomToLobby':
             case 'returnKataKataToLobby':
@@ -2707,7 +2980,8 @@ function yukmain_dispatch_room_action(
             case 'returnUlarTanggaToLobby':
             case 'returnCumaBercandaToLobby':
             case 'returnMejaPembohongToLobby':
-            case 'returnBosKakiLimaToLobby': {
+            case 'returnBosKakiLimaToLobby':
+            case 'returnSerikatDagangToLobby': {
                 yukmain_require_host($senderUid, $room);
                 $room['status'] = 'lobby';
                 $room['activeVote'] = null;
@@ -2722,6 +2996,7 @@ function yukmain_dispatch_room_action(
                 $room['cumaBercandaState'] = null;
                 $room['mejaPembohongState'] = null;
                 $room['bosKakiLimaState'] = null;
+                $room['serikatDagangState'] = null;
                 $room['updatedAt'] = $now;
                 break;
             }
@@ -2771,6 +3046,7 @@ function yukmain_dispatch_room_action(
                 $room['cumaBercandaState'] = null;
                 $room['mejaPembohongState'] = null;
                 $room['bosKakiLimaState'] = null;
+                $room['serikatDagangState'] = null;
                 $room['activeVote'] = null;
                 $room['pendingSpyGuess'] = null;
                 $room['lastRoundResult'] = null;
@@ -3636,6 +3912,40 @@ function yukmain_finalize_bos_if_game_over(
         'guessedLocation' => null,
         'spyUids'         => $bosState['winnerUids'] ?? [],
         'spyNames'        => $bosState['winnerNames'] ?? [],
+        'resolvedAtMs'    => $now,
+        'scoresApplied'   => true,
+    ];
+    $pushSys($reason);
+}
+
+function yukmain_finalize_serikat_if_game_over(
+    PDO $tx,
+    string $roomId,
+    array &$room,
+    array &$playersByUid,
+    array $serikatState,
+    int $now,
+    callable $pushSys
+): void {
+    if (($serikatState['phase'] ?? '') !== 'GAME_OVER' || !empty($room['lastRoundResult']['scoresApplied'])) {
+        return;
+    }
+    $deltas = yukmain_serikat_build_score_deltas($serikatState);
+    yukmain_apply_score_deltas($tx, $roomId, $playersByUid, $deltas, $now);
+
+    $winnerNames = is_array($serikatState['winnerNames'] ?? null) ? $serikatState['winnerNames'] : [];
+    $winLabel = !empty($winnerNames) ? implode(', ', $winnerNames) : 'Pemenang Serikat Dagang';
+    $reason = "{$winLabel} memenangkan Serikat Dagang!";
+    $room['status'] = 'round_end';
+    $room['currentMatchRounds'] = ((int) ($room['currentMatchRounds'] ?? 0)) + 1;
+    $room['lastRoundResult'] = [
+        'roundNumber'     => (int) ($room['roundNumber'] ?? 1),
+        'winnerTeam'      => 'serikat_dagang',
+        'reason'          => $reason,
+        'locationName'    => 'Kepulauan Serikat Dagang',
+        'guessedLocation' => null,
+        'spyUids'         => $serikatState['winnerUids'] ?? [],
+        'spyNames'        => $winnerNames,
         'resolvedAtMs'    => $now,
         'scoresApplied'   => true,
     ];

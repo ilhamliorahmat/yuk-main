@@ -8,7 +8,8 @@ export type GameType =
   | 'ular_tangga'
   | 'cuma_bercanda'
   | 'meja_pembohong'
-  | 'bos_kaki_lima';
+  | 'bos_kaki_lima'
+  | 'serikat_dagang';
 
 export type RoomStatus = 'lobby' | 'playing' | 'voting' | 'spy_guess' | 'round_end';
 
@@ -725,6 +726,152 @@ export interface BosKakiLimaState {
   eventLog: string[];
 }
 
+// --- Game #11: Serikat Dagang (serikat_dagang) ---
+
+export type SerikatResourceId = 'kayu' | 'batu' | 'rempah' | 'padi' | 'emas';
+
+export type SerikatTerrainId = SerikatResourceId | 'selat_perompak';
+
+export type SerikatBoardSize = 'auto' | 'standar' | 'raya';
+
+export type SerikatSetupMode = 'draft' | 'cepat';
+
+export type SerikatDevCardType =
+  | 'kawal_armada'
+  | 'piagam_kejayaan'
+  | 'bangun_jalan'
+  | 'panen_melimpah'
+  | 'monopoli';
+
+export type SerikatPhase =
+  | 'SETUP_PLACE_SETTLEMENT'
+  | 'SETUP_PLACE_ROAD'
+  | 'ROLL'
+  | 'DISCARD_WAIT'
+  | 'MOVE_PIRATE'
+  | 'MAIN_ACTIONS'
+  | 'GAME_OVER';
+
+export interface SerikatDagangSettings {
+  boardSize: SerikatBoardSize;
+  targetVp: 8 | 10 | 12;
+  setupMode: SerikatSetupMode;
+  friendlyPirate: boolean;
+}
+
+export interface SerikatHexTile {
+  index: number;
+  q: number;
+  r: number;
+  terrain: SerikatTerrainId;
+  token: number | null;
+  vertexIds: number[];
+  edgeIds: number[];
+}
+
+export interface SerikatVertexDef {
+  id: number;
+  vx: number;
+  vy: number;
+  hexIndices: number[];
+  adjacentVertexIds: number[];
+  adjacentEdgeIds: number[];
+  harborKind: 'none' | 'umum_3_1' | SerikatResourceId;
+}
+
+export interface SerikatEdgeDef {
+  id: number;
+  vA: number;
+  vB: number;
+  hexIndices: number[];
+}
+
+export interface SerikatBuildingSlot {
+  ownerUid: string;
+  kind: 'kampung' | 'benteng';
+}
+
+export interface SerikatDevCard {
+  id: string;
+  type: SerikatDevCardType;
+  boughtTurn: number;
+}
+
+export type SerikatResourceBundle = Record<SerikatResourceId, number>;
+
+export interface SerikatPlayerState {
+  uid: string;
+  displayName: string;
+  avatarColor: string;
+  resources: SerikatResourceBundle;
+  kampungCount: number;
+  bentengCount: number;
+  jalurCount: number;
+  knightsPlayed: number;
+  devCardCount: number;
+  secretVpCount: number;
+  visibleVp: number;
+  longestRouteLength: number;
+  hasLongestRoute: boolean;
+  hasLargestFleet: boolean;
+}
+
+export interface SerikatRollInfo {
+  rollSeq: number;
+  actorUid: string;
+  actorName: string;
+  d1: number;
+  d2: number;
+  sum: number;
+  harvestedByUid: Record<string, Partial<SerikatResourceBundle>>;
+  summary: string;
+}
+
+export interface SerikatPendingTrade {
+  tradeId: string;
+  proposerUid: string;
+  proposerName: string;
+  targetUid: string | null; // null => open offer to any other active player
+  offer: SerikatResourceBundle;
+  request: SerikatResourceBundle;
+  declinedByUids: string[];
+  createdAtMs: number;
+}
+
+export interface SerikatDagangState {
+  phase: SerikatPhase;
+  activeBoardSize: 'standar' | 'raya';
+  settings: SerikatDagangSettings;
+  turnOrder: string[];
+  currentTurnIndex: number;
+  currentTurnUid: string;
+  currentTurnName: string;
+  turnNumber: number;
+  setupOrder: string[];
+  setupStepIndex: number;
+  setupLastVertexByUid: Record<string, number>;
+  setupSettlementRoundByUid: Record<string, number>;
+  pirateHexIndex: number;
+  hexes: SerikatHexTile[];
+  ownersByVertex: Record<string, SerikatBuildingSlot>;
+  ownersByEdge: Record<string, string>;
+  playersByUid: Record<string, SerikatPlayerState>;
+  pendingDiscardUids: string[];
+  devDeckRemaining: number;
+  devCardPlayedThisTurn: boolean;
+  freeRoadsRemaining: number;
+  longestRouteUid: string | null;
+  largestFleetUid: string | null;
+  pirateReturnPhase?: 'ROLL' | 'MAIN_ACTIONS';
+  pendingTrade: SerikatPendingTrade | null;
+  lastRoll: SerikatRollInfo | null;
+  actionSeq: number;
+  winnerUids: string[];
+  winnerNames: string[];
+  revealedSecretVpByUid?: Record<string, number>;
+  eventLog: string[];
+}
+
 export interface EliminationEntry {
   uid: string;
   displayName: string;
@@ -763,7 +910,8 @@ export interface RoundResult {
     | 'petualang'
     | 'komikus'
     | 'pembohong'
-    | 'bos_kaki_lima';
+    | 'bos_kaki_lima'
+    | 'serikat_dagang';
   reason: string;
   locationName: string;
   guessedLocation: string | null;
@@ -814,6 +962,9 @@ export interface ServerRoundStateDoc {
   mejaHandsByUid?: Record<string, MejaCard[]>;
   mejaPendingClaimCards?: MejaCard[];
   mejaTrapSlotByUid?: Record<string, number>;
+  // Serikat Dagang authoritative private Kartu Niaga deck & hands
+  serikatDevDeck?: SerikatDevCardType[];
+  serikatHandsByUid?: Record<string, SerikatDevCard[]>;
   createdAtMs: number;
 }
 
@@ -899,6 +1050,7 @@ export interface RoomDoc {
   cumaBercandaSettings?: CumaBercandaSettings | null;
   mejaPembohongSettings?: MejaPembohongSettings | null;
   bosKakiLimaSettings?: BosKakiLimaSettings | null;
+  serikatDagangSettings?: SerikatDagangSettings | null;
   eliminatedUids?: string[];
   eliminationLog?: EliminationEntry[];
   frequencyState?: FrequencyState | null;
@@ -909,6 +1061,7 @@ export interface RoomDoc {
   cumaBercandaState?: CumaBercandaState | null;
   mejaPembohongState?: MejaPembohongState | null;
   bosKakiLimaState?: BosKakiLimaState | null;
+  serikatDagangState?: SerikatDagangState | null;
   activeVote: VoteState | null;
   pendingSpyGuess: PendingSpyGuess | null;
   lastRoundResult: RoundResult | null;
@@ -978,6 +1131,7 @@ export interface PlayerSecretDoc {
   bercandaOwnedEntryId?: string | null;
   bercandaSubmittedCardId?: string | null;
   mejaHand?: MejaCard[];
+  serikatHand?: SerikatDevCard[];
   createdAt?: unknown;
 }
 
@@ -1135,6 +1289,20 @@ export type RoomActionName =
   | 'proposeBosTrade'
   | 'respondBosTrade'
   | 'returnBosKakiLimaToLobby'
+  | 'updateSerikatDagangSettings'
+  | 'startSerikatDagangRound'
+  | 'placeSerikatInitial'
+  | 'rollSerikatDice'
+  | 'discardSerikatResources'
+  | 'moveSerikatPirate'
+  | 'buildSerikatStructure'
+  | 'tradeSerikatBank'
+  | 'proposeSerikatTrade'
+  | 'respondSerikatTrade'
+  | 'buySerikatCard'
+  | 'playSerikatCard'
+  | 'endSerikatTurn'
+  | 'returnSerikatDagangToLobby'
   | 'switchRoomGameType'
   | 'openSessionRecap'
   | 'closeSessionRecap'

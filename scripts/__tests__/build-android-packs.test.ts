@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 describe('buildAndroidPacks', () => {
-  it('emits core.zip, 10 per-game zips, valid sha256 manifest, and keeps apk assets barebone', async () => {
+  it('emits core.zip, 11 per-game zips, valid sha256 manifest, and keeps apk assets barebone', async () => {
     const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'yukmain-packs-test-'));
     tempDirs.push(tmpOut);
 
@@ -39,7 +39,7 @@ describe('buildAndroidPacks', () => {
     expect(coreBuf.length).toBe(manifest.core.sizeBytes);
 
     const gameIds = Object.keys(manifest.games);
-    expect(gameIds).toHaveLength(10);
+    expect(gameIds).toHaveLength(11);
 
     for (const id of gameIds) {
       const entry = manifest.games[id];

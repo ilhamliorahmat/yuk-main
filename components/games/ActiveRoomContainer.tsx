@@ -71,6 +71,10 @@ const BosKakiLimaRoomView = dynamic(
   () => import('./bos-kaki-lima/BosKakiLimaRoomView').then((m) => m.BosKakiLimaRoomView),
   { ssr: false, loading: RoomLoadingFallback },
 );
+const SerikatDagangRoomView = dynamic(
+  () => import('./serikat-dagang/SerikatDagangRoomView').then((m) => m.SerikatDagangRoomView),
+  { ssr: false, loading: RoomLoadingFallback },
+);
 
 interface ActiveRoomContainerProps {
   roomId: string;
@@ -344,6 +348,24 @@ export function ActiveRoomContainer({
         <BosKakiLimaRoomView
           room={room}
           players={players}
+          messages={messages}
+          presence={presence}
+          myUid={effectiveSeatUid}
+          myName={effectiveSeatName}
+          deviceUid={myUid}
+          deviceName={myName}
+          onBeforeLeave={() => setIsLeaving(true)}
+          onExitToHub={onExitToHub}
+        />
+      );
+    }
+
+    if (room.gameType === 'serikat_dagang') {
+      return (
+        <SerikatDagangRoomView
+          room={room}
+          players={players}
+          mySecret={mySecret}
           messages={messages}
           presence={presence}
           myUid={effectiveSeatUid}

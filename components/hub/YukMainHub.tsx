@@ -40,6 +40,7 @@ import mejaCover from '@/src/assets/images/yukmain_meja_cover_1795790293388.jpg'
 import mejaEmblem from '@/src/assets/images/yukmain_meja_emblem_1795790294641.jpg';
 import bosCover from '@/src/assets/images/yukmain_bos_cover_1795959097954.jpg';
 import bosEmblem from '@/src/assets/images/yukmain_bos_emblem_1795959098027.jpg';
+import serikatCover from '@/src/assets/images/yukmain_serikat_cover_1796743750054.jpg';
 import { OfflineNoticeBanner } from '@/components/pwa/OfflineNoticeBanner';
 import { useAuth } from '@/hooks/use-auth';
 import { useOnlineStatus } from '@/hooks/use-pwa';
@@ -76,6 +77,7 @@ const GAME_VISUALS: Record<GameType, GameVisualMeta> = {
   cuma_bercanda: { cover: bercandaCover, emblem: bercandaEmblem, ctaClass: DEFAULT_GAME_CTA_CLASS },
   meja_pembohong: { cover: mejaCover, emblem: mejaEmblem, ctaClass: DEFAULT_GAME_CTA_CLASS },
   bos_kaki_lima: { cover: bosCover, emblem: bosEmblem, ctaClass: DEFAULT_GAME_CTA_CLASS },
+  serikat_dagang: { cover: serikatCover, emblem: serikatCover, ctaClass: DEFAULT_GAME_CTA_CLASS },
 };
 
 const CATEGORY_ICONS: Record<GameCategoryId, typeof Eye> = {

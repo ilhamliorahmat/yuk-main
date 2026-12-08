@@ -51,6 +51,7 @@ const GAME_LABELS: Record<GameType, string> = {
   cuma_bercanda: 'Cuma Bercanda',
   meja_pembohong: 'Meja Pembohong',
   bos_kaki_lima: 'Bos Kaki Lima',
+  serikat_dagang: 'Serikat Dagang',
 };
 
 const SUIT_OPTIONS: Array<{

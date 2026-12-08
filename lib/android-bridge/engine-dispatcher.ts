@@ -127,10 +127,32 @@ import {
   rollDiceAndMove,
 } from '../games/ular-tangga/engine';
 import {
+  buildSerikatRoomScoreDeltas,
+  buildSerikatStructure,
+  buySerikatCard,
+  createSerikatDagangMatch,
+  DEFAULT_SERIKAT_SETTINGS,
+  discardSerikatResources,
+  endSerikatTurn,
+  moveSerikatPirate,
+  placeSerikatInitial,
+  playSerikatCard,
+  proposeSerikatTrade,
+  reconcileSerikatDeparture,
+  respondSerikatTrade,
+  rollSerikatDice,
+  sanitizeSerikatDagangSettings,
+  tradeSerikatBank,
+} from '../games/serikat-dagang/engine';
+import {
   getDefaultUlarTanggaSettings,
   getUlarScenarioPack,
   sanitizeUlarTanggaSettings,
 } from '../games/ular-tangga/packs';
+import type {
+  SerikatDagangState,
+  SerikatResourceId,
+} from '../games/types';
 
 export class BridgeError extends Error {
   status: number;
@@ -202,6 +224,7 @@ const ALLOWED_GAME_TYPES: readonly GameType[] = [
   'cuma_bercanda',
   'meja_pembohong',
   'bos_kaki_lima',
+  'serikat_dagang',
 ];
 
 const AVATAR_PALETTE = [
@@ -415,6 +438,55 @@ function finalizeBosIfGameOver(
     guessedLocation: null,
     spyUids: bosState.winnerUids ?? [],
     spyNames: bosState.winnerNames ?? [],
+    resolvedAtMs: nowMs,
+    scoresApplied: true,
+  };
+  pushSys(reason);
+  return deltas;
+}
+
+function shuffleSerikatItems<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function pickRandomSerikatIndex(len: number): number {
+  if (len <= 1) return 0;
+  return Math.floor(Math.random() * len);
+}
+
+function finalizeSerikatIfGameOver(
+  room: RoomDoc,
+  serikatState: SerikatDagangState,
+  nowMs: number,
+  pushSys: (msg: string) => void,
+): Record<string, number> | null {
+  if (
+    serikatState.phase !== 'GAME_OVER' ||
+    room.lastRoundResult?.scoresApplied
+  ) {
+    return null;
+  }
+  const deltas = buildSerikatRoomScoreDeltas(serikatState);
+  const winNames = serikatState.winnerNames ?? [];
+  const winLabel = winNames.length > 0 ? winNames.join(', ') : 'Pemenang Serikat Dagang';
+  const reason = `${winLabel} memenangkan Serikat Dagang!`;
+  room.status = 'round_end';
+  room.currentMatchRounds = (room.currentMatchRounds ?? 0) + 1;
+  room.lastRoundResult = {
+    roundNumber: room.roundNumber || 1,
+    winnerTeam: 'serikat_dagang',
+    reason,
+    locationName: 'Kepulauan Serikat Dagang',
+    guessedLocation: null,
+    spyUids: serikatState.winnerUids ?? [],
+    spyNames: winNames,
     resolvedAtMs: nowMs,
     scoresApplied: true,
   };
@@ -1232,6 +1304,7 @@ export function buildDefaultRoomDoc(params: {
       ...BOS_DEFAULT_SETTINGS,
       pawnSelectionByUid: {},
     },
+    serikatDagangSettings: { ...DEFAULT_SERIKAT_SETTINGS },
     eliminatedUids: [],
     eliminationLog: [],
     frequencyState: null,
@@ -1242,6 +1315,7 @@ export function buildDefaultRoomDoc(params: {
     cumaBercandaState: null,
     mejaPembohongState: null,
     bosKakiLimaState: null,
+    serikatDagangState: null,
     activeVote: null,
     pendingSpyGuess: null,
     lastRoundResult: null,
@@ -1337,6 +1411,19 @@ export function reconcileDepartureBridge(
     room.bosKakiLimaState = dep.nextState;
     if (dep.summary) pushSys(dep.summary);
     scoreDeltas = finalizeBosIfGameOver(room, dep.nextState, now, pushSys);
+  }
+  if (room.status === 'playing' && room.serikatDagangState) {
+    const departedList = input.players.filter(
+      (p) => p.uid === senderUid || (p.isNumpang && p.controllerUid === senderUid),
+    );
+    let sdState = room.serikatDagangState;
+    for (const dp of departedList) {
+      const res = reconcileSerikatDeparture({ state: sdState, departedUid: dp.uid });
+      sdState = res.state;
+    }
+    room.serikatDagangState = sdState;
+    const sdDeltas = finalizeSerikatIfGameOver(room, sdState, now, pushSys);
+    if (sdDeltas) scoreDeltas = sdDeltas;
   }
 
   const voteDeltas = reconcileActiveVoteAfterRosterChange(
@@ -1483,6 +1570,15 @@ export function dispatchRoomActionBridge(
         room.bosKakiLimaState = dep.nextState;
         if (dep.summary) pushSys(dep.summary);
         scoreDeltas = finalizeBosIfGameOver(room, dep.nextState, now, pushSys);
+      }
+      if (room.status === 'playing' && room.serikatDagangState) {
+        const res = reconcileSerikatDeparture({
+          state: room.serikatDagangState,
+          departedUid: targetUid,
+        });
+        room.serikatDagangState = res.state;
+        const sdDeltas = finalizeSerikatIfGameOver(room, res.state, now, pushSys);
+        if (sdDeltas) scoreDeltas = sdDeltas;
       }
       room.updatedAt = now;
       pushSys(`${target.displayName} (Numpang) keluar dari ruang.`);
@@ -4298,6 +4394,338 @@ export function dispatchRoomActionBridge(
       break;
     }
 
+    // ===================== GAME #11: SERIKAT DAGANG =====================
+    case 'updateSerikatDagangSettings': {
+      requireHost(senderUid, room);
+      const existing = sanitizeSerikatDagangSettings(room.serikatDagangSettings);
+      const incoming =
+        payload.settings && typeof payload.settings === 'object'
+          ? (payload.settings as Record<string, unknown>)
+          : payload;
+      room.serikatDagangSettings = sanitizeSerikatDagangSettings({
+        ...existing,
+        ...incoming,
+      });
+      room.updatedAt = now;
+      break;
+    }
+
+    case 'startSerikatDagangRound': {
+      requireHost(senderUid, room);
+      if (room.gameType !== 'serikat_dagang') {
+        throw new BridgeError('Ruang tidak disetel untuk Serikat Dagang.');
+      }
+      const activePlayers = filterActivePlayers(players);
+      if (activePlayers.length < 2) {
+        throw new BridgeError('Serikat Dagang membutuhkan minimal 2 pemain aktif.');
+      }
+      const nextRoundNum = (room.roundNumber ?? 0) + 1;
+      const roundId = `r_${now}_${nextRoundNum}`;
+      const settings = sanitizeSerikatDagangSettings(room.serikatDagangSettings);
+      const created = createSerikatDagangMatch({
+        players: activePlayers,
+        settings,
+        shuffleFn: shuffleSerikatItems,
+      });
+      const serikatState = created.state;
+
+      saveServerState = {
+        roundId,
+        roundNumber: nextRoundNum,
+        locationName: 'Kepulauan Serikat Dagang',
+        spyUids: [],
+        spyNames: [],
+        serikatDevDeck: created.devDeck,
+        serikatHandsByUid: created.handsByUid,
+        createdAtMs: now,
+      };
+      const secretsByUid: Record<string, PlayerSecretDoc> = {};
+      for (const pUid of serikatState.turnOrder) {
+        secretsByUid[pUid] = {
+          uid: pUid,
+          roundId,
+          gameType: 'serikat_dagang',
+          serikatHand: created.handsByUid[pUid] ?? [],
+        };
+      }
+      replaceRoundSecrets = { roundId, secretsByUid };
+
+      room.status = 'playing';
+      room.roundNumber = nextRoundNum;
+      room.currentRoundId = roundId;
+      room.roundEndsAtMs = 0;
+      room.firstSpeakerUid = serikatState.currentTurnUid;
+      room.serikatDagangSettings = settings;
+      room.serikatDagangState = serikatState;
+      room.activeVote = null;
+      room.pendingSpyGuess = null;
+      room.lastRoundResult = null;
+      room.updatedAt = now;
+      pushSys(
+        `Serikat Dagang dimulai! Giliran pertama: ${serikatState.currentTurnName}.`,
+      );
+      result = { roundId, roundNumber: nextRoundNum };
+      break;
+    }
+
+    case 'placeSerikatInitial': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const targetId = Math.round(Number(payload.targetId ?? -1));
+      const { state: nextState } = placeSerikatInitial({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+        targetId,
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      result = { phase: nextState.phase, actionSeq: nextState.actionSeq };
+      break;
+    }
+
+    case 'rollSerikatDice': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      const { state: nextState } = rollSerikatDice({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+        dicePair: [d1, d2],
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      result = { phase: nextState.phase, lastRoll: nextState.lastRoll };
+      break;
+    }
+
+    case 'discardSerikatResources': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const discardRaw =
+        payload.discard && typeof payload.discard === 'object'
+          ? (payload.discard as Partial<Record<SerikatResourceId, number>>)
+          : {};
+      const { state: nextState } = discardSerikatResources({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+        discard: discardRaw,
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      result = { phase: nextState.phase };
+      break;
+    }
+
+    case 'moveSerikatPirate': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const hexIndex = Math.round(Number(payload.hexIndex ?? -1));
+      const victimUid =
+        typeof payload.victimUid === 'string' && payload.victimUid !== ''
+          ? payload.victimUid
+          : null;
+      const { state: nextState } = moveSerikatPirate({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+        hexIndex,
+        victimUid,
+        pickRandomIndexFn: pickRandomSerikatIndex,
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      result = { phase: nextState.phase };
+      break;
+    }
+
+    case 'buildSerikatStructure': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const rawKind = String(payload.kind ?? '');
+      if (rawKind !== 'jalur' && rawKind !== 'kampung' && rawKind !== 'benteng') {
+        throw new BridgeError('Jenis bangunan tidak valid.');
+      }
+      const targetId = Math.round(Number(payload.targetId ?? -1));
+      const { state: nextState } = buildSerikatStructure({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+        kind: rawKind,
+        targetId,
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      scoreDeltas = finalizeSerikatIfGameOver(room, nextState, now, pushSys);
+      result = { phase: nextState.phase };
+      break;
+    }
+
+    case 'tradeSerikatBank': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const giveRes = String(payload.giveResource ?? '') as SerikatResourceId;
+      const recvRes = String(payload.receiveResource ?? '') as SerikatResourceId;
+      const { state: nextState } = tradeSerikatBank({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+        giveResource: giveRes,
+        receiveResource: recvRes,
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      result = { phase: nextState.phase };
+      break;
+    }
+
+    case 'proposeSerikatTrade': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const targetUid =
+        typeof payload.targetUid === 'string' && payload.targetUid !== ''
+          ? payload.targetUid
+          : null;
+      const offerRaw =
+        payload.offer && typeof payload.offer === 'object'
+          ? (payload.offer as Partial<Record<SerikatResourceId, number>>)
+          : {};
+      const reqRaw =
+        payload.request && typeof payload.request === 'object'
+          ? (payload.request as Partial<Record<SerikatResourceId, number>>)
+          : {};
+      const { state: nextState } = proposeSerikatTrade({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+        targetUid,
+        offer: offerRaw,
+        request: reqRaw,
+        nowMs: now,
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      result = { phase: nextState.phase };
+      break;
+    }
+
+    case 'respondSerikatTrade': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const rawDecision = String(payload.decision ?? '');
+      if (rawDecision !== 'accept' && rawDecision !== 'reject' && rawDecision !== 'cancel') {
+        throw new BridgeError('Keputusan barter tidak valid.');
+      }
+      const { state: nextState } = respondSerikatTrade({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+        decision: rawDecision,
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      result = { phase: nextState.phase };
+      break;
+    }
+
+    case 'buySerikatCard': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState || !serverState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const out = buySerikatCard({
+        state: room.serikatDagangState,
+        devDeck: serverState.serikatDevDeck ?? [],
+        handsByUid: serverState.serikatHandsByUid ?? {},
+        actorUid: actor.uid,
+      });
+      saveServerState = {
+        ...serverState,
+        serikatDevDeck: out.devDeck,
+        serikatHandsByUid: out.handsByUid,
+      };
+      const existingSec = playerSecretsByUid[actor.uid];
+      upsertSecrets = {
+        [actor.uid]: {
+          ...(existingSec ?? { uid: actor.uid, roundId: currentRoundId, gameType: 'serikat_dagang' }),
+          gameType: 'serikat_dagang',
+          serikatHand: out.handsByUid[actor.uid] ?? [],
+        },
+      };
+      room.serikatDagangState = out.state;
+      room.updatedAt = now;
+      scoreDeltas = finalizeSerikatIfGameOver(room, out.state, now, pushSys);
+      result = { phase: out.state.phase, devDeckRemaining: out.state.devDeckRemaining };
+      break;
+    }
+
+    case 'playSerikatCard': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState || !serverState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const cardId = String(payload.cardId ?? '');
+      const res =
+        typeof payload.resource === 'string' && payload.resource !== ''
+          ? (payload.resource as SerikatResourceId)
+          : undefined;
+      const res2 =
+        typeof payload.secondResource === 'string' && payload.secondResource !== ''
+          ? (payload.secondResource as SerikatResourceId)
+          : undefined;
+      const out = playSerikatCard({
+        state: room.serikatDagangState,
+        handsByUid: serverState.serikatHandsByUid ?? {},
+        actorUid: actor.uid,
+        cardId,
+        resource: res,
+        secondResource: res2,
+      });
+      saveServerState = {
+        ...serverState,
+        serikatHandsByUid: out.handsByUid,
+      };
+      const existingSec = playerSecretsByUid[actor.uid];
+      upsertSecrets = {
+        [actor.uid]: {
+          ...(existingSec ?? { uid: actor.uid, roundId: currentRoundId, gameType: 'serikat_dagang' }),
+          gameType: 'serikat_dagang',
+          serikatHand: out.handsByUid[actor.uid] ?? [],
+        },
+      };
+      room.serikatDagangState = out.state;
+      room.updatedAt = now;
+      scoreDeltas = finalizeSerikatIfGameOver(room, out.state, now, pushSys);
+      result = { phase: out.state.phase };
+      break;
+    }
+
+    case 'endSerikatTurn': {
+      const actor = resolveActor(senderUid, payload, playersByUid);
+      if (room.status !== 'playing' || !room.serikatDagangState) {
+        throw new BridgeError('Permainan Serikat Dagang belum dimulai.');
+      }
+      const { state: nextState } = endSerikatTurn({
+        state: room.serikatDagangState,
+        actorUid: actor.uid,
+      });
+      room.serikatDagangState = nextState;
+      room.updatedAt = now;
+      result = { phase: nextState.phase, turnNumber: nextState.turnNumber };
+      break;
+    }
+
     // ===================== RETURN TO LOBBY =====================
     case 'returnRoomToLobby':
     case 'returnKataKataToLobby':
@@ -4308,7 +4736,8 @@ export function dispatchRoomActionBridge(
     case 'returnUlarTanggaToLobby':
     case 'returnCumaBercandaToLobby':
     case 'returnMejaPembohongToLobby':
-    case 'returnBosKakiLimaToLobby': {
+    case 'returnBosKakiLimaToLobby':
+    case 'returnSerikatDagangToLobby': {
       requireHost(senderUid, room);
       room.status = 'lobby';
       room.activeVote = null;
@@ -4323,6 +4752,7 @@ export function dispatchRoomActionBridge(
       room.cumaBercandaState = null;
       room.mejaPembohongState = null;
       room.bosKakiLimaState = null;
+      room.serikatDagangState = null;
       room.updatedAt = now;
       break;
     }
@@ -4374,6 +4804,7 @@ export function dispatchRoomActionBridge(
       room.cumaBercandaState = null;
       room.mejaPembohongState = null;
       room.bosKakiLimaState = null;
+      room.serikatDagangState = null;
       room.activeVote = null;
       room.pendingSpyGuess = null;
       room.lastRoundResult = null;

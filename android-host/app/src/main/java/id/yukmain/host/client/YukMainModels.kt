@@ -115,6 +115,7 @@ object GameCatalog {
         "cuma_bercanda",
         "meja_pembohong",
         "bos_kaki_lima",
+        "serikat_dagang",
     )
 
     val CATEGORY_TABS = listOf(
@@ -323,6 +324,26 @@ object GameCatalog {
                 "Beli lapak kuliner Nusantara atau lelang ke pemain lain, kumpulkan satu warna distrik untuk sewa 2x lipat, dan bangun hingga Pusat Kuliner!",
                 "Hati-hati razia Satpol-PP (maks 3x sebelum masuk Lapas) dan gunakan Kartu Sakti (Cucu Presiden / Tahanan Rumah) atau ajukan Dagang P2P.",
                 "Bos terakhir yang bertahan, pemilik kekayaan tertinggi saat batas tahun, atau pencapai Target Kekayaan menjadi juara!",
+            ),
+        ),
+        GameCatalogItem(
+            id = "serikat_dagang",
+            number = 11,
+            category = "permainan_papan",
+            categoryLabel = "Permainan Papan",
+            title = "Serikat Dagang",
+            subtitle = "Eksplorasi Kepulauan & Barter Komoditas",
+            description = "Kuasai kepulauan heksagonal Nusantara! Panen kayu, batu, rempah, padi, dan emas setiap lemparan dadu, buka jalur pelabuhan, dan raih 10 Poin Kejayaan!",
+            minPlayers = 2,
+            maxPlayers = 6,
+            durationLabel = "25-45 Menit",
+            isNativePlayable = true,
+            rulesSummary = listOf(
+                "2 sampai 6 nakhoda menaruh 2 Pos Kampung dan 2 Jalur Perahu awal pada titik sudut kepulauan heksagonal.",
+                "Setiap giliran, 2 dadu dilempar dan seluruh bangunan di tepi heks dengan angka cocok memanen komoditas serentak (Benteng 2x).",
+                "Jika dadu berjumlah 7, pemain ber-stok lebih dari 7 kartu membuang separuh, dan Bajak Laut dipindahkan untuk memblokir pulau serta menyita 1 kartu.",
+                "Tukar komoditas lewat Pelabuhan 3:1 / 2:1 atau ajukan Barter langsung ke pemain lain, lalu beli Kartu Niaga rahasia.",
+                "Capai Target Poin Kejayaan lewat Kampung, Benteng, Raja Jalur (+2 VP), Armada Terbesar (+2 VP), dan Piagam Kejayaan!",
             ),
         ),
     )
@@ -622,6 +643,7 @@ data class PlayerSecretItem(
     val mejaHand: List<MejaCardItem> = emptyList(),
     val ularHeroClass: String? = null,
     val ularBag: List<String> = emptyList(),
+    val serikatHand: List<SerikatDevCardItem> = emptyList(),
 )
 
 data class ChatMessageItem(
@@ -669,6 +691,7 @@ data class RoomStateDoc(
     val mejaPembohongSettings: MejaPembohongSettingsItem? = null,
     val ularTanggaSettings: UlarTanggaSettingsItem? = null,
     val bosKakiLimaSettings: BosKakiLimaSettingsItem? = null,
+    val serikatDagangSettings: SerikatDagangSettingsItem? = null,
     val eliminatedUids: List<String>,
     val eliminationLog: List<EliminationEntryItem>,
     val frequencyState: FrequencyStateItem?,
@@ -679,6 +702,7 @@ data class RoomStateDoc(
     val mejaPembohongState: MejaPembohongStateItem? = null,
     val ularTanggaState: UlarTanggaStateItem? = null,
     val bosKakiLimaState: BosKakiLimaStateItem? = null,
+    val serikatDagangState: SerikatDagangStateItem? = null,
     val activeVote: VoteStateItem?,
     val pendingSpyGuess: PendingSpyGuessItem?,
     val lastRoundResult: RoundResultItem?,
@@ -879,6 +903,7 @@ object YukMainJsonParser {
             mejaPembohongSettings = YukMainPhase2JsonParser.parseMejaPembohongSettings(obj.optJSONObject("mejaPembohongSettings")),
             ularTanggaSettings = YukMainPhase3JsonParser.parseUlarTanggaSettings(obj.optJSONObject("ularTanggaSettings")),
             bosKakiLimaSettings = YukMainPhase3JsonParser.parseBosKakiLimaSettings(obj.optJSONObject("bosKakiLimaSettings")),
+            serikatDagangSettings = YukMainPhase3JsonParser.parseSerikatDagangSettings(obj.optJSONObject("serikatDagangSettings")),
             eliminatedUids = jsonArrayToStrings(obj.optJSONArray("eliminatedUids")),
             eliminationLog = elimLog,
             frequencyState = parseFrequencyState(obj.optJSONObject("frequencyState")),
@@ -889,6 +914,7 @@ object YukMainJsonParser {
             mejaPembohongState = YukMainPhase2JsonParser.parseMejaPembohongState(obj.optJSONObject("mejaPembohongState")),
             ularTanggaState = YukMainPhase3JsonParser.parseUlarTanggaState(obj.optJSONObject("ularTanggaState")),
             bosKakiLimaState = YukMainPhase3JsonParser.parseBosKakiLimaState(obj.optJSONObject("bosKakiLimaState")),
+            serikatDagangState = YukMainPhase3JsonParser.parseSerikatDagangState(obj.optJSONObject("serikatDagangState")),
             activeVote = parseVoteState(obj.optJSONObject("activeVote")),
             pendingSpyGuess = parsePendingSpyGuess(obj.optJSONObject("pendingSpyGuess")),
             lastRoundResult = parseRoundResult(obj.optJSONObject("lastRoundResult")),
@@ -1126,6 +1152,7 @@ object YukMainJsonParser {
                 mejaHand = YukMainPhase2JsonParser.parseMejaCards(sec.optJSONArray("mejaHand")),
                 ularHeroClass = sec.optStringOrNull("ularHeroClass"),
                 ularBag = YukMainPhase3JsonParser.parseUlarBag(sec.optJSONArray("ularBag")),
+                serikatHand = YukMainPhase3JsonParser.parseSerikatHand(sec.optJSONArray("serikatHand")),
             )
         }
         return map

@@ -16,6 +16,7 @@ import bercandaCover from '@/src/assets/images/yukmain_bercanda_cover_1795948258
 import ularCover from '@/src/assets/images/yukmain_ular_cover_1795263812261.jpg';
 import mejaCover from '@/src/assets/images/yukmain_meja_cover_1795790293388.jpg';
 import bosCover from '@/src/assets/images/yukmain_bos_cover_1795959097954.jpg';
+import serikatCover from '@/src/assets/images/yukmain_serikat_cover_1796743750054.jpg';
 import { PARTY_GAMES } from '@/lib/games/registry';
 import { ApkDownloadAction } from '@/components/hub/ApkDownloadAction';
 import { ThemeToggleButton } from '@/components/theme/ThemeToggleButton';
@@ -35,6 +36,7 @@ const GAME_SHOWCASE = [
   { id: 'cuma_bercanda', title: 'Cuma Bercanda', cover: bercandaCover },
   { id: 'meja_pembohong', title: 'Meja Pembohong', cover: mejaCover },
   { id: 'bos_kaki_lima', title: 'Bos Kaki Lima', cover: bosCover },
+  { id: 'serikat_dagang', title: 'Serikat Dagang', cover: serikatCover },
 ];
 
 const DESIGN_PRINCIPLES = [
