@@ -171,6 +171,7 @@ describe('Ular Tangga RP Engine & Scenario Packs', () => {
     });
     expect(bounceRes.finished).toBe(false);
     expect(bounceRes.state.heroesByUid[pA].tile).toBe(97);
+    expect(bounceRes.state.lastRoll?.rollSeq).toBe(1);
 
     // 2. Monster encounter on pasar_mistis (tile 13) for pB
     const monsterPrep = {
@@ -188,6 +189,7 @@ describe('Ular Tangga RP Engine & Scenario Packs', () => {
     });
     expect(hitMonster.state.phase).toBe('encounter');
     expect(hitMonster.state.activeEncounter?.type).toBe('monster');
+    expect(hitMonster.state.lastRoll?.rollSeq).toBe(2);
 
     const wonFight = resolveUlarEncounter({
       state: hitMonster.state,
@@ -198,6 +200,8 @@ describe('Ular Tangga RP Engine & Scenario Packs', () => {
     });
     expect(wonFight.state.heroesByUid[pB].tile).toBe(15);
     expect(wonFight.state.heroesByUid[pB].monstersDefeated).toBe(1);
+    // Resolving encounter advances turnNumber without emitting a new rollSeq
+    expect(wonFight.state.lastRoll?.rollSeq).toBe(2);
 
     // 3. Exact win at 100 for pC => score deltas +5, +3, +2
     const winPrep = {
@@ -215,6 +219,7 @@ describe('Ular Tangga RP Engine & Scenario Packs', () => {
     });
     expect(winRes.finished).toBe(true);
     expect(winRes.state.winnerUid).toBe(pC);
+    expect(winRes.state.lastRoll?.rollSeq).toBe(3);
     const deltas = calculateUlarTanggaScoreDeltas(winRes.state);
     expect(deltas[pC]).toBe(5);
     expect(deltas[pA]).toBe(3);

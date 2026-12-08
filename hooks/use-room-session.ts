@@ -79,8 +79,9 @@ export function useRoomSession(params: {
     let wsEnabled = false;
     let wsBackoffAttempt = 0;
     let inFlight = false;
-    let pendingImmediate = false;
+    let pendingSyncMode: 'none' | 'incremental' | 'full' = 'none';
     let latestVersion = 0;
+    let lastPresenceSignature = '';
     let lastHeartbeatAtMs = 0;
     let currentStatus: string = 'lobby';
     let consecutiveErrors = 0;
@@ -126,7 +127,7 @@ export function useRoomSession(params: {
             if (msg.type === 'version') {
               if (typeof msg.version !== 'number' || msg.version > latestVersion) {
                 if (pollTimer !== null) window.clearTimeout(pollTimer);
-                void pollOnce(true);
+                void pollOnce(false, true);
               }
             }
           } catch {
@@ -159,11 +160,13 @@ export function useRoomSession(params: {
       }
     };
 
-    const pollOnce = async (forceFullSnapshot: boolean) => {
+    const pollOnce = async (forceFullSnapshot: boolean, immediate = forceFullSnapshot) => {
       if (closed) return;
       if (inFlight) {
         if (forceFullSnapshot) {
-          pendingImmediate = true;
+          pendingSyncMode = 'full';
+        } else if (immediate && pendingSyncMode === 'none') {
+          pendingSyncMode = 'incremental';
         }
         return;
       }
@@ -193,19 +196,30 @@ export function useRoomSession(params: {
           ensureWebSocketConnected();
         }
 
-        if (typeof snap.version === 'number' && snap.version > 0) {
+        // Ignore stale out-of-order snapshots from slower overlapping requests
+        if (typeof snap.version === 'number' && snap.version > 0 && snap.version < latestVersion) {
+          return;
+        }
+
+        if (typeof snap.version === 'number' && snap.version > latestVersion) {
           latestVersion = snap.version;
         }
 
         if (snap.unchanged) {
           if (snap.presence) {
             const nextPresence = snap.presence;
-            setOnlineState((prev) =>
-              prev.key === currentKey ? { ...prev, presence: nextPresence } : prev,
-            );
+            const nextPresenceSig = JSON.stringify(nextPresence);
+            if (nextPresenceSig !== lastPresenceSignature) {
+              lastPresenceSignature = nextPresenceSig;
+              setOnlineState((prev) =>
+                prev.key === currentKey ? { ...prev, presence: nextPresence } : prev,
+              );
+            }
           }
         } else if (snap.room) {
           currentStatus = snap.room.status;
+          const nextPresence = snap.presence ?? {};
+          lastPresenceSignature = JSON.stringify(nextPresence);
           setOnlineState({
             key: currentKey,
             loaded: true,
@@ -215,7 +229,7 @@ export function useRoomSession(params: {
             mySecretsBySeat: snap.mySecretsBySeat ?? {},
             revealedSecrets: snap.revealedSecrets ?? {},
             messages: snap.messages ?? [],
-            presence: snap.presence ?? {},
+            presence: nextPresence,
           });
         }
       } catch (err) {
@@ -236,9 +250,10 @@ export function useRoomSession(params: {
       } finally {
         inFlight = false;
         if (!closed) {
-          if (pendingImmediate) {
-            pendingImmediate = false;
-            void pollOnce(true);
+          if (pendingSyncMode !== 'none') {
+            const mode = pendingSyncMode;
+            pendingSyncMode = 'none';
+            void pollOnce(mode === 'full', true);
           } else {
             scheduleNext();
           }
@@ -248,13 +263,13 @@ export function useRoomSession(params: {
 
     const unsubMutation = subscribeRoomMutation(roomId, () => {
       if (pollTimer !== null) window.clearTimeout(pollTimer);
-      void pollOnce(true);
+      void pollOnce(latestVersion === 0, true);
     });
 
     const handleVisibility = () => {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         if (pollTimer !== null) window.clearTimeout(pollTimer);
-        void pollOnce(true);
+        void pollOnce(latestVersion === 0, true);
       }
     };
 
@@ -263,7 +278,7 @@ export function useRoomSession(params: {
         ensureWebSocketConnected();
       }
       if (pollTimer !== null) window.clearTimeout(pollTimer);
-      void pollOnce(true);
+      void pollOnce(latestVersion === 0, true);
     };
 
     if (typeof document !== 'undefined') {

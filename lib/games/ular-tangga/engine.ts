@@ -433,6 +433,7 @@ export function rollDiceAndMove(params: {
   const bonus = actor.bonusSteps;
   const fromTile = actor.tile;
   const rawDest = fromTile + dice + bonus;
+  const nextRollSeq = (state.lastRoll?.rollSeq ?? 0) + 1;
 
   let landedTile = rawDest;
   let bounceNote = '';
@@ -464,6 +465,7 @@ export function rollDiceAndMove(params: {
         ...state,
         phase: 'reveal',
         lastRoll: {
+          rollSeq: nextRollSeq,
           uid: actorUid,
           displayName: actor.displayName,
           dice,
@@ -535,6 +537,7 @@ export function rollDiceAndMove(params: {
         ...state,
         phase: 'encounter',
         lastRoll: {
+          rollSeq: nextRollSeq,
           uid: actorUid,
           displayName: actor.displayName,
           dice,
@@ -569,6 +572,7 @@ export function rollDiceAndMove(params: {
         ...state,
         phase: 'encounter',
         lastRoll: {
+          rollSeq: nextRollSeq,
           uid: actorUid,
           displayName: actor.displayName,
           dice,
@@ -594,6 +598,7 @@ export function rollDiceAndMove(params: {
   const updatedState: UlarTanggaState = {
     ...state,
     lastRoll: {
+      rollSeq: nextRollSeq,
       uid: actorUid,
       displayName: actor.displayName,
       dice,

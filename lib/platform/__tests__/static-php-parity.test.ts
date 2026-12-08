@@ -161,6 +161,10 @@ describe('Static Export + PHP 8 + PDO MySQL Architecture Parity', () => {
     expect(mejaPhp).toContain('function yukmain_meja_decks');
     expect(mejaPhp).toContain('in_array($challengerUid, $state[\'livingUids\'] ?? [], true)');
     expect(mejaPhp).toContain('$expectedClaimId');
+
+    const ularPhp = readFileSync(resolve(ROOT, 'public/api/lib/engine_ular_tangga.php'), 'utf8');
+    expect(ularPhp).toContain('$nextRollSeq = ((int) ($prevRoll[\'rollSeq\'] ?? 0)) + 1;');
+    expect(ularPhp).toContain("'rollSeq'     => $nextRollSeq");
   });
 
   it('ships all 21 illustrated card assets for Meja Pembohong', () => {

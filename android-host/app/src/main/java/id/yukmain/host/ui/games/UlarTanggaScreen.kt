@@ -325,7 +325,8 @@ fun UlarTanggaRoomScreen(
         else -> "nusantara"
     }
     val diceRollKey = state.lastRoll?.let { r ->
-        "${state.turnNumber}:${r.uid}:${r.dice}:${r.bonus}:${r.fromTile}:${r.toTile}"
+        if (r.rollSeq > 0) "seq:${r.rollSeq}:${r.uid}"
+        else "${r.uid}:${r.dice}:${r.bonus}:${r.fromTile}:${r.toTile}"
     }.orEmpty()
 
     var zoomFollow by remember { mutableStateOf(false) }
@@ -1051,7 +1052,8 @@ internal fun UlarTanggaBoardCanvas(
     val ladders = scenario?.ladders ?: emptyList()
 
     val rollSig = state.lastRoll?.let { r ->
-        "${state.turnNumber}:${r.uid}:${r.dice}:${r.fromTile}:${r.toTile}"
+        if (r.rollSeq > 0) "seq:${r.rollSeq}:${r.uid}"
+        else "${r.uid}:${r.dice}:${r.bonus}:${r.fromTile}:${r.toTile}"
     }.orEmpty()
 
     // Smooth 60fps XY hop, ladder climb, and cubic Bezier snake slide choreography

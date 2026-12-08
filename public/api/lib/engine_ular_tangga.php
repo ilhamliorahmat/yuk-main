@@ -444,6 +444,8 @@ function yukmain_ut_roll_dice_and_move(
     $bonus = (int) ($actor['bonusSteps'] ?? 0);
     $fromTile = (int) $actor['tile'];
     $rawDest = $fromTile + $dice + $bonus;
+    $prevRoll = is_array($state['lastRoll'] ?? null) ? $state['lastRoll'] : null;
+    $nextRollSeq = ((int) ($prevRoll['rollSeq'] ?? 0)) + 1;
 
     $landedTile = $rawDest;
     $bounceNote = '';
@@ -473,6 +475,7 @@ function yukmain_ut_roll_dice_and_move(
             'state' => array_merge($state, [
                 'phase'       => 'reveal',
                 'lastRoll'    => [
+                    'rollSeq'     => $nextRollSeq,
                     'uid'         => $actorUid,
                     'displayName' => $actor['displayName'],
                     'dice'        => $dice,
@@ -562,6 +565,7 @@ function yukmain_ut_roll_dice_and_move(
             'state' => array_merge($state, [
                 'phase'           => 'encounter',
                 'lastRoll'        => [
+                    'rollSeq'     => $nextRollSeq,
                     'uid'         => $actorUid,
                     'displayName' => $actor['displayName'],
                     'dice'        => $dice,
@@ -595,6 +599,7 @@ function yukmain_ut_roll_dice_and_move(
             'state' => array_merge($state, [
                 'phase'           => 'encounter',
                 'lastRoll'        => [
+                    'rollSeq'     => $nextRollSeq,
                     'uid'         => $actorUid,
                     'displayName' => $actor['displayName'],
                     'dice'        => $dice,
@@ -620,6 +625,7 @@ function yukmain_ut_roll_dice_and_move(
     $heroes[$actorUid] = $nextHero;
     $updatedState = array_merge($state, [
         'lastRoll'    => [
+            'rollSeq'     => $nextRollSeq,
             'uid'         => $actorUid,
             'displayName' => $actor['displayName'],
             'dice'        => $dice,

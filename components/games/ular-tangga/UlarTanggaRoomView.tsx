@@ -24,6 +24,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { getUlarRollSignature } from '@/lib/games/ular-tangga/choreography';
 import {
   getUlarScenarioPack,
   ULAR_HERO_CLASSES,
@@ -879,11 +880,7 @@ export function UlarTanggaRoomView({
                           <UlarDice3D
                             value={uts.lastRoll?.dice ?? null}
                             bonus={uts.lastRoll?.bonus ?? 0}
-                            rollKey={
-                              uts.lastRoll
-                                ? `${uts.turnNumber}-${uts.lastRoll.uid}-${uts.lastRoll.dice}-${uts.lastRoll.fromTile}`
-                                : 'initial'
-                            }
+                            rollKey={getUlarRollSignature(uts) || 'initial'}
                             rollerName={uts.lastRoll?.displayName ?? null}
                             artStyle={scenarioPack.artStyle}
                             compact

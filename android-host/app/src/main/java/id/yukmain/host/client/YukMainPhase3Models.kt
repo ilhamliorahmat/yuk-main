@@ -98,6 +98,7 @@ data class UlarEncounterStateItem(
 )
 
 data class UlarTanggaRollInfoItem(
+    val rollSeq: Int = 0,
     val uid: String,
     val displayName: String,
     val dice: Int,
@@ -650,6 +651,7 @@ object YukMainPhase3JsonParser {
         val rollObj = obj.optJSONObject("lastRoll")
         val lastRoll = if (rollObj != null) {
             UlarTanggaRollInfoItem(
+                rollSeq = rollObj.optInt("rollSeq", 0),
                 uid = rollObj.optString("uid"),
                 displayName = rollObj.optString("displayName"),
                 dice = rollObj.optInt("dice", 1),

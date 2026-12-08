@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   buildUlarRollChoreography,
   evaluateUlarSnakePct,
+  getUlarRollSignature,
   getUlarTileCoord,
 } from '../choreography';
 import { getUlarScenarioPack } from '../packs';
+import type { UlarTanggaState } from '../../types';
 
 describe('Ular Tangga RP Choreography', () => {
   it('computes boustrophedon coordinates for tile 1, 10, 11, and 100', () => {
@@ -93,5 +95,51 @@ describe('Ular Tangga RP Choreography', () => {
 
     expect(choreo.hopTiles).toEqual([99, 100, 99, 98, 97]);
     expect(choreo.slideKind).toBe('none');
+  });
+
+  it('keys roll signature on core rollSeq so encounter turn bumps do not replay rolls', () => {
+    const baseState: UlarTanggaState = {
+      scenarioId: 'menara_nusantara',
+      boardMode: 'standar',
+      exactFinishBounce: true,
+      phase: 'encounter',
+      turnOrder: ['u1', 'u2'],
+      currentTurnIndex: 0,
+      currentTurnUid: 'u1',
+      currentTurnName: 'Hero 1',
+      turnNumber: 4,
+      usedSkillThisTurn: false,
+      usedItemThisTurn: false,
+      lastRoll: {
+        rollSeq: 4,
+        uid: 'u1',
+        displayName: 'Hero 1',
+        dice: 5,
+        bonus: 0,
+        fromTile: 8,
+        toTile: 13,
+        summary: 'Hero 1 melempar dadu 5',
+      },
+      activeEncounter: null,
+      heroesByUid: {},
+      eventLog: [],
+    };
+
+    const sigBefore = getUlarRollSignature(baseState);
+    const sigAfterEncounterTurnBump = getUlarRollSignature({
+      ...baseState,
+      phase: 'turn_action',
+      turnNumber: 5,
+      currentTurnUid: 'u2',
+    });
+    const sigOnNextIdenticalRoll = getUlarRollSignature({
+      ...baseState,
+      lastRoll: { ...baseState.lastRoll!, rollSeq: 5 },
+    });
+
+    expect(sigBefore).toBe('seq:4:u1');
+    expect(sigAfterEncounterTurnBump).toBe(sigBefore);
+    expect(sigOnNextIdenticalRoll).toBe('seq:5:u1');
+    expect(getUlarRollSignature({ ...baseState, lastRoll: null })).toBe('');
   });
 });

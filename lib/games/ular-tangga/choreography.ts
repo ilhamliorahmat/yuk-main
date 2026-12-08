@@ -200,6 +200,15 @@ export function buildUlarRollChoreography(params: {
   };
 }
 
+export function getUlarRollSignature(state: UlarTanggaState | null | undefined): string {
+  const roll = state?.lastRoll;
+  if (!roll) return '';
+  if (typeof roll.rollSeq === 'number' && roll.rollSeq > 0) {
+    return `seq:${roll.rollSeq}:${roll.uid}`;
+  }
+  return `${roll.uid}:${roll.dice}:${roll.bonus}:${roll.fromTile}:${roll.toTile}`;
+}
+
 export function getChoreographyFromState(state: UlarTanggaState): UlarRollChoreography | null {
   if (!state.lastRoll) return null;
   const pack = getUlarScenarioPack(state.scenarioId);

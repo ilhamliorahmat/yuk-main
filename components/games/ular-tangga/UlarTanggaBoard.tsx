@@ -16,6 +16,7 @@ import {
   evaluateUlarSnakePct,
   getChoreographyFromState,
   getSnakeControlPoints,
+  getUlarRollSignature,
   getUlarTileCoord,
 } from '@/lib/games/ular-tangga/choreography';
 import {
@@ -187,19 +188,29 @@ export function UlarTanggaBoard({
   });
 
   const lastChoreoSigRef = useRef<string>('');
+  const latestStateRef = useRef<UlarTanggaState | null | undefined>(state);
+  useEffect(() => {
+    latestStateRef.current = state;
+  }, [state]);
 
-  const rollSig = state?.lastRoll
-    ? `${state.turnNumber}:${state.lastRoll.uid}:${state.lastRoll.dice}:${state.lastRoll.fromTile}:${state.lastRoll.toTile}`
-    : '';
+  const rollSig = getUlarRollSignature(state);
 
   useEffect(() => {
-    if (!state || !state.lastRoll || !rollSig) return;
+    if (!rollSig) {
+      lastChoreoSigRef.current = '';
+      return;
+    }
+    if (reducedMotion) {
+      lastChoreoSigRef.current = rollSig;
+      return;
+    }
     if (lastChoreoSigRef.current === rollSig) return;
+
+    const currentState = latestStateRef.current;
+    if (!currentState || !currentState.lastRoll) return;
     lastChoreoSigRef.current = rollSig;
 
-    if (reducedMotion) return;
-
-    const choreo = getChoreographyFromState(state);
+    const choreo = getChoreographyFromState(currentState);
     if (!choreo || choreo.hopTiles.length === 0) return;
 
     let cancelled = false;
@@ -323,11 +334,11 @@ export function UlarTanggaBoard({
       timers.forEach((id) => window.clearTimeout(id));
       window.cancelAnimationFrame(rafId);
     };
-  }, [state, rollSig, reducedMotion]);
+  }, [rollSig, reducedMotion]);
 
   const animatedPoseByUid = useMemo(
-    () => (rollSig && choreoVisual.sig === rollSig ? choreoVisual.poseByUid : {}),
-    [rollSig, choreoVisual],
+    () => (!reducedMotion && rollSig && choreoVisual.sig === rollSig ? choreoVisual.poseByUid : {}),
+    [reducedMotion, rollSig, choreoVisual],
   );
   const activeTileHighlight =
     rollSig && choreoVisual.sig === rollSig

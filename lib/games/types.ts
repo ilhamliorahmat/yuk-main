@@ -283,6 +283,7 @@ export interface UlarEncounterState {
 }
 
 export interface UlarTanggaRollInfo {
+  rollSeq: number;
   uid: string;
   displayName: string;
   dice: number;
