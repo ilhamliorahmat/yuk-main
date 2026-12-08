@@ -11,7 +11,7 @@ const YukMainAppContentDynamic = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="min-h-screen bg-[#F5EDF0] text-[#424C55] flex items-center justify-center p-6 text-sm font-medium">
+      <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-secondary flex items-center justify-center p-6 text-sm font-medium">
         Menyiapkan Yuk Main...
       </div>
     ),
@@ -22,7 +22,7 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F5EDF0] text-[#424C55] flex items-center justify-center p-6 text-sm font-medium">
+        <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-secondary flex items-center justify-center p-6 text-sm font-medium">
           Menyiapkan Yuk Main...
         </div>
       }

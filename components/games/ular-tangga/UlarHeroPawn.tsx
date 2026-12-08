@@ -110,7 +110,7 @@ export function UlarHeroPawn({
       {shielded && (
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-full border-2 border-[#2C5968] pointer-events-none"
+          className="absolute inset-0 rounded-full border-2 border-ym-cyan pointer-events-none"
         />
       )}
 
@@ -118,7 +118,7 @@ export function UlarHeroPawn({
       {isTurn && (
         <span
           aria-hidden="true"
-          className="absolute -bottom-0.5 w-8 h-3 sm:w-10 sm:h-3.5 rounded-full ring-2 ring-[#3D2C2E] pointer-events-none"
+          className="absolute -bottom-0.5 w-8 h-3 sm:w-10 sm:h-3.5 rounded-full ring-2 ring-ym-cta pointer-events-none"
         />
       )}
 
@@ -135,11 +135,11 @@ export function UlarHeroPawn({
             alt={displayName ? `Pion ${displayName}` : `Pion ${heroClass}`}
             referrerPolicy="no-referrer"
             draggable={false}
-            className="w-full h-full object-contain drop-shadow-[0_3px_4px_rgba(61,44,46,0.55)]"
+            className="w-full h-full object-contain drop-shadow-[0_3px_4px_rgba(15,19,34,0.55)]"
           />
         ) : (
           <div
-            className="w-6 h-6 rounded-full border border-[#3D2C2E]/60 flex items-center justify-center shadow"
+            className="w-6 h-6 rounded-full border border-ym-border/60 flex items-center justify-center shadow"
             style={{ backgroundColor: avatarColor }}
           >
             <FallbackClassIcon heroClass={heroClass} />
@@ -161,7 +161,7 @@ export function UlarHeroPawn({
       {/* Initial Monogram Chip for same-class disambiguation */}
       {showInitialBadge && initial && (
         <span
-          className={`absolute -top-0.5 -right-0.5 z-20 rounded-full border border-[#3D2C2E] font-black text-white flex items-center justify-center shadow ${preset.badge}`}
+          className={`absolute -top-0.5 -right-0.5 z-20 rounded-full border border-ym-bg font-black text-white flex items-center justify-center shadow ${preset.badge}`}
           style={{ backgroundColor: avatarColor }}
         >
           {initial}
@@ -172,9 +172,9 @@ export function UlarHeroPawn({
       {shielded && (
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-[#2C5968] border border-[#F5EDF0] p-0.5 shadow"
+          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-ym-cyan-solid border border-ym-bg p-0.5 shadow"
         >
-          <Shield className="w-2.5 h-2.5 text-[#F5EDF0]" />
+          <Shield className="w-2.5 h-2.5 text-ym-on-cyan" />
         </span>
       )}
     </div>

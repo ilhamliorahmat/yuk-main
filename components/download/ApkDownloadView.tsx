@@ -17,6 +17,7 @@ import {
   Smartphone,
   Wifi,
 } from 'lucide-react';
+import { ThemeToggleButton } from '@/components/theme/ThemeToggleButton';
 import { useOnlineStatus } from '@/hooks/use-pwa';
 
 export interface ApkMetadata {
@@ -132,36 +133,37 @@ export function ApkDownloadView() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col">
+    <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink flex flex-col">
       {/* 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#F5EDF0]/95 backdrop-blur-md border-b border-[#886F68]/30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-30 bg-ym-bg/95 backdrop-blur-md border-b border-ym-border/30">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
           <a
             href="/"
-            className="font-display text-xl font-extrabold tracking-tight text-[#3D2C2E] whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-display text-xl font-extrabold tracking-tight text-ym-ink whitespace-nowrap shrink-0 cursor-pointer"
           >
             Yuk Main
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#424C55]">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-ym-secondary">
             <a
               href="/"
-              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hover:text-ym-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Katalog Game
             </a>
             <a
               href="/about"
-              className="hover:text-[#3D2C2E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hover:text-ym-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Tentang Kreator
             </a>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <ThemeToggleButton />
             <a
               href="/"
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-xs sm:text-sm font-semibold text-[#F5EDF0] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-xs sm:text-sm font-semibold text-ym-cta-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Kembali ke Hub</span>
@@ -180,43 +182,43 @@ export function ApkDownloadView() {
             className="lg:col-span-7 space-y-6"
           >
             <div className="space-y-4">
-              <p className="text-xs sm:text-sm font-semibold text-[#424C55] flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-[#3D2C2E]">Android Edition</span>
-                <span aria-hidden="true" className="text-[#886F68]">·</span>
+              <p className="text-xs sm:text-sm font-semibold text-ym-secondary flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-ym-ink">Android Edition</span>
+                <span aria-hidden="true" className="text-ym-dim">·</span>
                 <span className="font-mono-tabular">id.yukmain.host</span>
-                <span aria-hidden="true" className="text-[#886F68]">·</span>
+                <span aria-hidden="true" className="text-ym-dim">·</span>
                 <span>Mode Host &amp; Pemain</span>
               </p>
 
-              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#3D2C2E] leading-[1.12] text-balance">
+              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-ym-ink leading-[1.12] text-balance">
                 Unduh Yuk Main untuk main bareng tanpa kuota internet.
               </h1>
 
-              <p className="text-sm sm:text-base text-[#424C55] leading-relaxed max-w-2xl">
-                Satu berkas ringan <span className="font-mono-tabular text-[#3D2C2E] font-semibold">yuk-main.apk</span> berisi
-                kerangka aplikasi ringkas (<strong className="text-[#3D2C2E]">Mode Host</strong> dan{' '}
-                <strong className="text-[#3D2C2E]">Mode Pemain</strong>). Saat dibuka pertama kali, aplikasi otomatis mengunduh
+              <p className="text-sm sm:text-base text-ym-secondary leading-relaxed max-w-2xl">
+                Satu berkas ringan <span className="font-mono-tabular text-ym-ink font-semibold">yuk-main.apk</span> berisi
+                kerangka aplikasi ringkas (<strong className="text-ym-ink">Mode Host</strong> dan{' '}
+                <strong className="text-ym-ink">Mode Pemain</strong>). Saat dibuka pertama kali, aplikasi otomatis mengunduh
                 data inti mesin (~73 KB), lalu setiap permainan bisa diunduh satuan sesuai kebutuhan (33 hingga 680 KB per game).
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div className="rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 p-4 flex items-start gap-3">
-                <Wifi className="w-5 h-5 text-[#3D2C2E] shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-ym-surface border border-ym-border/45 p-4 flex items-start gap-3">
+                <Wifi className="w-5 h-5 text-ym-accent shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-[#3D2C2E]">Mode Host &amp; Mode Pemain</p>
-                  <p className="text-xs text-[#424C55] mt-1 leading-relaxed">
+                  <p className="text-sm font-bold text-ym-ink">Mode Host &amp; Mode Pemain</p>
+                  <p className="text-xs text-ym-secondary mt-1 leading-relaxed">
                     Semua HP Android yang memasang APK ini bisa membuka room sebagai Host atau langsung masuk ke
                     permainan milik Host lain sebagai Pemain.
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 p-4 flex items-start gap-3">
-                <QrCode className="w-5 h-5 text-[#3D2C2E] shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-ym-surface border border-ym-border/45 p-4 flex items-start gap-3">
+                <QrCode className="w-5 h-5 text-ym-accent shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-[#3D2C2E]">Gabung via QR atau Browser</p>
-                  <p className="text-xs text-[#424C55] mt-1 leading-relaxed">
+                  <p className="text-sm font-bold text-ym-ink">Gabung via QR atau Browser</p>
+                  <p className="text-xs text-ym-secondary mt-1 leading-relaxed">
                     Pemindai QR terpasang langsung di mode Pemain, atau teman satu Wi-Fi/hotspot bisa membuka tautan
                     LAN lewat Chrome dan Safari.
                   </p>
@@ -230,47 +232,47 @@ export function ApkDownloadView() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-6 space-y-6"
+            className="lg:col-span-5 rounded-2xl bg-ym-surface border border-ym-border/45 p-6 space-y-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-12 h-12 rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 flex items-center justify-center shrink-0 text-[#3D2C2E]">
+                <div className="w-12 h-12 rounded-xl bg-ym-elevated border border-ym-border/40 flex items-center justify-center shrink-0 text-ym-ink">
                   <Smartphone className="w-6 h-6" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="font-display text-lg font-bold text-[#3D2C2E] truncate">yuk-main.apk</h2>
-                  <p className="text-xs text-[#424C55] font-mono-tabular truncate">
+                  <h2 className="font-display text-lg font-bold text-ym-ink truncate">yuk-main.apk</h2>
+                  <p className="text-xs text-ym-secondary font-mono-tabular truncate">
                     Paket Android Host &amp; Pemain (APK)
                   </p>
                 </div>
               </div>
             </div>
 
-            <dl className="grid grid-cols-2 gap-3 text-xs border-y border-[#886F68]/35 py-4">
+            <dl className="grid grid-cols-2 gap-3 text-xs border-y border-ym-border/35 py-4">
               <div className="space-y-1">
-                <dt className="text-[#424C55] flex items-center gap-1.5">
-                  <FileArchive className="w-3.5 h-3.5 text-[#886F68]" />
+                <dt className="text-ym-secondary flex items-center gap-1.5">
+                  <FileArchive className="w-3.5 h-3.5 text-ym-dim" />
                   <span>Versi Paket</span>
                 </dt>
-                <dd className="font-mono-tabular text-sm font-bold text-[#3D2C2E]">
+                <dd className="font-mono-tabular text-sm font-bold text-ym-ink">
                   {isReady ? `v${meta.versionName}` : status === 'loading' && !isLocalHost && isOnline ? 'Memeriksa...' : 'Belum tersedia'}
                 </dd>
               </div>
 
               <div className="space-y-1">
-                <dt className="text-[#424C55] flex items-center gap-1.5">
-                  <HardDrive className="w-3.5 h-3.5 text-[#886F68]" />
+                <dt className="text-ym-secondary flex items-center gap-1.5">
+                  <HardDrive className="w-3.5 h-3.5 text-ym-dim" />
                   <span>Ukuran Berkas</span>
                 </dt>
-                <dd className="font-mono-tabular text-sm font-bold text-[#3D2C2E]">
+                <dd className="font-mono-tabular text-sm font-bold text-ym-ink">
                   {isReady && sizeLabel ? sizeLabel : status === 'loading' && !isLocalHost && isOnline ? 'Memeriksa...' : '-'}
                 </dd>
               </div>
             </dl>
 
             {isLocalHost ? (
-              <div className="rounded-xl bg-[#F5EDF0] border border-[#166534]/50 px-4 py-3 text-xs text-[#166534] font-medium flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-ym-elevated border border-ym-emerald/50 px-4 py-3 text-xs text-ym-emerald font-medium flex items-start gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-ym-emerald shrink-0 mt-0.5" />
                 <span>
                   Anda sedang membuka Yuk Main dari sesi Android lokal di jaringan Wi-Fi atau hotspot ini.
                 </span>
@@ -280,13 +282,13 @@ export function ApkDownloadView() {
                 <button
                   type="button"
                   disabled
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#F5EDF0]/70 border border-[#886F68]/40 text-[#564B4D] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-ym-elevated/70 border border-ym-border/40 text-ym-dim text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
                 >
                   <Download className="w-4 h-4 shrink-0" />
                   <span>Koneksi Internet Diperlukan</span>
                 </button>
-                <p className="text-xs text-[#424C55] leading-relaxed">
-                  Sambungkan perangkat ke internet untuk mengunduh berkas <span className="font-mono-tabular font-semibold text-[#3D2C2E]">yuk-main.apk</span>.
+                <p className="text-xs text-ym-secondary leading-relaxed">
+                  Sambungkan perangkat ke internet untuk mengunduh berkas <span className="font-mono-tabular font-semibold text-ym-ink">yuk-main.apk</span>.
                 </p>
               </div>
             ) : isReady ? (
@@ -296,12 +298,12 @@ export function ApkDownloadView() {
                   download={isSameOriginDownload ? 'yuk-main.apk' : undefined}
                   referrerPolicy="no-referrer"
                   onClick={() => setDownloadTriggered(true)}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D2C2E]"
+                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ym-cta"
                 >
                   <Download className="w-4 h-4 shrink-0" />
                   <span>Unduh yuk-main.apk</span>
                   {sizeLabel && (
-                    <span className="font-mono-tabular text-xs text-[#D1CCDC]">
+                    <span className="font-mono-tabular text-xs opacity-80">
                       ({sizeLabel})
                     </span>
                   )}
@@ -310,16 +312,16 @@ export function ApkDownloadView() {
                 <button
                   type="button"
                   onClick={handleCopyDownloadLink}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F5EDF0] hover:bg-[#E5DDE3] border border-[#886F68]/50 text-[#3D2C2E] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D2C2E]"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-ym-elevated hover:bg-ym-bg border border-ym-border/50 text-ym-ink text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ym-cta"
                 >
                   {copyStatus === 'copied' ? (
                     <>
-                      <Check className="w-4 h-4 text-[#166534] shrink-0" />
-                      <span className="text-[#166534]">Tautan Unduhan Disalin</span>
+                      <Check className="w-4 h-4 text-ym-emerald shrink-0" />
+                      <span className="text-ym-emerald">Tautan Unduhan Disalin</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-4 h-4 shrink-0 text-[#424C55]" />
+                      <Copy className="w-4 h-4 shrink-0 text-ym-secondary" />
                       <span>
                         {copyStatus === 'failed'
                           ? 'Gagal menyalin, tekan tahan tombol unduh di atas'
@@ -332,9 +334,9 @@ export function ApkDownloadView() {
                 {downloadTriggered && (
                   <div
                     role="status"
-                    className="rounded-xl bg-[#F5EDF0] border border-[#166534]/50 px-3.5 py-2.5 text-xs text-[#166534] font-medium flex items-start gap-2 leading-relaxed"
+                    className="rounded-xl bg-ym-elevated border border-ym-emerald/50 px-3.5 py-2.5 text-xs text-ym-emerald font-medium flex items-start gap-2 leading-relaxed"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-ym-emerald shrink-0 mt-0.5" />
                     <span>
                       Permintaan unduhan dikirim. Periksa notifikasi atau menu Unduhan di browser Anda.
                     </span>
@@ -345,16 +347,16 @@ export function ApkDownloadView() {
                   <a
                     href={meta.mirrorDownloadUrl}
                     referrerPolicy="no-referrer"
-                    className="block text-center text-xs font-semibold text-[#6E514A] hover:text-[#3D2C2E] underline underline-offset-4 cursor-pointer"
+                    className="block text-center text-xs font-semibold text-ym-accent hover:text-ym-ink underline underline-offset-4 cursor-pointer"
                   >
                     Tautan cadangan (GitHub Release)
                   </a>
                 )}
 
-                <p className="text-xs text-[#424C55] leading-relaxed">
+                <p className="text-xs text-ym-secondary leading-relaxed">
                   Jika Chrome atau aplikasi GitHub membuka halaman luar tanpa mengunduh otomatis, tekan tahan tombol{' '}
-                  <strong className="text-[#3D2C2E]">Unduh yuk-main.apk</strong> lalu pilih{' '}
-                  <strong className="text-[#3D2C2E]">Download link</strong>, atau tempel tautan langsung di tab baru Chrome.
+                  <strong className="text-ym-ink">Unduh yuk-main.apk</strong> lalu pilih{' '}
+                  <strong className="text-ym-ink">Download link</strong>, atau tempel tautan langsung di tab baru Chrome.
                 </p>
               </div>
             ) : (
@@ -362,14 +364,14 @@ export function ApkDownloadView() {
                 <button
                   type="button"
                   disabled
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#F5EDF0]/70 border border-[#886F68]/40 text-[#564B4D] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-ym-elevated/70 border border-ym-border/40 text-ym-dim text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
                 >
                   <Download className="w-4 h-4 shrink-0" />
                   <span>
                     {status === 'loading' ? 'Memeriksa Ketersediaan APK...' : 'APK Belum Tersedia di Server Ini'}
                   </span>
                 </button>
-                <p className="text-xs text-[#424C55] leading-relaxed">
+                <p className="text-xs text-ym-secondary leading-relaxed">
                   {status === 'loading'
                     ? 'Sedang mengambil metadata paket terbaru dari server.'
                     : 'Berkas yuk-main.apk belum dipaketkan di lingkungan pratinjau ini. Unduhan aktif otomatis setelah pipeline GitHub Actions mempublikasikan rilis terbaru.'}
@@ -380,53 +382,53 @@ export function ApkDownloadView() {
         </section>
 
         {/* Technical Notes & Installation Requirements */}
-        <section className="pt-8 border-t border-[#886F68]/30 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-5 sm:p-6 space-y-3">
-            <h2 className="font-display text-lg font-bold text-[#3D2C2E]">Spesifikasi Teknis Aplikasi</h2>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#424C55] leading-relaxed">
+        <section className="pt-8 border-t border-ym-border/30 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-2xl bg-ym-surface border border-ym-border/45 p-5 sm:p-6 space-y-3">
+            <h2 className="font-display text-lg font-bold text-ym-ink">Spesifikasi Teknis Aplikasi</h2>
+            <ul className="space-y-2 text-xs sm:text-sm text-ym-secondary leading-relaxed">
               <li className="flex items-start gap-2">
-                <span className="text-[#3D2C2E] font-bold">•</span>
+                <span className="text-ym-accent font-bold">•</span>
                 <span>
-                  <strong className="text-[#3D2C2E]">Sistem Operasi:</strong> Android 8.0 Oreo (API 26) atau lebih baru.
+                  <strong className="text-ym-ink">Sistem Operasi:</strong> Android 8.0 Oreo (API 26) atau lebih baru.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-[#3D2C2E] font-bold">•</span>
+                <span className="text-ym-accent font-bold">•</span>
                 <span>
-                  <strong className="text-[#3D2C2E]">Arsitektur Ganda:</strong> Mode Host menjalankan server Ktor (HTTP +
+                  <strong className="text-ym-ink">Arsitektur Ganda:</strong> Mode Host menjalankan server Ktor (HTTP +
                   WebSocket) serta SQLite lokal, sedangkan Mode Pemain terhubung langsung ke IP Host tanpa menjalankan
                   server tambahan.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-[#3D2C2E] font-bold">•</span>
+                <span className="text-ym-accent font-bold">•</span>
                 <span>
-                  <strong className="text-[#3D2C2E]">Pemindai QR Bawaan:</strong> Mode Pemain dilengkapi pemindai QR kamera
+                  <strong className="text-ym-ink">Pemindai QR Bawaan:</strong> Mode Pemain dilengkapi pemindai QR kamera
                   maupun input alamat IP manual untuk masuk room dengan cepat.
                 </span>
               </li>
             </ul>
           </div>
 
-          <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-5 sm:p-6 space-y-3">
+          <div className="rounded-2xl bg-ym-surface border border-ym-border/45 p-5 sm:p-6 space-y-3">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#6E514A] shrink-0" />
-              <h2 className="font-display text-lg font-bold text-[#3D2C2E]">Catatan Pemasangan APK</h2>
+              <ShieldCheck className="w-5 h-5 text-ym-accent shrink-0" />
+              <h2 className="font-display text-lg font-bold text-ym-ink">Catatan Pemasangan APK</h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#424C55] leading-relaxed">
+            <p className="text-xs sm:text-sm text-ym-secondary leading-relaxed">
               Karena didistribusikan langsung di luar Play Store, Android akan meminta izin pemasangan aplikasi dari
-              sumber browser Anda saat membuka <span className="font-mono-tabular font-semibold text-[#3D2C2E]">yuk-main.apk</span> untuk
+              sumber browser Anda saat membuka <span className="font-mono-tabular font-semibold text-ym-ink">yuk-main.apk</span> untuk
               pertama kali. Setelah terpasang, cukup hubungkan semua HP ke Wi-Fi atau hotspot yang sama, lalu pilih{' '}
-              <strong className="text-[#3D2C2E]">Jadi Host</strong> di satu HP dan{' '}
-              <strong className="text-[#3D2C2E]">Gabung sebagai Pemain</strong> di HP lainnya.
+              <strong className="text-ym-ink">Jadi Host</strong> di satu HP dan{' '}
+              <strong className="text-ym-ink">Gabung sebagai Pemain</strong> di HP lainnya.
             </p>
-            <p className="text-xs text-[#6E514A] font-medium leading-relaxed">
+            <p className="text-xs text-ym-accent font-medium leading-relaxed">
               Memperbarui dari APK uji coba lama sebelum rilis penandatanganan persisten? Copot (uninstall) versi
               lama sekali terlebih dahulu bila Android menolak pembaruan karena konflik paket.
             </p>
-            <p className="text-xs text-[#424C55]">
+            <p className="text-xs text-ym-secondary">
               Dirilis di bawah lisensi non-komersial{' '}
-              <a href="/about#lisensi" className="text-[#3D2C2E] font-semibold hover:text-[#424C55] underline decoration-[#886F68] underline-offset-4 cursor-pointer">
+              <a href="/about#lisensi" className="text-ym-ink font-semibold hover:text-ym-accent underline decoration-ym-border underline-offset-4 cursor-pointer">
                 PolyForm Noncommercial 1.0.0
               </a>
               .
@@ -435,14 +437,14 @@ export function ApkDownloadView() {
         </section>
       </main>
 
-      <footer className="border-t border-[#886F68]/30 py-6 px-4 sm:px-6 text-xs text-[#424C55]">
+      <footer className="border-t border-ym-border/30 py-6 px-4 sm:px-6 text-xs text-ym-secondary">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="font-medium text-[#3D2C2E]">Yuk Main · Android Edition</p>
+          <p className="font-medium text-ym-ink">Yuk Main · Android Edition</p>
           <div className="flex items-center gap-4">
-            <a href="/" className="hover:text-[#3D2C2E] transition-colors cursor-pointer">
+            <a href="/" className="hover:text-ym-ink transition-colors cursor-pointer">
               Beranda
             </a>
-            <a href="/about" className="hover:text-[#3D2C2E] transition-colors cursor-pointer">
+            <a href="/about" className="hover:text-ym-ink transition-colors cursor-pointer">
               Tentang Kreator
             </a>
           </div>

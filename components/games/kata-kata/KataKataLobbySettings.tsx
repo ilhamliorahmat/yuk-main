@@ -106,28 +106,28 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
   };
 
   return (
-    <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-6 shadow-sm">
+    <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-6 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <Settings2 className="w-5 h-5 text-[#6E514A] shrink-0" />
+          <Settings2 className="w-5 h-5 text-ym-accent shrink-0" />
           <div>
-            <h2 className="font-display text-base font-bold text-[#3D2C2E]">
+            <h2 className="font-display text-base font-bold text-ym-ink">
               Pengaturan Kata-Kata Hari Ini
             </h2>
-            <p className="text-xs text-[#424C55]">
+            <p className="text-xs text-ym-secondary">
               {isHost
                 ? 'Atur durasi, mode Multi-Spy, paket kata, atau tambah pasangan kata kustom.'
                 : 'Hanya Host yang dapat mengubah pengaturan permainan.'}
             </p>
           </div>
         </div>
-        <span className="text-xs text-[#564B4D] font-mono-tabular whitespace-nowrap shrink-0 font-semibold">
+        <span className="text-xs text-ym-dim font-mono-tabular whitespace-nowrap shrink-0 font-semibold">
           {activePool.length} Pasang Kata
         </span>
       </div>
 
       {feedback && (
-        <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/40 px-3.5 py-2.5 text-xs font-medium text-[#9F1239]">
+        <div className="rounded-xl bg-ym-rose/10 border border-ym-rose/40 px-3.5 py-2.5 text-xs font-medium text-ym-rose">
           {feedback}
         </div>
       )}
@@ -135,7 +135,7 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
       {/* Duration & Multi-Spy Mode */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-[#3D2C2E]">Durasi Ronde</p>
+          <p className="text-xs font-semibold text-ym-ink">Durasi Ronde</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {DURATION_OPTIONS.map((opt) => {
               const active = room.roundDurationSec === opt.sec;
@@ -147,8 +147,8 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
                   onClick={() => void persistUpdate({ roundDurationSec: opt.sec })}
                   className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed ${
                     active
-                      ? 'bg-[#6E514A] border-[#6E514A] text-[#F5EDF0]'
-                      : 'bg-[#F5EDF0] border-[#886F68]/45 text-[#3D2C2E] hover:border-[#3D2C2E]'
+                      ? 'bg-ym-accent-solid border-ym-accent-solid text-ym-on-accent'
+                      : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/45 text-ym-ink hover:border-ym-ink'
                   } disabled:opacity-60`}
                 >
                   {opt.label}
@@ -159,7 +159,7 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-[#3D2C2E]">Mode Multi-Spy (Penyusup)</p>
+          <p className="text-xs font-semibold text-ym-ink">Mode Multi-Spy (Penyusup)</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {SPY_MODE_OPTIONS.map((opt) => {
               const active = room.spyMode === opt.id;
@@ -172,8 +172,8 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
                   title={opt.hint}
                   className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border text-left transition-colors cursor-pointer disabled:cursor-not-allowed ${
                     active
-                      ? 'bg-[#6E514A] border-[#6E514A] text-[#F5EDF0]'
-                      : 'bg-[#F5EDF0] border-[#886F68]/45 text-[#3D2C2E] hover:border-[#3D2C2E]'
+                      ? 'bg-ym-accent-solid border-ym-accent-solid text-ym-on-accent'
+                      : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/45 text-ym-ink hover:border-ym-ink'
                   } disabled:opacity-60`}
                 >
                   <span className="block truncate">{opt.label}</span>
@@ -181,7 +181,7 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
               );
             })}
           </div>
-          <p className="text-[11px] text-[#564B4D]">
+          <p className="text-[11px] text-ym-dim">
             Mode 2 Penyusup otomatis aktif saat pemain berjumlah minimal 5 orang.
           </p>
         </div>
@@ -189,7 +189,7 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
 
       {/* Built-in Word Packs */}
       <div className="space-y-2.5">
-        <p className="text-xs font-semibold text-[#3D2C2E]">Paket Kata Indonesia</p>
+        <p className="text-xs font-semibold text-ym-ink">Paket Kata Indonesia</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {WORD_PACKS.map((pack) => {
             const active = room.enabledPacks.includes(pack.id);
@@ -201,21 +201,21 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
                 onClick={() => handleTogglePack(pack.id)}
                 className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer disabled:cursor-not-allowed ${
                   active
-                    ? 'bg-[#F5EDF0] border-[#166534] text-[#3D2C2E] ring-1 ring-[#166534]/25'
-                    : 'bg-[#F5EDF0]/65 border-[#886F68]/40 text-[#564B4D] hover:border-[#886F68]'
+                    ? 'bg-ym-bg dark:bg-ym-elevated border-ym-emerald text-ym-ink ring-1 ring-ym-emerald/25'
+                    : 'bg-ym-bg/65 dark:bg-ym-elevated/55 border-ym-border/40 text-ym-dim hover:border-ym-border'
                 } disabled:opacity-60`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#3D2C2E]">{pack.label}</span>
+                  <span className="text-xs font-bold text-ym-ink">{pack.label}</span>
                   <span
                     className={`text-[11px] font-bold ${
-                      active ? 'text-[#166534]' : 'text-[#564B4D]'
+                      active ? 'text-ym-emerald' : 'text-ym-dim'
                     }`}
                   >
                     {active ? 'Aktif' : 'Nonaktif'}
                   </span>
                 </div>
-                <p className="text-xs text-[#424C55] mt-1 leading-snug">{pack.description}</p>
+                <p className="text-xs text-ym-secondary mt-1 leading-snug">{pack.description}</p>
               </button>
             );
           })}
@@ -223,10 +223,10 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
       </div>
 
       {/* Custom Word-Pair Builder */}
-      <div className="pt-4 border-t border-[#886F68]/35 space-y-4">
+      <div className="pt-4 border-t border-ym-border/35 space-y-4">
         <div>
-          <h3 className="text-sm font-bold text-[#3D2C2E]">Pembuat Pasangan Kata Kustom</h3>
-          <p className="text-xs text-[#424C55] mt-0.5">
+          <h3 className="text-sm font-bold text-ym-ink">Pembuat Pasangan Kata Kustom</h3>
+          <p className="text-xs text-ym-secondary mt-0.5">
             Buat pasangan dua kata mirip versi tongkronganmu. Server akan mengacak secara adil kata mana yang menjadi milik Warga.
           </p>
         </div>
@@ -240,7 +240,7 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
                 value={citizenWord}
                 onChange={(e) => setCitizenWord(e.target.value)}
                 placeholder="Kata A (mis. Nasi Padang)"
-                className="min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+                className="min-h-[44px] px-3.5 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-cta"
               />
               <input
                 type="text"
@@ -248,7 +248,7 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
                 value={spyWord}
                 onChange={(e) => setSpyWord(e.target.value)}
                 placeholder="Kata B (mis. Warteg)"
-                className="min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+                className="min-h-[44px] px-3.5 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-cta"
               />
               <input
                 type="text"
@@ -256,14 +256,14 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="Kategori"
-                className="min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+                className="min-h-[44px] px-3.5 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-cta"
               />
             </div>
 
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[44px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-semibold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-[44px] px-4 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink font-semibold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Pasangan Kata</span>
@@ -272,15 +272,15 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
         )}
 
         {customWordPairs.length > 0 && (
-          <div className="divide-y divide-[#886F68]/30 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45">
+          <div className="divide-y divide-ym-border/30 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45">
             {customWordPairs.map((pair) => (
               <div key={pair.id} className="p-3.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#3D2C2E]">
+                  <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-ym-ink">
                     <span>{pair.citizenWord}</span>
-                    <span className="text-xs text-[#564B4D]">↔</span>
+                    <span className="text-xs text-ym-dim">↔</span>
                     <span>{pair.spyWord}</span>
-                    <span className="text-xs font-normal text-[#564B4D]">· {pair.category}</span>
+                    <span className="text-xs font-normal text-ym-dim">· {pair.category}</span>
                   </div>
                 </div>
                 {isHost && (
@@ -288,7 +288,7 @@ export function KataKataLobbySettings({ room, isHost }: KataKataLobbySettingsPro
                     type="button"
                     onClick={() => handleRemoveCustomPair(pair.id)}
                     aria-label={`Hapus pasangan ${pair.citizenWord} dan ${pair.spyWord}`}
-                    className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-[#564B4D] hover:text-[#9F1239] hover:bg-[#9F1239]/10 shrink-0 transition-colors cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-ym-dim hover:text-ym-rose hover:bg-ym-rose/10 shrink-0 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

@@ -241,9 +241,9 @@ export function SatuFrekuensiRoomView({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col pb-20 lg:pb-8">
+    <div className="min-h-screen ym-kawung-bg text-ym-ink flex flex-col pb-20 lg:pb-8">
       {/* Compact Sticky Top HUD */}
-      <header className="sticky top-0 z-30 h-14 bg-[#F5EDF0]/95 backdrop-blur-md border-b border-[#886F68]/35">
+      <header className="sticky top-0 z-30 h-14 bg-ym-bg/95 backdrop-blur-md border-b border-ym-border/35">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -251,7 +251,7 @@ export function SatuFrekuensiRoomView({
               disabled={actionBusy}
               onClick={handleLeave}
               aria-label="Keluar dari ruang"
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-ym-surface border border-ym-border/50 hover:border-ym-ink text-ym-ink shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -259,27 +259,27 @@ export function SatuFrekuensiRoomView({
             <button
               type="button"
               onClick={handleCopyCode}
-              className="min-h-[40px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 rounded-xl bg-ym-surface border border-ym-border/50 hover:border-ym-ink inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
               title="Salin kode ruang"
             >
-              <span className="font-mono-tabular text-sm font-bold tracking-wider text-[#3D2C2E]">
+              <span className="font-mono-tabular text-sm font-bold tracking-wider text-ym-ink">
                 {room.code}
               </span>
               {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-[#166534]" />
+                <Check className="w-3.5 h-3.5 text-ym-emerald" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-[#564B4D]" />
+                <Copy className="w-3.5 h-3.5 text-ym-dim" />
               )}
             </button>
 
-            <span className="hidden sm:inline text-xs font-medium text-[#424C55] whitespace-nowrap truncate">
+            <span className="hidden sm:inline text-xs font-medium text-ym-secondary whitespace-nowrap truncate">
               Yuk Main · Satu Frekuensi · Ronde #{room.roundNumber}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {room.status !== 'lobby' && (
-              <div className="hidden md:inline-flex min-h-[38px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 items-center gap-1.5 text-xs font-bold text-[#2C5968] whitespace-nowrap">
+              <div className="hidden md:inline-flex min-h-[38px] px-3 rounded-xl bg-ym-surface border border-ym-border/50 items-center gap-1.5 text-xs font-bold text-ym-cyan whitespace-nowrap">
                 <Radio className="w-3.5 h-3.5" />
                 <span>{phaseLabel} · Tanpa Timer</span>
               </div>
@@ -288,7 +288,7 @@ export function SatuFrekuensiRoomView({
             <button
               type="button"
               onClick={handleCopyInviteLink}
-              className="min-h-[40px] px-3 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               {copiedLink ? 'Tersalin!' : 'Salin Tautan'}
             </button>
@@ -298,16 +298,16 @@ export function SatuFrekuensiRoomView({
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
         {actionError && (
-          <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/45 px-4 py-3 text-xs font-medium text-[#9F1239]">
+          <div className="rounded-xl bg-ym-rose/10 border border-ym-rose/45 px-4 py-3 text-xs font-medium text-ym-rose">
             {actionError}
           </div>
         )}
 
         {/* Key-Player (Penerawang) Endless Phase Control Bar */}
         {room.status === 'playing' && freq && (
-          <section className="bg-[#D1CCDC] border border-[#2C5968]/50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <section className="bg-ym-surface border border-ym-cyan/50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div className="min-w-0">
-              <div className="text-xs text-[#2C5968] font-bold flex flex-wrap items-center gap-2">
+              <div className="text-xs text-ym-cyan font-bold flex flex-wrap items-center gap-2">
                 <span>{phaseLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span>Penerawang: {freq.psychicName}</span>
@@ -320,7 +320,7 @@ export function SatuFrekuensiRoomView({
                   </>
                 )}
               </div>
-              <p className="text-xs text-[#424C55] mt-1">
+              <p className="text-xs text-ym-secondary mt-1">
                 {freq.phase === 'clue'
                   ? `Santai tanpa batas waktu. ${freq.psychicName} (Penerawang) dapat menulis petunjuk atau langsung lanjut jika memberi petunjuk lewat suara.`
                   : `Bebas ngobrol sepuasnya! ${freq.psychicName} menekan "Fase Selanjutnya" saat semua siap membuka tabir.`}
@@ -334,7 +334,7 @@ export function SatuFrekuensiRoomView({
                     type="button"
                     disabled={actionBusy}
                     onClick={() => void handleNextPhase('prev')}
-                    className="min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-xs whitespace-nowrap transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                    className="min-h-[44px] px-3.5 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-ym-ink font-semibold text-xs whitespace-nowrap transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Kembali ke Petunjuk
                   </button>
@@ -343,7 +343,7 @@ export function SatuFrekuensiRoomView({
                   type="button"
                   disabled={actionBusy}
                   onClick={() => void handleNextPhase('next')}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#2C5968] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-[44px] px-4 rounded-xl bg-ym-cyan-solid hover:opacity-90 text-ym-on-cyan font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span>
                     {actionBusy
@@ -356,7 +356,7 @@ export function SatuFrekuensiRoomView({
                 </button>
               </div>
             ) : (
-              <span className="text-xs font-medium text-[#564B4D] whitespace-nowrap shrink-0">
+              <span className="text-xs font-medium text-ym-dim whitespace-nowrap shrink-0">
                 Dikendalikan Penerawang ({freq.psychicName})
               </span>
             )}
@@ -374,17 +374,17 @@ export function SatuFrekuensiRoomView({
             {/* LOBBY */}
             {room.status === 'lobby' && (
               <>
-                <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-4 shadow-sm">
+                <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-4 shadow-sm">
                   <div className="space-y-1">
-                    <h1 className="font-display text-lg font-bold text-[#3D2C2E]">
+                    <h1 className="font-display text-lg font-bold text-ym-ink">
                       Lobi Satu Frekuensi
                     </h1>
-                    <p className="text-xs text-[#424C55] leading-relaxed">
+                    <p className="text-xs text-ym-secondary leading-relaxed">
                       Bagikan kode{' '}
-                      <span className="font-mono-tabular text-[#3D2C2E] font-bold">
+                      <span className="font-mono-tabular text-ym-ink font-bold">
                         {room.code}
                       </span>{' '}
-                      kepada teman. Bisa dimainkan mulai dari <strong className="text-[#3D2C2E]">2 pemain</strong> tanpa batas waktu, cocok sambil ngobrol santai!
+                      kepada teman. Bisa dimainkan mulai dari <strong className="text-ym-ink">2 pemain</strong> tanpa batas waktu, cocok sambil ngobrol santai!
                     </p>
                   </div>
 
@@ -393,7 +393,7 @@ export function SatuFrekuensiRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 2}
                       onClick={() => void handleStartRound()}
-                      className="w-full min-h-[48px] rounded-xl bg-[#2C5968] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                      className="w-full min-h-[48px] rounded-xl bg-ym-cyan-solid hover:opacity-90 text-ym-on-cyan font-semibold text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>
@@ -405,7 +405,7 @@ export function SatuFrekuensiRoomView({
                       </span>
                     </button>
                   ) : (
-                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 px-4 py-3 text-xs font-medium text-[#424C55] text-center">
+                    <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 px-4 py-3 text-xs font-medium text-ym-secondary text-center">
                       Menunggu Host memulai ronde...
                     </div>
                   )}
@@ -417,13 +417,13 @@ export function SatuFrekuensiRoomView({
 
             {/* ACTIVE GAME: CLUE OR DIALING */}
             {room.status === 'playing' && freq && (
-              <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-5 shadow-sm">
+              <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs text-[#2C5968] font-bold">
+                    <p className="text-xs text-ym-cyan font-bold">
                       Spektrum · {freq.category}
                     </p>
-                    <h2 className="font-display text-base font-bold text-[#3D2C2E] mt-0.5">
+                    <h2 className="font-display text-base font-bold text-ym-ink mt-0.5">
                       {isPsychic ? 'Kamu Adalah Penerawang' : `Penerawang: ${freq.psychicName}`}
                     </h2>
                   </div>
@@ -434,7 +434,7 @@ export function SatuFrekuensiRoomView({
                       onClick={() =>
                         setPsychicShieldRound((prev) => (prev === roundKey ? null : roundKey))
                       }
-                      className="min-h-[40px] px-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                      className="min-h-[40px] px-3 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-semibold text-ym-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                     >
                       {psychicSeesTarget ? (
                         <>
@@ -453,11 +453,11 @@ export function SatuFrekuensiRoomView({
 
                 {/* Clue Banner during Dialing Phase */}
                 {freq.phase === 'dialing' && (
-                  <div className="rounded-xl bg-[#F5EDF0] border border-[#2C5968]/50 px-4 py-3.5 text-center space-y-1">
-                    <p className="text-xs text-[#2C5968] font-bold">
+                  <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-cyan/50 px-4 py-3.5 text-center space-y-1">
+                    <p className="text-xs text-ym-cyan font-bold">
                       Petunjuk dari {freq.psychicName}
                     </p>
-                    <p className="font-display text-lg font-bold text-[#3D2C2E] leading-snug">
+                    <p className="font-display text-lg font-bold text-ym-ink leading-snug">
                       &ldquo;{freq.clueText}&rdquo;
                     </p>
                   </div>
@@ -485,9 +485,9 @@ export function SatuFrekuensiRoomView({
 
                 {/* Psychic Clue Form (Phase 1) */}
                 {isPsychic && freq.phase === 'clue' && (
-                  <div className="space-y-3 pt-2 border-t border-[#886F68]/35">
+                  <div className="space-y-3 pt-2 border-t border-ym-border/35">
                     <form onSubmit={handleSubmitClue} className="space-y-2.5">
-                      <label htmlFor="sf-clue-input" className="text-xs font-bold text-[#3D2C2E] block">
+                      <label htmlFor="sf-clue-input" className="text-xs font-bold text-ym-ink block">
                         Tulis 1 Petunjuk untuk Menuntun Penebak ke Zona Target
                       </label>
                       <div className="flex flex-col sm:flex-row gap-2">
@@ -498,12 +498,12 @@ export function SatuFrekuensiRoomView({
                           value={clueInput}
                           onChange={(e) => setClueInput(e.target.value)}
                           placeholder="Contoh: Nasi Padang pakai rendang..."
-                          className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+                          className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-ink"
                         />
                         <button
                           type="submit"
                           disabled={actionBusy || !clueInput.trim()}
-                          className="min-h-[44px] px-4 rounded-xl bg-[#2C5968] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-[44px] px-4 rounded-xl bg-ym-cyan-solid hover:opacity-90 text-ym-on-cyan font-semibold text-sm inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Send className="w-4 h-4" />
                           <span>Kirim Petunjuk</span>
@@ -514,7 +514,7 @@ export function SatuFrekuensiRoomView({
                       type="button"
                       disabled={actionBusy}
                       onClick={() => void handleVoiceClueQuick()}
-                      className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                      className="w-full min-h-[40px] px-3.5 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-semibold text-ym-ink transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       Sudah sebutkan lewat suara? Lanjut ke Fase Putar Jarum
                     </button>
@@ -523,15 +523,15 @@ export function SatuFrekuensiRoomView({
 
                 {/* Guesser Lock Button (Phase 2) */}
                 {!isPsychic && freq.phase === 'dialing' && (
-                  <div className="space-y-2 pt-2 border-t border-[#886F68]/35">
+                  <div className="space-y-2 pt-2 border-t border-ym-border/35">
                     <button
                       type="button"
                       disabled={actionBusy}
                       onClick={() => void handleLockGuess()}
-                      className={`w-full min-h-[46px] rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+                      className={`w-full min-h-[46px] rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
                         hasLockedMyGuess
-                          ? 'bg-[#166534] hover:bg-[#3D2C2E] text-[#F5EDF0]'
-                          : 'bg-[#2C5968] hover:bg-[#3D2C2E] text-[#F5EDF0]'
+                          ? 'bg-ym-emerald-solid hover:opacity-90 text-ym-on-emerald'
+                          : 'bg-ym-cyan-solid hover:opacity-90 text-ym-on-cyan'
                       }`}
                     >
                       <Lock className="w-4 h-4" />
@@ -544,7 +544,7 @@ export function SatuFrekuensiRoomView({
                       </span>
                     </button>
                     {hasLockedMyGuess && (
-                      <p className="text-xs font-semibold text-[#166534] text-center">
+                      <p className="text-xs font-semibold text-ym-emerald text-center">
                         Jarummu sudah terkunci! Kamu masih bisa mengubahnya sebelum Penerawang menekan Fase Selanjutnya.
                       </p>
                     )}
@@ -553,9 +553,9 @@ export function SatuFrekuensiRoomView({
 
                 {/* Psychic Waiting Note in Phase 2 */}
                 {isPsychic && freq.phase === 'dialing' && (
-                  <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 px-4 py-3 text-xs text-[#424C55] leading-relaxed">
+                  <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 px-4 py-3 text-xs text-ym-secondary leading-relaxed">
                     Dengarkan perdebatan para Penebak tanpa membocorkan posisinya! Saat ini{' '}
-                    <span className="font-mono-tabular font-bold text-[#2C5968]">
+                    <span className="font-mono-tabular font-bold text-ym-cyan">
                       {lockedCount}/{guesserTotal}
                     </span>{' '}
                     Penebak telah mengunci jarum.
@@ -566,18 +566,18 @@ export function SatuFrekuensiRoomView({
 
             {/* ROUND END: REVEAL & SCOREBOARD */}
             {room.status === 'round_end' && freq && (
-              <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-5 shadow-sm">
+              <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-5 shadow-sm">
                 <div className="flex items-start gap-3">
-                  <Trophy className="w-6 h-6 text-[#2C5968] shrink-0 mt-0.5" />
+                  <Trophy className="w-6 h-6 text-ym-cyan shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold text-[#564B4D]">
+                    <p className="text-xs font-semibold text-ym-dim">
                       Hasil Ronde #{room.roundNumber} · Petunjuk: &ldquo;{freq.clueText}&rdquo;
                     </p>
-                    <h2 className="font-display text-xl font-bold text-[#3D2C2E] mt-0.5">
+                    <h2 className="font-display text-xl font-bold text-ym-ink mt-0.5">
                       Target Asli: Titik {freq.revealedTarget ?? '-'}
                     </h2>
                     {room.lastRoundResult?.reason && (
-                      <p className="text-sm text-[#424C55] mt-1 leading-relaxed">
+                      <p className="text-sm text-ym-secondary mt-1 leading-relaxed">
                         {room.lastRoundResult.reason}
                       </p>
                     )}
@@ -594,18 +594,18 @@ export function SatuFrekuensiRoomView({
 
                 {/* Breakdown Table */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-[#564B4D]">
-                    <span className="font-bold text-[#3D2C2E]">Rincian Poin Ronde Ini</span>
+                  <div className="flex items-center justify-between text-xs text-ym-dim">
+                    <span className="font-bold text-ym-ink">Rincian Poin Ronde Ini</span>
                     <span>
                       Bonus Penerawang ({freq.psychicName}):{' '}
-                      <strong className="font-mono-tabular text-[#2C5968]">
+                      <strong className="font-mono-tabular text-ym-cyan">
                         +{freq.psychicBonus}
                       </strong>
                     </span>
                   </div>
 
                   {freq.revealedGuesses.length > 0 ? (
-                    <div className="divide-y divide-[#886F68]/30 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45">
+                    <div className="divide-y divide-ym-border/30 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45">
                       {freq.revealedGuesses.map((entry) => (
                         <div
                           key={entry.uid}
@@ -613,23 +613,23 @@ export function SatuFrekuensiRoomView({
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <span
-                              className="w-2.5 h-2.5 rounded-full shrink-0 border border-[#3D2C2E]/20"
+                              className="w-2.5 h-2.5 rounded-full shrink-0 border border-ym-border/40"
                               style={{ backgroundColor: entry.avatarColor }}
                             />
-                            <span className="font-bold text-[#3D2C2E] truncate">
+                            <span className="font-bold text-ym-ink truncate">
                               {entry.displayName}
                             </span>
-                            <span className="font-mono-tabular text-[#564B4D]">
+                            <span className="font-mono-tabular text-ym-dim">
                               (Titik {entry.value})
                             </span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[#424C55]">
+                            <span className="text-ym-secondary">
                               {TIER_LABEL[entry.tier] ?? entry.tier}
                             </span>
                             <span
                               className={`font-mono-tabular font-bold ${
-                                entry.points > 0 ? 'text-[#2C5968]' : 'text-[#564B4D]'
+                                entry.points > 0 ? 'text-ym-cyan' : 'text-ym-dim'
                               }`}
                             >
                               +{entry.points}
@@ -639,7 +639,7 @@ export function SatuFrekuensiRoomView({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-[#564B4D] bg-[#F5EDF0] border border-[#886F68]/45 rounded-xl p-3 text-center">
+                    <p className="text-xs text-ym-dim bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 rounded-xl p-3 text-center">
                       Belum ada Penebak yang sempat mengunci jarum pada ronde ini.
                     </p>
                   )}
@@ -651,7 +651,7 @@ export function SatuFrekuensiRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 2}
                       onClick={() => void handleStartRound()}
-                      className="flex-1 min-h-[46px] rounded-xl bg-[#2C5968] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex-1 min-h-[46px] rounded-xl bg-ym-cyan-solid hover:opacity-90 text-ym-on-cyan font-semibold text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>{actionBusy ? 'Menyiapkan...' : 'Ronde Berikutnya'}</span>
@@ -660,14 +660,14 @@ export function SatuFrekuensiRoomView({
                       type="button"
                       disabled={actionBusy}
                       onClick={() => void handleReturnLobby()}
-                      className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                      className="min-h-[46px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-ym-ink font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Ubah Pengaturan</span>
                     </button>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#564B4D] text-center">
+                  <p className="text-xs text-ym-dim text-center">
                     Menunggu Host memulai ronde berikutnya atau kembali ke lobi.
                   </p>
                 )}
@@ -711,13 +711,13 @@ export function SatuFrekuensiRoomView({
       {/* Mobile Bottom Thumb-Zone Navigation */}
       <nav
         aria-label="Navigasi ruang Satu Frekuensi"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#F5EDF0]/95 backdrop-blur-md border-t border-[#886F68]/40 grid grid-cols-3"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-ym-bg/95 backdrop-blur-md border-t border-ym-border/40 grid grid-cols-3"
       >
         <button
           type="button"
           onClick={() => setMobileTab('dial')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'dial' ? 'text-[#2C5968]' : 'text-[#564B4D]'
+            mobileTab === 'dial' ? 'text-ym-cyan' : 'text-ym-dim'
           }`}
         >
           <Radio className="w-5 h-5" />
@@ -728,7 +728,7 @@ export function SatuFrekuensiRoomView({
           type="button"
           onClick={() => setMobileTab('obrolan')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'obrolan' ? 'text-[#2C5968]' : 'text-[#564B4D]'
+            mobileTab === 'obrolan' ? 'text-ym-cyan' : 'text-ym-dim'
           }`}
         >
           <MessageSquare className="w-5 h-5" />
@@ -739,7 +739,7 @@ export function SatuFrekuensiRoomView({
           type="button"
           onClick={() => setMobileTab('pemain')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'pemain' ? 'text-[#2C5968]' : 'text-[#564B4D]'
+            mobileTab === 'pemain' ? 'text-ym-cyan' : 'text-ym-dim'
           }`}
         >
           <Users className="w-5 h-5" />

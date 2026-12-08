@@ -201,9 +201,9 @@ export function FaktaHariIniRoomView({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col pb-20 lg:pb-8">
+    <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink flex flex-col pb-20 lg:pb-8 transition-colors duration-200">
       {/* Compact Sticky Top HUD */}
-      <header className="sticky top-0 z-30 h-14 bg-[#F5EDF0]/95 backdrop-blur-md border-b border-[#886F68]/35">
+      <header className="sticky top-0 z-30 h-14 bg-ym-bg/95 backdrop-blur-md border-b border-ym-border/35">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -211,7 +211,7 @@ export function FaktaHariIniRoomView({
               disabled={actionBusy}
               onClick={handleLeave}
               aria-label="Keluar dari ruang"
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-ym-surface border border-ym-border/50 hover:border-ym-ink text-ym-ink shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -219,27 +219,27 @@ export function FaktaHariIniRoomView({
             <button
               type="button"
               onClick={handleCopyCode}
-              className="min-h-[40px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 rounded-xl bg-ym-surface border border-ym-border/50 hover:border-ym-ink inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
               title="Salin kode ruang"
             >
-              <span className="font-mono-tabular text-sm font-bold tracking-wider text-[#3D2C2E]">
+              <span className="font-mono-tabular text-sm font-bold tracking-wider text-ym-ink">
                 {room.code}
               </span>
               {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-[#166534]" />
+                <Check className="w-3.5 h-3.5 text-ym-emerald" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-[#564B4D]" />
+                <Copy className="w-3.5 h-3.5 text-ym-dim" />
               )}
             </button>
 
-            <span className="hidden sm:inline text-xs font-medium text-[#424C55] whitespace-nowrap truncate">
+            <span className="hidden sm:inline text-xs font-medium text-ym-secondary whitespace-nowrap truncate">
               Yuk Main · Fakta Hari Ini · Ronde #{room.roundNumber}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {room.status !== 'lobby' && (
-              <div className="hidden md:inline-flex min-h-[38px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 items-center gap-1.5 text-xs font-bold text-[#5B4670] whitespace-nowrap">
+              <div className="hidden md:inline-flex min-h-[38px] px-3 rounded-xl bg-ym-surface border border-ym-border/50 items-center gap-1.5 text-xs font-bold text-ym-violet whitespace-nowrap">
                 <BookOpenCheck className="w-3.5 h-3.5" />
                 <span>{phaseLabel} · Tanpa Timer</span>
               </div>
@@ -248,7 +248,7 @@ export function FaktaHariIniRoomView({
             <button
               type="button"
               onClick={handleCopyInviteLink}
-              className="min-h-[40px] px-3 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               {copiedLink ? 'Tersalin!' : 'Salin Tautan'}
             </button>
@@ -258,23 +258,23 @@ export function FaktaHariIniRoomView({
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
         {actionError && (
-          <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/45 px-4 py-3 text-xs font-medium text-[#9F1239]">
+          <div className="rounded-xl bg-ym-rose/10 border border-ym-rose/45 px-4 py-3 text-xs font-medium text-ym-rose">
             {actionError}
           </div>
         )}
 
         {/* Endless Phase Controller Bar */}
         {room.status === 'playing' && fakta && (
-          <section className="bg-[#D1CCDC] border border-[#5B4670]/50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <section className="bg-ym-surface border border-ym-violet/50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div className="min-w-0">
-              <div className="text-xs text-[#5B4670] font-bold flex flex-wrap items-center gap-2">
+              <div className="text-xs text-ym-violet font-bold flex flex-wrap items-center gap-2">
                 <span>{phaseLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span>Penebak: {fakta.guesserName}</span>
                 <span aria-hidden="true">·</span>
                 <span>Pengendali Fase: {fakta.phaseControllerName}</span>
               </div>
-              <p className="text-xs text-[#424C55] mt-1 leading-relaxed">
+              <p className="text-xs text-ym-secondary mt-1 leading-relaxed">
                 {isHostPlayingAsGuesser
                   ? `Kamu sedang menjadi Penebak di ronde ini, jadi tombol Fase Selanjutnya dialihkan secara acak ke ${fakta.phaseControllerName}.`
                   : fakta.phase === 'discussion'
@@ -289,7 +289,7 @@ export function FaktaHariIniRoomView({
                   type="button"
                   disabled={actionBusy}
                   onClick={() => void handlePhaseChange('advance')}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#5B4670] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-[44px] px-4 rounded-xl bg-ym-violet-solid hover:opacity-90 text-ym-on-violet font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span>{actionBusy ? 'Memproses...' : 'Fase Selanjutnya · Penebak Memilih'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -299,14 +299,14 @@ export function FaktaHariIniRoomView({
                   type="button"
                   disabled={actionBusy}
                   onClick={() => void handlePhaseChange('back')}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-xs inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-[44px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-ym-ink font-semibold text-xs inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Kembali ke Diskusi</span>
                 </button>
               )
             ) : (
-              <span className="text-xs font-medium text-[#564B4D] whitespace-nowrap shrink-0">
+              <span className="text-xs font-medium text-ym-dim whitespace-nowrap shrink-0">
                 Dikendalikan oleh {fakta.phaseControllerName}
               </span>
             )}
@@ -324,17 +324,17 @@ export function FaktaHariIniRoomView({
             {/* LOBBY */}
             {room.status === 'lobby' && (
               <>
-                <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-4 shadow-sm">
+                <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-4 shadow-sm">
                   <div className="space-y-1">
-                    <h1 className="font-display text-lg font-bold text-[#3D2C2E]">
+                    <h1 className="font-display text-lg font-bold text-ym-ink">
                       Lobi Fakta Hari Ini
                     </h1>
-                    <p className="text-xs text-[#424C55] leading-relaxed">
+                    <p className="text-xs text-ym-secondary leading-relaxed">
                       Bagikan kode{' '}
-                      <span className="font-mono-tabular text-[#3D2C2E] font-bold">
+                      <span className="font-mono-tabular text-ym-ink font-bold">
                         {room.code}
                       </span>{' '}
-                      kepada teman. Minimal <strong className="text-[#3D2C2E]">3 pemain</strong>{' '}
+                      kepada teman. Minimal <strong className="text-ym-ink">3 pemain</strong>{' '}
                       (1 Penebak bergilir vs Tim Bluffer). Santai tanpa batas waktu!
                     </p>
                   </div>
@@ -344,7 +344,7 @@ export function FaktaHariIniRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 3}
                       onClick={() => void handleStartRound()}
-                      className="w-full min-h-[48px] rounded-xl bg-[#5B4670] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                      className="w-full min-h-[48px] rounded-xl bg-ym-violet-solid hover:opacity-90 text-ym-on-violet font-semibold text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>
@@ -356,7 +356,7 @@ export function FaktaHariIniRoomView({
                       </span>
                     </button>
                   ) : (
-                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 px-4 py-3 text-xs font-medium text-[#424C55] text-center">
+                    <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 px-4 py-3 text-xs font-medium text-ym-secondary text-center">
                       Menunggu Host memulai ronde...
                     </div>
                   )}
@@ -376,38 +376,38 @@ export function FaktaHariIniRoomView({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.2 }}
-                    className="bg-[#D1CCDC] border border-[#5B4670]/55 rounded-2xl p-6 text-center space-y-5 shadow-sm"
+                    className="bg-ym-surface border border-ym-violet/55 rounded-2xl p-6 text-center space-y-5 shadow-sm"
                   >
-                    <div className="mx-auto w-14 h-14 rounded-2xl bg-[#F5EDF0] border border-[#5B4670]/45 flex items-center justify-center text-[#5B4670]">
+                    <div className="mx-auto w-14 h-14 rounded-2xl bg-ym-bg dark:bg-ym-elevated border border-ym-violet/45 flex items-center justify-center text-ym-violet">
                       <Search className="w-7 h-7" />
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-xs font-bold text-[#5B4670]">
+                      <p className="text-xs font-bold text-ym-violet">
                         Pengumuman Ronde #{room.roundNumber}
                       </p>
-                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#3D2C2E] leading-tight text-balance">
+                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-ym-ink leading-tight text-balance">
                         {fakta.guesserName} jadi Penebak!
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#424C55] leading-relaxed max-w-sm mx-auto">
+                      <p className="text-xs sm:text-sm text-ym-secondary leading-relaxed max-w-sm mx-auto">
                         {isGuesser
                           ? 'Giliranmu menebak! Tutup kartu ini lalu bersiap menyimak cerita dari seluruh Tim Bluffer.'
                           : 'Kamu tergabung di Tim Bluffer bersama pemain lain. Tutup kartu ini untuk melihat Fakta Hari Ini dan siapa Pembawa Fakta Asli!'}
                       </p>
                     </div>
 
-                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 px-4 py-3 text-xs text-[#424C55] space-y-1">
+                    <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 px-4 py-3 text-xs text-ym-secondary space-y-1">
                       <p>
                         Pengendali Fase Ronde Ini:{' '}
-                        <strong className="text-[#3D2C2E]">{fakta.phaseControllerName}</strong>
+                        <strong className="text-ym-ink">{fakta.phaseControllerName}</strong>
                       </p>
-                      <p className="text-[#564B4D]">
+                      <p className="text-ym-dim">
                         Skor: Penebak menang{' '}
-                        <span className="font-mono-tabular text-[#6E514A] font-bold">
+                        <span className="font-mono-tabular text-ym-accent font-bold">
                           +{potentialGuesserPoints}
                         </span>{' '}
                         · Tim Bluffer menang{' '}
-                        <span className="font-mono-tabular text-[#5B4670] font-bold">
+                        <span className="font-mono-tabular text-ym-violet font-bold">
                           +1 semua Bluffer
                         </span>
                       </p>
@@ -416,7 +416,7 @@ export function FaktaHariIniRoomView({
                     <button
                       type="button"
                       onClick={() => setDismissedAnnouncementKey(roundKey)}
-                      className="w-full min-h-[48px] rounded-xl bg-[#5B4670] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm transition-colors cursor-pointer"
+                      className="w-full min-h-[48px] rounded-xl bg-ym-violet-solid hover:opacity-90 text-ym-on-violet font-semibold text-sm transition-opacity cursor-pointer"
                     >
                       Tutup Kartu &amp; Lihat Peranku
                     </button>
@@ -430,37 +430,37 @@ export function FaktaHariIniRoomView({
                     className="space-y-5"
                   >
                     {isGuesser ? (
-                      <section className="bg-[#D1CCDC] border border-[#6E514A]/55 rounded-2xl p-5 space-y-4 shadow-sm">
+                      <section className="bg-ym-surface border border-ym-accent/55 rounded-2xl p-5 space-y-4 shadow-sm">
                         <div className="flex items-start gap-3">
-                          <Search className="w-5 h-5 text-[#6E514A] shrink-0 mt-0.5" />
+                          <Search className="w-5 h-5 text-ym-accent shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-xs text-[#6E514A] font-bold">
+                            <p className="text-xs text-ym-accent font-bold">
                               Peranmu Ronde Ini · Penebak
                             </p>
-                            <h2 className="font-display text-lg font-bold text-[#3D2C2E] mt-0.5">
+                            <h2 className="font-display text-lg font-bold text-ym-ink mt-0.5">
                               Temukan 1 Pembawa Fakta Asli!
                             </h2>
                           </div>
                         </div>
 
-                        <p className="text-sm text-[#424C55] leading-relaxed">
+                        <p className="text-sm text-ym-secondary leading-relaxed">
                           Seluruh Tim Bluffer ({bluffers.length} pemain) tahu fakta sebenarnya, tetapi{' '}
-                          <strong className="text-[#3D2C2E]">hanya 1 orang</strong> yang bertugas
+                          <strong className="text-ym-ink">hanya 1 orang</strong> yang bertugas
                           menyampaikan fakta asli, sedangkan sisanya mengarang bebas di dalam tanda
                           kurung!
                         </p>
 
-                        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 px-4 py-3 text-xs text-[#424C55] space-y-1">
+                        <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 px-4 py-3 text-xs text-ym-secondary space-y-1">
                           <p>
                             Jika tebakanmu tepat:{' '}
-                            <strong className="font-mono-tabular text-[#166534]">
+                            <strong className="font-mono-tabular text-ym-emerald">
                               +{potentialGuesserPoints} poin
                             </strong>{' '}
                             untukmu!
                           </p>
                           <p>
                             Jika kamu terkecoh:{' '}
-                            <strong className="font-mono-tabular text-[#5B4670]">
+                            <strong className="font-mono-tabular text-ym-violet">
                               +1 poin
                             </strong>{' '}
                             untuk setiap anggota Tim Bluffer.
@@ -468,21 +468,21 @@ export function FaktaHariIniRoomView({
                         </div>
 
                         {fakta.phase === 'discussion' && (
-                          <p className="text-xs text-[#564B4D]">
+                          <p className="text-xs text-ym-dim">
                             Dengarkan cerita mereka di obrolan atau suara. Saat semua selesai,{' '}
-                            <strong className="text-[#3D2C2E]">{fakta.phaseControllerName}</strong>{' '}
+                            <strong className="text-ym-ink">{fakta.phaseControllerName}</strong>{' '}
                             akan membuka fase pilihan untukmu.
                           </p>
                         )}
                       </section>
                     ) : (
-                      <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-4 shadow-sm">
+                      <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-4 shadow-sm">
                         <div className="flex items-center justify-between gap-3">
                           <div>
-                            <p className="text-xs text-[#5B4670] font-bold">
+                            <p className="text-xs text-ym-violet font-bold">
                               Kartu Tim Bluffer · {mySecret?.factCategory ?? 'Fakta Unik'}
                             </p>
-                            <h2 className="font-display text-base font-bold text-[#3D2C2E] mt-0.5">
+                            <h2 className="font-display text-base font-bold text-ym-ink mt-0.5">
                               {mySecret?.isTruthTeller
                                 ? 'Kamu Pembawa Fakta Asli!'
                                 : 'Kamu Pengarang (Tim Bluffer)'}
@@ -494,7 +494,7 @@ export function FaktaHariIniRoomView({
                             onClick={() =>
                               setHiddenCardKey((prev) => (prev === roundKey ? null : roundKey))
                             }
-                            className="min-h-[40px] px-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                            className="min-h-[40px] px-3 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-semibold text-ym-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                           >
                             {isFactHidden ? (
                               <>
@@ -514,47 +514,47 @@ export function FaktaHariIniRoomView({
                           <button
                             type="button"
                             onClick={() => setHiddenCardKey(null)}
-                            className="w-full min-h-[140px] rounded-xl bg-[#F5EDF0] border border-dashed border-[#886F68] hover:border-[#5B4670] p-5 flex flex-col items-center justify-center gap-2 text-center transition-colors cursor-pointer"
+                            className="w-full min-h-[140px] rounded-xl bg-ym-bg dark:bg-ym-elevated border border-dashed border-ym-border hover:border-ym-violet p-5 flex flex-col items-center justify-center gap-2 text-center transition-colors cursor-pointer"
                           >
-                            <Eye className="w-6 h-6 text-[#5B4670]" />
-                            <span className="text-sm font-bold text-[#3D2C2E]">
+                            <Eye className="w-6 h-6 text-ym-violet" />
+                            <span className="text-sm font-bold text-ym-ink">
                               Kartu Fakta Disembunyikan
                             </span>
-                            <span className="text-xs text-[#424C55]">
+                            <span className="text-xs text-ym-secondary">
                               Ketuk untuk membuka lagi saat layar aman dari intipan Penebak.
                             </span>
                           </button>
                         ) : !mySecret || !mySecret.factTwist ? (
-                          <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-5 text-center text-xs text-[#564B4D]">
+                          <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-5 text-center text-xs text-ym-dim">
                             Memuat kartu fakta rahasia...
                           </div>
                         ) : (
                           <div className="space-y-4">
                             <div
-                              className={`rounded-xl border-2 px-4 py-3 flex items-start gap-3 bg-[#F5EDF0] ${
+                              className={`rounded-xl border-2 px-4 py-3 flex items-start gap-3 bg-ym-bg dark:bg-ym-elevated ${
                                 mySecret.isTruthTeller
-                                  ? 'border-[#166534]'
-                                  : 'border-[#5B4670]'
+                                  ? 'border-ym-emerald'
+                                  : 'border-ym-violet'
                               }`}
                             >
                               <ShieldCheck
                                 className={`w-5 h-5 shrink-0 mt-0.5 ${
-                                  mySecret.isTruthTeller ? 'text-[#166534]' : 'text-[#5B4670]'
+                                  mySecret.isTruthTeller ? 'text-ym-emerald' : 'text-ym-violet'
                                 }`}
                               />
                               <div className="text-xs leading-relaxed">
-                                <p className="font-bold text-[#3D2C2E]">
+                                <p className="font-bold text-ym-ink">
                                   Pembawa Fakta Ronde Ini:{' '}
                                   <span
                                     className={
-                                      mySecret.isTruthTeller ? 'text-[#166534]' : 'text-[#5B4670]'
+                                      mySecret.isTruthTeller ? 'text-ym-emerald' : 'text-ym-violet'
                                     }
                                   >
                                     {mySecret.truthTellerName}
                                     {mySecret.isTruthTeller ? ' (Kamu!)' : ''}
                                   </span>
                                 </p>
-                                <p className="text-[#424C55] mt-1">
+                                <p className="text-ym-secondary mt-1">
                                   {mySecret.isTruthTeller
                                     ? 'Tugasmu menyampaikan isi fakta asli di dalam tanda kurung! Tetap kompak dengan Tim Bluffer agar Penebak ragu dan salah pilih (+1 poin untuk semua Bluffer).'
                                     : `Tugasmu mengarang bebas isi di dalam tanda kurung agar lebih meyakinkan daripada ${mySecret.truthTellerName}! Kalian satu tim, jika Penebak salah tebak semua Bluffer dapat +1 poin.`}
@@ -562,20 +562,20 @@ export function FaktaHariIniRoomView({
                               </div>
                             </div>
 
-                            <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 space-y-3">
-                              <p className="text-xs text-[#564B4D] font-bold">
+                            <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-4 space-y-3">
+                              <p className="text-xs text-ym-dim font-bold">
                                 Fakta Hari Ini
                               </p>
-                              <p className="text-base sm:text-lg text-[#3D2C2E] leading-relaxed font-semibold">
+                              <p className="text-base sm:text-lg text-ym-ink leading-relaxed font-semibold">
                                 {mySecret.factPrefix}
-                                <span className="text-[#5B4670] font-bold bg-[#D1CCDC] px-1.5 py-0.5 rounded-md">
+                                <span className="text-ym-violet font-bold bg-ym-surface dark:bg-ym-bg px-1.5 py-0.5 rounded-md">
                                   ({mySecret.factTwist})
                                 </span>
                                 {mySecret.factSuffix}
                               </p>
-                              <p className="text-xs text-[#424C55] pt-2 border-t border-[#886F68]/30 leading-relaxed">
+                              <p className="text-xs text-ym-secondary pt-2 border-t border-ym-border/30 leading-relaxed">
                                 Bagian di dalam tanda kurung{' '}
-                                <span className="text-[#5B4670] font-bold">(...)</span> adalah
+                                <span className="text-ym-violet font-bold">(...)</span> adalah
                                 ruang kreativitasmu! Pembawa Fakta membawakan fakta aslinya, sementara
                                 Bluffer lain menggantinya dengan karangan yang meyakinkan.
                               </p>
@@ -587,16 +587,16 @@ export function FaktaHariIniRoomView({
 
                     {/* GUESSING PHASE PANEL */}
                     {fakta.phase === 'guessing' && (
-                      <section className="bg-[#D1CCDC] border border-[#6E514A]/60 rounded-2xl p-5 space-y-4 shadow-sm">
+                      <section className="bg-ym-surface border border-ym-accent/60 rounded-2xl p-5 space-y-4 shadow-sm">
                         <div className="flex items-start gap-3">
-                          <UserCheck className="w-5 h-5 text-[#6E514A] shrink-0 mt-0.5" />
+                          <UserCheck className="w-5 h-5 text-ym-accent shrink-0 mt-0.5" />
                           <div>
-                            <h2 className="font-display text-base font-bold text-[#3D2C2E]">
+                            <h2 className="font-display text-base font-bold text-ym-ink">
                               {isGuesser
                                 ? 'Saatnya Memilih! Siapa Pembawa Fakta Asli?'
                                 : `Menunggu ${fakta.guesserName} Menunjuk Pembawa Fakta...`}
                             </h2>
-                            <p className="text-xs text-[#424C55] mt-0.5">
+                            <p className="text-xs text-ym-secondary mt-0.5">
                               {isGuesser
                                 ? 'Pilih 1 pemain dari Tim Bluffer yang menurutmu menyampaikan fakta asli.'
                                 : 'Tahan ekspresimu! Penebak sedang memutuskan siapa yang paling meyakinkan.'}
@@ -617,8 +617,8 @@ export function FaktaHariIniRoomView({
                                     onClick={() => setSelectedSuspectUid(candidate.uid)}
                                     className={`min-h-[52px] px-4 py-3 rounded-xl border text-left flex items-center gap-3 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                                       selected
-                                        ? 'bg-[#6E514A] border-[#3D2C2E] text-[#F5EDF0]'
-                                        : 'bg-[#F5EDF0] border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E]'
+                                        ? 'bg-ym-accent-solid border-ym-ink text-ym-on-accent'
+                                        : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/50 hover:border-ym-ink text-ym-ink'
                                     }`}
                                   >
                                     <span
@@ -641,7 +641,7 @@ export function FaktaHariIniRoomView({
                               type="button"
                               disabled={actionBusy || !selectedSuspectUid}
                               onClick={() => void handleConfirmGuess()}
-                              className="w-full min-h-[48px] rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                              className="w-full min-h-[48px] rounded-xl bg-ym-accent-solid hover:opacity-90 text-ym-on-accent font-semibold text-sm transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               {actionBusy ? 'Memeriksa Tebakan...' : 'Konfirmasi Pilihan Penebak'}
                             </button>
@@ -656,24 +656,24 @@ export function FaktaHariIniRoomView({
 
             {/* ROUND END */}
             {room.status === 'round_end' && fakta && (
-              <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-5 shadow-sm">
+              <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-5 shadow-sm">
                 <div className="flex items-start gap-3">
                   <Trophy
                     className={`w-6 h-6 shrink-0 mt-0.5 ${
-                      fakta.guesserWon ? 'text-[#6E514A]' : 'text-[#5B4670]'
+                      fakta.guesserWon ? 'text-ym-accent' : 'text-ym-violet'
                     }`}
                   />
                   <div>
-                    <p className="text-xs font-semibold text-[#564B4D]">
+                    <p className="text-xs font-semibold text-ym-dim">
                       Hasil Ronde #{room.roundNumber} · {fakta.revealedCategory ?? 'Fakta Unik'}
                     </p>
-                    <h2 className="font-display text-xl font-bold text-[#3D2C2E] mt-0.5">
+                    <h2 className="font-display text-xl font-bold text-ym-ink mt-0.5">
                       {fakta.guesserWon
                         ? `Penebak Menang! (+${fakta.guesserPoints ?? 0} Poin)`
                         : 'Tim Bluffer Menang! (+1 Poin Semua Bluffer)'}
                     </h2>
                     {room.lastRoundResult?.reason && (
-                      <p className="text-sm text-[#424C55] mt-1 leading-relaxed">
+                      <p className="text-sm text-ym-secondary mt-1 leading-relaxed">
                         {room.lastRoundResult.reason}
                       </p>
                     )}
@@ -681,13 +681,13 @@ export function FaktaHariIniRoomView({
                 </div>
 
                 {/* Full Revealed Fun Fact */}
-                <div className="rounded-xl bg-[#F5EDF0] border border-[#5B4670]/45 p-4 space-y-2">
-                  <span className="text-xs text-[#5B4670] font-bold block">
+                <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-violet/45 p-4 space-y-2">
+                  <span className="text-xs text-ym-violet font-bold block">
                     Fakta Asli Lengkap
                   </span>
-                  <p className="text-sm sm:text-base text-[#3D2C2E] leading-relaxed font-semibold">
+                  <p className="text-sm sm:text-base text-ym-ink leading-relaxed font-semibold">
                     {fakta.revealedFactPrefix}
-                    <span className="text-[#166534] font-bold">
+                    <span className="text-ym-emerald font-bold">
                       ({fakta.revealedFactTwist})
                     </span>
                     {fakta.revealedFactSuffix}
@@ -695,19 +695,19 @@ export function FaktaHariIniRoomView({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="bg-[#F5EDF0] border border-[#166534]/50 rounded-xl p-3.5">
-                    <span className="text-xs font-bold text-[#166534] block">Pembawa Fakta Asli</span>
-                    <span className="text-base font-bold text-[#3D2C2E] mt-0.5 block">
+                  <div className="bg-ym-bg dark:bg-ym-elevated border border-ym-emerald/50 rounded-xl p-3.5">
+                    <span className="text-xs font-bold text-ym-emerald block">Pembawa Fakta Asli</span>
+                    <span className="text-base font-bold text-ym-ink mt-0.5 block">
                       {fakta.revealedTruthTellerName ?? '-'}
                     </span>
                   </div>
-                  <div className="bg-[#F5EDF0] border border-[#886F68]/45 rounded-xl p-3.5">
-                    <span className="text-xs font-medium text-[#564B4D] block">
+                  <div className="bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 rounded-xl p-3.5">
+                    <span className="text-xs font-medium text-ym-dim block">
                       Pilihan {fakta.guesserName}
                     </span>
                     <span
                       className={`text-base font-bold mt-0.5 block ${
-                        fakta.guesserWon ? 'text-[#166534]' : 'text-[#9F1239]'
+                        fakta.guesserWon ? 'text-ym-emerald' : 'text-ym-rose'
                       }`}
                     >
                       {fakta.pickedName ?? '-'}
@@ -721,7 +721,7 @@ export function FaktaHariIniRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 3}
                       onClick={() => void handleStartRound()}
-                      className="flex-1 min-h-[46px] rounded-xl bg-[#5B4670] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex-1 min-h-[46px] rounded-xl bg-ym-violet-solid hover:opacity-90 text-ym-on-violet font-semibold text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>{actionBusy ? 'Menyiapkan...' : 'Ronde Berikutnya'}</span>
@@ -730,14 +730,14 @@ export function FaktaHariIniRoomView({
                       type="button"
                       disabled={actionBusy}
                       onClick={() => void handleReturnLobby()}
-                      className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                      className="min-h-[46px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-ym-ink font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Ubah Pengaturan</span>
                     </button>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#564B4D] text-center">
+                  <p className="text-xs text-ym-dim text-center">
                     Menunggu Host memulai ronde berikutnya atau kembali ke lobi.
                   </p>
                 )}
@@ -782,13 +782,13 @@ export function FaktaHariIniRoomView({
       {/* Mobile Bottom Thumb-Zone Navigation */}
       <nav
         aria-label="Navigasi ruang Fakta Hari Ini"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#F5EDF0]/95 backdrop-blur-md border-t border-[#886F68]/40 grid grid-cols-3"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-ym-bg/95 backdrop-blur-md border-t border-ym-border/40 grid grid-cols-3"
       >
         <button
           type="button"
           onClick={() => setMobileTab('kartu')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'kartu' ? 'text-[#5B4670]' : 'text-[#564B4D]'
+            mobileTab === 'kartu' ? 'text-ym-violet' : 'text-ym-dim'
           }`}
         >
           <BookOpenCheck className="w-5 h-5" />
@@ -799,7 +799,7 @@ export function FaktaHariIniRoomView({
           type="button"
           onClick={() => setMobileTab('obrolan')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'obrolan' ? 'text-[#5B4670]' : 'text-[#564B4D]'
+            mobileTab === 'obrolan' ? 'text-ym-violet' : 'text-ym-dim'
           }`}
         >
           <MessageSquare className="w-5 h-5" />
@@ -810,7 +810,7 @@ export function FaktaHariIniRoomView({
           type="button"
           onClick={() => setMobileTab('pemain')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-            mobileTab === 'pemain' ? 'text-[#5B4670]' : 'text-[#564B4D]'
+            mobileTab === 'pemain' ? 'text-ym-violet' : 'text-ym-dim'
           }`}
         >
           <Users className="w-5 h-5" />

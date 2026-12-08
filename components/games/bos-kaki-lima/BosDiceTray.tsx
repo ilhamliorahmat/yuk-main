@@ -55,37 +55,37 @@ const SPECIAL_META: Record<
   RETHROW: {
     label: 'Lempar Ulang',
     short: 'RETHROW',
-    color: 'border-[#2C5968]/60 bg-[#2C5968]/15 text-[#2C5968]',
+    color: 'border-ym-cyan/60 bg-ym-cyan/15 text-ym-cyan',
     icon: RotateCcw,
   },
   NEXT_PLOT: {
     label: 'Lapak Kosong',
     short: 'NEXT PLOT',
-    color: 'border-[#166534]/60 bg-[#166534]/15 text-[#166534]',
+    color: 'border-ym-emerald/60 bg-ym-emerald/15 text-ym-emerald',
     icon: FastForward,
   },
   STOP_MOVE: {
     label: 'Berhenti (0)',
     short: 'STOP',
-    color: 'border-[#9F1239]/60 bg-[#9F1239]/15 text-[#9F1239]',
+    color: 'border-ym-rose/60 bg-ym-rose/15 text-ym-rose',
     icon: Ban,
   },
   MULTIPLIER: {
     label: 'Pengali ×',
     short: 'KALI ×',
-    color: 'border-[#6E514A]/60 bg-[#6E514A]/15 text-[#6E514A]',
+    color: 'border-ym-accent/60 bg-ym-accent/15 text-ym-accent',
     icon: MultiplyIcon,
   },
   PLUS_3: {
     label: 'Maju +3',
     short: '+3',
-    color: 'border-[#166534]/60 bg-[#166534]/15 text-[#166534]',
+    color: 'border-ym-emerald/60 bg-ym-emerald/15 text-ym-emerald',
     icon: Plus,
   },
   MINUS_3: {
     label: 'Mundur -3',
     short: '-3',
-    color: 'border-[#9F1239]/60 bg-[#9F1239]/15 text-[#9F1239]',
+    color: 'border-ym-rose/60 bg-ym-rose/15 text-ym-rose',
     icon: Minus,
   },
 };
@@ -229,32 +229,32 @@ export function BosDiceTray({
     <div
       className={`w-full rounded-xl border ${
         inBoard
-          ? 'bg-[#D1CCDC]/80 border-[#886F68]/70 px-2 py-1.5 sm:px-3.5 sm:py-2.5'
-          : 'bg-[#D1CCDC]/75 border-[#886F68]/60 p-3'
+          ? 'bg-ym-surface/80 border-ym-border/70 px-2 py-1.5 sm:px-3.5 sm:py-2.5'
+          : 'bg-ym-surface/75 border-ym-border/60 p-3'
       } space-y-1.5 sm:space-y-2`}
     >
-      <div className="flex items-center justify-between gap-1.5 text-[8.5px] sm:text-[11px] text-[#564B4D]">
-        <span className="truncate font-bold text-[#3D2C2E]">
+      <div className="flex items-center justify-between gap-1.5 text-[8.5px] sm:text-[11px] text-ym-dim">
+        <span className="truncate font-bold text-ym-ink">
           {VARIANT_SHORT[diceVariant]} · {diceCount} Batang
         </span>
         {tahananRumahYears > 0 ? (
-          <span className="truncate font-semibold text-[#6E514A]">
+          <span className="truncate font-semibold text-ym-accent">
             Tahanan Rumah ({tahananRumahYears} Thn)
           </span>
         ) : (
-          <span className="truncate text-[#564B4D] font-medium">
+          <span className="truncate text-ym-dim font-medium">
             {activeScramble ? 'Melempar...' : lastRoll ? `Total ${lastRoll.netSteps} Petak` : 'Meja Dadu'}
           </span>
         )}
       </div>
 
       {/* Felt/Wood Dice Throw Arena inside Monas Courtyard */}
-      <div className="rounded-lg bg-[#F5EDF0]/90 border border-[#886F68]/55 px-2 py-2 sm:px-3 sm:py-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <div className="rounded-lg bg-ym-bg/90 dark:bg-ym-elevated border border-ym-border/55 px-2 py-2 sm:px-3 sm:py-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
         {/* Stick Die #1 */}
         <div className="relative flex flex-col items-center">
           <div
             key={`s1-${rollKey}`}
-            className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-[#3D2C2E]/30 pointer-events-none`}
+            className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-black/30 pointer-events-none`}
           />
           <div
             key={`d1-${rollKey}`}
@@ -273,7 +273,7 @@ export function BosDiceTray({
           <div className="relative flex flex-col items-center">
             <div
               key={`s2-${rollKey}`}
-              className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-[#3D2C2E]/30 pointer-events-none`}
+              className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-black/30 pointer-events-none`}
             />
             <div
               key={`d2-${rollKey}`}
@@ -293,14 +293,14 @@ export function BosDiceTray({
           <div className="relative flex flex-col items-center">
             <div
               key={`ssp-${rollKey}`}
-              className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-[#3D2C2E]/30 pointer-events-none`}
+              className={`${lastRoll ? 'bos-dice-shadow-toss' : ''} absolute -bottom-1 w-[82%] h-1.5 rounded-full bg-black/30 pointer-events-none`}
             />
             <div
               key={`sp-${rollKey}`}
               className={`${lastRoll ? 'bos-dice-cube-toss' : ''} relative h-7 sm:h-9 min-w-[66px] sm:min-w-[94px] px-2 sm:px-2.5 rounded-md border flex items-center justify-center gap-1 will-change-transform ${
                 spMeta
                   ? spMeta.color
-                  : 'border-[#886F68]/60 bg-[#D1CCDC]/75 text-[#564B4D]'
+                  : 'border-ym-border/60 bg-ym-surface/75 text-ym-dim'
               }`}
             >
               <SpIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />

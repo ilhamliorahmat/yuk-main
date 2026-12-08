@@ -89,24 +89,24 @@ const getFalseSnapshot = () => false;
 function getTileSurfaceTone(tile: BosTileDef): string {
   switch (tile.kind) {
     case 'cfd':
-      return 'bg-[#166534]/15 border-[#166534]/65';
+      return 'bg-[#166534]/15 dark:bg-[#14352B] border-[#166534]/65 dark:border-[#34D399]/60';
     case 'lapas':
-      return 'bg-[#D1CCDC] border-[#424C55]/65';
+      return 'bg-[#D1CCDC] dark:bg-[#282E42] border-[#424C55]/65 dark:border-[#64748B]';
     case 'parkir_gratis':
-      return 'bg-[#6E514A]/15 border-[#6E514A]/65';
+      return 'bg-[#6E514A]/15 dark:bg-[#382C1E] border-[#6E514A]/65 dark:border-[#F59E0B]/60';
     case 'satpol_pp':
-      return 'bg-[#9F1239]/15 border-[#9F1239]/70';
+      return 'bg-[#9F1239]/15 dark:bg-[#3E1E2C] border-[#9F1239]/70 dark:border-[#FB7185]/70';
     case 'kena_palak':
     case 'pajak_penghasilan':
-      return 'bg-[#9F1239]/10 border-[#9F1239]/45';
+      return 'bg-[#9F1239]/10 dark:bg-[#37222D] border-[#9F1239]/45 dark:border-[#FB7185]/45';
     case 'nasib':
-      return 'bg-[#5B4670]/15 border-[#5B4670]/50';
+      return 'bg-[#5B4670]/15 dark:bg-[#2B2145] border-[#5B4670]/50 dark:border-[#C4B5FD]/55';
     case 'rejeki':
-      return 'bg-[#2C5968]/15 border-[#2C5968]/50';
+      return 'bg-[#2C5968]/15 dark:bg-[#172F46] border-[#2C5968]/50 dark:border-[#38BDF8]/55';
     case 'transport':
-      return 'bg-[#D1CCDC]/90 border-[#6E514A]/65';
+      return 'bg-[#D1CCDC]/90 dark:bg-[#1E2942] border-[#6E514A]/65 dark:border-[#38BDF8]/55';
     default:
-      return 'bg-[#F5EDF0] border-[#886F68]/60';
+      return 'bg-ym-bg dark:bg-ym-elevated border-ym-border/60';
   }
 }
 
@@ -426,11 +426,11 @@ export function BosFullBoardViewport({
     <div className="space-y-2.5">
       {/* Camera + 2D/3D + Trade Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2 text-xs text-[#424C55] min-w-0">
-          <Eye className="w-3.5 h-3.5 text-[#6E514A] shrink-0" />
+        <div className="flex items-center gap-2 text-xs text-ym-secondary min-w-0">
+          <Eye className="w-3.5 h-3.5 text-ym-accent shrink-0" />
           <span className="truncate">
             Fokus:{' '}
-            <strong className="text-[#3D2C2E]">
+            <strong className="text-ym-ink">
               #{activeFocusTileDef.number} {activeFocusTileDef.name}
             </strong>
           </span>
@@ -442,7 +442,7 @@ export function BosFullBoardViewport({
               type="button"
               disabled={rollBusy}
               onClick={() => setTradeModalOpen(true)}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap bg-[#6E514A] hover:bg-[#3D2C2E] disabled:opacity-45 text-[#F5EDF0] cursor-pointer disabled:cursor-not-allowed transition-colors"
+              className="px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap bg-ym-accent-solid hover:opacity-90 disabled:opacity-45 text-ym-on-accent cursor-pointer disabled:cursor-not-allowed transition-all"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
               <span>Tukar Lapak/Kas</span>
@@ -454,7 +454,7 @@ export function BosFullBoardViewport({
             onClick={() => setSfxOn((v) => !v)}
             aria-pressed={sfxOn}
             title={sfxOn ? 'Matikan suara dadu' : 'Nyalakan suara dadu'}
-            className="px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center bg-[#F5EDF0] border border-[#886F68]/55 text-[#424C55] hover:text-[#3D2C2E] cursor-pointer transition-colors"
+            className="px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center bg-ym-bg dark:bg-ym-elevated border border-ym-border/55 text-ym-secondary hover:text-ym-ink cursor-pointer transition-colors"
           >
             {sfxOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
           </button>
@@ -466,8 +466,8 @@ export function BosFullBoardViewport({
             title={is3D ? 'Beralih ke Papan 2D Datar' : 'Beralih ke Papan 3D Ringan'}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap border cursor-pointer transition-colors ${
               is3D
-                ? 'bg-[#166534] border-[#166534] text-[#F5EDF0]'
-                : 'bg-[#F5EDF0] border-[#886F68]/55 text-[#424C55] hover:text-[#3D2C2E]'
+                ? 'bg-ym-emerald-solid border-ym-emerald-solid text-ym-on-emerald'
+                : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/55 text-ym-secondary hover:text-ym-ink'
             }`}
           >
             {is3D ? <Box className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
@@ -482,8 +482,8 @@ export function BosFullBoardViewport({
             }}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
               cameraMode === 'overview'
-                ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                : 'bg-[#F5EDF0] border border-[#886F68]/55 text-[#424C55] hover:text-[#3D2C2E]'
+                ? 'bg-ym-cta text-ym-cta-ink'
+                : 'bg-ym-bg dark:bg-ym-elevated border border-ym-border/55 text-ym-secondary hover:text-ym-ink'
             }`}
           >
             <Maximize2 className="w-3.5 h-3.5" />
@@ -498,8 +498,8 @@ export function BosFullBoardViewport({
             }}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors ${
               cameraMode === 'auto'
-                ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                : 'bg-[#F5EDF0] border border-[#886F68]/55 text-[#424C55] hover:text-[#3D2C2E]'
+                ? 'bg-ym-cta text-ym-cta-ink'
+                : 'bg-ym-bg dark:bg-ym-elevated border border-ym-border/55 text-ym-secondary hover:text-ym-ink'
             }`}
           >
             <ZoomIn className="w-3.5 h-3.5" />
@@ -510,7 +510,7 @@ export function BosFullBoardViewport({
             <button
               type="button"
               onClick={() => setPanOffset({ x: 0, y: 0 })}
-              className="px-2 py-1.5 rounded-lg bg-[#F5EDF0] border border-[#886F68]/55 text-xs text-[#3D2C2E] hover:bg-[#D1CCDC] cursor-pointer"
+              className="px-2 py-1.5 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/55 text-xs text-ym-ink hover:bg-ym-surface cursor-pointer"
               aria-label="Reset posisi kamera"
             >
               <Minimize2 className="w-3.5 h-3.5" />
@@ -536,7 +536,7 @@ export function BosFullBoardViewport({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className={`relative w-full aspect-square rounded-2xl bg-[#D1CCDC]/65 border border-[#886F68]/60 overflow-hidden select-none ${
+        className={`relative w-full aspect-square rounded-2xl bg-ym-surface/65 border border-ym-border/60 overflow-hidden select-none ${
           cameraMode === 'auto' ? 'touch-none cursor-grab active:cursor-grabbing' : ''
         }`}
       >
@@ -565,9 +565,9 @@ export function BosFullBoardViewport({
                 transformStyle: is3D ? 'preserve-3d' : undefined,
                 transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1)',
               }}
-              className={`relative w-full h-full rounded-2xl p-2 sm:p-3 bg-[#E9DFEA] border-2 border-[#886F68] ${
+              className={`relative w-full h-full rounded-2xl p-2 sm:p-3 bg-[#E9DFEA] dark:bg-[#181E34] border-2 border-ym-border ${
                 is3D
-                  ? 'shadow-[0_18px_36px_rgba(61,44,46,0.28),0_10px_0_#6E514A]'
+                  ? 'shadow-[0_18px_36px_rgba(61,44,46,0.28),0_10px_0_#6E514A] dark:shadow-[0_18px_36px_rgba(0,0,0,0.55),0_10px_0_#0F172A]'
                   : 'shadow-xl'
               }`}
             >
@@ -577,7 +577,7 @@ export function BosFullBoardViewport({
                   gridTemplateColumns: '1.35fr repeat(9, 1fr) 1.35fr',
                   gridTemplateRows: '1.35fr repeat(9, 1fr) 1.35fr',
                 }}
-                className="relative w-full h-full grid gap-[3px] sm:gap-[4px] bg-[#D1CCDC]"
+                className="relative w-full h-full grid gap-[3px] sm:gap-[4px] bg-ym-surface"
               >
               {BOS_BOARD_TILES.map((tile) => {
                 const coord = getTileGridCoord(tile.index);
@@ -590,7 +590,6 @@ export function BosFullBoardViewport({
 
                 const tileBgStyle = district
                   ? {
-                      backgroundColor: '#F5EDF0',
                       borderColor: district.borderHex,
                     }
                   : {};
@@ -607,12 +606,12 @@ export function BosFullBoardViewport({
                     }}
                     title={`${tile.name} (${tile.city})`}
                     className={`relative flex flex-col justify-between p-1.5 sm:p-2 text-left rounded-lg border-2 overflow-hidden transition-all cursor-pointer ${
-                      !district ? getTileSurfaceTone(tile) : ''
+                      district ? 'bg-ym-bg dark:bg-ym-elevated' : getTileSurfaceTone(tile)
                     } ${
                       isSelected
-                        ? 'ring-4 ring-[#2C5968] z-20 scale-[1.03]'
+                        ? 'ring-4 ring-ym-cyan z-20 scale-[1.03]'
                         : isFocus
-                          ? 'ring-4 ring-[#6E514A] z-20 scale-[1.03]'
+                          ? 'ring-4 ring-ym-accent z-20 scale-[1.03]'
                           : 'hover:brightness-95 hover:z-10'
                     } ${own?.mortgaged ? 'opacity-55' : ''}`}
                   >
@@ -627,11 +626,11 @@ export function BosFullBoardViewport({
 
                     {/* Upgrade level indicators (mini stalls) */}
                     {own && own.level > 0 && (
-                      <div className="absolute top-1.5 right-1 flex items-center gap-0.5 bg-[#3D2C2E] px-1 py-0.5 rounded border border-[#6E514A] z-10">
+                      <div className="absolute top-1.5 right-1 flex items-center gap-0.5 bg-ym-cta px-1 py-0.5 rounded border border-ym-border z-10">
                         {Array.from({ length: Math.min(4, own.level) }).map((_, lvlIdx) => (
                           <span
                             key={lvlIdx}
-                            className="w-1.5 h-1.5 rounded-[1px] bg-[#F5EDF0]"
+                            className="w-1.5 h-1.5 rounded-[1px] bg-ym-cta-ink"
                           />
                         ))}
                       </div>
@@ -640,7 +639,7 @@ export function BosFullBoardViewport({
                     {/* District Area Label watermark */}
                     {district && (
                       <span
-                        className="mt-0.5 text-[6.5px] sm:text-[8px] font-bold uppercase tracking-wider text-[#424C55] truncate"
+                        className="mt-0.5 text-[6.5px] sm:text-[8px] font-bold uppercase tracking-wider text-ym-secondary truncate"
                       >
                         {district.label}
                       </span>
@@ -649,7 +648,7 @@ export function BosFullBoardViewport({
                     {/* Readable Name */}
                     <div className={`min-w-0 flex-1 flex flex-col justify-center leading-snug ${district ? 'mt-0.5' : 'mt-1.5'}`}>
                       <span
-                        className={`font-bold text-[#3D2C2E] line-clamp-2 leading-[1.15] ${
+                        className={`font-bold text-ym-ink line-clamp-2 leading-[1.15] ${
                           isCorner
                             ? 'text-[10px] sm:text-[14px]'
                             : 'text-[9px] sm:text-[12px]'
@@ -660,13 +659,13 @@ export function BosFullBoardViewport({
                     </div>
 
                     {/* Bottom Price & Owner Marker */}
-                    <div className="flex items-center justify-between gap-1 mt-1 pt-1 border-t border-[#886F68]/30">
+                    <div className="flex items-center justify-between gap-1 mt-1 pt-1 border-t border-ym-border/30">
                       {tile.price ? (
-                        <span className="text-[8px] sm:text-[11px] font-mono-tabular font-extrabold text-[#6E514A] truncate">
+                        <span className="text-[8px] sm:text-[11px] font-mono-tabular font-extrabold text-ym-accent truncate">
                           {formatRupiahShort(tile.price).replace('Rp ', '')}
                         </span>
                       ) : (
-                        <span className="text-[8px] sm:text-[10px] text-[#424C55] truncate font-semibold">
+                        <span className="text-[8px] sm:text-[10px] text-ym-secondary truncate font-semibold">
                           {tile.city}
                         </span>
                       )}
@@ -674,7 +673,7 @@ export function BosFullBoardViewport({
                       {owner && (
                         <span
                           style={{ backgroundColor: owner.avatarColor }}
-                          className="w-3.5 h-3.5 sm:w-5 sm:h-5 rounded-full border-2 border-[#3D2C2E] shrink-0 flex items-center justify-center text-[8px] font-black text-white shadow-sm"
+                          className="w-3.5 h-3.5 sm:w-5 sm:h-5 rounded-full border-2 border-ym-ink shrink-0 flex items-center justify-center text-[8px] font-black text-white shadow-sm"
                         >
                           {own && own.level > 0 ? own.level : ''}
                         </span>
@@ -692,16 +691,16 @@ export function BosFullBoardViewport({
                   gridRowStart: 2,
                   gridRowEnd: 11,
                 }}
-                className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/60 p-2 sm:p-4 flex flex-col items-center justify-between text-center overflow-hidden"
+                className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/60 p-2 sm:p-4 flex flex-col items-center justify-between text-center overflow-hidden"
               >
                 {/* Header: Year & Active Bos */}
                 <div className="space-y-0.5 w-full">
-                  <p className="text-[9px] sm:text-xs font-bold text-[#6E514A] tracking-wide">
+                  <p className="text-[9px] sm:text-xs font-bold text-ym-accent tracking-wide">
                     Tahun Ke-{state.currentYear} · Papan Nusantara
                   </p>
-                  <p className="text-[9px] sm:text-xs text-[#424C55] truncate">
+                  <p className="text-[9px] sm:text-xs text-ym-secondary truncate">
                     Giliran:{' '}
-                    <strong className="text-[#3D2C2E]">{state.currentTurnName}</strong>
+                    <strong className="text-ym-ink">{state.currentTurnName}</strong>
                   </p>
                 </div>
 
@@ -722,27 +721,27 @@ export function BosFullBoardViewport({
 
                 {/* Bottom Pot Badge + Latest Action Ticker */}
                 <div className="w-full max-w-[330px] space-y-1 sm:space-y-1.5">
-                  <div className="rounded-lg bg-[#D1CCDC]/80 border border-[#886F68]/60 px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-[9px] sm:text-[11px] font-semibold text-[#6E514A] min-w-0">
+                  <div className="rounded-lg bg-ym-surface/80 border border-ym-border/60 px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-[9px] sm:text-[11px] font-semibold text-ym-accent min-w-0">
                       {patunganUnlocked ? (
-                        <Unlock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#166534] shrink-0" />
+                        <Unlock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-ym-emerald shrink-0" />
                       ) : (
-                        <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#564B4D] shrink-0" />
+                        <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-ym-dim shrink-0" />
                       )}
                       <span className="truncate">
                         Dana Patungan ({patunganUnlocked ? 'Terbuka' : `${ownedStalls}/22`})
                       </span>
                     </div>
-                    <span className="font-mono-tabular text-[11px] sm:text-sm font-black text-[#3D2C2E] shrink-0">
+                    <span className="font-mono-tabular text-[11px] sm:text-sm font-black text-ym-ink shrink-0">
                       {formatRupiahShort(state.potDanaPatungan)}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 text-[8.5px] sm:text-[10.5px] text-[#564B4D] px-0.5">
-                    <span className="truncate text-[#424C55] font-medium">
+                  <div className="flex items-center justify-between gap-2 text-[8.5px] sm:text-[10.5px] text-ym-dim px-0.5">
+                    <span className="truncate text-ym-secondary font-medium">
                       {state.eventLog[0] ?? 'Selamat berjualan di Papan Nusantara!'}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[#9F1239] font-semibold shrink-0">
+                    <span className="inline-flex items-center gap-1 text-ym-rose font-semibold shrink-0">
                       <ShieldAlert className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                       <span>#31</span>
                     </span>

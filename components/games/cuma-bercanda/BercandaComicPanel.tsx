@@ -32,34 +32,34 @@ export function BercandaPromptCardView({
   const hasPreview = Boolean(previewAnswer && previewAnswer.trim().length > 0);
 
   return (
-    <div className="rounded-2xl bg-[#3D2C2E] border-2 border-[#3D2C2E] p-5 sm:p-6 shadow-md space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#D1CCDC]">
+    <div className="rounded-2xl bg-[#3D2C2E] dark:bg-ym-elevated border-2 border-[#3D2C2E] dark:border-ym-accent/70 p-5 sm:p-6 shadow-md space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#D1CCDC] dark:text-ym-secondary">
         <div className="flex items-center gap-2 font-semibold">
-          <span className="text-[#F5EDF0] font-bold">
+          <span className="text-[#F5EDF0] dark:text-ym-ink font-bold">
             Kartu Soal{roundNumber ? ` · Ronde #${roundNumber}` : ''}
           </span>
           <span aria-hidden="true">·</span>
           <span>{promptCard.packLabel}</span>
         </div>
         {subtitle && (
-          <span className="text-xs font-semibold text-[#F5EDF0] tabular-nums">{subtitle}</span>
+          <span className="text-xs font-semibold text-[#F5EDF0] dark:text-ym-ink tabular-nums">{subtitle}</span>
         )}
       </div>
 
-      <p className="font-display text-lg sm:text-xl font-bold text-[#F5EDF0] leading-relaxed">
+      <p className="font-display text-lg sm:text-xl font-bold text-[#F5EDF0] dark:text-ym-ink leading-relaxed">
         {before}
         {hasPreview ? (
           <span
             className={`inline-block px-2.5 py-0.5 mx-1 rounded-lg border font-bold ${
               isPreviewActive
-                ? 'bg-[#F5EDF0] border-[#166534] text-[#166534]'
-                : 'bg-[#D1CCDC] border-[#F5EDF0]/40 text-[#3D2C2E]'
+                ? 'bg-[#F5EDF0] dark:bg-ym-bg border-ym-emerald text-ym-emerald'
+                : 'bg-[#D1CCDC] dark:bg-ym-surface border-[#F5EDF0]/40 dark:border-ym-border/60 text-[#3D2C2E] dark:text-ym-ink'
             }`}
           >
             {previewAnswer}
           </span>
         ) : (
-          <span className="inline-block min-w-[110px] border-b-2 border-[#D1CCDC] text-[#D1CCDC] text-center mx-1 px-2 font-mono">
+          <span className="inline-block min-w-[110px] border-b-2 border-[#D1CCDC] dark:border-ym-accent text-[#D1CCDC] dark:text-ym-accent text-center mx-1 px-2 font-mono">
             _____
           </span>
         )}
@@ -95,35 +95,35 @@ export function BercandaHandCard({
     <div
       className={`h-full min-h-[120px] rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 text-left transition-all duration-150 ${
         dimForMulligan
-          ? 'bg-[#D1CCDC]/45 border-[#886F68]/30 text-[#564B4D] opacity-55'
+          ? 'bg-ym-surface/45 border-ym-border/30 text-ym-dim opacity-55'
           : markedForSwap
-            ? 'bg-[#F5EDF0] border-[#6E514A] ring-2 ring-[#6E514A]/35 text-[#3D2C2E]'
+            ? 'bg-ym-bg dark:bg-ym-elevated border-ym-accent ring-2 ring-ym-accent/35 text-ym-ink'
             : selected
-              ? 'bg-[#F5EDF0] border-[#166534] ring-2 ring-[#166534]/35 text-[#3D2C2E] shadow-md'
+              ? 'bg-ym-bg dark:bg-ym-elevated border-ym-emerald ring-2 ring-ym-emerald/35 text-ym-ink shadow-md'
               : isDiy
-                ? 'bg-[#D1CCDC] border-[#886F68]/70 hover:border-[#3D2C2E] text-[#3D2C2E]'
-                : 'bg-[#F5EDF0] border-[#886F68]/60 hover:border-[#3D2C2E] text-[#3D2C2E]'
+                ? 'bg-ym-surface dark:bg-[#1E2540] border-ym-border/70 hover:border-ym-ink text-ym-ink'
+                : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/60 hover:border-ym-ink text-ym-ink'
       }`}
     >
       <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
         <span
           className={`inline-flex items-center gap-1.5 ${
             dimForMulligan
-              ? 'text-[#564B4D]'
+              ? 'text-ym-dim'
               : isDiy
-                ? 'text-[#6E514A]'
-                : 'text-[#564B4D]'
+                ? 'text-ym-accent'
+                : 'text-ym-dim'
           }`}
         >
           {isDiy ? <PencilLine className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
           {isDiy ? 'Kartu DIY (Tulis Bebas)' : card.packLabel}
         </span>
         {markedForSwap ? (
-          <span className="inline-flex items-center gap-1 text-[#6E514A] font-extrabold">
+          <span className="inline-flex items-center gap-1 text-ym-accent font-extrabold">
             <RefreshCw className="w-3.5 h-3.5" /> Tukar
           </span>
         ) : selected ? (
-          <span className="inline-flex items-center gap-1 text-[#166534] font-extrabold">
+          <span className="inline-flex items-center gap-1 text-ym-emerald font-extrabold">
             <Check className="w-3.5 h-3.5" /> Dipilih
           </span>
         ) : null}
@@ -131,7 +131,7 @@ export function BercandaHandCard({
 
       <p
         className={`text-sm font-bold leading-snug ${
-          isDiy && !draftText.trim() ? 'italic text-[#564B4D] font-semibold' : 'text-[#3D2C2E]'
+          isDiy && !draftText.trim() ? 'italic text-ym-dim font-semibold' : 'text-ym-ink'
         }`}
       >
         {isDiy
@@ -175,23 +175,23 @@ export function BercandaCompletedSentenceCard({
     <div
       className={`rounded-2xl border-2 p-4 space-y-2.5 transition-all duration-150 ${
         revealed && isWinner
-          ? 'bg-[#F5EDF0] border-[#6E514A] ring-2 ring-[#6E514A]/35 text-[#3D2C2E]'
+          ? 'bg-ym-bg dark:bg-ym-elevated border-ym-accent ring-2 ring-ym-accent/35 text-ym-ink'
           : selected
-            ? 'bg-[#F5EDF0] border-[#166534] ring-2 ring-[#166534]/30 text-[#3D2C2E]'
+            ? 'bg-ym-bg dark:bg-ym-elevated border-ym-emerald ring-2 ring-ym-emerald/30 text-ym-ink'
             : owned
-              ? 'bg-[#D1CCDC] border-[#2C5968] text-[#3D2C2E]'
-              : 'bg-[#F5EDF0] border-[#886F68]/55 text-[#3D2C2E]'
+              ? 'bg-ym-surface border-ym-cyan text-ym-ink'
+              : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/55 text-ym-ink'
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#564B4D]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-ym-dim">
         <span>{entryNumber ? `Jawaban #${entryNumber}` : 'Kalimat Lengkap'}</span>
         {revealed ? (
-          <span className="inline-flex items-center gap-1.5 font-bold text-[#3D2C2E]">
-            {isWinner && <Trophy className="w-3.5 h-3.5 text-[#6E514A]" />}
-            {isSystemGhost && <Bot className="w-3.5 h-3.5 text-[#2C5968]" />}
+          <span className="inline-flex items-center gap-1.5 font-bold text-ym-ink">
+            {isWinner && <Trophy className="w-3.5 h-3.5 text-ym-accent" />}
+            {isSystemGhost && <Bot className="w-3.5 h-3.5 text-ym-cyan" />}
             <span>{authorLabel ?? 'Pemain'}</span>
             <span aria-hidden="true">·</span>
-            <span className="text-[11px] font-semibold text-[#564B4D]">
+            <span className="text-[11px] font-semibold text-ym-dim">
               {isSystemGhost
                 ? 'Kartu Acak Sistem'
                 : answerKind === 'diy'
@@ -200,17 +200,17 @@ export function BercandaCompletedSentenceCard({
             </span>
           </span>
         ) : owned ? (
-          <span className="text-[#2C5968] font-extrabold">Karyamu Sendiri</span>
+          <span className="text-ym-cyan font-extrabold">Karyamu Sendiri</span>
         ) : selected ? (
-          <span className="text-[#166534] font-extrabold">Pilihanmu</span>
+          <span className="text-ym-emerald font-extrabold">Pilihanmu</span>
         ) : (
-          <span className="text-[#564B4D]">Anonim</span>
+          <span className="text-ym-dim">Anonim</span>
         )}
       </div>
 
-      <p className="text-sm sm:text-base font-bold text-[#3D2C2E] leading-relaxed">
+      <p className="text-sm sm:text-base font-bold text-ym-ink leading-relaxed">
         {completedParts.before}
-        <span className="inline-block px-2 py-0.5 mx-0.5 rounded-md bg-[#3D2C2E] text-[#F5EDF0] font-bold">
+        <span className="inline-block px-2 py-0.5 mx-0.5 rounded-md bg-ym-cta text-ym-cta-ink font-bold">
           {completedParts.blank}
         </span>
         {completedParts.after}
@@ -230,18 +230,18 @@ export function VoteScoreBadge({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs font-bold tabular-nums">
-      <span className="inline-flex items-center gap-1 text-[#166534]">
+      <span className="inline-flex items-center gap-1 text-ym-emerald">
         <ThumbsUp className="w-3.5 h-3.5" /> {standardCount} Biasa
       </span>
       {goldenCount > 0 && (
         <>
-          <span aria-hidden="true" className="text-[#886F68]">·</span>
-          <span className="inline-flex items-center gap-1 text-[#6E514A]">
+          <span aria-hidden="true" className="text-ym-border">·</span>
+          <span className="inline-flex items-center gap-1 text-ym-accent">
             <Star className="w-3.5 h-3.5" /> {goldenCount} Golden
           </span>
         </>
       )}
-      <span className="ml-auto font-mono text-sm font-black text-[#3D2C2E]">
+      <span className="ml-auto font-mono text-sm font-black text-ym-ink">
         +{totalPoints} poin
       </span>
     </div>

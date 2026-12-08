@@ -106,7 +106,7 @@ export function BosHeroPawn({
       <span
         key={hopping ? `sh-${hopStepKey}` : 'sh-idle'}
         aria-hidden="true"
-        className={`absolute bottom-0 rounded-full bg-[#3D2C2E]/35 ${preset.shadow} ${
+        className={`absolute bottom-0 rounded-full bg-[#3D2C2E]/35 dark:bg-black/50 ${preset.shadow} ${
           hopping ? 'bos-shadow-hop' : 'opacity-75'
         }`}
       />
@@ -115,7 +115,7 @@ export function BosHeroPawn({
       {isTurn && (
         <span
           aria-hidden="true"
-          className="absolute -bottom-0.5 w-8 h-3 sm:w-10 sm:h-3.5 rounded-full ring-2 ring-[#3D2C2E] pointer-events-none"
+          className="absolute -bottom-0.5 w-8 h-3 sm:w-10 sm:h-3.5 rounded-full ring-2 ring-ym-ink pointer-events-none"
         />
       )}
 
@@ -135,7 +135,7 @@ export function BosHeroPawn({
           />
         ) : (
           <div
-            className="w-6 h-6 rounded-full border border-[#3D2C2E]/40 flex items-center justify-center"
+            className="w-6 h-6 rounded-full border border-ym-ink/40 flex items-center justify-center"
             style={{ backgroundColor: avatarColor }}
           >
             <FallbackPawnIcon pawnId={pawnId} />
@@ -157,7 +157,7 @@ export function BosHeroPawn({
       {/* Initial badge for instant multi-player recognition */}
       {showInitialBadge && initial && (
         <span
-          className={`absolute -top-0.5 -right-0.5 z-20 rounded-full border border-[#F5EDF0] font-black text-white flex items-center justify-center shadow-sm ${preset.badge}`}
+          className={`absolute -top-0.5 -right-0.5 z-20 rounded-full border border-ym-bg font-black text-white flex items-center justify-center shadow-sm ${preset.badge}`}
           style={{ backgroundColor: avatarColor }}
         >
           {initial}
@@ -168,15 +168,15 @@ export function BosHeroPawn({
       {detained && (
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-[#9F1239] border border-[#F5EDF0] p-0.5 shadow-sm"
+          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-ym-rose-solid border border-ym-bg p-0.5 shadow-sm"
         >
-          <Lock className="w-2.5 h-2.5 text-[#F5EDF0]" />
+          <Lock className="w-2.5 h-2.5 text-ym-on-rose" />
         </span>
       )}
       {!detained && tahananRumah && (
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-[#6E514A] border border-[#F5EDF0] px-1 text-[7px] font-bold text-[#F5EDF0] shadow-sm"
+          className="absolute -top-0.5 -left-0.5 z-20 rounded-full bg-ym-accent-solid border border-ym-bg px-1 text-[7px] font-bold text-ym-on-accent shadow-sm"
         >
           -3
         </span>

@@ -75,18 +75,18 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#3D2C2E]/50 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ym-scrim/60 dark:bg-ym-scrim/75 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-dialog-title"
     >
-      <div className="w-full sm:max-w-md bg-[#F5EDF0] border border-[#886F68]/45 rounded-t-3xl sm:rounded-2xl p-6 space-y-5 shadow-2xl">
+      <div className="w-full sm:max-w-md bg-ym-bg border border-ym-border/45 rounded-t-3xl sm:rounded-2xl p-6 space-y-5 shadow-2xl">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 id="auth-dialog-title" className="font-display text-lg font-bold text-[#3D2C2E]">
+            <h2 id="auth-dialog-title" className="font-display text-lg font-bold text-ym-ink">
               {user ? 'Profil Pemain' : 'Masuk ke Yuk Main'}
             </h2>
-            <p className="text-xs text-[#424C55] mt-0.5">
+            <p className="text-xs text-ym-secondary mt-0.5">
               {user
                 ? 'Ubah nama panggilanmu yang tampil di ruang permainan.'
                 : 'Masuk cepat sebagai tamu atau gunakan akun permanen untuk menyimpan statistik.'}
@@ -96,7 +96,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
             type="button"
             onClick={handleClose}
             aria-label="Tutup dialog akun"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#D1CCDC] transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-ym-secondary hover:text-ym-ink hover:bg-ym-surface transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -106,8 +106,8 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
           <div
             className={`rounded-xl px-4 py-3 text-xs leading-relaxed border ${
               authError
-                ? 'bg-[#D1CCDC] border-[#9F1239]/50 text-[#9F1239] font-medium'
-                : 'bg-[#D1CCDC] border-[#166534]/50 text-[#166534] font-medium'
+                ? 'bg-ym-surface border-ym-rose/50 text-ym-rose font-medium'
+                : 'bg-ym-surface border-ym-emerald/50 text-ym-emerald font-medium'
             }`}
           >
             {authError || localMsg}
@@ -115,7 +115,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
         )}
 
         {!user && (
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#D1CCDC] border border-[#886F68]/40">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-ym-surface border border-ym-border/40">
             <button
               type="button"
               onClick={() => {
@@ -124,8 +124,8 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
               }}
               className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'guest'
-                  ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                  : 'text-[#424C55] hover:text-[#3D2C2E]'
+                  ? 'bg-ym-cta text-ym-cta-ink'
+                  : 'text-ym-secondary hover:text-ym-ink'
               }`}
             >
               Tamu Cepat
@@ -138,8 +138,8 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
               }}
               className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                  : 'text-[#424C55] hover:text-[#3D2C2E]'
+                  ? 'bg-ym-cta text-ym-cta-ink'
+                  : 'text-ym-secondary hover:text-ym-ink'
               }`}
             >
               Masuk Akun
@@ -152,8 +152,8 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
               }}
               className={`min-h-[40px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                  : 'text-[#424C55] hover:text-[#3D2C2E]'
+                  ? 'bg-ym-cta text-ym-cta-ink'
+                  : 'text-ym-secondary hover:text-ym-ink'
               }`}
             >
               Daftar Akun
@@ -166,12 +166,12 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
             <div>
               <label
                 htmlFor="nickname-input"
-                className="block text-xs font-semibold text-[#3D2C2E] mb-1.5"
+                className="block text-xs font-semibold text-ym-ink mb-1.5"
               >
                 Nama Panggilan
               </label>
               <div className="relative">
-                <UserRound className="w-4 h-4 text-[#886F68] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <UserRound className="w-4 h-4 text-ym-dim absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="nickname-input"
                   type="text"
@@ -179,7 +179,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
                   value={nickname}
                   onChange={(e) => setNicknameDraft(e.target.value)}
                   placeholder="Contoh: Detektif Budi"
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-[#D1CCDC]/60 border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-ym-surface/65 dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-cta"
                 />
               </div>
             </div>
@@ -187,7 +187,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
             <button
               type="submit"
               disabled={authBusy || nickname.trim().length < 2}
-              className="w-full min-h-[46px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-semibold text-sm transition-colors disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+              className="w-full min-h-[46px] rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink font-semibold text-sm transition-colors disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
             >
               {authBusy ? 'Memproses...' : user ? 'Simpan Nama Panggilan' : 'Masuk Sebagai Tamu'}
             </button>
@@ -199,12 +199,12 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
             <div>
               <label
                 htmlFor="username-input"
-                className="block text-xs font-semibold text-[#3D2C2E] mb-1.5"
+                className="block text-xs font-semibold text-ym-ink mb-1.5"
               >
                 Username
               </label>
               <div className="relative">
-                <UserPlus className="w-4 h-4 text-[#886F68] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <UserPlus className="w-4 h-4 text-ym-dim absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="username-input"
                   type="text"
@@ -213,7 +213,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="contoh: budi_detektif"
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-[#D1CCDC]/60 border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-ym-surface/65 dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-cta"
                 />
               </div>
             </div>
@@ -222,7 +222,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
               <div>
                 <label
                   htmlFor="register-displayname-input"
-                  className="block text-xs font-semibold text-[#3D2C2E] mb-1.5"
+                  className="block text-xs font-semibold text-ym-ink mb-1.5"
                 >
                   Nama Tampilan
                 </label>
@@ -233,7 +233,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
                   value={nickname}
                   onChange={(e) => setNicknameDraft(e.target.value)}
                   placeholder="Nama yang tampil di meja"
-                  className="w-full min-h-[46px] px-4 rounded-xl bg-[#D1CCDC]/60 border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+                  className="w-full min-h-[46px] px-4 rounded-xl bg-ym-surface/65 dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-cta"
                 />
               </div>
             )}
@@ -241,12 +241,12 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
             <div>
               <label
                 htmlFor="password-input"
-                className="block text-xs font-semibold text-[#3D2C2E] mb-1.5"
+                className="block text-xs font-semibold text-ym-ink mb-1.5"
               >
                 Kata Sandi
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#886F68] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-ym-dim absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="password-input"
                   type="password"
@@ -254,7 +254,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-[#D1CCDC]/60 border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-ym-surface/65 dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-cta"
                 />
               </div>
             </div>
@@ -262,7 +262,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
             <button
               type="submit"
               disabled={authBusy || username.trim().length < 3 || password.length < 6}
-              className="w-full min-h-[46px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-semibold text-sm transition-colors disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+              className="w-full min-h-[46px] rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink font-semibold text-sm transition-colors disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
             >
               {authBusy
                 ? 'Memproses...'
@@ -274,7 +274,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
         )}
 
         {user && (
-          <div className="pt-3 border-t border-[#886F68]/35 flex items-center justify-between gap-3 text-xs text-[#424C55]">
+          <div className="pt-3 border-t border-ym-border/35 flex items-center justify-between gap-3 text-xs text-ym-secondary">
             <span className="truncate">
               {user.isAnonymous
                 ? 'Status: Akun Tamu'
@@ -286,7 +286,7 @@ export function AuthDialog({ open, onClose, defaultNickname = '' }: AuthDialogPr
                 await signOut();
                 handleClose();
               }}
-              className="min-h-[40px] px-3 rounded-lg text-[#9F1239] hover:bg-[#D1CCDC] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 rounded-lg text-ym-rose hover:bg-ym-surface font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               Keluar Akun
             </button>

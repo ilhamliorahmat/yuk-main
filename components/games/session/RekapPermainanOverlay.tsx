@@ -98,26 +98,54 @@ function downloadRecapCardPng(roomCode: string, recap: SessionRecapDoc) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Warm editorial tabletop backdrop
-  ctx.fillStyle = '#F5EDF0';
+  const isDark =
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+  const p = isDark
+    ? {
+        bg: '#0F1322',
+        bar: '#F59E0B',
+        accent: '#FBBF24',
+        ink: '#F1F5F9',
+        secondary: '#CBD5E1',
+        dim: '#94A3B8',
+        surface: '#181E34',
+        elevated: '#222A45',
+        border: '#64748B',
+        borderStrong: '#F59E0B',
+      }
+    : {
+        bg: '#F5EDF0',
+        bar: '#3D2C2E',
+        accent: '#6E514A',
+        ink: '#3D2C2E',
+        secondary: '#424C55',
+        dim: '#564B4D',
+        surface: '#D1CCDC',
+        elevated: '#E5DDE3',
+        border: '#886F68',
+        borderStrong: '#3D2C2E',
+      };
+
+  // Backdrop
+  ctx.fillStyle = p.bg;
   ctx.fillRect(0, 0, width, height);
 
-  // Espresso top editorial bar
-  ctx.fillStyle = '#3D2C2E';
+  // Top editorial bar
+  ctx.fillStyle = p.bar;
   ctx.fillRect(0, 0, width, 16);
 
   // Header
-  ctx.fillStyle = '#6E514A';
+  ctx.fillStyle = p.accent;
   ctx.font = '700 26px system-ui, -apple-system, sans-serif';
   ctx.fillText('YUK MAIN · REKAP PERMAINAN', 72, 92);
 
-  ctx.fillStyle = '#424C55';
+  ctx.fillStyle = p.secondary;
   ctx.font = '600 24px ui-monospace, SFMono-Regular, monospace';
   ctx.fillText(`RUANG ${roomCode} · ${recap.completedGames.length} GAME SELESAI`, 72, 134);
 
   // MVP Hero Card
-  ctx.fillStyle = '#D1CCDC';
-  ctx.strokeStyle = '#886F68';
+  ctx.fillStyle = p.surface;
+  ctx.strokeStyle = p.border;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.roundRect(72, 178, width - 144, 240, 28);
@@ -127,11 +155,11 @@ function downloadRecapCardPng(roomCode: string, recap: SessionRecapDoc) {
   const mvpStanding =
     recap.standings.find((s) => recap.mvpUids.includes(s.uid)) ?? recap.standings[0];
 
-  ctx.fillStyle = '#6E514A';
+  ctx.fillStyle = p.accent;
   ctx.font = '700 24px system-ui, -apple-system, sans-serif';
   ctx.fillText('MVP MALAM INI', 112, 232);
 
-  ctx.fillStyle = '#3D2C2E';
+  ctx.fillStyle = p.ink;
   ctx.font = '900 58px system-ui, -apple-system, sans-serif';
   const mvpDisplayTitle =
     recap.mvpNames.length > 0
@@ -139,7 +167,7 @@ function downloadRecapCardPng(roomCode: string, recap: SessionRecapDoc) {
       : mvpStanding?.displayName ?? 'Juara Tongkrongan';
   ctx.fillText(mvpDisplayTitle.slice(0, 22), 112, 304);
 
-  ctx.fillStyle = '#424C55';
+  ctx.fillStyle = p.secondary;
   ctx.font = '600 26px system-ui, -apple-system, sans-serif';
   const statLine = mvpStanding
     ? `${mvpStanding.gamesWon} Menang Game  ·  ${mvpStanding.overallXp} Total XP  ·  ${resolutionCaption(recap.resolvedBy)}`
@@ -147,35 +175,35 @@ function downloadRecapCardPng(roomCode: string, recap: SessionRecapDoc) {
   ctx.fillText(statLine.slice(0, 62), 112, 358);
 
   // Klasemen Sesi
-  ctx.fillStyle = '#3D2C2E';
+  ctx.fillStyle = p.ink;
   ctx.font = '800 30px system-ui, -apple-system, sans-serif';
   ctx.fillText('Klasemen Sesi', 72, 488);
 
   const topStandings = recap.standings.slice(0, 6);
   let y = 520;
   topStandings.forEach((row, idx) => {
-    ctx.fillStyle = idx === 0 ? '#D1CCDC' : '#E5DDE3';
-    ctx.strokeStyle = idx === 0 ? '#3D2C2E' : '#886F68';
+    ctx.fillStyle = idx === 0 ? p.surface : p.elevated;
+    ctx.strokeStyle = idx === 0 ? p.borderStrong : p.border;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(72, y, width - 144, 72, 16);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = idx === 0 ? '#3D2C2E' : '#564B4D';
+    ctx.fillStyle = idx === 0 ? p.accent : p.dim;
     ctx.font = '800 26px ui-monospace, SFMono-Regular, monospace';
     ctx.fillText(`#${idx + 1}`, 102, y + 46);
 
-    ctx.fillStyle = '#3D2C2E';
+    ctx.fillStyle = p.ink;
     ctx.font = '700 26px system-ui, -apple-system, sans-serif';
     ctx.fillText(row.displayName.slice(0, 20), 174, y + 46);
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#3D2C2E';
+    ctx.fillStyle = p.ink;
     ctx.font = '800 24px ui-monospace, SFMono-Regular, monospace';
     ctx.fillText(`${row.gamesWon} Menang`, width - 255, y + 45);
 
-    ctx.fillStyle = '#424C55';
+    ctx.fillStyle = p.secondary;
     ctx.font = '700 24px ui-monospace, SFMono-Regular, monospace';
     ctx.fillText(`${row.overallXp} XP`, width - 104, y + 45);
     ctx.textAlign = 'left';
@@ -185,7 +213,7 @@ function downloadRecapCardPng(roomCode: string, recap: SessionRecapDoc) {
 
   // Riwayat Game
   const historyY = Math.max(y + 34, 1040);
-  ctx.fillStyle = '#3D2C2E';
+  ctx.fillStyle = p.ink;
   ctx.font = '800 26px system-ui, -apple-system, sans-serif';
   ctx.fillText('Riwayat Permainan', 72, historyY);
 
@@ -194,7 +222,7 @@ function downloadRecapCardPng(roomCode: string, recap: SessionRecapDoc) {
   recentGames.forEach((game, idx) => {
     const gameNum = recap.completedGames.length - recentGames.length + idx + 1;
     const winners = game.winnerNames.join(', ') || '-';
-    ctx.fillStyle = '#424C55';
+    ctx.fillStyle = p.secondary;
     ctx.font = '600 22px system-ui, -apple-system, sans-serif';
     ctx.fillText(
       `#${gameNum} ${GAME_LABELS[game.gameType]} (${game.roundsPlayed} ronde) - Juara: ${winners}`.slice(
@@ -208,7 +236,7 @@ function downloadRecapCardPng(roomCode: string, recap: SessionRecapDoc) {
   });
 
   // Footer
-  ctx.fillStyle = '#564B4D';
+  ctx.fillStyle = p.dim;
   ctx.font = '600 20px system-ui, -apple-system, sans-serif';
   ctx.fillText('Yuk Main · Main Bareng Tanpa Ribet', 72, height - 42);
 
@@ -328,27 +356,27 @@ export function RekapPermainanOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#F5EDF0]/98 backdrop-blur-md overflow-y-auto text-[#3D2C2E]"
+      className="fixed inset-0 z-50 bg-ym-bg/98 backdrop-blur-md overflow-y-auto text-ym-ink"
       role="dialog"
       aria-modal="true"
       aria-labelledby="rekap-title"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
         {/* Top Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#886F68]/35 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ym-border/35 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-ym-surface border border-ym-border/45 flex items-center justify-center shrink-0">
               {isDuelActive ? (
-                <Swords className="w-6 h-6 text-[#6E514A]" />
+                <Swords className="w-6 h-6 text-ym-accent" />
               ) : (
-                <Trophy className="w-6 h-6 text-[#6E514A]" />
+                <Trophy className="w-6 h-6 text-ym-accent" />
               )}
             </div>
             <div>
-              <p className="text-[11px] font-bold text-[#6E514A]">
+              <p className="text-[11px] font-bold text-ym-accent">
                 Ruang {room.code} · {recap.completedGames.length} Game Terekap
               </p>
-              <h1 id="rekap-title" className="font-display text-xl sm:text-2xl font-extrabold text-[#3D2C2E]">
+              <h1 id="rekap-title" className="font-display text-xl sm:text-2xl font-extrabold text-ym-ink">
                 {isDuelActive ? 'Duel Suit Penentuan MVP' : 'Rekap Permainan'}
               </h1>
             </div>
@@ -359,9 +387,9 @@ export function RekapPermainanOverlay({
               <button
                 type="button"
                 onClick={() => downloadRecapCardPng(room.code, recap)}
-                className="min-h-[44px] px-4 rounded-xl bg-[#D1CCDC] hover:bg-[#E5DDE3] border border-[#886F68]/45 text-[#3D2C2E] text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-ym-surface hover:bg-ym-elevated border border-ym-border/45 text-ym-ink text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
               >
-                <Download className="w-4 h-4 text-[#6E514A]" />
+                <Download className="w-4 h-4 text-ym-accent" />
                 <span>Simpan Kartu (PNG)</span>
               </button>
             )}
@@ -370,7 +398,7 @@ export function RekapPermainanOverlay({
                 type="button"
                 disabled={busy}
                 onClick={handleCloseRecap}
-                className="min-h-[44px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-50 text-[#F5EDF0] text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 rounded-xl bg-ym-cta hover:bg-ym-cta-hover disabled:opacity-50 text-ym-cta-ink text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
                 <span>Tutup Rekap</span>
@@ -380,7 +408,7 @@ export function RekapPermainanOverlay({
         </div>
 
         {error && (
-          <div className="rounded-xl bg-[#D1CCDC] border border-[#9F1239]/55 px-4 py-3 text-sm font-medium text-[#9F1239]">
+          <div className="rounded-xl bg-ym-surface border border-ym-rose/55 px-4 py-3 text-sm font-medium text-ym-rose">
             {error}
           </div>
         )}
@@ -390,20 +418,20 @@ export function RekapPermainanOverlay({
           <motion.section
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-5 sm:p-7 space-y-6"
+            className="rounded-2xl bg-ym-surface border border-ym-border/50 p-5 sm:p-7 space-y-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-[#6E514A]">
+                <p className="text-xs font-bold text-ym-accent">
                   Skor Menang &amp; Total XP Seri · Best-of-3 (Cari 2 Kemenangan)
                 </p>
-                <h2 className="font-display text-lg sm:text-2xl font-extrabold text-[#3D2C2E] mt-1">
+                <h2 className="font-display text-lg sm:text-2xl font-extrabold text-ym-ink mt-1">
                   Bentrok #{duel.clashNumber}: Batu, Gunting, Kertas
                 </h2>
               </div>
               <div className="text-right">
-                <p className="text-xs text-[#424C55]">Status Terkunci</p>
-                <p className="font-mono-tabular text-lg font-black text-[#2C5968]">
+                <p className="text-xs text-ym-secondary">Status Terkunci</p>
+                <p className="font-mono-tabular text-lg font-black text-ym-cyan">
                   {duel.submittedUids.length} / {duel.duelistUids.length}
                 </p>
               </div>
@@ -421,15 +449,15 @@ export function RekapPermainanOverlay({
                     key={cUid}
                     className={`rounded-xl p-4 border flex items-center justify-between gap-3 ${
                       wonLastClash
-                        ? 'bg-[#F5EDF0] border-[#166534]'
-                        : 'bg-[#F5EDF0] border-[#886F68]/40'
+                        ? 'bg-ym-bg dark:bg-ym-elevated border-ym-emerald'
+                        : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/40'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-base font-bold text-[#3D2C2E] truncate">
+                      <p className="text-base font-bold text-ym-ink truncate">
                         {duel.duelistNames[cUid] ?? 'Pemain'}
                       </p>
-                      <p className="text-xs text-[#424C55] mt-0.5">
+                      <p className="text-xs text-ym-secondary mt-0.5">
                         {duel.status === 'clash_reveal' && revealedPick
                           ? `Mengeluarkan: ${suitLabel(revealedPick)}`
                           : locked
@@ -443,12 +471,12 @@ export function RekapPermainanOverlay({
                           key={idx}
                           className={`w-4 h-4 rounded-full border ${
                             idx < wins
-                              ? 'bg-[#3D2C2E] border-[#3D2C2E]'
-                              : 'bg-[#D1CCDC] border-[#886F68]/50'
+                              ? 'bg-ym-cta border-ym-cta'
+                              : 'bg-ym-surface border-ym-border/50'
                           }`}
                         />
                       ))}
-                      <span className="ml-1.5 font-mono-tabular text-sm font-black text-[#3D2C2E]">
+                      <span className="ml-1.5 font-mono-tabular text-sm font-black text-ym-ink">
                         {wins}/{duel.targetWins}
                       </span>
                     </div>
@@ -462,8 +490,8 @@ export function RekapPermainanOverlay({
               <div className="space-y-4">
                 {isActiveSeatDuelist ? (
                   activeSeatPicked ? (
-                    <div className="rounded-xl bg-[#F5EDF0] border border-[#166534]/50 p-4 space-y-3">
-                      <div className="flex items-center gap-2.5 text-[#166534] font-bold text-sm">
+                    <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-emerald/50 p-4 space-y-3">
+                      <div className="flex items-center gap-2.5 text-ym-emerald font-bold text-sm">
                         <CheckCircle2 className="w-5 h-5 shrink-0" />
                         <span>
                           Pilihan {activeSeat?.displayName} sudah terkunci! Menunggu lawan...
@@ -473,7 +501,7 @@ export function RekapPermainanOverlay({
                         <button
                           type="button"
                           onClick={() => onSelectSeat(pendingCoSeatDuelist)}
-                          className="w-full min-h-[48px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                          className="w-full min-h-[48px] rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
                         >
                           <Smartphone className="w-4 h-4" />
                           Serahkan HP ke {pendingCoSeatDuelist.displayName} (Numpang)
@@ -482,8 +510,8 @@ export function RekapPermainanOverlay({
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      <p className="text-xs font-semibold text-[#424C55]">
-                        Giliran rahasia <strong className="text-[#3D2C2E]">{activeSeat?.displayName}</strong>, pilih jurusmu:
+                      <p className="text-xs font-semibold text-ym-secondary">
+                        Giliran rahasia <strong className="text-ym-ink">{activeSeat?.displayName}</strong>, pilih jurusmu:
                       </p>
                       <div className="grid grid-cols-3 gap-3">
                         {SUIT_OPTIONS.map((opt) => {
@@ -494,13 +522,13 @@ export function RekapPermainanOverlay({
                               type="button"
                               disabled={busy}
                               onClick={() => handleSuitPick(opt.id)}
-                              className="min-h-[104px] rounded-xl bg-[#F5EDF0] hover:bg-[#3D2C2E] hover:text-[#F5EDF0] group border border-[#886F68]/50 p-3 flex flex-col items-center justify-center gap-2 text-center transition-all disabled:opacity-40 cursor-pointer"
+                              className="min-h-[104px] rounded-xl bg-ym-bg dark:bg-ym-elevated hover:bg-ym-cta hover:text-ym-cta-ink group border border-ym-border/50 p-3 flex flex-col items-center justify-center gap-2 text-center transition-all disabled:opacity-40 cursor-pointer"
                             >
-                              <Icon className="w-7 h-7 text-[#3D2C2E] group-hover:text-[#F5EDF0]" />
-                              <span className="text-sm sm:text-base font-extrabold text-[#3D2C2E] group-hover:text-[#F5EDF0]">
+                              <Icon className="w-7 h-7 text-ym-ink group-hover:text-ym-cta-ink" />
+                              <span className="text-sm sm:text-base font-extrabold text-ym-ink group-hover:text-ym-cta-ink">
                                 {opt.label}
                               </span>
-                              <span className="text-[11px] text-[#424C55] group-hover:text-[#D1CCDC] hidden sm:block">
+                              <span className="text-[11px] text-ym-secondary group-hover:text-ym-cta-ink/80 hidden sm:block">
                                 {opt.beats}
                               </span>
                             </button>
@@ -510,8 +538,8 @@ export function RekapPermainanOverlay({
                     </div>
                   )
                 ) : (
-                  <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-4 text-center space-y-2">
-                    <p className="text-sm font-semibold text-[#3D2C2E]">
+                  <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-4 text-center space-y-2">
+                    <p className="text-sm font-semibold text-ym-ink">
                       {isStageDisplay
                         ? 'Para finalis sedang mengunci pilihan Suit di HP masing-masing...'
                         : 'Kamu sedang menonton Duel Suit penentuan MVP!'}
@@ -520,7 +548,7 @@ export function RekapPermainanOverlay({
                       <button
                         type="button"
                         onClick={() => onSelectSeat(pendingCoSeatDuelist)}
-                        className="mt-2 min-h-[44px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="mt-2 min-h-[44px] px-4 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Smartphone className="w-4 h-4" />
                         Pindah ke Kursi {pendingCoSeatDuelist.displayName} untuk Memilih
@@ -533,8 +561,8 @@ export function RekapPermainanOverlay({
 
             {/* Clash Reveal State */}
             {duel.status === 'clash_reveal' && duel.lastClash && (
-              <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 space-y-4">
-                <p className="text-base font-bold text-[#3D2C2E] text-center">
+              <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-4 space-y-4">
+                <p className="text-base font-bold text-ym-ink text-center">
                   {clashSummaryText(duel.lastClash, duel.duelistNames)}
                 </p>
                 {isHost ? (
@@ -542,12 +570,12 @@ export function RekapPermainanOverlay({
                     type="button"
                     disabled={busy}
                     onClick={handleNextClash}
-                    className="w-full min-h-[48px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-50 text-[#F5EDF0] font-bold text-sm transition-colors cursor-pointer"
+                    className="w-full min-h-[48px] rounded-xl bg-ym-cta hover:bg-ym-cta-hover disabled:opacity-50 text-ym-cta-ink font-bold text-sm transition-colors cursor-pointer"
                   >
                     {busy ? 'Menyiapkan Bentrok...' : `Mulai Bentrok #${duel.clashNumber + 1}`}
                   </button>
                 ) : (
-                  <p className="text-xs text-center text-[#424C55]">
+                  <p className="text-xs text-center text-ym-secondary">
                     Menunggu Host memulai bentrok berikutnya...
                   </p>
                 )}
@@ -560,33 +588,33 @@ export function RekapPermainanOverlay({
             <motion.section
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/50 p-6 sm:p-8 text-center space-y-4"
+              className="rounded-2xl bg-ym-surface border border-ym-border/50 p-6 sm:p-8 text-center space-y-4"
             >
-              <div className="w-16 h-16 rounded-2xl bg-[#F5EDF0] border border-[#886F68]/45 flex items-center justify-center mx-auto">
-                <Crown className="w-9 h-9 text-[#3D2C2E]" />
+              <div className="w-16 h-16 rounded-2xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 flex items-center justify-center mx-auto">
+                <Crown className="w-9 h-9 text-ym-accent" />
               </div>
               <div>
-                <p className="text-xs font-bold text-[#6E514A]">
+                <p className="text-xs font-bold text-ym-accent">
                   MVP Malam Ini · {resolutionCaption(recap.resolvedBy)}
                 </p>
-                <h2 className="font-display text-3xl sm:text-5xl font-black text-[#3D2C2E] mt-2 tracking-tight">
+                <h2 className="font-display text-3xl sm:text-5xl font-black text-ym-ink mt-2 tracking-tight">
                   {mvpStanding.displayName}
                 </h2>
               </div>
-              <div className="inline-grid grid-cols-2 gap-6 pt-2 px-6 py-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/40">
+              <div className="inline-grid grid-cols-2 gap-6 pt-2 px-6 py-3 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40">
                 <div>
-                  <p className="text-[11px] text-[#424C55]">
+                  <p className="text-[11px] text-ym-secondary">
                     Menang Game
                   </p>
-                  <p className="font-mono-tabular text-2xl sm:text-3xl font-black text-[#3D2C2E]">
+                  <p className="font-mono-tabular text-2xl sm:text-3xl font-black text-ym-ink">
                     {mvpStanding.gamesWon}
                   </p>
                 </div>
-                <div className="border-l border-[#886F68]/35 pl-6">
-                  <p className="text-[11px] text-[#424C55]">
+                <div className="border-l border-ym-border/35 pl-6">
+                  <p className="text-[11px] text-ym-secondary">
                     Total XP
                   </p>
-                  <p className="font-mono-tabular text-2xl sm:text-3xl font-black text-[#2C5968]">
+                  <p className="font-mono-tabular text-2xl sm:text-3xl font-black text-ym-cyan">
                     {mvpStanding.overallXp}
                   </p>
                 </div>
@@ -596,29 +624,29 @@ export function RekapPermainanOverlay({
         )}
 
         {/* Overall Session Standings */}
-        <section className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#886F68]/35 flex items-center justify-between">
+        <section className="rounded-2xl bg-ym-surface border border-ym-border/45 overflow-hidden">
+          <div className="px-5 py-4 border-b border-ym-border/35 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Award className="w-5 h-5 text-[#6E514A]" />
-              <h3 className="font-display text-sm sm:text-base font-bold text-[#3D2C2E]">
+              <Award className="w-5 h-5 text-ym-accent" />
+              <h3 className="font-display text-sm sm:text-base font-bold text-ym-ink">
                 Klasemen Sesi (Menang Game Utama · XP Penentu Seri)
               </h3>
             </div>
           </div>
-          <div className="divide-y divide-[#886F68]/30">
+          <div className="divide-y divide-ym-border/30">
             {recap.standings.map((row, idx) => {
               const isMvp = recap.mvpUids.includes(row.uid);
               return (
                 <div
                   key={row.uid}
                   className={`px-5 py-3.5 flex items-center justify-between gap-3 ${
-                    isMvp ? 'bg-[#F5EDF0]/70' : ''
+                    isMvp ? 'bg-ym-bg/70 dark:bg-ym-elevated/75' : ''
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className={`w-7 text-sm font-mono-tabular font-black ${
-                        idx === 0 ? 'text-[#3D2C2E]' : 'text-[#564B4D]'
+                        idx === 0 ? 'text-ym-accent' : 'text-ym-dim'
                       }`}
                     >
                       #{idx + 1}
@@ -627,19 +655,19 @@ export function RekapPermainanOverlay({
                       className="w-3 h-3 rounded-full shrink-0"
                       style={{ backgroundColor: row.avatarColor }}
                     />
-                    <span className="text-sm sm:text-base font-bold text-[#3D2C2E] truncate">
+                    <span className="text-sm sm:text-base font-bold text-ym-ink truncate">
                       {row.displayName}
                     </span>
-                    {isMvp && <Crown className="w-4 h-4 text-[#6E514A] shrink-0" />}
+                    {isMvp && <Crown className="w-4 h-4 text-ym-accent shrink-0" />}
                   </div>
                   <div className="flex items-center gap-4 shrink-0 text-right">
                     <div>
-                      <p className="text-xs sm:text-sm font-black text-[#3D2C2E] tabular-nums">
+                      <p className="text-xs sm:text-sm font-black text-ym-ink tabular-nums">
                         {row.gamesWon} Menang
                       </p>
                     </div>
-                    <div className="w-20 border-l border-[#886F68]/35 pl-3">
-                      <p className="text-xs sm:text-sm font-mono-tabular font-bold text-[#424C55]">
+                    <div className="w-20 border-l border-ym-border/35 pl-3">
+                      <p className="text-xs sm:text-sm font-mono-tabular font-bold text-ym-secondary">
                         {row.overallXp} XP
                       </p>
                     </div>
@@ -652,7 +680,7 @@ export function RekapPermainanOverlay({
 
         {/* Chronological Per-Game Breakdown (Each Visit Isolated) */}
         <section className="space-y-3">
-          <h3 className="text-sm font-bold text-[#424C55]">
+          <h3 className="text-sm font-bold text-ym-secondary">
             Rincian Poin Per Game ({recap.completedGames.length} Sesi Game)
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -661,20 +689,20 @@ export function RekapPermainanOverlay({
               return (
                 <div
                   key={`${game.matchIndex}-${game.finishedAtMs}`}
-                  className="rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 p-4 space-y-3"
+                  className="rounded-xl bg-ym-surface border border-ym-border/45 p-4 space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2 border-b border-[#886F68]/30 pb-2.5">
+                  <div className="flex items-start justify-between gap-2 border-b border-ym-border/30 pb-2.5">
                     <div>
-                      <p className="text-[11px] font-mono-tabular text-[#564B4D]">
+                      <p className="text-[11px] font-mono-tabular text-ym-dim">
                         Game #{idx + 1} · {game.roundsPlayed} Ronde
                       </p>
-                      <h4 className="font-display text-sm font-bold text-[#3D2C2E] mt-0.5">
+                      <h4 className="font-display text-sm font-bold text-ym-ink mt-0.5">
                         {GAME_LABELS[game.gameType]}
                       </h4>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11px] text-[#564B4D]">Juara</p>
-                      <p className="text-xs font-bold text-[#6E514A]">
+                      <p className="text-[11px] text-ym-dim">Juara</p>
+                      <p className="text-xs font-bold text-ym-accent">
                         {game.winnerNames.join(', ') || '-'}
                       </p>
                     </div>
@@ -689,12 +717,12 @@ export function RekapPermainanOverlay({
                         >
                           <span
                             className={`truncate ${
-                              isWinner ? 'text-[#3D2C2E] font-bold' : 'text-[#424C55]'
+                              isWinner ? 'text-ym-ink font-bold' : 'text-ym-secondary'
                             }`}
                           >
                             {game.playerNamesByUid[uid] ?? 'Pemain'}
                           </span>
-                          <span className="font-mono-tabular font-bold text-[#3D2C2E]">
+                          <span className="font-mono-tabular font-bold text-ym-ink">
                             {pts} poin
                           </span>
                         </div>
@@ -708,10 +736,10 @@ export function RekapPermainanOverlay({
         </section>
 
         {/* 15-Second Empty-Room Auto-Reset Explanation */}
-        <footer className="rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 px-4 py-3 flex items-start gap-2.5 text-xs text-[#424C55]">
-          <Clock className="w-4 h-4 text-[#886F68] shrink-0 mt-0.5" />
+        <footer className="rounded-xl bg-ym-surface border border-ym-border/45 px-4 py-3 flex items-start gap-2.5 text-xs text-ym-secondary">
+          <Clock className="w-4 h-4 text-ym-dim shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            Menutup Rekap Permainan tidak menghapus catatan sesi selama masih ada pemain di ruang. Statistik ruang baru akan di-reset otomatis <strong className="text-[#3D2C2E]">15 detik setelah pemain terakhir keluar atau offline</strong>.
+            Menutup Rekap Permainan tidak menghapus catatan sesi selama masih ada pemain di ruang. Statistik ruang baru akan di-reset otomatis <strong className="text-ym-ink">15 detik setelah pemain terakhir keluar atau offline</strong>.
           </p>
         </footer>
       </div>

@@ -26,18 +26,18 @@ export function CumaBercandaPlayersPanel({
   const activeMode = cb?.playMode ?? room.cumaBercandaSettings?.playMode ?? 'standar';
 
   return (
-    <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-4 space-y-3 shadow-sm">
-      <div className="flex items-center justify-between border-b border-[#886F68]/35 pb-2.5 gap-2">
+    <div className="rounded-2xl bg-ym-surface border border-ym-border/45 p-4 space-y-3 shadow-sm">
+      <div className="flex items-center justify-between border-b border-ym-border/35 pb-2.5 gap-2">
         <div className="min-w-0">
-          <h3 className="font-display text-sm font-bold text-[#3D2C2E] flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#6E514A] shrink-0" />
+          <h3 className="font-display text-sm font-bold text-ym-ink flex items-center gap-2">
+            <Users className="w-4 h-4 text-ym-accent shrink-0" />
             Pemain &amp; Skor Upvote
           </h3>
-          <p className="text-[11px] font-medium text-[#564B4D] truncate mt-0.5">
+          <p className="text-[11px] font-medium text-ym-dim truncate mt-0.5">
             {BERCANDA_PLAY_MODES[activeMode].label}
           </p>
         </div>
-        <span className="text-xs font-mono-tabular font-semibold text-[#564B4D] shrink-0">
+        <span className="text-xs font-mono-tabular font-semibold text-ym-dim shrink-0">
           {players.length} kursi
         </span>
       </div>
@@ -56,37 +56,37 @@ export function CumaBercandaPlayersPanel({
               key={p.uid}
               className={`rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 ${
                 p.uid === myUid
-                  ? 'bg-[#F5EDF0] border-[#2C5968] ring-1 ring-[#2C5968]/20'
+                  ? 'bg-ym-bg dark:bg-ym-elevated border-ym-cyan ring-1 ring-ym-cyan/20'
                   : p.isBrb
-                    ? 'bg-[#F5EDF0]/55 border-[#886F68]/30 opacity-70'
-                    : 'bg-[#F5EDF0] border-[#886F68]/45'
+                    ? 'bg-ym-bg/55 dark:bg-ym-elevated/45 border-ym-border/30 opacity-70'
+                    : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/45'
               }`}
             >
               <div className="min-w-0 space-y-0.5">
                 <div className="flex items-center gap-2">
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
-                      isOnline ? 'bg-[#166534]' : 'bg-[#886F68]'
+                      isOnline ? 'bg-ym-emerald' : 'bg-ym-border'
                     }`}
                   />
-                  <span className="text-xs font-bold text-[#3D2C2E] truncate">
+                  <span className="text-xs font-bold text-ym-ink truncate">
                     {p.displayName}
                   </span>
                   {p.isHost && (
-                    <Crown className="w-3.5 h-3.5 text-[#6E514A] shrink-0" />
+                    <Crown className="w-3.5 h-3.5 text-ym-accent shrink-0" />
                   )}
                   {p.isBrb && (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#6E514A]">
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-ym-accent">
                       <Coffee className="w-3 h-3" /> BRB
                     </span>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#564B4D]">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-ym-dim">
                   {cb && isParticipant && cb.phase === 'picking' && (
                     <span
                       className={`inline-flex items-center gap-1 font-semibold ${
-                        hasSubmitted ? 'text-[#166534]' : 'text-[#564B4D]'
+                        hasSubmitted ? 'text-ym-emerald' : 'text-ym-dim'
                       }`}
                     >
                       {hasSubmitted ? (
@@ -101,14 +101,14 @@ export function CumaBercandaPlayersPanel({
                     </span>
                   )}
                   {cb && isParticipant && cb.phase === 'picking' && usedMulligan && (
-                    <span className="inline-flex items-center gap-1 text-[#564B4D]">
+                    <span className="inline-flex items-center gap-1 text-ym-dim">
                       <RefreshCw className="w-3 h-3" /> Tukar 1x
                     </span>
                   )}
                   {cb && isParticipant && cb.phase === 'voting' && (
                     <span
                       className={`inline-flex items-center gap-1 font-semibold ${
-                        hasVoted ? 'text-[#166534]' : 'text-[#6E514A]'
+                        hasVoted ? 'text-ym-emerald' : 'text-ym-accent'
                       }`}
                     >
                       {hasVoted ? (
@@ -125,7 +125,7 @@ export function CumaBercandaPlayersPanel({
                   {cb?.allowGoldenUpvote && (
                     <span
                       className={`inline-flex items-center gap-1 font-semibold ${
-                        spentGolden ? 'text-[#564B4D] line-through' : 'text-[#6E514A]'
+                        spentGolden ? 'text-ym-dim line-through' : 'text-ym-accent'
                       }`}
                     >
                       <Star className="w-3 h-3" />
@@ -135,7 +135,7 @@ export function CumaBercandaPlayersPanel({
                 </div>
               </div>
 
-              <span className="font-mono text-sm font-black text-[#6E514A] tabular-nums shrink-0">
+              <span className="font-mono text-sm font-black text-ym-accent tabular-nums shrink-0">
                 {p.score} pt
               </span>
             </div>

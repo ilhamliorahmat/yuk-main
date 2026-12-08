@@ -429,9 +429,9 @@ export function MalamSilumanRoomView({
   }, [ms, isWolfActor, livingPlayers, fellowWolfUidSet, myRole, myUid]);
 
   return (
-    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col pb-20 lg:pb-8">
+    <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink flex flex-col pb-20 lg:pb-8 transition-colors duration-200">
       {/* Compact Sticky Top HUD */}
-      <header className="sticky top-0 z-30 h-14 bg-[#F5EDF0]/95 backdrop-blur-md border-b border-[#886F68]/35">
+      <header className="sticky top-0 z-30 h-14 bg-ym-bg/95 backdrop-blur-md border-b border-ym-border/35">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -439,7 +439,7 @@ export function MalamSilumanRoomView({
               disabled={actionBusy}
               onClick={handleLeave}
               aria-label="Keluar dari ruang"
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl bg-ym-surface border border-ym-border/50 hover:border-ym-ink text-ym-ink shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -447,27 +447,27 @@ export function MalamSilumanRoomView({
             <button
               type="button"
               onClick={handleCopyCode}
-              className="min-h-[40px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#3D2C2E] inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 rounded-xl bg-ym-surface border border-ym-border/50 hover:border-ym-ink inline-flex items-center gap-2 shrink-0 transition-colors cursor-pointer"
               title="Salin kode ruang"
             >
-              <span className="font-mono-tabular text-sm font-bold tracking-wider text-[#3D2C2E]">
+              <span className="font-mono-tabular text-sm font-bold tracking-wider text-ym-ink">
                 {room.code}
               </span>
               {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-[#166534]" />
+                <Check className="w-3.5 h-3.5 text-ym-emerald" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-[#564B4D]" />
+                <Copy className="w-3.5 h-3.5 text-ym-dim" />
               )}
             </button>
 
-            <span className="hidden sm:inline text-xs font-medium text-[#424C55] whitespace-nowrap truncate">
+            <span className="hidden sm:inline text-xs font-medium text-ym-secondary whitespace-nowrap truncate">
               Yuk Main · Malam Siluman · Ronde #{room.roundNumber}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {room.status !== 'lobby' && (
-              <div className="hidden md:inline-flex min-h-[38px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 items-center gap-1.5 text-xs font-bold text-[#9F1239] whitespace-nowrap">
+              <div className="hidden md:inline-flex min-h-[38px] px-3 rounded-xl bg-ym-surface border border-ym-border/50 items-center gap-1.5 text-xs font-bold text-ym-rose whitespace-nowrap">
                 <Moon className="w-3.5 h-3.5" />
                 <span>{phaseLabel}</span>
               </div>
@@ -476,7 +476,7 @@ export function MalamSilumanRoomView({
             <button
               type="button"
               onClick={handleCopyInviteLink}
-              className="min-h-[40px] px-3 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[40px] px-3 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               {copiedLink ? 'Tersalin!' : 'Salin Tautan'}
             </button>
@@ -486,13 +486,13 @@ export function MalamSilumanRoomView({
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
         {actionError && (
-          <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/45 px-4 py-3 text-xs font-medium text-[#9F1239]">
+          <div className="rounded-xl bg-ym-rose/10 border border-ym-rose/45 px-4 py-3 text-xs font-medium text-ym-rose">
             {actionError}
           </div>
         )}
 
         {ownedPendingHunterSeat && (
-          <div className="rounded-xl bg-[#6E514A]/15 border border-[#6E514A]/45 px-4 py-3 text-xs font-medium text-[#3D2C2E] leading-relaxed">
+          <div className="rounded-xl bg-ym-accent/15 border border-ym-accent/45 px-4 py-3 text-xs font-medium text-ym-ink leading-relaxed">
             <strong className="font-bold">{ownedPendingHunterSeat.displayName}</strong> (kursi Numpang di HP ini) gugur sebagai <strong>Pemburu</strong>! Ketuk namanya di bilah atas untuk melepaskan Tembakan Terakhir.
           </div>
         )}
@@ -507,17 +507,17 @@ export function MalamSilumanRoomView({
             {/* LOBBY */}
             {room.status === 'lobby' && (
               <>
-                <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-4 shadow-sm">
+                <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-4 shadow-sm">
                   <div className="space-y-1">
-                    <h1 className="font-display text-lg font-bold text-[#3D2C2E]">
+                    <h1 className="font-display text-lg font-bold text-ym-ink">
                       Lobi Malam Siluman
                     </h1>
-                    <p className="text-xs text-[#424C55] leading-relaxed">
+                    <p className="text-xs text-ym-secondary leading-relaxed">
                       Bagikan kode{' '}
-                      <span className="font-mono-tabular text-[#3D2C2E] font-bold">
+                      <span className="font-mono-tabular text-ym-ink font-bold">
                         {room.code}
                       </span>{' '}
-                      kepada teman. Minimal <strong className="text-[#3D2C2E]">4 pemain aktif</strong>{' '}
+                      kepada teman. Minimal <strong className="text-ym-ink">4 pemain aktif</strong>{' '}
                       untuk memulai permainan dengan narator otomatis!
                     </p>
                   </div>
@@ -527,7 +527,7 @@ export function MalamSilumanRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 4}
                       onClick={() => void handleStartRound()}
-                      className="w-full min-h-[48px] rounded-xl bg-[#9F1239] hover:bg-[#3D2C2E] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                      className="w-full min-h-[48px] rounded-xl bg-ym-rose-solid hover:opacity-90 text-ym-on-rose font-semibold text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>
@@ -539,7 +539,7 @@ export function MalamSilumanRoomView({
                       </span>
                     </button>
                   ) : (
-                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 px-4 py-3 text-xs font-medium text-[#424C55] text-center">
+                    <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 px-4 py-3 text-xs font-medium text-ym-secondary text-center">
                       Menunggu Host memulai Malam Siluman...
                     </div>
                   )}
@@ -558,20 +558,20 @@ export function MalamSilumanRoomView({
               <>
                 {/* Secret Role Card (Tap-to-Hide) */}
                 <section
-                  className={`bg-[#D1CCDC] border rounded-2xl p-5 space-y-3 shadow-sm ${
+                  className={`bg-ym-surface border rounded-2xl p-5 space-y-3 shadow-sm ${
                     myRoleMeta?.team === 'siluman'
-                      ? 'border-[#9F1239]/55'
+                      ? 'border-ym-rose/55'
                       : myRoleMeta?.team === 'netral'
-                        ? 'border-[#6E514A]/55'
-                        : 'border-[#2C5968]/50'
+                        ? 'border-ym-accent/55'
+                        : 'border-ym-cyan/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs text-[#564B4D] font-semibold">
+                      <p className="text-xs text-ym-dim font-semibold">
                         {phaseLabel} · {ms.livingUids.length}/{ms.participantUids.length} warga hidup
                       </p>
-                      <h2 className="font-display text-base font-bold text-[#3D2C2E] mt-0.5 truncate">
+                      <h2 className="font-display text-base font-bold text-ym-ink mt-0.5 truncate">
                         Identitas Rahasia ({myName})
                       </h2>
                     </div>
@@ -581,7 +581,7 @@ export function MalamSilumanRoomView({
                       onClick={() =>
                         setHiddenCardKey((prev) => (prev === roundKey ? null : roundKey))
                       }
-                      className="min-h-[40px] px-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                      className="min-h-[40px] px-3 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-semibold text-ym-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                     >
                       {isCardHidden ? (
                         <>
@@ -601,33 +601,33 @@ export function MalamSilumanRoomView({
                     <button
                       type="button"
                       onClick={() => setHiddenCardKey(null)}
-                      className="w-full min-h-[92px] rounded-xl bg-[#F5EDF0] border border-dashed border-[#886F68] hover:border-[#9F1239] p-4 flex flex-col items-center justify-center gap-1.5 text-center transition-colors cursor-pointer"
+                      className="w-full min-h-[92px] rounded-xl bg-ym-bg dark:bg-ym-elevated border border-dashed border-ym-border hover:border-ym-rose p-4 flex flex-col items-center justify-center gap-1.5 text-center transition-colors cursor-pointer"
                     >
-                      <Eye className="w-5 h-5 text-[#9F1239]" />
-                      <span className="text-sm font-bold text-[#3D2C2E]">
+                      <Eye className="w-5 h-5 text-ym-rose" />
+                      <span className="text-sm font-bold text-ym-ink">
                         Identitas Disembunyikan
                       </span>
-                      <span className="text-xs text-[#424C55]">
+                      <span className="text-xs text-ym-secondary">
                         Ketuk untuk membuka kembali saat layar aman dari teman di sebelahmu.
                       </span>
                     </button>
                   ) : !isParticipant ? (
-                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-xs text-[#564B4D] text-center">
+                    <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-4 text-xs text-ym-dim text-center">
                       Kamu sedang BRB saat ronde dimulai (menjadi penonton sampai ronde berikutnya).
                     </div>
                   ) : !mySecret || !myRoleMeta ? (
-                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-xs text-[#564B4D] text-center">
+                    <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-4 text-xs text-ym-dim text-center">
                       Memuat kartu peranmu...
                     </div>
                   ) : (
                     <div className="space-y-3">
                       <div
-                        className={`rounded-xl border-2 bg-[#F5EDF0] p-4 space-y-2 ${
+                        className={`rounded-xl border-2 bg-ym-bg dark:bg-ym-elevated p-4 space-y-2 ${
                           myRoleMeta.team === 'siluman'
-                            ? 'border-[#9F1239]'
+                            ? 'border-ym-rose'
                             : myRoleMeta.team === 'netral'
-                              ? 'border-[#6E514A]'
-                              : 'border-[#166534]'
+                              ? 'border-ym-accent'
+                              : 'border-ym-emerald'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -635,32 +635,32 @@ export function MalamSilumanRoomView({
                             <span
                               className={`text-[11px] font-bold block ${
                                 myRoleMeta.team === 'siluman'
-                                  ? 'text-[#9F1239]'
+                                  ? 'text-ym-rose'
                                   : myRoleMeta.team === 'netral'
-                                    ? 'text-[#6E514A]'
-                                    : 'text-[#166534]'
+                                    ? 'text-ym-accent'
+                                    : 'text-ym-emerald'
                               }`}
                             >
                               {myRoleMeta.teamLabel}
                             </span>
-                            <span className="font-display text-xl sm:text-2xl font-bold text-[#3D2C2E]">
+                            <span className="font-display text-xl sm:text-2xl font-bold text-ym-ink">
                               {myRoleMeta.name}
                             </span>
                           </div>
                           {!isMyAlive && (
-                            <span className="px-2.5 py-1 rounded-lg bg-[#D1CCDC] border border-[#9F1239]/50 text-xs font-bold text-[#9F1239] inline-flex items-center gap-1">
+                            <span className="px-2.5 py-1 rounded-lg bg-ym-surface border border-ym-rose/50 text-xs font-bold text-ym-rose inline-flex items-center gap-1">
                               <Skull className="w-3.5 h-3.5" />
                               Gugur
                             </span>
                           )}
                         </div>
 
-                        <p className="text-xs text-[#424C55] leading-relaxed">
+                        <p className="text-xs text-ym-secondary leading-relaxed">
                           {myRoleMeta.summary}
                         </p>
 
                         {isWolfActor && (mySecret.fellowWolves?.length ?? 0) > 1 && (
-                          <div className="pt-2 border-t border-[#9F1239]/25 text-xs text-[#9F1239]">
+                          <div className="pt-2 border-t border-ym-rose/25 text-xs text-ym-rose">
                             <span className="font-bold">Rekan Kawanan Siluman: </span>
                             {mySecret.fellowWolves
                               ?.filter((fw) => fw.uid !== myUid)
@@ -673,11 +673,11 @@ export function MalamSilumanRoomView({
                         )}
 
                         {myRoleMeta.explanationTier === 'detailed' && myRoleMeta.detailedGuide && (
-                          <div className="pt-2 border-t border-[#886F68]/35 space-y-2">
+                          <div className="pt-2 border-t border-ym-border/35 space-y-2">
                             <button
                               type="button"
                               onClick={() => setGuideOpen((prev) => !prev)}
-                              className="w-full flex items-center justify-between gap-2 text-xs font-bold text-[#6E514A] hover:text-[#3D2C2E] transition-colors cursor-pointer"
+                              className="w-full flex items-center justify-between gap-2 text-xs font-bold text-ym-accent hover:text-ym-ink transition-colors cursor-pointer"
                             >
                               <span className="inline-flex items-center gap-1.5">
                                 <BookOpen className="w-3.5 h-3.5" />
@@ -691,16 +691,16 @@ export function MalamSilumanRoomView({
                             </button>
 
                             {guideOpen && (
-                              <div className="space-y-2 text-xs text-[#424C55] leading-relaxed pt-1">
+                              <div className="space-y-2 text-xs text-ym-secondary leading-relaxed pt-1">
                                 <ul className="list-disc pl-4 space-y-1">
                                   {myRoleMeta.detailedGuide.mechanics.map((m, i) => (
                                     <li key={i}>{m}</li>
                                   ))}
                                 </ul>
-                                <p className="text-[#6E514A] font-bold">
+                                <p className="text-ym-accent font-bold">
                                   Syarat Menang: {myRoleMeta.detailedGuide.winCondition}
                                 </p>
-                                <ul className="list-disc pl-4 space-y-1 text-[#166534]">
+                                <ul className="list-disc pl-4 space-y-1 text-ym-emerald">
                                   {myRoleMeta.detailedGuide.tips.map((t, i) => (
                                     <li key={i}>{t}</li>
                                   ))}
@@ -712,8 +712,8 @@ export function MalamSilumanRoomView({
                       </div>
 
                       {myRole === 'penerawang' && (mySecret.peekHistory?.length ?? 0) > 0 && (
-                        <div className="rounded-xl bg-[#F5EDF0] border border-[#2C5968]/50 p-3.5 space-y-2">
-                          <p className="text-xs font-bold text-[#2C5968] flex items-center gap-1.5">
+                        <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-cyan/50 p-3.5 space-y-2">
+                          <p className="text-xs font-bold text-ym-cyan flex items-center gap-1.5">
                             <Eye className="w-3.5 h-3.5" />
                             <span>Catatan Teropong Pribadi</span>
                           </p>
@@ -721,17 +721,17 @@ export function MalamSilumanRoomView({
                             {mySecret.peekHistory?.map((rec) => (
                               <div
                                 key={`${rec.night}-${rec.targetUid}`}
-                                className="flex items-center justify-between text-xs bg-[#D1CCDC]/60 border border-[#886F68]/40 rounded-lg px-3 py-2"
+                                className="flex items-center justify-between text-xs bg-ym-surface/65 border border-ym-border/40 rounded-lg px-3 py-2"
                               >
-                                <span className="text-[#424C55]">
+                                <span className="text-ym-secondary">
                                   Malam #{rec.night}:{' '}
-                                  <strong className="text-[#3D2C2E]">{rec.targetName}</strong>
+                                  <strong className="text-ym-ink">{rec.targetName}</strong>
                                 </span>
                                 <span
                                   className={`font-bold ${
                                     rec.apparentTeam === 'siluman'
-                                      ? 'text-[#9F1239]'
-                                      : 'text-[#166534]'
+                                      ? 'text-ym-rose'
+                                      : 'text-ym-emerald'
                                   }`}
                                 >
                                   {rec.apparentTeam === 'siluman' ? 'Aura Siluman' : 'Aura Warga'}
@@ -747,49 +747,49 @@ export function MalamSilumanRoomView({
 
                 {/* PHASE 1: NIGHT */}
                 {ms.phase === 'night' && (
-                  <section className="bg-[#D1CCDC] border border-[#5B4670]/55 rounded-2xl p-5 space-y-4 shadow-sm">
+                  <section className="bg-ym-surface border border-ym-violet/55 rounded-2xl p-5 space-y-4 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <Moon className="w-5 h-5 text-[#5B4670] shrink-0 mt-0.5" />
+                        <Moon className="w-5 h-5 text-ym-violet shrink-0 mt-0.5" />
                         <div>
-                          <h3 className="font-display text-base font-bold text-[#3D2C2E]">
+                          <h3 className="font-display text-base font-bold text-ym-ink">
                             Malam #{ms.nightNumber} · Desa Tertidur
                           </h3>
-                          <p className="text-xs text-[#424C55] mt-0.5">
+                          <p className="text-xs text-ym-secondary mt-0.5">
                             Semua pemain hidup mengirim aksi secara diam-diam agar peran spesial aman.
                           </p>
                         </div>
                       </div>
-                      <span className="px-3 py-1 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 text-xs font-mono-tabular font-bold text-[#5B4670]">
+                      <span className="px-3 py-1 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 text-xs font-mono-tabular font-bold text-ym-violet">
                         {ms.submittedNightUids.length}/{ms.livingUids.length} siap
                       </span>
                     </div>
 
                     {!isMyAlive ? (
-                      <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-xs text-[#564B4D] text-center">
+                      <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-4 text-xs text-ym-dim text-center">
                         {isParticipant
                           ? 'Kamu sudah gugur dan menjadi penonton. Jangan bocorkan rahasia ke pemain hidup!'
                           : 'Kamu sedang BRB ronde ini. Menunggu fajar menyingsing...'}
                       </div>
                     ) : hasSubmittedNight ? (
-                      <div className="rounded-xl bg-[#F5EDF0] border-2 border-[#166534] p-4 space-y-2">
-                        <div className="flex items-center gap-2 text-[#166534] font-bold text-sm">
+                      <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border-2 border-ym-emerald p-4 space-y-2">
+                        <div className="flex items-center gap-2 text-ym-emerald font-bold text-sm">
                           <CheckCircle2 className="w-4 h-4 shrink-0" />
                           <span>Aksi Malam #{ms.nightNumber} sudah terkunci! Menunggu fajar...</span>
                         </div>
                         {pendingCoSeatNight && (
-                          <p className="text-xs text-[#6E514A]">
+                          <p className="text-xs text-ym-accent">
                             Kursi Numpang{' '}
-                            <strong className="text-[#3D2C2E]">{pendingCoSeatNight.displayName}</strong>{' '}
+                            <strong className="text-ym-ink">{pendingCoSeatNight.displayName}</strong>{' '}
                             di HP ini belum beraksi, ketuk namanya di bar atas untuk melanjutkan.
                           </p>
                         )}
                       </div>
                     ) : myRoleMeta ? (
                       <div className="space-y-3">
-                        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-3.5 space-y-1">
-                          <p className="text-sm font-bold text-[#3D2C2E]">{myRoleMeta.nightActionTitle}</p>
-                          <p className="text-xs text-[#424C55] leading-relaxed">
+                        <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-3.5 space-y-1">
+                          <p className="text-sm font-bold text-ym-ink">{myRoleMeta.nightActionTitle}</p>
+                          <p className="text-xs text-ym-secondary leading-relaxed">
                             {myRoleMeta.nightActionHint}
                           </p>
                         </div>
@@ -810,19 +810,19 @@ export function MalamSilumanRoomView({
                                     onClick={() => setSelectedNightTarget(candidate.uid)}
                                     className={`min-h-[50px] px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                                       isCooldownBlocked
-                                        ? 'bg-[#F5EDF0]/40 border-[#886F68]/30 text-[#564B4D] opacity-55'
+                                        ? 'bg-ym-bg/40 dark:bg-ym-elevated/40 border-ym-border/30 text-ym-dim opacity-55'
                                         : selected
                                           ? isWolfActor
-                                            ? 'bg-[#9F1239] border-[#3D2C2E] text-[#F5EDF0]'
+                                            ? 'bg-ym-rose-solid border-ym-ink text-ym-on-rose'
                                             : myRole === 'tabib'
-                                              ? 'bg-[#166534] border-[#3D2C2E] text-[#F5EDF0]'
-                                              : 'bg-[#2C5968] border-[#3D2C2E] text-[#F5EDF0]'
-                                          : 'bg-[#F5EDF0] border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E]'
+                                              ? 'bg-ym-emerald-solid border-ym-ink text-ym-on-emerald'
+                                              : 'bg-ym-cyan-solid border-ym-ink text-ym-on-cyan'
+                                          : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/50 hover:border-ym-ink text-ym-ink'
                                     }`}
                                   >
                                     <div className="flex items-center gap-2.5 min-w-0">
                                       <span
-                                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0 border border-[#3D2C2E]/25"
+                                        className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0 border border-ym-ink/25"
                                         style={{ backgroundColor: candidate.avatarColor }}
                                       >
                                         {candidate.displayName.slice(0, 1).toUpperCase()}
@@ -833,7 +833,7 @@ export function MalamSilumanRoomView({
                                       </span>
                                     </div>
                                     {isCooldownBlocked && (
-                                      <span className="text-[10px] font-semibold text-[#6E514A] shrink-0">
+                                      <span className="text-[10px] font-semibold text-ym-accent shrink-0">
                                         Baru dijaga
                                       </span>
                                     )}
@@ -846,12 +846,12 @@ export function MalamSilumanRoomView({
                               type="button"
                               disabled={actionBusy || !selectedNightTarget}
                               onClick={() => void handleSubmitNight()}
-                              className={`w-full min-h-[46px] rounded-xl font-bold text-sm text-[#F5EDF0] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+                              className={`w-full min-h-[46px] rounded-xl font-bold text-sm transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
                                 isWolfActor
-                                  ? 'bg-[#9F1239] hover:bg-[#3D2C2E]'
+                                  ? 'bg-ym-rose-solid hover:opacity-90 text-ym-on-rose'
                                   : myRole === 'tabib'
-                                    ? 'bg-[#166534] hover:bg-[#3D2C2E]'
-                                    : 'bg-[#2C5968] hover:bg-[#3D2C2E]'
+                                    ? 'bg-ym-emerald-solid hover:opacity-90 text-ym-on-emerald'
+                                    : 'bg-ym-cyan-solid hover:opacity-90 text-ym-on-cyan'
                               }`}
                             >
                               {actionBusy
@@ -868,7 +868,7 @@ export function MalamSilumanRoomView({
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleSubmitNight('decoy')}
-                            className="w-full min-h-[48px] rounded-xl bg-[#5B4670] hover:bg-[#3D2C2E] text-[#F5EDF0] font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                            className="w-full min-h-[48px] rounded-xl bg-ym-violet-solid hover:opacity-90 text-ym-on-violet font-bold text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Shield className="w-4 h-4" />
                             <span>
@@ -880,12 +880,12 @@ export function MalamSilumanRoomView({
                     ) : null}
 
                     {isHost && (
-                      <div className="pt-2 border-t border-[#886F68]/35 flex justify-end">
+                      <div className="pt-2 border-t border-ym-border/35 flex justify-end">
                         <button
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleManualResolveNight()}
-                          className="min-h-[40px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-bold text-[#6E514A] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-[40px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-bold text-ym-accent transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Lanjutkan ke Fajar ({ms.submittedNightUids.length}/{ms.livingUids.length})
                         </button>
@@ -896,18 +896,18 @@ export function MalamSilumanRoomView({
 
                 {/* PHASE 2: DAWN */}
                 {ms.phase === 'dawn' && (
-                  <section className="bg-[#D1CCDC] border border-[#6E514A]/55 rounded-2xl p-5 space-y-4 shadow-sm">
+                  <section className="bg-ym-surface border border-ym-accent/55 rounded-2xl p-5 space-y-4 shadow-sm">
                     <div className="flex items-start gap-3">
-                      <Sun className="w-6 h-6 text-[#6E514A] shrink-0 mt-0.5" />
+                      <Sun className="w-6 h-6 text-ym-accent shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold text-[#6E514A]">
+                        <p className="text-xs font-bold text-ym-accent">
                           Berita Fajar Hari #{ms.dayNumber}
                         </p>
-                        <h3 className="font-display text-lg font-bold text-[#3D2C2E] mt-0.5">
+                        <h3 className="font-display text-lg font-bold text-ym-ink mt-0.5">
                           {ms.lastNightSummary ?? 'Matahari terbit di Desa Malam Siluman.'}
                         </h3>
                         {ms.lastHunterSummary && (
-                          <p className="text-xs text-[#9F1239] mt-1.5 font-bold">
+                          <p className="text-xs text-ym-rose mt-1.5 font-bold">
                             {ms.lastHunterSummary}
                           </p>
                         )}
@@ -915,7 +915,7 @@ export function MalamSilumanRoomView({
                     </div>
 
                     {myRole === 'penerawang' && (mySecret?.peekHistory?.length ?? 0) > 0 && (
-                      <div className="rounded-xl bg-[#F5EDF0] border border-[#2C5968]/50 px-4 py-3 text-xs text-[#2C5968]">
+                      <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-cyan/50 px-4 py-3 text-xs text-ym-cyan">
                         <HeartPulse className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />
                         Cek <strong>Catatan Teropong Pribadi</strong> di kartumu di atas untuk melihat hasil peneropongan semalam!
                       </div>
@@ -927,7 +927,7 @@ export function MalamSilumanRoomView({
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleAdvancePhase('day_discussion')}
-                          className="flex-1 min-h-[46px] rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] text-[#F5EDF0] font-bold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                          className="flex-1 min-h-[46px] rounded-xl bg-ym-accent-solid hover:opacity-90 text-ym-on-accent font-bold text-sm transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Mulai Diskusi Siang
                         </button>
@@ -935,13 +935,13 @@ export function MalamSilumanRoomView({
                           type="button"
                           disabled={actionBusy}
                           onClick={() => void handleAdvancePhase('day_voting')}
-                          className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-[46px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-ym-ink font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Langsung Buka Voting
                         </button>
                       </div>
                     ) : (
-                      <p className="text-xs text-[#564B4D] text-center">
+                      <p className="text-xs text-ym-dim text-center">
                         Menunggu Host membuka Diskusi Siang...
                       </p>
                     )}
@@ -950,24 +950,24 @@ export function MalamSilumanRoomView({
 
                 {/* PHASE 3: DAY DISCUSSION */}
                 {ms.phase === 'day_discussion' && (
-                  <section className="bg-[#D1CCDC] border border-[#6E514A]/50 rounded-2xl p-5 space-y-4 shadow-sm">
+                  <section className="bg-ym-surface border border-ym-accent/50 rounded-2xl p-5 space-y-4 shadow-sm">
                     <div className="flex items-start gap-3">
-                      <Sun className="w-5 h-5 text-[#6E514A] shrink-0 mt-0.5" />
+                      <Sun className="w-5 h-5 text-ym-accent shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold text-[#6E514A]">
+                        <p className="text-xs font-bold text-ym-accent">
                           Diskusi Siang #{ms.dayNumber}
                         </p>
-                        <h3 className="font-display text-base sm:text-lg font-bold text-[#3D2C2E] mt-0.5">
+                        <h3 className="font-display text-base sm:text-lg font-bold text-ym-ink mt-0.5">
                           Debat &amp; Bongkar Siluman!
                         </h3>
-                        <p className="text-xs text-[#424C55] mt-1 leading-relaxed">
+                        <p className="text-xs text-ym-secondary mt-1 leading-relaxed">
                           {ms.lastNightSummary}
                           {ms.lastHunterSummary ? ` ${ms.lastHunterSummary}` : ''}
                         </p>
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-xs text-[#424C55] leading-relaxed">
+                    <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-4 text-xs text-ym-secondary leading-relaxed">
                       Berdiskusilah lewat suara langsung atau obrolan. Waspadai pemain yang tiba-tiba mengalihkan tuduhan, atau sengaja memancing eksekusi jika <strong>Tumbal</strong> aktif!
                     </div>
 
@@ -976,13 +976,13 @@ export function MalamSilumanRoomView({
                         type="button"
                         disabled={actionBusy}
                         onClick={() => void handleAdvancePhase('day_voting')}
-                        className="w-full min-h-[48px] rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] text-[#F5EDF0] font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                        className="w-full min-h-[48px] rounded-xl bg-ym-accent-solid hover:opacity-90 text-ym-on-accent font-bold text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <Vote className="w-4 h-4" />
                         <span>{actionBusy ? 'Membuka Voting...' : 'Mulai Voting Eksekusi'}</span>
                       </button>
                     ) : (
-                      <p className="text-xs text-[#564B4D] text-center">
+                      <p className="text-xs text-ym-dim text-center">
                         Menunggu Host membuka kotak suara Voting Siang...
                       </p>
                     )}
@@ -991,39 +991,39 @@ export function MalamSilumanRoomView({
 
                 {/* PHASE 4: DAY VOTING */}
                 {ms.phase === 'day_voting' && (
-                  <section className="bg-[#D1CCDC] border border-[#6E514A]/60 rounded-2xl p-5 space-y-4 shadow-sm">
+                  <section className="bg-ym-surface border border-ym-accent/60 rounded-2xl p-5 space-y-4 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <Vote className="w-5 h-5 text-[#6E514A] shrink-0 mt-0.5" />
+                        <Vote className="w-5 h-5 text-ym-accent shrink-0 mt-0.5" />
                         <div>
-                          <h3 className="font-display text-base font-bold text-[#3D2C2E]">
+                          <h3 className="font-display text-base font-bold text-ym-ink">
                             Voting Eksekusi Siang #{ms.dayNumber}
                           </h3>
-                          <p className="text-xs text-[#424C55] mt-0.5">
+                          <p className="text-xs text-ym-secondary mt-0.5">
                             Pilih 1 tersangka secara rahasia, atau pilih Lewati Eksekusi.
                             {myRole === 'pak_rt' ? ' (Suaramu bernilai 2x sebagai Pak RT!)' : ''}
                           </p>
                         </div>
                       </div>
-                      <span className="px-3 py-1 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 text-xs font-mono-tabular font-bold text-[#6E514A]">
+                      <span className="px-3 py-1 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 text-xs font-mono-tabular font-bold text-ym-accent">
                         {ms.submittedVoteUids.length}/{ms.livingUids.length} suara
                       </span>
                     </div>
 
                     {!isMyAlive ? (
-                      <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-4 text-xs text-[#564B4D] text-center">
+                      <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-4 text-xs text-ym-dim text-center">
                         Pemain yang gugur atau BRB tidak memiliki hak suara. Menunggu warga hidup selesai memilih...
                       </div>
                     ) : hasSubmittedVote ? (
-                      <div className="rounded-xl bg-[#F5EDF0] border-2 border-[#166534] p-4 space-y-2">
-                        <div className="flex items-center gap-2 text-[#166534] font-bold text-sm">
+                      <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border-2 border-ym-emerald p-4 space-y-2">
+                        <div className="flex items-center gap-2 text-ym-emerald font-bold text-sm">
                           <CheckCircle2 className="w-4 h-4 shrink-0" />
                           <span>Suaramu sudah masuk ke kotak rahasia! Menunggu warga lain...</span>
                         </div>
                         {pendingCoSeatVote && (
-                          <p className="text-xs text-[#6E514A]">
+                          <p className="text-xs text-ym-accent">
                             Kursi Numpang{' '}
-                            <strong className="text-[#3D2C2E]">{pendingCoSeatVote.displayName}</strong>{' '}
+                            <strong className="text-ym-ink">{pendingCoSeatVote.displayName}</strong>{' '}
                             di HP ini belum memilih, ketuk namanya di bar atas untuk memilih.
                           </p>
                         )}
@@ -1043,12 +1043,12 @@ export function MalamSilumanRoomView({
                                   onClick={() => setSelectedVoteTarget(candidate.uid)}
                                   className={`min-h-[50px] px-3.5 py-2.5 rounded-xl border text-left flex items-center gap-3 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                                     selected
-                                      ? 'bg-[#6E514A] border-[#3D2C2E] text-[#F5EDF0]'
-                                      : 'bg-[#F5EDF0] border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E]'
+                                      ? 'bg-ym-accent-solid border-ym-ink text-ym-on-accent'
+                                      : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/50 hover:border-ym-ink text-ym-ink'
                                   }`}
                                 >
                                   <span
-                                    className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0 border border-[#3D2C2E]/25"
+                                    className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0 border border-ym-ink/25"
                                     style={{ backgroundColor: candidate.avatarColor }}
                                   >
                                     {candidate.displayName.slice(0, 1).toUpperCase()}
@@ -1066,7 +1066,7 @@ export function MalamSilumanRoomView({
                             type="button"
                             disabled={actionBusy || !selectedVoteTarget}
                             onClick={() => void handleCastVote()}
-                            className="flex-1 min-h-[46px] rounded-xl bg-[#6E514A] hover:bg-[#3D2C2E] text-[#F5EDF0] font-bold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex-1 min-h-[46px] rounded-xl bg-ym-accent-solid hover:opacity-90 text-ym-on-accent font-bold text-sm transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {actionBusy ? 'Mengunci Suara...' : 'Kunci Pilihan Eksekusi'}
                           </button>
@@ -1074,7 +1074,7 @@ export function MalamSilumanRoomView({
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleCastVote('skip')}
-                            className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                            className="min-h-[46px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-ym-ink font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Lewati Eksekusi
                           </button>
@@ -1083,12 +1083,12 @@ export function MalamSilumanRoomView({
                     )}
 
                     {isHost && (
-                      <div className="pt-2 border-t border-[#886F68]/35 flex justify-end">
+                      <div className="pt-2 border-t border-ym-border/35 flex justify-end">
                         <button
                           type="button"
                           disabled={actionBusy || ms.submittedVoteUids.length === 0}
                           onClick={() => void handleManualResolveVote()}
-                          className="min-h-[40px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-bold text-[#6E514A] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                          className="min-h-[40px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-bold text-ym-accent transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Hitung Hasil Voting ({ms.submittedVoteUids.length}/{ms.livingUids.length})
                         </button>
@@ -1099,17 +1099,17 @@ export function MalamSilumanRoomView({
 
                 {/* PHASE 5: HUNTER REVENGE SHOT */}
                 {ms.phase === 'hunter_revenge' && (
-                  <section className="bg-[#D1CCDC] border border-[#9F1239]/55 rounded-2xl p-5 space-y-4">
+                  <section className="bg-ym-surface border border-ym-rose/55 rounded-2xl p-5 space-y-4">
                     <div className="flex items-start gap-3">
-                      <Crosshair className="w-6 h-6 text-[#9F1239] shrink-0 mt-0.5" />
+                      <Crosshair className="w-6 h-6 text-ym-rose shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold text-[#9F1239]">
+                        <p className="text-xs font-bold text-ym-rose">
                           Tembakan Terakhir Pemburu
                         </p>
-                        <h3 className="text-lg font-bold text-[#3D2C2E] mt-0.5">
+                        <h3 className="text-lg font-bold text-ym-ink mt-0.5">
                           {ms.pendingHunterName} Gugur Sebagai Pemburu!
                         </h3>
-                        <p className="text-xs text-[#424C55] mt-1 leading-relaxed">
+                        <p className="text-xs text-ym-secondary mt-1 leading-relaxed">
                           Sebelum menghembuskan napas terakhir, ia boleh menembak 1 pemain hidup untuk ikut gugur.
                         </p>
                       </div>
@@ -1128,8 +1128,8 @@ export function MalamSilumanRoomView({
                                 onClick={() => setSelectedHunterTarget(candidate.uid)}
                                 className={`min-h-[50px] px-3.5 py-2.5 rounded-xl border text-left flex items-center gap-3 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                                   selected
-                                    ? 'bg-[#9F1239]/12 border-[#9F1239] text-[#3D2C2E]'
-                                    : 'bg-[#F5EDF0] border-[#886F68]/45 hover:border-[#3D2C2E] text-[#3D2C2E]'
+                                    ? 'bg-ym-rose/15 border-ym-rose text-ym-ink'
+                                    : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/45 hover:border-ym-ink text-ym-ink'
                                 }`}
                               >
                                 <span
@@ -1151,7 +1151,7 @@ export function MalamSilumanRoomView({
                             type="button"
                             disabled={actionBusy || !selectedHunterTarget}
                             onClick={() => void handleHunterShot(false)}
-                            className="flex-1 min-h-[46px] rounded-xl bg-[#9F1239] hover:bg-[#881337] text-[#F5EDF0] font-bold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex-1 min-h-[46px] rounded-xl bg-ym-rose-solid hover:opacity-90 text-ym-on-rose font-bold text-sm transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             {actionBusy ? 'Menembak...' : 'Lepaskan Tembakan Terakhir!'}
                           </button>
@@ -1159,7 +1159,7 @@ export function MalamSilumanRoomView({
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleHunterShot(true)}
-                            className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                            className="min-h-[46px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-ym-ink font-semibold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Tahan Tembakan
                           </button>
@@ -1167,8 +1167,8 @@ export function MalamSilumanRoomView({
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-4 text-xs text-[#424C55] text-center">
-                          Menunggu <strong className="text-[#3D2C2E]">{ms.pendingHunterName}</strong>{' '}
+                        <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-4 text-xs text-ym-secondary text-center">
+                          Menunggu <strong className="text-ym-ink">{ms.pendingHunterName}</strong>{' '}
                           membidik Tembakan Terakhirnya...
                         </div>
                         {isHost && (
@@ -1176,7 +1176,7 @@ export function MalamSilumanRoomView({
                             type="button"
                             disabled={actionBusy}
                             onClick={() => void handleHunterShot(true)}
-                            className="w-full min-h-[42px] rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#9F1239] text-xs font-semibold text-[#9F1239] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                            className="w-full min-h-[42px] rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-rose text-xs font-semibold text-ym-rose transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Host: Lewati Tembakan (Jika Pemburu Offline)
                           </button>
@@ -1190,22 +1190,22 @@ export function MalamSilumanRoomView({
 
             {/* ROUND END: FULL ROLE REVEAL */}
             {room.status === 'round_end' && ms && (
-              <section className="bg-[#D1CCDC] border border-[#886F68]/50 rounded-2xl p-5 space-y-5">
+              <section className="bg-ym-surface border border-ym-border/50 rounded-2xl p-5 space-y-5">
                 <div className="flex items-start gap-3">
                   <Trophy
                     className={`w-6 h-6 shrink-0 mt-0.5 ${
                       room.lastRoundResult?.winnerTeam === 'warga'
-                        ? 'text-[#166534]'
+                        ? 'text-ym-emerald'
                         : room.lastRoundResult?.winnerTeam === 'tumbal'
-                          ? 'text-[#6E514A]'
-                          : 'text-[#9F1239]'
+                          ? 'text-ym-accent'
+                          : 'text-ym-rose'
                     }`}
                   />
                   <div>
-                    <p className="text-xs font-semibold text-[#564B4D]">
+                    <p className="text-xs font-semibold text-ym-dim">
                       Hasil Ronde #{room.roundNumber} · Malam Siluman
                     </p>
-                    <h2 className="text-xl font-bold text-[#3D2C2E] mt-0.5">
+                    <h2 className="text-xl font-bold text-ym-ink mt-0.5">
                       {room.lastRoundResult?.winnerTeam === 'warga'
                         ? 'Tim Warga Menang!'
                         : room.lastRoundResult?.winnerTeam === 'tumbal'
@@ -1213,7 +1213,7 @@ export function MalamSilumanRoomView({
                           : 'Kawanan Siluman Menang!'}
                     </h2>
                     {room.lastRoundResult?.reason && (
-                      <p className="text-sm text-[#424C55] mt-1 leading-relaxed">
+                      <p className="text-sm text-ym-secondary mt-1 leading-relaxed">
                         {room.lastRoundResult.reason}
                       </p>
                     )}
@@ -1222,8 +1222,8 @@ export function MalamSilumanRoomView({
 
                 {/* All Roles Revealed */}
                 {ms.revealedRolesByUid && (
-                  <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-4 space-y-2.5">
-                    <p className="text-xs font-bold text-[#564B4D]">
+                  <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-4 space-y-2.5">
+                    <p className="text-xs font-bold text-ym-dim">
                       Identitas Seluruh Penduduk
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1237,10 +1237,10 @@ export function MalamSilumanRoomView({
                             key={uid}
                             className={`rounded-xl px-3.5 py-2.5 border flex items-center justify-between gap-2 text-xs ${
                               meta.team === 'siluman'
-                                ? 'bg-[#9F1239]/10 border-[#9F1239]/40 text-[#9F1239]'
+                                ? 'bg-ym-rose/10 border-ym-rose/40 text-ym-rose'
                                 : meta.team === 'netral'
-                                  ? 'bg-[#6E514A]/12 border-[#6E514A]/45 text-[#6E514A]'
-                                  : 'bg-[#D1CCDC]/55 border-[#886F68]/40 text-[#3D2C2E]'
+                                  ? 'bg-ym-accent/12 border-ym-accent/45 text-ym-accent'
+                                  : 'bg-ym-surface/65 border-ym-border/40 text-ym-ink'
                             }`}
                           >
                             <span className={`font-bold truncate ${isDead ? 'opacity-75' : ''}`}>
@@ -1256,18 +1256,18 @@ export function MalamSilumanRoomView({
                 )}
 
                 {ms.lastVoteTally && Object.keys(ms.lastVoteTally).length > 0 && (
-                  <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-3.5 space-y-2">
-                    <p className="text-xs font-semibold text-[#564B4D]">
+                  <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-3.5 space-y-2">
+                    <p className="text-xs font-semibold text-ym-dim">
                       Suara Voting Siang Terakhir
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {Object.entries(ms.lastVoteTally).map(([uid, votes]) => (
                         <span
                           key={uid}
-                          className="px-2.5 py-1 rounded-lg bg-[#D1CCDC]/60 border border-[#886F68]/40 text-xs text-[#3D2C2E]"
+                          className="px-2.5 py-1 rounded-lg bg-ym-surface/65 border border-ym-border/40 text-xs text-ym-ink"
                         >
                           {ms.participantNamesByUid[uid] ?? 'Pemain'}:{' '}
-                          <strong className="font-mono-tabular text-[#6E514A]">{votes}</strong>
+                          <strong className="font-mono-tabular text-ym-accent">{votes}</strong>
                         </span>
                       ))}
                     </div>
@@ -1280,7 +1280,7 @@ export function MalamSilumanRoomView({
                       type="button"
                       disabled={actionBusy || activePlayersCount < 4}
                       onClick={() => void handleStartRound()}
-                      className="flex-1 min-h-[46px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex-1 min-h-[46px] rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Play className="w-4 h-4" />
                       <span>{actionBusy ? 'Menyiapkan...' : 'Ronde Berikutnya'}</span>
@@ -1289,14 +1289,14 @@ export function MalamSilumanRoomView({
                       type="button"
                       disabled={actionBusy}
                       onClick={() => void handleReturnLobby()}
-                      className="min-h-[46px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                      className="min-h-[46px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-ym-ink font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Ubah Peran / Lobi</span>
                     </button>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#564B4D] text-center">
+                  <p className="text-xs text-ym-dim text-center">
                     Menunggu Host memulai ronde berikutnya atau kembali ke lobi.
                   </p>
                 )}
@@ -1305,8 +1305,8 @@ export function MalamSilumanRoomView({
 
             {/* Caution reminder if host left someone dead trying to chat */}
             {room.status === 'playing' && ms && !isMyAlive && isParticipant && (
-              <div className="rounded-xl bg-[#6E514A]/12 border border-[#6E514A]/40 px-4 py-3 flex items-start gap-2.5 text-xs text-[#3D2C2E]">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#6E514A]" />
+              <div className="rounded-xl bg-ym-accent/12 border border-ym-accent/40 px-4 py-3 flex items-start gap-2.5 text-xs text-ym-ink">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-ym-accent" />
                 <span>
                   Sebagai arwah penonton, tahan komentar yang membocorkan siapa Siluman agar ronde tetap seru!
                 </span>
@@ -1350,13 +1350,13 @@ export function MalamSilumanRoomView({
       {/* Mobile Bottom Thumb-Zone Navigation */}
       <nav
         aria-label="Navigasi ruang Malam Siluman"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#F5EDF0]/95 backdrop-blur-md border-t border-[#886F68]/45 grid grid-cols-3"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-ym-bg/95 backdrop-blur-md border-t border-ym-border/45 grid grid-cols-3"
       >
         <button
           type="button"
           onClick={() => setMobileTab('desa')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
-            mobileTab === 'desa' ? 'text-[#9F1239] font-bold' : 'text-[#564B4D]'
+            mobileTab === 'desa' ? 'text-ym-rose font-bold' : 'text-ym-dim'
           }`}
         >
           <Moon className="w-5 h-5" />
@@ -1367,7 +1367,7 @@ export function MalamSilumanRoomView({
           type="button"
           onClick={() => setMobileTab('obrolan')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
-            mobileTab === 'obrolan' ? 'text-[#9F1239] font-bold' : 'text-[#564B4D]'
+            mobileTab === 'obrolan' ? 'text-ym-rose font-bold' : 'text-ym-dim'
           }`}
         >
           <MessageSquare className="w-5 h-5" />
@@ -1378,7 +1378,7 @@ export function MalamSilumanRoomView({
           type="button"
           onClick={() => setMobileTab('pemain')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
-            mobileTab === 'pemain' ? 'text-[#9F1239] font-bold' : 'text-[#564B4D]'
+            mobileTab === 'pemain' ? 'text-ym-rose font-bold' : 'text-ym-dim'
           }`}
         >
           <Users className="w-5 h-5" />

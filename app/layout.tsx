@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PwaRegistrar } from '@/components/pwa/PwaRegistrar';
 import { AuthProvider } from '@/hooks/use-auth';
+import { YUK_THEME_PREPAINT_SCRIPT } from '@/lib/platform/theme';
 import './globals.css';
 
 export const viewport: Viewport = {
@@ -30,12 +31,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className="scroll-smooth">
+    <html lang="id" className="scroll-smooth" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: YUK_THEME_PREPAINT_SCRIPT }} />
         <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="icon" href="/pwa-192x192.png" sizes="192x192" type="image/png" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+        <link rel="apple-touch-icon" href="/apple-mobile-web-app-icon.png" sizes="180x180" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -47,7 +49,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body suppressHydrationWarning className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink antialiased"
+      >
         <PwaRegistrar />
         <ErrorBoundary>
           <AuthProvider>{children}</AuthProvider>

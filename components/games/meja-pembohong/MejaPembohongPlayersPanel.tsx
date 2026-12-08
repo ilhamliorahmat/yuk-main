@@ -23,13 +23,13 @@ export function MejaPembohongPlayersPanel({
   const sorted = [...players].sort((a, b) => b.score - a.score);
 
   return (
-    <div className="rounded-2xl bg-[#D1CCDC] border border-[#886F68]/45 p-4 space-y-3">
-      <div className="flex items-center justify-between border-b border-[#886F68]/35 pb-2.5">
-        <h3 className="text-sm font-bold text-[#3D2C2E] flex items-center gap-2">
-          <Users className="w-4 h-4 text-[#166534]" />
+    <div className="rounded-2xl bg-ym-surface border border-ym-border/45 p-4 space-y-3">
+      <div className="flex items-center justify-between border-b border-ym-border/35 pb-2.5">
+        <h3 className="text-sm font-bold text-ym-ink flex items-center gap-2">
+          <Users className="w-4 h-4 text-ym-emerald" />
           Pemain di Meja
         </h3>
-        <span className="text-xs text-[#564B4D] tabular-nums">{players.length}/12 kursi</span>
+        <span className="text-xs text-ym-dim tabular-nums">{players.length}/12 kursi</span>
       </div>
 
       <div className="space-y-2">
@@ -45,46 +45,46 @@ export function MejaPembohongPlayersPanel({
               key={p.uid}
               className={`rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 ${
                 isEliminated
-                  ? 'bg-[#9F1239]/8 border-[#9F1239]/45 opacity-70'
+                  ? 'bg-ym-rose/10 border-ym-rose/45 opacity-70'
                   : isTurn
-                    ? 'bg-[#166534]/12 border-[#166534]'
+                    ? 'bg-ym-emerald/12 border-ym-emerald'
                     : p.uid === myUid
-                      ? 'bg-[#2C5968]/10 border-[#2C5968]/50'
-                      : 'bg-[#F5EDF0] border-[#886F68]/40'
+                      ? 'bg-ym-cyan/10 border-ym-cyan/50'
+                      : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/40'
               }`}
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
-                      isOnline ? 'bg-[#166534]' : 'bg-[#886F68]'
+                      isOnline ? 'bg-ym-emerald' : 'bg-ym-border'
                     }`}
                   />
                   <span
                     className={`text-xs font-bold truncate ${
-                      isEliminated ? 'line-through text-[#564B4D]' : 'text-[#3D2C2E]'
+                      isEliminated ? 'line-through text-ym-dim' : 'text-ym-ink'
                     }`}
                   >
                     {p.displayName}
                   </span>
-                  {p.isHost && <Crown className="w-3.5 h-3.5 text-[#6E514A] shrink-0" />}
+                  {p.isHost && <Crown className="w-3.5 h-3.5 text-ym-accent shrink-0" />}
                   {p.isBrb && (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#6E514A]">
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-ym-accent">
                       <Coffee className="w-3 h-3" /> BRB
                     </span>
                   )}
                 </div>
 
                 {mp && mp.participantUids.includes(p.uid) && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#564B4D]">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ym-dim">
                     {isEliminated ? (
-                      <span className="inline-flex items-center gap-1 text-[#9F1239] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-ym-rose font-semibold">
                         <Skull className="w-3 h-3" />
                         Tersingkir
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[#3D2C2E] font-mono tabular-nums">
-                        <Layers className="w-3 h-3 text-[#166534]" />
+                      <span className="inline-flex items-center gap-1 text-ym-ink font-mono tabular-nums">
+                        <Layers className="w-3 h-3 text-ym-emerald" />
                         {cardCount} kartu
                       </span>
                     )}
@@ -101,11 +101,11 @@ export function MejaPembohongPlayersPanel({
               </div>
 
               <div className="text-right shrink-0">
-                <span className="font-mono text-sm font-black text-[#6E514A] tabular-nums block">
+                <span className="font-mono text-sm font-black text-ym-accent tabular-nums block">
                   {p.score} pt
                 </span>
                 {isTurn && (
-                  <span className="text-[10px] font-bold text-[#166534]">
+                  <span className="text-[10px] font-bold text-ym-emerald">
                     Giliran
                   </span>
                 )}

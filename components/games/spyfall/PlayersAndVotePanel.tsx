@@ -45,26 +45,26 @@ export function PlayersAndVotePanel({
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
 
   return (
-    <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+    <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-[#9F1239] shrink-0" />
-          <h2 className="font-display text-sm sm:text-base font-bold text-[#3D2C2E]">
+          <Users className="w-4 h-4 text-ym-rose shrink-0" />
+          <h2 className="font-display text-sm sm:text-base font-bold text-ym-ink">
             Daftar Pemain
           </h2>
         </div>
-        <span className="text-xs text-[#564B4D] font-mono-tabular font-semibold">
+        <span className="text-xs text-ym-dim font-mono-tabular font-semibold">
           {players.length} Pemain
         </span>
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/40 px-3 py-2 text-xs font-medium text-[#9F1239]">
+        <div className="rounded-xl bg-ym-rose/10 border border-ym-rose/40 px-3 py-2 text-xs font-medium text-ym-rose">
           {errorMsg}
         </div>
       )}
 
-      <div className="divide-y divide-[#886F68]/30 rounded-xl bg-[#F5EDF0] border border-[#886F68]/45">
+      <div className="divide-y divide-ym-border/30 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45">
         {sortedPlayers.map((player) => {
           const isMe = player.uid === myUid;
           const isOnline = presence[player.controllerUid ?? player.uid]?.online ?? true;
@@ -86,41 +86,41 @@ export function PlayersAndVotePanel({
                   <span>{player.displayName.slice(0, 2).toUpperCase()}</span>
                   <span
                     title={isOnline ? 'Aktif (RTDB)' : 'Terputus'}
-                    className={`w-2.5 h-2.5 rounded-full border-2 border-[#F5EDF0] absolute -bottom-0.5 -right-0.5 ${
-                      isOnline ? 'bg-[#166534]' : 'bg-[#886F68]'
+                    className={`w-2.5 h-2.5 rounded-full border-2 border-ym-bg dark:border-ym-elevated absolute -bottom-0.5 -right-0.5 ${
+                      isOnline ? 'bg-ym-emerald-solid' : 'bg-ym-border'
                     }`}
                   />
                 </div>
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-bold text-[#3D2C2E] truncate">
+                    <span className="text-sm font-bold text-ym-ink truncate">
                       {player.displayName}
                     </span>
-                    {isMe && <span className="text-xs text-[#564B4D]">(Kamu)</span>}
+                    {isMe && <span className="text-xs text-ym-dim">(Kamu)</span>}
                     {player.isHost && (
                       <Crown
-                        className="w-3.5 h-3.5 text-[#6E514A] shrink-0"
+                        className="w-3.5 h-3.5 text-ym-accent shrink-0"
                         aria-label="Host Ruang"
                       />
                     )}
                     {player.isNumpang && (
-                      <span className="text-[11px] font-bold text-[#166534] shrink-0">
+                      <span className="text-[11px] font-bold text-ym-emerald shrink-0">
                         Numpang
                       </span>
                     )}
                   </div>
 
-                  <div className="text-xs text-[#564B4D] flex flex-wrap items-center gap-x-2">
+                  <div className="text-xs text-ym-dim flex flex-wrap items-center gap-x-2">
                     <span className="font-mono-tabular font-semibold">{player.score} Poin</span>
                     <span aria-hidden="true">·</span>
-                    <span className={player.isBrb ? 'text-[#6E514A] font-bold' : ''}>
+                    <span className={player.isBrb ? 'text-ym-accent font-bold' : ''}>
                       {player.isBrb ? 'BRB' : isOnline ? 'Aktif' : 'Offline'}
                     </span>
                     {isFirstSpeaker && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="text-[#6E514A] font-semibold inline-flex items-center gap-1">
+                        <span className="text-ym-accent font-semibold inline-flex items-center gap-1">
                           <MessageCircleQuestion className="w-3 h-3" />
                           Penanya Pertama
                         </span>
@@ -135,7 +135,7 @@ export function PlayersAndVotePanel({
                   type="button"
                   disabled={accusingUid !== null}
                   onClick={() => void handleAccuse(player)}
-                  className="min-h-[40px] px-3 rounded-xl bg-[#D1CCDC] border border-[#886F68]/50 hover:border-[#9F1239] hover:bg-[#9F1239]/10 hover:text-[#9F1239] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-[40px] px-3 rounded-xl bg-ym-surface border border-ym-border/50 hover:border-ym-rose hover:bg-ym-rose/10 hover:text-ym-rose text-xs font-semibold text-ym-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Gavel className="w-3.5 h-3.5" />
                   <span>{accusingUid === player.uid ? 'Proses...' : 'Tuduh'}</span>

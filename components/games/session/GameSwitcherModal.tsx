@@ -53,7 +53,7 @@ const GAME_OPTIONS: Array<{
     subtitle: 'Tebak lokasi & bongkar penyusup di tongkrongan.',
     playersHint: '3-12 pemain',
     icon: Search,
-    accent: 'text-[#9F1239]',
+    accent: 'text-ym-rose',
   },
   {
     id: 'kata_kata',
@@ -62,7 +62,7 @@ const GAME_OPTIONS: Array<{
     subtitle: 'Cari siapa yang pegang kata meleset atau kosong.',
     playersHint: '3-12 pemain',
     icon: MessageSquareQuote,
-    accent: 'text-[#6E514A]',
+    accent: 'text-ym-accent',
   },
   {
     id: 'satu_frekuensi',
@@ -71,7 +71,7 @@ const GAME_OPTIONS: Array<{
     subtitle: 'Satu kode rasa, semua menebak jarum spektrum.',
     playersHint: '2-12 pemain',
     icon: Radio,
-    accent: 'text-[#2C5968]',
+    accent: 'text-ym-cyan',
   },
   {
     id: 'fakta_hari_ini',
@@ -80,7 +80,7 @@ const GAME_OPTIONS: Array<{
     subtitle: 'Bongkar siapa yang pegang fakta asli di antara pembual.',
     playersHint: '3-12 pemain',
     icon: BookOpenCheck,
-    accent: 'text-[#5B4670]',
+    accent: 'text-ym-violet',
   },
   {
     id: 'pelukis_gadungan',
@@ -89,7 +89,7 @@ const GAME_OPTIONS: Array<{
     subtitle: 'Gambar 1 garis & tebak siapa yang cuma meniru tanpa tahu kata.',
     playersHint: '3-12 pemain',
     icon: Brush,
-    accent: 'text-[#166534]',
+    accent: 'text-ym-emerald',
   },
   {
     id: 'malam_siluman',
@@ -98,7 +98,7 @@ const GAME_OPTIONS: Array<{
     subtitle: 'Siluman berburu malam hari, warga berdebat & voting di siang hari.',
     playersHint: '4-12 pemain',
     icon: Moon,
-    accent: 'text-[#9F1239]',
+    accent: 'text-ym-rose',
   },
   {
     id: 'ular_tangga',
@@ -107,7 +107,7 @@ const GAME_OPTIONS: Array<{
     subtitle: 'Ular tangga RPG dengan 4 kelas hero, skenario art pack & tas item rahasia.',
     playersHint: '2-12 pemain',
     icon: Dices,
-    accent: 'text-[#6E514A]',
+    accent: 'text-ym-accent',
   },
   {
     id: 'cuma_bercanda',
@@ -116,7 +116,7 @@ const GAME_OPTIONS: Array<{
     subtitle: 'Lengkapi 1 kalimat rumpang pakai Kartu Sistem atau DIY, lalu upvote terlucu secara anonim.',
     playersHint: '2-12 pemain',
     icon: SmilePlus,
-    accent: 'text-[#6E514A]',
+    accent: 'text-ym-accent',
   },
   {
     id: 'meja_pembohong',
@@ -125,7 +125,7 @@ const GAME_OPTIONS: Array<{
     subtitle: '5 dek berilustrasi, gertak meja tertutup & siapa saja bebas teriak BOHONG kapan pun!',
     playersHint: '2-12 pemain',
     icon: Flame,
-    accent: 'text-[#166534]',
+    accent: 'text-ym-emerald',
   },
   {
     id: 'bos_kaki_lima',
@@ -134,7 +134,7 @@ const GAME_OPTIONS: Array<{
     subtitle: '40 petak kota Nusantara, Dadu Batang + Dadu Spesial, Kartu Sakti & Dana Patungan.',
     playersHint: '2-8 pemain',
     icon: Store,
-    accent: 'text-[#6E514A]',
+    accent: 'text-ym-accent',
   },
 ];
 
@@ -176,7 +176,7 @@ export function GameSwitcherModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#3D2C2E]/50 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-ym-scrim/55 dark:bg-ym-scrim/75 backdrop-blur-sm flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="game-switcher-title"
@@ -186,12 +186,12 @@ export function GameSwitcherModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: 0.18 }}
-        className="w-full max-w-lg max-h-[88dvh] flex flex-col rounded-2xl bg-[#F5EDF0] border border-[#886F68]/45 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[88dvh] flex flex-col rounded-2xl bg-ym-bg dark:bg-ym-surface border border-ym-border/45 shadow-2xl overflow-hidden"
       >
-        <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-[#886F68]/30">
+        <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-ym-border/30">
           <div className="flex items-center gap-2.5">
-            <ArrowRightLeft className="w-5 h-5 text-[#2C5968]" />
-            <h2 id="game-switcher-title" className="font-display text-base font-bold text-[#3D2C2E]">
+            <ArrowRightLeft className="w-5 h-5 text-ym-cyan" />
+            <h2 id="game-switcher-title" className="font-display text-base font-bold text-ym-ink">
               Ganti Game di Ruang {room.code}
             </h2>
           </div>
@@ -199,7 +199,7 @@ export function GameSwitcherModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#D1CCDC] transition-colors cursor-pointer"
+            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center text-ym-secondary hover:text-ym-ink hover:bg-ym-surface dark:hover:bg-ym-elevated transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -207,18 +207,18 @@ export function GameSwitcherModal({
 
         <div className="p-5 flex-1 min-h-0 flex flex-col gap-3.5">
           {!canSwitch ? (
-            <div className="shrink-0 rounded-xl bg-[#D1CCDC] border border-[#6E514A]/45 p-3.5 text-xs text-[#6E514A] font-medium leading-relaxed">
+            <div className="shrink-0 rounded-xl bg-ym-surface dark:bg-ym-elevated border border-ym-accent/45 p-3.5 text-xs text-ym-accent font-medium leading-relaxed">
               Selesaikan ronde aktif terlebih dahulu sebelum mengganti permainan agar skor ronde ini tidak terpotong.
             </div>
           ) : (
-            <div className="shrink-0 rounded-xl bg-[#D1CCDC] border border-[#886F68]/40 p-3.5 text-xs text-[#424C55] leading-relaxed">
+            <div className="shrink-0 rounded-xl bg-ym-surface dark:bg-ym-elevated border border-ym-border/40 p-3.5 text-xs text-ym-secondary leading-relaxed">
               {currentRounds > 0 ? (
                 <span>
-                  Game saat ini sudah memainkan <strong className="text-[#3D2C2E] tabular-nums">{currentRounds} ronde</strong>. Pemenang & poin game ini akan otomatis disimpan ke <strong className="text-[#3D2C2E]">Rekap Permainan</strong>, lalu game baru dimulai dari 0 poin.
+                  Game saat ini sudah memainkan <strong className="text-ym-ink tabular-nums">{currentRounds} ronde</strong>. Pemenang & poin game ini akan otomatis disimpan ke <strong className="text-ym-ink">Rekap Permainan</strong>, lalu game baru dimulai dari 0 poin.
                 </span>
               ) : (
                 <span>
-                  Belum ada ronde selesai di game ini (<strong className="text-[#3D2C2E]">0 ronde</strong>). Pindah game tidak akan mencatat pemenang atau skor kosong ke Rekap Permainan.
+                  Belum ada ronde selesai di game ini (<strong className="text-ym-ink">0 ronde</strong>). Pindah game tidak akan mencatat pemenang atau skor kosong ke Rekap Permainan.
                 </span>
               )}
             </div>
@@ -228,7 +228,7 @@ export function GameSwitcherModal({
           <div
             role="tablist"
             aria-label="Filter kategori permainan"
-            className="shrink-0 flex items-center gap-1 p-1 rounded-xl bg-[#D1CCDC] border border-[#886F68]/40 overflow-x-auto"
+            className="shrink-0 flex items-center gap-1 p-1 rounded-xl bg-ym-surface dark:bg-ym-elevated border border-ym-border/40 overflow-x-auto"
           >
             <button
               type="button"
@@ -237,8 +237,8 @@ export function GameSwitcherModal({
               onClick={() => setActiveCategory('all')}
               className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeCategory === 'all'
-                  ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                  : 'text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#F5EDF0]/60'
+                  ? 'bg-ym-cta text-ym-cta-ink'
+                  : 'text-ym-secondary hover:text-ym-ink hover:bg-ym-bg/60 dark:hover:bg-ym-surface/70'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -258,8 +258,8 @@ export function GameSwitcherModal({
                   onClick={() => setActiveCategory(category.id)}
                   className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                      : 'text-[#424C55] hover:text-[#3D2C2E] hover:bg-[#F5EDF0]/60'
+                      ? 'bg-ym-cta text-ym-cta-ink'
+                      : 'text-ym-secondary hover:text-ym-ink hover:bg-ym-bg/60 dark:hover:bg-ym-surface/70'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -281,12 +281,12 @@ export function GameSwitcherModal({
 
               return (
                 <div key={category.id} className="space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#424C55] px-0.5">
-                    <span className="inline-flex items-center gap-1.5 text-[#3D2C2E]">
-                      <CategoryIcon className="w-3.5 h-3.5 text-[#2C5968]" />
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-ym-secondary px-0.5">
+                    <span className="inline-flex items-center gap-1.5 text-ym-ink">
+                      <CategoryIcon className="w-3.5 h-3.5 text-ym-cyan" />
                       <span>{category.label}</span>
                     </span>
-                    <span className="text-[#564B4D] tabular-nums">{items.length} game</span>
+                    <span className="text-ym-dim tabular-nums">{items.length} game</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -302,26 +302,26 @@ export function GameSwitcherModal({
                           onClick={() => setSelected(item.id)}
                           className={`text-left p-3.5 rounded-xl border transition-all min-h-[84px] cursor-pointer disabled:cursor-not-allowed ${
                             isSelected
-                              ? 'bg-[#3D2C2E] border-[#3D2C2E] text-[#F5EDF0]'
-                              : 'bg-[#D1CCDC] border-[#886F68]/45 hover:border-[#3D2C2E]'
+                              ? 'bg-ym-cta border-ym-cta text-ym-cta-ink'
+                              : 'bg-ym-surface dark:bg-ym-elevated border-ym-border/45 hover:border-ym-ink'
                           } disabled:opacity-50`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#F5EDF0]' : item.accent}`} />
-                              <span className={`text-sm font-bold leading-tight ${isSelected ? 'text-[#F5EDF0]' : 'text-[#3D2C2E]'}`}>
+                              <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-ym-cta-ink' : item.accent}`} />
+                              <span className={`text-sm font-bold leading-tight ${isSelected ? 'text-ym-cta-ink' : 'text-ym-ink'}`}>
                                 {item.title}
                               </span>
                             </div>
-                            {isSelected && <Check className="w-4 h-4 text-[#F5EDF0] shrink-0" />}
+                            {isSelected && <Check className="w-4 h-4 text-ym-cta-ink shrink-0" />}
                           </div>
-                          <p className={`text-xs mt-1.5 leading-snug ${isSelected ? 'text-[#D1CCDC]' : 'text-[#424C55]'}`}>
+                          <p className={`text-xs mt-1.5 leading-snug ${isSelected ? 'text-ym-cta-ink/85' : 'text-ym-secondary'}`}>
                             {item.subtitle}
                           </p>
-                          <div className={`flex items-center justify-between mt-2 text-[11px] ${isSelected ? 'text-[#D1CCDC]' : 'text-[#564B4D]'}`}>
+                          <div className={`flex items-center justify-between mt-2 text-[11px] ${isSelected ? 'text-ym-cta-ink/80' : 'text-ym-dim'}`}>
                             <span>{item.playersHint}</span>
                             {isCurrent && (
-                              <span className={`font-bold ${isSelected ? 'text-[#F5EDF0]' : 'text-[#166534]'}`}>
+                              <span className={`font-bold ${isSelected ? 'text-ym-cta-ink' : 'text-ym-emerald'}`}>
                                 Aktif
                               </span>
                             )}
@@ -336,7 +336,7 @@ export function GameSwitcherModal({
           </div>
 
           {error && (
-            <p className="shrink-0 text-xs text-[#9F1239] font-medium bg-[#D1CCDC] border border-[#9F1239]/50 rounded-xl px-3 py-2">
+            <p className="shrink-0 text-xs text-ym-rose font-medium bg-ym-surface dark:bg-ym-elevated border border-ym-rose/50 rounded-xl px-3 py-2">
               {error}
             </p>
           )}
@@ -345,7 +345,7 @@ export function GameSwitcherModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] px-4 rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 text-[#3D2C2E] hover:bg-[#E5DDE3] text-sm font-semibold transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl bg-ym-surface dark:bg-ym-elevated border border-ym-border/45 text-ym-ink hover:bg-ym-elevated dark:hover:bg-ym-elevated/80 text-sm font-semibold transition-colors cursor-pointer"
             >
               Batal
             </button>
@@ -353,7 +353,7 @@ export function GameSwitcherModal({
               type="button"
               disabled={!canSwitch || submitting || selected === room.gameType}
               onClick={handleConfirm}
-              className="min-h-[44px] px-5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-40 text-[#F5EDF0] font-bold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="min-h-[44px] px-5 rounded-xl bg-ym-cta hover:bg-ym-cta-hover disabled:opacity-40 text-ym-cta-ink font-bold text-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               {submitting ? 'Memindahkan Ruang...' : 'Pindah Game'}
             </button>

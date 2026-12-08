@@ -163,8 +163,8 @@ export function PelukisCanvas({
 
   return (
     <div className="space-y-3">
-      {/* Warm Sketchpad Canvas Board */}
-      <div className="relative rounded-2xl bg-[#FBF6F8] border-2 border-[#886F68]/70 overflow-hidden shadow-sm">
+      {/* Warm Sketchpad Canvas Board (preserve #FBF6F8 drawing paper in both modes) */}
+      <div className="relative rounded-2xl bg-[#FBF6F8] border-2 border-ym-border/70 overflow-hidden shadow-sm">
         <svg
           ref={svgRef}
           viewBox="0 0 1000 1000"
@@ -281,9 +281,9 @@ export function PelukisCanvas({
         )}
 
         {interactive && (
-          <div className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#D1CCDC]/95 border border-[#886F68]/60 text-xs font-bold text-[#3D2C2E]">
+          <div className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-ym-surface/95 border border-ym-border/60 text-xs font-bold text-ym-ink">
             <span
-              className="w-3 h-3 rounded-full shrink-0 border border-[#3D2C2E]/40"
+              className="w-3 h-3 rounded-full shrink-0 border border-ym-border/50"
               style={{ backgroundColor: inkColor }}
             />
             <span>Warna Tintamu</span>
@@ -291,13 +291,13 @@ export function PelukisCanvas({
         )}
 
         {isReplaying && (
-          <div className="pointer-events-none absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-[#6E514A] border border-[#3D2C2E]/40 text-xs font-bold text-[#F5EDF0] tabular-nums">
+          <div className="pointer-events-none absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-ym-accent-solid border border-ym-border/40 text-xs font-bold text-ym-on-accent tabular-nums">
             Replay {Math.min(replayCount, strokes.length)} / {strokes.length}
           </div>
         )}
       </div>
 
-      {caption && <p className="text-xs text-[#424C55] leading-relaxed">{caption}</p>}
+      {caption && <p className="text-xs text-ym-secondary leading-relaxed">{caption}</p>}
 
       {interactive && (
         <div className="flex flex-col sm:flex-row gap-2.5">
@@ -305,7 +305,7 @@ export function PelukisCanvas({
             type="button"
             disabled={busy || draftPoints.length === 0}
             onClick={handleClearDraft}
-            className="min-h-[44px] px-4 rounded-xl bg-[#F5EDF0] border border-[#886F68]/60 hover:border-[#3D2C2E] text-[#3D2C2E] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+            className="min-h-[44px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/60 hover:border-ym-ink text-ym-ink font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Undo2 className="w-4 h-4" />
             <span>Ulangi Garis</span>
@@ -315,7 +315,7 @@ export function PelukisCanvas({
             type="button"
             disabled={busy || !hasDraft}
             onClick={() => void handleSendDraft()}
-            className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#166534] hover:bg-[#3D2C2E] text-[#F5EDF0] font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex-1 min-h-[44px] px-4 rounded-xl bg-ym-emerald-solid hover:opacity-90 text-ym-on-emerald font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Check className="w-4 h-4" />
             <span>{busy ? 'Mengirim Goresan...' : 'Kirim Garis'}</span>
@@ -328,7 +328,7 @@ export function PelukisCanvas({
           <button
             type="button"
             onClick={() => setReplayCount(isReplaying ? null : 0)}
-            className="min-h-[40px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/60 hover:border-[#3D2C2E] text-xs font-bold text-[#6E514A] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-[40px] px-3.5 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/60 hover:border-ym-ink text-xs font-bold text-ym-accent inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {isReplaying ? (
               <>
@@ -348,20 +348,20 @@ export function PelukisCanvas({
       {turnOrder.length > 0 && (
         <div className="flex flex-wrap gap-2 pt-1">
           {turnOrder.map((uid) => {
-            const color = turnColorsByUid[uid] ?? '#564B4D';
+            const color = turnColorsByUid[uid] ?? '#64748B';
             const name = turnNamesByUid[uid] ?? 'Pemain';
             const count = strokeCountsByUid[uid] ?? 0;
             return (
               <div
                 key={uid}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5EDF0] border border-[#886F68]/45 text-xs text-[#3D2C2E]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 text-xs text-ym-ink"
               >
                 <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0 border border-[#3D2C2E]/30"
+                  className="w-2.5 h-2.5 rounded-full shrink-0 border border-ym-border/40"
                   style={{ backgroundColor: color }}
                 />
                 <span className="font-semibold truncate max-w-[110px]">{name}</span>
-                <span className="text-[11px] font-mono-tabular text-[#564B4D]">({count})</span>
+                <span className="text-[11px] font-mono-tabular text-ym-dim">({count})</span>
               </div>
             );
           })}

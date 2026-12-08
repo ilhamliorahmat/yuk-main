@@ -138,26 +138,26 @@ export function MalamSilumanLobbySettings({
   };
 
   return (
-    <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-5 space-y-5 shadow-sm">
+    <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-5 space-y-5 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-[#9F1239] shrink-0" />
-          <h2 className="font-display text-sm font-bold text-[#3D2C2E]">
+          <Sliders className="w-4 h-4 text-ym-rose shrink-0" />
+          <h2 className="font-display text-sm font-bold text-ym-ink">
             Pengaturan Malam Siluman
           </h2>
         </div>
-        <span className="text-xs font-medium text-[#564B4D]">Narator Otomatis</span>
+        <span className="text-xs font-medium text-ym-dim">Narator Otomatis</span>
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/40 px-3.5 py-2.5 text-xs font-medium text-[#9F1239] leading-relaxed">
+        <div className="rounded-xl bg-ym-rose/10 border border-ym-rose/40 px-3.5 py-2.5 text-xs font-medium text-ym-rose leading-relaxed">
           {errorMsg}
         </div>
       )}
 
       {/* Wolf Count Mode */}
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-[#3D2C2E]">Jumlah Kawanan Siluman</p>
+        <p className="text-xs font-semibold text-ym-ink">Jumlah Kawanan Siluman</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {WOLF_COUNT_OPTIONS.map((opt) => {
             const active = settings.wolfCountMode === opt.id;
@@ -174,12 +174,12 @@ export function MalamSilumanLobbySettings({
                 }
                 className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-left transition-colors cursor-pointer disabled:cursor-not-allowed ${
                   active
-                    ? 'bg-[#F5EDF0] border-[#9F1239] text-[#3D2C2E] ring-1 ring-[#9F1239]/20'
-                    : 'bg-[#F5EDF0]/65 border-[#886F68]/40 text-[#424C55] hover:border-[#886F68]'
+                    ? 'bg-ym-bg dark:bg-ym-elevated border-ym-rose text-ym-ink ring-1 ring-ym-rose/20'
+                    : 'bg-ym-bg/65 dark:bg-ym-elevated/55 border-ym-border/40 text-ym-secondary hover:border-ym-border'
                 } disabled:opacity-75`}
               >
-                <span className="text-xs font-bold text-[#3D2C2E] block">{opt.label}</span>
-                <span className="text-[10px] text-[#564B4D] block mt-0.5">{opt.hint}</span>
+                <span className="text-xs font-bold text-ym-ink block">{opt.label}</span>
+                <span className="text-[10px] text-ym-dim block mt-0.5">{opt.hint}</span>
               </button>
             );
           })}
@@ -198,21 +198,21 @@ export function MalamSilumanLobbySettings({
         }
         className={`w-full text-left rounded-xl border p-3.5 flex items-start justify-between gap-3 transition-colors cursor-pointer disabled:cursor-not-allowed ${
           settings.revealRoleOnDeath
-            ? 'bg-[#F5EDF0] border-[#6E514A] text-[#3D2C2E] ring-1 ring-[#6E514A]/20'
-            : 'bg-[#F5EDF0]/65 border-[#886F68]/40 text-[#424C55] hover:border-[#886F68]'
+            ? 'bg-ym-bg dark:bg-ym-elevated border-ym-accent text-ym-ink ring-1 ring-ym-accent/20'
+            : 'bg-ym-bg/65 dark:bg-ym-elevated/55 border-ym-border/40 text-ym-secondary hover:border-ym-border'
         } disabled:opacity-75`}
       >
         <div className="min-w-0">
-          <p className="text-sm font-bold text-[#3D2C2E]">Buka Peran Saat Gugur</p>
-          <p className="text-xs text-[#424C55] mt-0.5 leading-relaxed">
+          <p className="text-sm font-bold text-ym-ink">Buka Peran Saat Gugur</p>
+          <p className="text-xs text-ym-secondary mt-0.5 leading-relaxed">
             Jika aktif, peran pemain yang gugur diumumkan ke seluruh desa (lebih cepat terdeduksi).
           </p>
         </div>
         <span
           className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
             settings.revealRoleOnDeath
-              ? 'bg-[#6E514A] border-[#6E514A] text-[#F5EDF0]'
-              : 'border-[#886F68]/60 bg-[#D1CCDC]'
+              ? 'bg-ym-accent-solid border-ym-accent-solid text-ym-on-accent'
+              : 'border-ym-border/60 bg-ym-surface'
           }`}
         >
           {settings.revealRoleOnDeath && <Check className="w-3.5 h-3.5" />}
@@ -220,10 +220,10 @@ export function MalamSilumanLobbySettings({
       </button>
 
       {/* Mandatory Base Roles */}
-      <div className="space-y-2 pt-3 border-t border-[#886F68]/35">
+      <div className="space-y-2 pt-3 border-t border-ym-border/35">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-[#3D2C2E]">Peran Wajib (Selalu Aktif)</p>
-          <span className="text-[11px] font-medium text-[#564B4D]">Dasar Permainan</span>
+          <p className="text-xs font-semibold text-ym-ink">Peran Wajib (Selalu Aktif)</p>
+          <span className="text-[11px] font-medium text-ym-dim">Dasar Permainan</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -233,21 +233,21 @@ export function MalamSilumanLobbySettings({
             return (
               <div
                 key={roleId}
-                className={`rounded-xl border p-3.5 space-y-1 bg-[#F5EDF0] ${
-                  isWolf ? 'border-[#9F1239]/55' : 'border-[#166534]/55'
+                className={`rounded-xl border p-3.5 space-y-1 bg-ym-bg dark:bg-ym-elevated ${
+                  isWolf ? 'border-ym-rose/55' : 'border-ym-emerald/55'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-[#3D2C2E]">{role.name}</span>
+                  <span className="text-sm font-bold text-ym-ink">{role.name}</span>
                   <span
                     className={`text-[11px] font-bold ${
-                      isWolf ? 'text-[#9F1239]' : 'text-[#166534]'
+                      isWolf ? 'text-ym-rose' : 'text-ym-emerald'
                     }`}
                   >
                     Wajib
                   </span>
                 </div>
-                <p className="text-xs text-[#424C55] leading-relaxed">{role.summary}</p>
+                <p className="text-xs text-ym-secondary leading-relaxed">{role.summary}</p>
               </div>
             );
           })}
@@ -255,10 +255,10 @@ export function MalamSilumanLobbySettings({
       </div>
 
       {/* Optional Toggleable Roles */}
-      <div className="space-y-2.5 pt-3 border-t border-[#886F68]/35">
+      <div className="space-y-2.5 pt-3 border-t border-ym-border/35">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-[#3D2C2E]">Peran Opsional (Bisa Diaktifkan Host)</p>
-          <span className="text-[11px] font-medium text-[#564B4D]">Matikan semua = Klasik</span>
+          <p className="text-xs font-semibold text-ym-ink">Peran Opsional (Bisa Diaktifkan Host)</p>
+          <span className="text-[11px] font-medium text-ym-dim">Matikan semua = Klasik</span>
         </div>
 
         <div className="space-y-2.5">
@@ -271,23 +271,23 @@ export function MalamSilumanLobbySettings({
 
             const accentColor =
               role.team === 'siluman'
-                ? 'text-[#9F1239]'
+                ? 'text-ym-rose'
                 : role.team === 'netral'
-                  ? 'text-[#6E514A]'
-                  : 'text-[#2C5968]';
+                  ? 'text-ym-accent'
+                  : 'text-ym-cyan';
 
             const activeBorder =
               role.team === 'siluman'
-                ? 'bg-[#F5EDF0] border-[#9F1239]'
+                ? 'bg-ym-bg dark:bg-ym-elevated border-ym-rose'
                 : role.team === 'netral'
-                  ? 'bg-[#F5EDF0] border-[#6E514A]'
-                  : 'bg-[#F5EDF0] border-[#2C5968]';
+                  ? 'bg-ym-bg dark:bg-ym-elevated border-ym-accent'
+                  : 'bg-ym-bg dark:bg-ym-elevated border-ym-cyan';
 
             return (
               <div
                 key={roleId}
                 className={`rounded-xl border transition-colors ${
-                  enabled ? activeBorder : 'bg-[#F5EDF0]/65 border-[#886F68]/45'
+                  enabled ? activeBorder : 'bg-ym-bg/65 dark:bg-ym-elevated/55 border-ym-border/45'
                 }`}
               >
                 <div className="p-3.5 flex items-start justify-between gap-3">
@@ -300,12 +300,12 @@ export function MalamSilumanLobbySettings({
                     <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${accentColor}`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span className="text-sm font-bold text-[#3D2C2E]">{role.name}</span>
-                        <span className="text-[11px] font-medium text-[#564B4D]">
+                        <span className="text-sm font-bold text-ym-ink">{role.name}</span>
+                        <span className="text-[11px] font-medium text-ym-dim">
                           · {role.teamLabel}
                         </span>
                       </div>
-                      <p className="text-xs text-[#424C55] mt-1 leading-relaxed">{role.summary}</p>
+                      <p className="text-xs text-ym-secondary mt-1 leading-relaxed">{role.summary}</p>
                     </div>
                   </button>
 
@@ -317,11 +317,11 @@ export function MalamSilumanLobbySettings({
                     className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                       enabled
                         ? role.team === 'siluman'
-                          ? 'bg-[#9F1239] border-[#9F1239] text-[#F5EDF0]'
+                          ? 'bg-ym-rose-solid border-ym-rose-solid text-ym-on-rose'
                           : role.team === 'netral'
-                            ? 'bg-[#6E514A] border-[#6E514A] text-[#F5EDF0]'
-                            : 'bg-[#2C5968] border-[#2C5968] text-[#F5EDF0]'
-                        : 'border-[#886F68]/60 bg-[#D1CCDC]'
+                            ? 'bg-ym-accent-solid border-ym-accent-solid text-ym-on-accent'
+                            : 'bg-ym-cyan-solid border-ym-cyan-solid text-ym-on-cyan'
+                        : 'border-ym-border/60 bg-ym-surface'
                     } disabled:opacity-65`}
                   >
                     {enabled && <Check className="w-3.5 h-3.5" />}
@@ -329,27 +329,27 @@ export function MalamSilumanLobbySettings({
                 </div>
 
                 {isDetailed && role.detailedGuide && (
-                  <div className="border-t border-[#886F68]/30 px-3.5 py-2.5 bg-[#D1CCDC]/40 rounded-b-xl space-y-2.5">
+                  <div className="border-t border-ym-border/30 px-3.5 py-2.5 bg-ym-surface/50 dark:bg-ym-surface/75 rounded-b-xl space-y-2.5">
                     <button
                       type="button"
                       onClick={() => toggleGuideOpen(roleId)}
-                      className="w-full flex items-center justify-between gap-2 text-xs font-bold text-[#3D2C2E] hover:text-[#6E514A] transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between gap-2 text-xs font-bold text-ym-ink hover:text-ym-accent transition-colors cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <BookOpen className={`w-3.5 h-3.5 ${accentColor}`} />
                         <span>Panduan Lengkap: {role.detailedGuide.tagline}</span>
                       </span>
                       {isGuideOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#564B4D] shrink-0" />
+                        <ChevronUp className="w-4 h-4 text-ym-dim shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-[#564B4D] shrink-0" />
+                        <ChevronDown className="w-4 h-4 text-ym-dim shrink-0" />
                       )}
                     </button>
 
                     {isGuideOpen && (
-                      <div className="space-y-2.5 text-xs text-[#424C55] leading-relaxed pt-1">
+                      <div className="space-y-2.5 text-xs text-ym-secondary leading-relaxed pt-1">
                         <div>
-                          <p className="text-xs font-bold text-[#3D2C2E] mb-1">
+                          <p className="text-xs font-bold text-ym-ink mb-1">
                             Cara Kerja Peran
                           </p>
                           <ul className="list-disc pl-4 space-y-1">
@@ -359,15 +359,15 @@ export function MalamSilumanLobbySettings({
                           </ul>
                         </div>
 
-                        <div className="rounded-lg bg-[#F5EDF0] border border-[#886F68]/45 px-3 py-2">
-                          <span className="text-xs font-bold text-[#6E514A] block">
+                        <div className="rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 px-3 py-2">
+                          <span className="text-xs font-bold text-ym-accent block">
                             Syarat Menang
                           </span>
-                          <span className="text-[#3D2C2E]">{role.detailedGuide.winCondition}</span>
+                          <span className="text-ym-ink">{role.detailedGuide.winCondition}</span>
                         </div>
 
                         <div>
-                          <p className="text-xs font-bold text-[#166534] mb-1">
+                          <p className="text-xs font-bold text-ym-emerald mb-1">
                             Tips Bermain
                           </p>
                           <ul className="list-disc pl-4 space-y-1">
@@ -378,7 +378,7 @@ export function MalamSilumanLobbySettings({
                         </div>
 
                         <div>
-                          <p className="text-xs font-bold text-[#9F1239] mb-1">
+                          <p className="text-xs font-bold text-ym-rose mb-1">
                             Cara Menghadapi (Counterplay)
                           </p>
                           <ul className="list-disc pl-4 space-y-1">
@@ -398,12 +398,12 @@ export function MalamSilumanLobbySettings({
       </div>
 
       {/* Live Deck Composition Preview */}
-      <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/45 p-3.5 space-y-2.5">
+      <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 p-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold text-[#3D2C2E]">
+          <p className="text-xs font-bold text-ym-ink">
             Komposisi Peran Aktif ({Math.max(4, activePlayersCount)} Pemain)
           </p>
-          <span className="text-[11px] font-mono-tabular font-semibold text-[#564B4D]">
+          <span className="text-[11px] font-mono-tabular font-semibold text-ym-dim">
             {deckPreview.wolfTotal} Siluman
           </span>
         </div>
@@ -414,17 +414,17 @@ export function MalamSilumanLobbySettings({
             return (
               <React.Fragment key={roleId}>
                 {idx > 0 && (
-                  <span aria-hidden="true" className="text-[#886F68]">
+                  <span aria-hidden="true" className="text-ym-border">
                     ·
                   </span>
                 )}
                 <span
                   className={`font-bold ${
                     meta.team === 'siluman'
-                      ? 'text-[#9F1239]'
+                      ? 'text-ym-rose'
                       : meta.team === 'netral'
-                        ? 'text-[#6E514A]'
-                        : 'text-[#3D2C2E]'
+                        ? 'text-ym-accent'
+                        : 'text-ym-ink'
                   }`}
                 >
                   {count}x {meta.name}
@@ -435,7 +435,7 @@ export function MalamSilumanLobbySettings({
         </div>
 
         {!anyOptionalEnabled && (
-          <div className="flex items-start gap-2 text-[11px] font-medium text-[#166534] pt-1">
+          <div className="flex items-start gap-2 text-[11px] font-medium text-ym-emerald pt-1">
             <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>
               Mode Klasik Murni: hanya peran <strong>Siluman</strong> dan <strong>Warga</strong> yang aktif.
@@ -444,7 +444,7 @@ export function MalamSilumanLobbySettings({
         )}
 
         {settings.enabledRoles.stealthWolf && !deckPreview.stealthWolfApplied && (
-          <div className="flex items-start gap-2 text-[11px] font-medium text-[#6E514A] pt-1">
+          <div className="flex items-start gap-2 text-[11px] font-medium text-ym-accent pt-1">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>
               Siluman Bayangan butuh minimal <strong>2 Siluman</strong> (saat ini hanya 1 Siluman untuk {Math.max(4, activePlayersCount)} pemain), sehingga slot otomatis menjadi Siluman biasa.
@@ -453,7 +453,7 @@ export function MalamSilumanLobbySettings({
         )}
 
         {deckPreview.droppedOptionalRoles.length > 0 && (
-          <div className="flex items-start gap-2 text-[11px] font-medium text-[#6E514A] pt-1">
+          <div className="flex items-start gap-2 text-[11px] font-medium text-ym-accent pt-1">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>
               Karena jumlah pemain saat ini {Math.max(4, activePlayersCount)}, peran berikut tidak mendapat slot (minimal 1 Warga tetap dijaga):{' '}

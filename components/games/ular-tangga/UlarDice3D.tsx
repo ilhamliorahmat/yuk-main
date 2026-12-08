@@ -634,7 +634,7 @@ export function UlarDice3D({
     <div className="flex items-center gap-3">
       {/* 3D Dice Pedestal Stage */}
       <div
-        className={`relative rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 overflow-hidden shrink-0 flex items-center justify-center ${
+        className={`relative rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 overflow-hidden shrink-0 flex items-center justify-center ${
           compact ? 'w-[76px] h-[76px]' : 'w-[96px] h-[96px] sm:w-[104px] sm:h-[104px]'
         }`}
       >
@@ -642,7 +642,7 @@ export function UlarDice3D({
           <div ref={mountRef} className="w-full h-full" aria-hidden="true" />
         ) : (
           <div
-            className="w-12 h-12 rounded-xl border-2 border-[#6E514A] bg-[#D1CCDC] flex items-center justify-center font-mono-tabular text-2xl font-black text-[#3D2C2E] shadow-inner"
+            className="w-12 h-12 rounded-xl border-2 border-ym-accent bg-ym-surface flex items-center justify-center font-mono-tabular text-2xl font-black text-ym-ink shadow-inner"
             aria-label={`Dadu ${safeValue}`}
           >
             {value ?? '?'}
@@ -653,7 +653,7 @@ export function UlarDice3D({
       {/* Clean Unboxed Roll Readout & Sound Toggle */}
       <div className="min-w-0 space-y-1">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold text-[#564B4D]">
+          <span className="text-[11px] font-semibold text-ym-dim">
             {value !== null ? 'Hasil Dadu 3D' : 'Dadu Siap'}
           </span>
           <button
@@ -661,31 +661,31 @@ export function UlarDice3D({
             onClick={() => setSoundEnabled((v) => !v)}
             aria-label={soundEnabled ? 'Matikan suara dadu' : 'Nyalakan suara dadu'}
             title={soundEnabled ? 'Suara dadu aktif' : 'Suara dadu mati'}
-            className="p-1 rounded-md text-[#564B4D] hover:text-[#6E514A] hover:bg-[#F5EDF0] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-ym-dim hover:text-ym-accent hover:bg-ym-bg dark:hover:bg-ym-elevated transition-colors cursor-pointer"
           >
             {soundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5 text-[#6E514A]" />
+              <Volume2 className="w-3.5 h-3.5 text-ym-accent" />
             ) : (
               <VolumeX className="w-3.5 h-3.5" />
             )}
           </button>
         </div>
 
-        <div className="font-mono-tabular text-lg sm:text-xl font-black text-[#3D2C2E] leading-none">
+        <div className="font-mono-tabular text-lg sm:text-xl font-black text-ym-ink leading-none">
           {value !== null ? (
             <span>
               {safeValue}
               {bonus > 0 ? (
-                <span className="text-[#166534] text-sm ml-1.5">+{bonus} bonus</span>
+                <span className="text-ym-emerald text-sm ml-1.5">+{bonus} bonus</span>
               ) : null}
             </span>
           ) : (
-            <span className="text-[#564B4D] text-sm font-semibold">Menunggu lemparan</span>
+            <span className="text-ym-dim text-sm font-semibold">Menunggu lemparan</span>
           )}
         </div>
 
         {rollerName && (
-          <p className="text-[11px] text-[#564B4D] truncate max-w-[160px]">
+          <p className="text-[11px] text-ym-dim truncate max-w-[160px]">
             Oleh {rollerName}
           </p>
         )}

@@ -39,9 +39,9 @@ interface UlarTanggaLobbySettingsProps {
 }
 
 const SCENARIO_SWATCH: Record<UlarScenarioId, string> = {
-  menara_nusantara: 'bg-[#6E514A]/14 border-[#6E514A]',
-  distrik_neon: 'bg-[#2C5968]/14 border-[#2C5968]',
-  pasar_mistis: 'bg-[#5B4670]/14 border-[#5B4670]',
+  menara_nusantara: 'bg-ym-accent/14 border-ym-accent',
+  distrik_neon: 'bg-ym-cyan/14 border-ym-cyan',
+  pasar_mistis: 'bg-ym-violet/14 border-ym-violet',
 };
 
 export function UlarTanggaLobbySettings({
@@ -132,8 +132,8 @@ export function UlarTanggaLobbySettings({
           onClick={() => setLobbySection('hero')}
           className={`min-h-[42px] rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
             lobbySection === 'hero'
-              ? 'bg-[#3D2C2E] border-[#3D2C2E] text-[#F5EDF0]'
-              : 'bg-[#D1CCDC] border-[#886F68]/45 text-[#3D2C2E]'
+              ? 'bg-ym-cta border-ym-cta text-ym-cta-ink'
+              : 'bg-ym-surface border-ym-border/45 text-ym-ink'
           }`}
         >
           1. Kelas Hero ({mySelectedClass === 'acak' ? 'Acak' : ULAR_HERO_CLASSES[mySelectedClass]?.name})
@@ -143,8 +143,8 @@ export function UlarTanggaLobbySettings({
           onClick={() => setLobbySection('scenario')}
           className={`min-h-[42px] rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
             lobbySection === 'scenario'
-              ? 'bg-[#3D2C2E] border-[#3D2C2E] text-[#F5EDF0]'
-              : 'bg-[#D1CCDC] border-[#886F68]/45 text-[#3D2C2E]'
+              ? 'bg-ym-cta border-ym-cta text-ym-cta-ink'
+              : 'bg-ym-surface border-ym-border/45 text-ym-ink'
           }`}
         >
           2. Skenario ({activeScenario.name})
@@ -153,19 +153,19 @@ export function UlarTanggaLobbySettings({
 
       {/* 1. Bundle Pack Skenario & Art Style */}
       <section
-        className={`bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-4 sm:p-5 space-y-3.5 ${
+        className={`bg-ym-surface border border-ym-border/45 rounded-2xl p-4 sm:p-5 space-y-3.5 ${
           lobbySection === 'scenario' ? 'block' : 'hidden md:block'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#6E514A]" />
-            <h2 className="text-sm sm:text-base font-bold text-[#3D2C2E]">
+            <MapPin className="w-4 h-4 text-ym-accent" />
+            <h2 className="text-sm sm:text-base font-bold text-ym-ink">
               Skenario &amp; Aturan Papan
             </h2>
           </div>
           {!isHost && (
-            <span className="text-xs text-[#564B4D]">Diatur oleh Host</span>
+            <span className="text-xs text-ym-dim">Diatur oleh Host</span>
           )}
         </div>
 
@@ -181,20 +181,20 @@ export function UlarTanggaLobbySettings({
                 onClick={() => handleUpdateScenario(id)}
                 className={`text-left rounded-xl p-3.5 border transition-all space-y-1.5 cursor-pointer disabled:cursor-default ${
                   isSelected
-                    ? `${SCENARIO_SWATCH[id]} ring-1 ring-[#3D2C2E]/25`
-                    : 'bg-[#F5EDF0] border-[#886F68]/40 hover:border-[#3D2C2E]'
+                    ? `${SCENARIO_SWATCH[id]} ring-1 ring-ym-ink/25`
+                    : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/40 hover:border-ym-ink'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-bold text-[#3D2C2E]">{pack.name}</p>
-                    <p className="text-[11px] font-semibold text-[#6E514A] mt-0.5">
+                    <p className="text-sm font-bold text-ym-ink">{pack.name}</p>
+                    <p className="text-[11px] font-semibold text-ym-accent mt-0.5">
                       {pack.genre}
                     </p>
                   </div>
-                  {isSelected && <Check className="w-4 h-4 text-[#3D2C2E] shrink-0" />}
+                  {isSelected && <Check className="w-4 h-4 text-ym-ink shrink-0" />}
                 </div>
-                <p className="text-xs text-[#424C55] leading-snug line-clamp-2">
+                <p className="text-xs text-ym-secondary leading-snug line-clamp-2">
                   {pack.prologue}
                 </p>
               </button>
@@ -203,16 +203,16 @@ export function UlarTanggaLobbySettings({
         </div>
 
         {/* Selected Scenario Lore & RP Prompt Preview */}
-        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-3.5 space-y-1.5">
+        <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-3.5 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-[#6E514A]">
+            <span className="font-bold text-ym-accent">
               {activeScenario.name}
             </span>
-            <span className="text-[#564B4D] text-[11px]">
+            <span className="text-ym-dim text-[11px]">
               {activeScenario.ladderLabel} · {activeScenario.snakeLabel}
             </span>
           </div>
-          <p className="text-xs text-[#2C5968] flex items-start gap-1.5">
+          <p className="text-xs text-ym-cyan flex items-start gap-1.5">
             <ScrollText className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>
               <strong>Momen RP:</strong> {activeScenario.roleplayPrompt}
@@ -222,9 +222,9 @@ export function UlarTanggaLobbySettings({
 
         {/* Board Mode & Petak 100 Rule */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-3 space-y-2">
-            <p className="text-xs font-bold text-[#3D2C2E] flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-[#9F1239]" />
+          <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-3 space-y-2">
+            <p className="text-xs font-bold text-ym-ink flex items-center gap-1.5">
+              <Flame className="w-3.5 h-3.5 text-ym-rose" />
               <span>Kesulitan Papan</span>
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -239,9 +239,9 @@ export function UlarTanggaLobbySettings({
                     className={`min-h-[40px] rounded-lg border px-2.5 text-xs font-bold transition-colors cursor-pointer disabled:cursor-default ${
                       active
                         ? mode === 'brutal'
-                          ? 'bg-[#9F1239] border-[#9F1239] text-[#F5EDF0]'
-                          : 'bg-[#3D2C2E] border-[#3D2C2E] text-[#F5EDF0]'
-                        : 'bg-[#D1CCDC]/65 border-[#886F68]/40 text-[#424C55] hover:text-[#3D2C2E]'
+                          ? 'bg-ym-rose-solid border-ym-rose-solid text-ym-on-rose'
+                          : 'bg-ym-cta border-ym-cta text-ym-cta-ink'
+                        : 'bg-ym-surface/65 border-ym-border/40 text-ym-secondary hover:text-ym-ink'
                     }`}
                   >
                     {mode === 'standar' ? 'Standar (7 Ular)' : 'Brutal (9 Ular +1)'}
@@ -251,10 +251,10 @@ export function UlarTanggaLobbySettings({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-3 flex items-center justify-between gap-3">
+          <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-3 flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-bold text-[#3D2C2E]">Pantul Balik Petak 100</p>
-              <p className="text-[11px] text-[#564B4D] mt-0.5 leading-snug">
+              <p className="text-xs font-bold text-ym-ink">Pantul Balik Petak 100</p>
+              <p className="text-[11px] text-ym-dim mt-0.5 leading-snug">
                 {settings.exactFinishBounce
                   ? 'Aktif: Dadu berlebih memantul mundur.'
                   : 'Mati: Lewat 100 langsung finish.'}
@@ -266,8 +266,8 @@ export function UlarTanggaLobbySettings({
               onClick={handleToggleBounce}
               className={`min-h-[40px] px-3.5 rounded-lg border text-xs font-bold shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
                 settings.exactFinishBounce
-                  ? 'bg-[#166534] border-[#166534] text-[#F5EDF0]'
-                  : 'bg-[#D1CCDC] border-[#886F68]/50 text-[#3D2C2E]'
+                  ? 'bg-ym-emerald-solid border-ym-emerald-solid text-ym-on-emerald'
+                  : 'bg-ym-surface border-ym-border/50 text-ym-ink'
               }`}
             >
               {settings.exactFinishBounce ? 'Aktif' : 'Mati'}
@@ -278,18 +278,18 @@ export function UlarTanggaLobbySettings({
 
       {/* 2. Per-Seat Hero Class Picker */}
       <section
-        className={`bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-4 sm:p-5 space-y-3.5 ${
+        className={`bg-ym-surface border border-ym-border/45 rounded-2xl p-4 sm:p-5 space-y-3.5 ${
           lobbySection === 'hero' ? 'block' : 'hidden md:block'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Swords className="w-4 h-4 text-[#166534]" />
-            <h2 className="text-sm sm:text-base font-bold text-[#3D2C2E]">
+            <Swords className="w-4 h-4 text-ym-emerald" />
+            <h2 className="text-sm sm:text-base font-bold text-ym-ink">
               Pilih Kelas Hero ({myName})
             </h2>
           </div>
-          <span className="text-xs text-[#564B4D]">
+          <span className="text-xs text-ym-dim">
             Atau ganti kursi Numpang di strip atas
           </span>
         </div>
@@ -301,22 +301,22 @@ export function UlarTanggaLobbySettings({
             onClick={() => handlePickClass('acak')}
             className={`sm:col-span-2 text-left rounded-xl p-3.5 border flex items-center justify-between gap-3 transition-all cursor-pointer disabled:cursor-not-allowed ${
               mySelectedClass === 'acak'
-                ? 'bg-[#6E514A]/14 border-[#3D2C2E] ring-1 ring-[#3D2C2E]/25'
-                : 'bg-[#F5EDF0] border-[#886F68]/40 hover:border-[#3D2C2E]'
+                ? 'bg-ym-accent/14 border-ym-accent ring-1 ring-ym-accent/25'
+                : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/40 hover:border-ym-ink'
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[#6E514A]/15 border border-[#6E514A]/40 flex items-center justify-center shrink-0">
-                <Dices className="w-5 h-5 text-[#6E514A]" />
+              <div className="w-9 h-9 rounded-lg bg-ym-accent/15 border border-ym-accent/40 flex items-center justify-center shrink-0">
+                <Dices className="w-5 h-5 text-ym-accent" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#3D2C2E]">Acak Saat Mulai (Default)</p>
-                <p className="text-xs text-[#564B4D]">
+                <p className="text-sm font-bold text-ym-ink">Acak Saat Mulai (Default)</p>
+                <p className="text-xs text-ym-dim">
                   Biarkan takdir menentukan kelas petualangmu saat ronde dimulai.
                 </p>
               </div>
             </div>
-            {mySelectedClass === 'acak' && <Check className="w-4 h-4 text-[#3D2C2E] shrink-0" />}
+            {mySelectedClass === 'acak' && <Check className="w-4 h-4 text-ym-ink shrink-0" />}
           </button>
 
           {ULAR_HERO_CLASS_ORDER.map((cid) => {
@@ -330,8 +330,8 @@ export function UlarTanggaLobbySettings({
                 onClick={() => handlePickClass(cid)}
                 className={`text-left rounded-xl p-4 border space-y-2 transition-all cursor-pointer disabled:cursor-not-allowed ${
                   isSelected
-                    ? 'bg-[#6E514A]/14 border-[#3D2C2E] ring-1 ring-[#3D2C2E]/25'
-                    : 'bg-[#F5EDF0] border-[#886F68]/40 hover:border-[#3D2C2E]'
+                    ? 'bg-ym-accent/14 border-ym-accent ring-1 ring-ym-accent/25'
+                    : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/40 hover:border-ym-ink'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -352,33 +352,33 @@ export function UlarTanggaLobbySettings({
                       }
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#3D2C2E]">
+                      <p className="text-sm font-bold text-ym-ink">
                         {cls.name}
                       </p>
-                      <p className="text-[11px] text-[#564B4D]">{cls.archetype}</p>
+                      <p className="text-[11px] text-ym-dim">{cls.archetype}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-mono-tabular text-[#9F1239] font-bold shrink-0">
+                  <div className="flex items-center gap-2 text-xs font-mono-tabular text-ym-rose font-bold shrink-0">
                     <span className="inline-flex items-center gap-1">
                       <Heart className="w-3.5 h-3.5" />
                       {cls.maxHp}
                     </span>
-                    {isSelected && <Check className="w-4 h-4 text-[#3D2C2E]" />}
+                    {isSelected && <Check className="w-4 h-4 text-ym-ink" />}
                   </div>
                 </div>
 
-                <p className="text-xs text-[#424C55] leading-snug">
-                  <strong className="text-[#3D2C2E]">{cls.skillName}:</strong> {cls.skillDescription}
+                <p className="text-xs text-ym-secondary leading-snug">
+                  <strong className="text-ym-ink">{cls.skillName}:</strong> {cls.skillDescription}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#564B4D] pt-0.5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ym-dim pt-0.5">
                   {cls.combatBonus > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[#9F1239] font-semibold">
+                    <span className="inline-flex items-center gap-1 text-ym-rose font-semibold">
                       <Swords className="w-3 h-3" />+{cls.combatBonus} Duel
                     </span>
                   )}
                   {cls.damageReduction > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[#2C5968] font-semibold">
+                    <span className="inline-flex items-center gap-1 text-ym-cyan font-semibold">
                       <Shield className="w-3 h-3" />-{cls.damageReduction} Damage
                     </span>
                   )}
@@ -392,7 +392,7 @@ export function UlarTanggaLobbySettings({
         </div>
 
         {error && (
-          <p className="text-xs text-[#9F1239] bg-[#9F1239]/10 border border-[#9F1239]/35 rounded-xl px-3 py-2">
+          <p className="text-xs text-ym-rose bg-ym-rose/10 border border-ym-rose/35 rounded-xl px-3 py-2">
             {error}
           </p>
         )}

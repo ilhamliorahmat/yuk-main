@@ -235,7 +235,7 @@ export function MejaCardGraphic({
   const interactiveClasses = onClick
     ? `cursor-pointer transition-all duration-150 ${
         selected
-          ? '-translate-y-3 ring-4 ring-[#166534] shadow-xl'
+          ? '-translate-y-3 ring-4 ring-ym-emerald shadow-xl'
           : 'hover:-translate-y-1.5 hover:shadow-xl'
       } disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:translate-y-0`
     : '';
@@ -261,7 +261,7 @@ export function MejaCardGraphic({
 
         {isValidForTable && (
           <span
-            className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#166534] text-[#F5EDF0] shadow-sm"
+            className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-ym-emerald-solid text-ym-on-emerald shadow-sm"
             title={isWild ? 'Kartu Wild: Cocok di semua meja!' : 'Cocok dengan meja'}
           >
             <ShieldCheck className="w-2.5 h-2.5 stroke-[2.6]" />
@@ -379,15 +379,15 @@ export function MejaChamberIndicator({
             key={idx}
             className={`${dotSize} rounded-full border ${
               lethalSlot
-                ? 'bg-[#9F1239] border-[#3D2C2E]'
+                ? 'bg-ym-rose-solid border-ym-ink'
                 : spent
-                  ? 'bg-[#6E514A] border-[#3D2C2E]'
-                  : 'bg-[#D1CCDC] border-[#886F68]'
+                  ? 'bg-ym-accent-solid border-ym-ink'
+                  : 'bg-ym-surface border-ym-border'
             }`}
           />
         );
       })}
-      <span className="ml-1 font-mono text-[11px] font-bold text-[#3D2C2E] tabular-nums">
+      <span className="ml-1 font-mono text-[11px] font-bold text-ym-ink tabular-nums">
         {safeShots}/6
       </span>
     </div>

@@ -119,27 +119,27 @@ export function RoomChatPanel({
   };
 
   return (
-    <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl flex flex-col h-[min(460px,62dvh)] lg:h-[min(620px,calc(100dvh-9rem))] min-h-0 overflow-hidden overscroll-contain shadow-sm">
-      <div className="px-4 py-3 border-b border-[#886F68]/35 flex items-center justify-between gap-3 shrink-0">
+    <section className="bg-ym-surface border border-ym-border/45 rounded-2xl flex flex-col h-[min(460px,62dvh)] lg:h-[min(620px,calc(100dvh-9rem))] min-h-0 overflow-hidden overscroll-contain shadow-sm">
+      <div className="px-4 py-3 border-b border-ym-border/35 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <MessageSquare className="w-4 h-4 text-[#9F1239] shrink-0" />
-          <h2 className="font-display text-sm font-bold text-[#3D2C2E] truncate">
+          <MessageSquare className="w-4 h-4 text-ym-rose shrink-0" />
+          <h2 className="font-display text-sm font-bold text-ym-ink truncate">
             Obrolan Ruang
           </h2>
         </div>
         <button
           type="button"
           onClick={() => setShowPrompts((v) => !v)}
-          className="min-h-[36px] px-2.5 rounded-lg bg-[#F5EDF0] border border-[#886F68]/45 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          className="min-h-[36px] px-2.5 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/45 hover:border-ym-ink text-xs font-semibold text-ym-ink inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
         >
-          <HelpCircle className="w-3.5 h-3.5 text-[#6E514A]" />
+          <HelpCircle className="w-3.5 h-3.5 text-ym-accent" />
           <span>{promptLabel}</span>
         </button>
       </div>
 
       {showPrompts && (
-        <div className="p-3 bg-[#F5EDF0] border-b border-[#886F68]/35 space-y-2 max-h-44 overflow-y-auto overscroll-contain shrink-0">
-          <p className="text-[11px] font-medium text-[#564B4D]">
+        <div className="p-3 bg-ym-bg dark:bg-ym-elevated border-b border-ym-border/35 space-y-2 max-h-44 overflow-y-auto overscroll-contain shrink-0">
+          <p className="text-[11px] font-medium text-ym-dim">
             Ketuk contoh kalimat untuk langsung dimasukkan ke kolom ketik:
           </p>
           <div className="space-y-1.5">
@@ -151,7 +151,7 @@ export function RoomChatPanel({
                   setText(q);
                   setShowPrompts(false);
                 }}
-                className="w-full text-left text-xs text-[#3D2C2E] bg-[#D1CCDC]/60 hover:bg-[#D1CCDC] border border-[#886F68]/40 rounded-lg px-3 py-2 transition-colors cursor-pointer"
+                className="w-full text-left text-xs text-ym-ink bg-ym-surface/60 dark:bg-ym-surface hover:bg-ym-surface dark:hover:bg-ym-surface/90 border border-ym-border/40 rounded-lg px-3 py-2 transition-colors cursor-pointer"
               >
                 {q}
               </button>
@@ -163,10 +163,10 @@ export function RoomChatPanel({
       <div
         ref={messagesScrollRef}
         onScroll={handleMessagesScroll}
-        className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-[#F5EDF0]"
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-ym-bg"
       >
         {messages.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-center text-xs text-[#564B4D] px-6">
+          <div className="h-full flex items-center justify-center text-center text-xs text-ym-dim px-6">
             {emptyPlaceholder}
           </div>
         ) : (
@@ -175,7 +175,7 @@ export function RoomChatPanel({
               return (
                 <div
                   key={msg.id}
-                  className="text-center text-xs font-medium text-[#6E514A] bg-[#D1CCDC]/80 border border-[#886F68]/40 rounded-xl px-3 py-2"
+                  className="text-center text-xs font-medium text-ym-accent bg-ym-surface/80 border border-ym-border/40 rounded-xl px-3 py-2"
                 >
                   {msg.text}
                 </div>
@@ -188,14 +188,14 @@ export function RoomChatPanel({
                 key={msg.id}
                 className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
               >
-                <span className="text-[11px] font-medium text-[#564B4D] mb-1 px-1">
+                <span className="text-[11px] font-medium text-ym-dim mb-1 px-1">
                   {isMe ? 'Kamu' : msg.senderName}
                 </span>
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words ${
                     isMe
-                      ? 'bg-[#3D2C2E] text-[#F5EDF0] rounded-br-sm'
-                      : 'bg-[#D1CCDC] border border-[#886F68]/40 text-[#3D2C2E] rounded-bl-sm'
+                      ? 'bg-ym-cta text-ym-cta-ink rounded-br-sm'
+                      : 'bg-ym-surface dark:bg-ym-elevated border border-ym-border/40 text-ym-ink rounded-bl-sm'
                   }`}
                 >
                   {msg.text}
@@ -207,14 +207,14 @@ export function RoomChatPanel({
       </div>
 
       {chatError && (
-        <div className="px-4 py-2 bg-[#9F1239]/12 text-xs font-medium text-[#9F1239] border-t border-[#9F1239]/35 shrink-0">
+        <div className="px-4 py-2 bg-ym-rose/12 text-xs font-medium text-ym-rose border-t border-ym-rose/35 shrink-0">
           {chatError}
         </div>
       )}
 
       <form
         onSubmit={handleSend}
-        className="p-3 border-t border-[#886F68]/35 bg-[#D1CCDC] flex items-center gap-2 shrink-0"
+        className="p-3 border-t border-ym-border/35 bg-ym-surface flex items-center gap-2 shrink-0"
       >
         <input
           type="text"
@@ -222,13 +222,13 @@ export function RoomChatPanel({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Tulis pertanyaan atau jawaban..."
-          className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-sm text-[#3D2C2E] placeholder:text-[#564B4D] focus:outline-none focus:border-[#3D2C2E]"
+          className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 text-sm text-ym-ink placeholder:text-ym-dim focus:outline-none focus:border-ym-cta"
         />
         <button
           type="submit"
           disabled={sending || text.trim().length === 0}
           aria-label="Kirim pesan"
-          className="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] font-semibold text-sm inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          className="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink font-semibold text-sm inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Send className="w-4 h-4" />
           <span className="hidden sm:inline">Kirim</span>

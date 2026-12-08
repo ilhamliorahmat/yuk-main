@@ -7,7 +7,7 @@ import type { RoomPlayerDoc } from '@/lib/games/types';
 import { RoomControlStrip } from './session/RoomControlStrip';
 
 const RoomLoadingFallback = () => (
-  <div className="min-h-[60vh] flex items-center justify-center p-6 text-sm text-[#424C55] font-medium">
+  <div className="min-h-[60vh] flex items-center justify-center p-6 text-sm text-ym-secondary font-medium">
     Memuat arena permainan...
   </div>
 );
@@ -140,16 +140,16 @@ export function ActiveRoomContainer({
 
   if (isLeaving) {
     return (
-      <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex items-center justify-center p-6">
-        <p className="text-sm text-[#424C55] font-medium">Keluar dari ruang permainan...</p>
+      <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink flex items-center justify-center p-6">
+        <p className="text-sm text-ym-secondary font-medium">Keluar dari ruang permainan...</p>
       </div>
     );
   }
 
   if (loadingRoom) {
     return (
-      <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex items-center justify-center p-6">
-        <p className="text-sm text-[#424C55] font-medium">
+      <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink flex items-center justify-center p-6">
+        <p className="text-sm text-ym-secondary font-medium">
           {isStageDisplay ? 'Menghubungkan Layar Panggung...' : 'Memuat ruang permainan Yuk Main...'}
         </p>
       </div>
@@ -162,16 +162,16 @@ export function ActiveRoomContainer({
 
   if (roomMissing || !room) {
     return (
-      <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-6 text-center space-y-4">
-          <h2 className="font-display text-lg font-bold text-[#3D2C2E]">Ruang Tidak Ditemukan</h2>
-          <p className="text-sm text-[#424C55]">
+      <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-ym-surface border border-ym-border/45 rounded-2xl p-6 text-center space-y-4">
+          <h2 className="font-display text-lg font-bold text-ym-ink">Ruang Tidak Ditemukan</h2>
+          <p className="text-sm text-ym-secondary">
             Ruang permainan ini telah ditutup atau kode undangan sudah kedaluwarsa.
           </p>
           <button
             type="button"
             onClick={handleSafeExit}
-            className="w-full min-h-[44px] rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-sm font-semibold transition-colors cursor-pointer"
+            className="w-full min-h-[44px] rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink text-sm font-semibold transition-colors cursor-pointer"
           >
             Kembali ke Beranda Yuk Main
           </button>
@@ -375,7 +375,7 @@ export function ActiveRoomContainer({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E]">
+    <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink">
       <RoomControlStrip
         room={room}
         players={players}

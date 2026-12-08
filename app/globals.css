@@ -1,6 +1,8 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --ym-bg: #f5edf0;
   --ym-surface: #d1ccdc;
   --ym-surface-elevated: #e5dde3;
@@ -8,16 +10,115 @@
   --ym-ink-secondary: #424c55;
   --ym-ink-dim: #564b4d;
   --ym-border: #886f68;
+  --ym-cta: #3d2c2e;
+  --ym-cta-hover: #424c55;
+  --ym-cta-ink: #f5edf0;
+  --ym-accent: #6e514a;
+  --ym-accent-solid: #6e514a;
+  --ym-on-accent: #f5edf0;
+  --ym-emerald: #166534;
+  --ym-emerald-deep: #14532d;
+  --ym-emerald-solid: #166534;
+  --ym-on-emerald: #f5edf0;
+  --ym-rose: #9f1239;
+  --ym-rose-solid: #9f1239;
+  --ym-on-rose: #f5edf0;
+  --ym-cyan: #2c5968;
+  --ym-cyan-solid: #2c5968;
+  --ym-on-cyan: #f5edf0;
+  --ym-violet: #5b4670;
+  --ym-violet-solid: #5b4670;
+  --ym-on-violet: #f5edf0;
+  --ym-scrim: #3d2c2e;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --ym-bg: #0f1322;
+  --ym-surface: #181e34;
+  --ym-surface-elevated: #222a45;
+  --ym-ink: #f1f5f9;
+  --ym-ink-secondary: #cbd5e1;
+  --ym-ink-dim: #94a3b8;
+  --ym-border: #64748b;
+  --ym-cta: #f59e0b;
+  --ym-cta-hover: #fbbf24;
+  --ym-cta-ink: #0f172a;
+  --ym-accent: #fbbf24;
+  --ym-accent-solid: #f59e0b;
+  --ym-on-accent: #0f172a;
+  --ym-emerald: #34d399;
+  --ym-emerald-deep: #34d399;
+  --ym-emerald-solid: #10b981;
+  --ym-on-emerald: #052e16;
+  --ym-rose: #fb7185;
+  --ym-rose-solid: #fb7185;
+  --ym-on-rose: #0f172a;
+  --ym-cyan: #38bdf8;
+  --ym-cyan-solid: #38bdf8;
+  --ym-on-cyan: #0f172a;
+  --ym-violet: #c4b5fd;
+  --ym-violet-solid: #c4b5fd;
+  --ym-on-violet: #1e1b4b;
+  --ym-scrim: #0f1322;
+}
+
+@theme inline {
+  --color-ym-bg: var(--ym-bg);
+  --color-ym-surface: var(--ym-surface);
+  --color-ym-elevated: var(--ym-surface-elevated);
+  --color-ym-ink: var(--ym-ink);
+  --color-ym-secondary: var(--ym-ink-secondary);
+  --color-ym-dim: var(--ym-ink-dim);
+  --color-ym-border: var(--ym-border);
+  --color-ym-cta: var(--ym-cta);
+  --color-ym-cta-hover: var(--ym-cta-hover);
+  --color-ym-cta-ink: var(--ym-cta-ink);
+  --color-ym-accent: var(--ym-accent);
+  --color-ym-accent-solid: var(--ym-accent-solid);
+  --color-ym-on-accent: var(--ym-on-accent);
+  --color-ym-emerald: var(--ym-emerald);
+  --color-ym-emerald-deep: var(--ym-emerald-deep);
+  --color-ym-emerald-solid: var(--ym-emerald-solid);
+  --color-ym-on-emerald: var(--ym-on-emerald);
+  --color-ym-rose: var(--ym-rose);
+  --color-ym-rose-solid: var(--ym-rose-solid);
+  --color-ym-on-rose: var(--ym-on-rose);
+  --color-ym-cyan: var(--ym-cyan);
+  --color-ym-cyan-solid: var(--ym-cyan-solid);
+  --color-ym-on-cyan: var(--ym-on-cyan);
+  --color-ym-violet: var(--ym-violet);
+  --color-ym-violet-solid: var(--ym-violet-solid);
+  --color-ym-on-violet: var(--ym-on-violet);
+  --color-ym-scrim: var(--ym-scrim);
 }
 
 @layer base {
   html,
   body {
-    background-color: #f5edf0;
-    color: #3d2c2e;
+    background-color: var(--ym-bg);
+    color: var(--ym-ink);
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+.ym-kawung-bg {
+  background-color: var(--ym-bg);
+  background-image:
+    radial-gradient(circle, rgba(217, 119, 6, 0.045) 1.3px, transparent 1.3px),
+    radial-gradient(circle, rgba(61, 44, 46, 0.03) 1.3px, transparent 1.3px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.dark .ym-kawung-bg {
+  background-color: #0f1322;
+  background-image:
+    radial-gradient(circle, rgba(245, 158, 11, 0.08) 1.4px, transparent 1.4px),
+    radial-gradient(circle, rgba(16, 185, 129, 0.06) 1.4px, transparent 1.4px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
 }
 
 .font-display {

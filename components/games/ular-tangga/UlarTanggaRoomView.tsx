@@ -204,16 +204,16 @@ export function UlarTanggaRoomView({
     if (!showSkill && !showBag) return null;
 
     return (
-      <div className="space-y-3 pt-2 border-t border-[#886F68]/35">
+      <div className="space-y-3 pt-2 border-t border-ym-border/35">
         {isMyTurn && opponents.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[#564B4D] font-semibold">
+            <span className="text-ym-dim font-semibold">
               Sasaran Lawan:
             </span>
             <select
               value={effectiveTargetUid}
               onChange={(e) => setTargetUid(e.target.value)}
-              className="flex-1 min-w-[160px] min-h-[38px] rounded-lg bg-[#F5EDF0] border border-[#886F68]/50 px-2.5 text-xs text-[#3D2C2E] focus:outline-none focus:border-[#3D2C2E] cursor-pointer"
+              className="flex-1 min-w-[160px] min-h-[38px] rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 px-2.5 text-xs text-ym-ink focus:outline-none focus:border-ym-ink cursor-pointer dark:scheme-dark"
             >
               {opponents.map((opp) => (
                 <option key={opp.uid} value={opp.uid}>
@@ -225,18 +225,18 @@ export function UlarTanggaRoomView({
         )}
 
         {showSkill && (
-          <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-3 space-y-2.5">
+          <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#3D2C2E]">
+              <span className="text-xs font-bold text-ym-ink">
                 Skill: {myClassMeta?.skillName}
               </span>
-              <span className="text-[11px] font-mono-tabular text-[#564B4D]">
+              <span className="text-[11px] font-mono-tabular text-ym-dim">
                 {myHero.skillCooldown > 0
                   ? `Cooldown ${myHero.skillCooldown}`
                   : 'Siap'}
               </span>
             </div>
-            <p className="text-xs text-[#424C55] leading-snug">
+            <p className="text-xs text-ym-secondary leading-snug">
               {myClassMeta?.skillDescription}
             </p>
             {isMyTurn && (
@@ -259,7 +259,7 @@ export function UlarTanggaRoomView({
                         }),
                       )
                     }
-                    className="flex-1 min-h-[40px] px-3 rounded-lg bg-[#5B4670] hover:bg-[#3D2C2E] disabled:opacity-40 text-xs font-bold text-[#F5EDF0] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    className="flex-1 min-h-[40px] px-3 rounded-lg bg-ym-violet-solid hover:opacity-90 disabled:opacity-40 text-xs font-bold text-ym-on-violet transition-all cursor-pointer disabled:cursor-not-allowed"
                   >
                     Target Lawan
                   </button>
@@ -278,7 +278,7 @@ export function UlarTanggaRoomView({
                       }),
                     )
                   }
-                  className="flex-1 min-h-[40px] px-3 rounded-lg bg-[#166534] hover:bg-[#14532D] disabled:opacity-40 text-xs font-bold text-[#F5EDF0] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  className="flex-1 min-h-[40px] px-3 rounded-lg bg-ym-emerald-solid hover:opacity-90 disabled:opacity-40 text-xs font-bold text-ym-on-emerald transition-all cursor-pointer disabled:cursor-not-allowed"
                 >
                   {myClassMeta?.needsTarget ? 'Pakai ke Diri Sendiri' : 'Aktifkan Skill'}
                 </button>
@@ -288,17 +288,17 @@ export function UlarTanggaRoomView({
         )}
 
         {showBag && (
-          <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 p-3 space-y-2.5">
+          <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#3D2C2E] inline-flex items-center gap-1.5">
-                <Backpack className="w-3.5 h-3.5 text-[#6E514A]" />
+              <span className="text-xs font-bold text-ym-ink inline-flex items-center gap-1.5">
+                <Backpack className="w-3.5 h-3.5 text-ym-accent" />
                 <span>Tas Rahasia ({myBag.length}/3)</span>
               </span>
-              <span className="text-[11px] text-[#564B4D]">Hanya kamu yang lihat</span>
+              <span className="text-[11px] text-ym-dim">Hanya kamu yang lihat</span>
             </div>
 
             {myBag.length === 0 ? (
-              <p className="text-xs text-[#564B4D]">
+              <p className="text-xs text-ym-dim">
                 Tas kosong. Mampir ke Peti Harta atau Kedai untuk isi item.
               </p>
             ) : (
@@ -308,13 +308,13 @@ export function UlarTanggaRoomView({
                   return (
                     <div
                       key={`${itemId}-${idx}`}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-[#D1CCDC]/55 border border-[#886F68]/40 px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-ym-surface/65 border border-ym-border/40 px-3 py-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#3D2C2E] truncate">
+                        <p className="text-xs font-bold text-ym-ink truncate">
                           {meta.name}
                         </p>
-                        <p className="text-[11px] text-[#424C55] truncate">
+                        <p className="text-[11px] text-ym-secondary truncate">
                           {meta.description}
                         </p>
                       </div>
@@ -332,7 +332,7 @@ export function UlarTanggaRoomView({
                               }),
                             )
                           }
-                          className="min-h-[36px] px-3 rounded-lg bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-40 text-[#F5EDF0] font-bold text-xs shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="min-h-[36px] px-3 rounded-lg bg-ym-cta hover:bg-ym-cta-hover disabled:opacity-40 text-ym-cta-ink font-bold text-xs shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed"
                         >
                           Pakai
                         </button>
@@ -349,33 +349,33 @@ export function UlarTanggaRoomView({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex flex-col">
+    <div className="min-h-screen bg-ym-bg text-ym-ink flex flex-col">
       {/* Slim Non-Sticky Game Sub-Bar (avoids double sticky chrome under RoomControlStrip) */}
-      <header className="bg-[#D1CCDC]/85 border-b border-[#886F68]/40">
+      <header className="bg-ym-surface/85 border-b border-ym-border/40">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-bold text-[#3D2C2E] truncate">
-                <span className="text-[#6E514A]">Ular Tangga RP</span>
-                <span className="text-[#886F68] mx-1.5">·</span>
-                <span className="text-[#3D2C2E]">{scenarioPack.name}</span>
+              <p className="text-xs sm:text-sm font-bold text-ym-ink truncate">
+                <span className="text-ym-accent">Ular Tangga RP</span>
+                <span className="text-ym-border mx-1.5">·</span>
+                <span className="text-ym-ink">{scenarioPack.name}</span>
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopyCode}
               title="Salin Kode Ruang"
-              className="min-h-[32px] px-2 rounded-lg bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[11px] text-[#3D2C2E] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+              className="min-h-[32px] px-2 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-[11px] text-ym-ink inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
             >
-              {copiedCode ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedCode ? <Check className="w-3.5 h-3.5 text-ym-emerald" /> : <Copy className="w-3.5 h-3.5" />}
               <span className="font-mono-tabular font-bold">{room.code}</span>
             </button>
             <button
               type="button"
               onClick={handleCopyLink}
-              className="hidden sm:inline-flex min-h-[32px] px-2.5 rounded-lg bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-[11px] text-[#3D2C2E] items-center gap-1 shrink-0 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex min-h-[32px] px-2.5 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-[11px] text-ym-ink items-center gap-1 shrink-0 transition-colors cursor-pointer"
             >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-[#166534]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedLink ? <Check className="w-3.5 h-3.5 text-ym-emerald" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedLink ? 'Tautan Disalin' : 'Salin Link'}</span>
             </button>
           </div>
@@ -384,9 +384,9 @@ export function UlarTanggaRoomView({
             <button
               type="button"
               onClick={() => setGuideOpen((v) => !v)}
-              className="min-h-[36px] px-2.5 rounded-lg bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[36px] px-2.5 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-semibold text-ym-ink inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#6E514A]" />
+              <BookOpen className="w-3.5 h-3.5 text-ym-accent" />
               <span className="hidden sm:inline">Kisah &amp; Panduan RP</span>
               <span className="sm:hidden">Panduan</span>
               {guideOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -395,7 +395,7 @@ export function UlarTanggaRoomView({
             <button
               type="button"
               onClick={handleLeave}
-              className="min-h-[36px] px-2.5 rounded-lg bg-[#F5EDF0] hover:bg-[#9F1239]/10 border border-[#886F68]/50 hover:border-[#9F1239]/60 text-xs font-semibold text-[#3D2C2E] hover:text-[#9F1239] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[36px] px-2.5 rounded-lg bg-ym-bg dark:bg-ym-elevated hover:bg-ym-rose/10 border border-ym-border/50 hover:border-ym-rose/60 text-xs font-semibold text-ym-ink hover:text-ym-rose inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Keluar</span>
@@ -406,18 +406,18 @@ export function UlarTanggaRoomView({
 
       {/* Expandable RP Guide & Lore Drawer */}
       {guideOpen && (
-        <div className="border-b border-[#886F68]/40 bg-[#D1CCDC]/60">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#424C55]">
+        <div className="border-b border-ym-border/40 bg-ym-surface/60">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-ym-secondary">
             <div className="space-y-1">
-              <p className="font-bold text-[#6E514A]">Prolog · {scenarioPack.name}</p>
+              <p className="font-bold text-ym-accent">Prolog · {scenarioPack.name}</p>
               <p className="leading-relaxed">{scenarioPack.prologue}</p>
             </div>
             <div className="space-y-1">
-              <p className="font-bold text-[#166534]">Momen Roleplay</p>
+              <p className="font-bold text-ym-emerald">Momen Roleplay</p>
               <p className="leading-relaxed">{scenarioPack.roleplayPrompt}</p>
             </div>
             <div className="space-y-1">
-              <p className="font-bold text-[#9F1239]">Aturan Pingsan (Tanpa Eliminasi)</p>
+              <p className="font-bold text-ym-rose">Aturan Pingsan (Tanpa Eliminasi)</p>
               <p className="leading-relaxed">
                 Jika HP menyentuh 0, petualang tidak tersingkir! Kamu mundur -8 petak, kehilangan separuh Koin, lalu bangkit lagi dengan HP penuh.
               </p>
@@ -427,7 +427,7 @@ export function UlarTanggaRoomView({
       )}
 
       {/* Mobile 3-Tab Switcher */}
-      <div className="lg:hidden border-b border-[#886F68]/40 bg-[#F5EDF0] px-3 py-1.5 grid grid-cols-3 gap-1.5">
+      <div className="lg:hidden border-b border-ym-border/40 bg-ym-bg px-3 py-1.5 grid grid-cols-3 gap-1.5">
         {(
           [
             { id: 'papan', label: room.status === 'lobby' ? 'Lobi & Hero' : 'Papan & Aksi', icon: Dices },
@@ -444,8 +444,8 @@ export function UlarTanggaRoomView({
               onClick={() => setMobileTab(tab.id)}
               className={`min-h-[38px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                  : 'bg-[#D1CCDC] text-[#3D2C2E] border border-[#886F68]/40'
+                  ? 'bg-ym-cta text-ym-cta-ink'
+                  : 'bg-ym-surface text-ym-ink border border-ym-border/40'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -458,7 +458,7 @@ export function UlarTanggaRoomView({
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5">
         {error && (
-          <div className="mb-3 rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/45 px-4 py-2.5 text-xs sm:text-sm text-[#9F1239] font-medium">
+          <div className="mb-3 rounded-xl bg-ym-rose/10 border border-ym-rose/45 px-4 py-2.5 text-xs sm:text-sm text-ym-rose font-medium">
             {error}
           </div>
         )}
@@ -472,12 +472,12 @@ export function UlarTanggaRoomView({
               }`}
             >
               {/* Sticky Host Start Bar at top/bottom reach */}
-              <div className="sticky bottom-2 z-20 lg:static bg-[#D1CCDC] border border-[#886F68]/55 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg lg:shadow-none">
+              <div className="sticky bottom-2 z-20 lg:static bg-ym-surface border border-ym-border/55 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg lg:shadow-none">
                 <div className="min-w-0">
-                  <h2 className="text-sm sm:text-base font-bold text-[#3D2C2E] truncate">
+                  <h2 className="text-sm sm:text-base font-bold text-ym-ink truncate">
                     Siap Mendaki {scenarioPack.name}?
                   </h2>
-                  <p className="text-xs text-[#564B4D]">
+                  <p className="text-xs text-ym-dim">
                     {activePlayersCount < 2
                       ? 'Minimal 2 pemain aktif (tidak BRB) untuk memulai.'
                       : `${activePlayersCount} petualang siap berebut Petak 100.`}
@@ -488,9 +488,9 @@ export function UlarTanggaRoomView({
                   <button
                     type="button"
                     onClick={() => setShowLobbyPreview((v) => !v)}
-                    className="lg:hidden min-h-[44px] px-3 rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 text-xs font-semibold text-[#3D2C2E] inline-flex items-center gap-1.5 cursor-pointer"
+                    className="lg:hidden min-h-[44px] px-3 rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 text-xs font-semibold text-ym-ink inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Eye className="w-4 h-4 text-[#6E514A]" />
+                    <Eye className="w-4 h-4 text-ym-accent" />
                     <span>{showLobbyPreview ? 'Tutup Peta' : 'Lihat Peta'}</span>
                   </button>
 
@@ -499,13 +499,13 @@ export function UlarTanggaRoomView({
                       type="button"
                       disabled={busy || activePlayersCount < 2}
                       onClick={() => runAction(() => startUlarTanggaRound({ roomId: room.id }))}
-                      className="flex-1 sm:flex-none min-h-[44px] px-5 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-45 text-[#F5EDF0] font-black text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                      className="flex-1 sm:flex-none min-h-[44px] px-5 rounded-xl bg-ym-cta hover:bg-ym-cta-hover disabled:opacity-45 text-ym-cta-ink font-black text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
                       <Play className="w-4 h-4 fill-current" />
                       <span>Mulai Petualangan</span>
                     </button>
                   ) : (
-                    <span className="text-xs font-semibold text-[#6E514A]">
+                    <span className="text-xs font-semibold text-ym-accent">
                       Menunggu Host memulai...
                     </span>
                   )}
@@ -562,23 +562,23 @@ export function UlarTanggaRoomView({
             >
               {/* Compact Turn & Last Roll Strip */}
               {room.status === 'playing' && (
-                <div className="rounded-xl bg-[#D1CCDC] border border-[#886F68]/45 px-3.5 py-2.5 space-y-1.5">
+                <div className="rounded-xl bg-ym-surface border border-ym-border/45 px-3.5 py-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                      <span className="font-mono-tabular font-bold text-[#564B4D]">
+                      <span className="font-mono-tabular font-bold text-ym-dim">
                         Giliran #{uts.turnNumber}
                       </span>
-                      <span className="text-[#886F68]">·</span>
+                      <span className="text-ym-border">·</span>
                       {isMyTurn ? (
-                        <span className="font-black text-[#6E514A]">
+                        <span className="font-black text-ym-accent">
                           Giliranmu ({myName})!
                         </span>
                       ) : ownedTurnCoSeat ? (
-                        <span className="font-bold text-[#166534]">
+                        <span className="font-bold text-ym-emerald">
                           Giliran {ownedTurnCoSeat.displayName} (pilih kursi di strip atas)
                         </span>
                       ) : (
-                        <span className="font-semibold text-[#3D2C2E]">
+                        <span className="font-semibold text-ym-ink">
                           Menunggu {uts.currentTurnName}
                         </span>
                       )}
@@ -587,7 +587,7 @@ export function UlarTanggaRoomView({
                     <button
                       type="button"
                       onClick={() => setShowPrologue((v) => !v)}
-                      className="text-[11px] font-semibold text-[#6E514A] hover:text-[#3D2C2E] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                      className="text-[11px] font-semibold text-ym-accent hover:text-ym-ink inline-flex items-center gap-1 shrink-0 cursor-pointer"
                     >
                       <ScrollText className="w-3 h-3" />
                       <span>{showPrologue ? 'Tutup Prolog' : 'Prolog'}</span>
@@ -595,13 +595,13 @@ export function UlarTanggaRoomView({
                   </div>
 
                   {uts.lastRoll && (
-                    <p className="text-xs text-[#424C55] leading-snug">
+                    <p className="text-xs text-ym-secondary leading-snug">
                       {uts.lastRoll.summary}
                     </p>
                   )}
 
                   {showPrologue && (
-                    <p className="text-xs text-[#424C55] pt-1.5 border-t border-[#886F68]/35 leading-relaxed">
+                    <p className="text-xs text-ym-secondary pt-1.5 border-t border-ym-border/35 leading-relaxed">
                       {scenarioPack.prologue}
                     </p>
                   )}
@@ -618,13 +618,13 @@ export function UlarTanggaRoomView({
               <div className={mobileTab !== 'papan' ? 'hidden lg:block space-y-4' : 'space-y-3'}>
                 {/* Round End Podium Banner */}
                 {room.status === 'round_end' && (
-                  <section className="rounded-2xl bg-[#D1CCDC] border border-[#6E514A]/65 p-4 sm:p-5 space-y-4">
+                  <section className="rounded-2xl bg-ym-surface border border-ym-accent/65 p-4 sm:p-5 space-y-4">
                     <div className="space-y-1">
-                      <p className="text-xs font-bold text-[#6E514A] flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-ym-accent flex items-center gap-1.5">
                         <Trophy className="w-4 h-4" />
                         <span>Petualangan Selesai</span>
                       </p>
-                      <h2 className="text-xl sm:text-2xl font-black text-[#3D2C2E]">
+                      <h2 className="text-xl sm:text-2xl font-black text-ym-ink">
                         {uts.winnerName ?? 'Juara'} Menaklukkan Petak 100!
                       </h2>
                     </div>
@@ -637,7 +637,7 @@ export function UlarTanggaRoomView({
                           onClick={() =>
                             runAction(() => startUlarTanggaRound({ roomId: room.id }))
                           }
-                          className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-50 text-[#F5EDF0] font-black text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+                          className="flex-1 min-h-[44px] px-4 rounded-xl bg-ym-cta hover:bg-ym-cta-hover disabled:opacity-50 text-ym-cta-ink font-black text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
                         >
                           <RotateCcw className="w-4 h-4" />
                           <span>Main Ronde Baru</span>
@@ -648,7 +648,7 @@ export function UlarTanggaRoomView({
                           onClick={() =>
                             runAction(() => returnUlarTanggaToLobby({ roomId: room.id }))
                           }
-                          className="min-h-[44px] px-4 rounded-xl bg-[#F5EDF0] hover:bg-white border border-[#886F68]/50 text-[#3D2C2E] font-semibold text-xs sm:text-sm cursor-pointer disabled:cursor-not-allowed"
+                          className="min-h-[44px] px-4 rounded-xl bg-ym-bg dark:bg-ym-elevated hover:bg-ym-surface border border-ym-border/50 text-ym-ink font-semibold text-xs sm:text-sm cursor-pointer disabled:cursor-not-allowed"
                         >
                           Ke Lobi
                         </button>
@@ -663,19 +663,19 @@ export function UlarTanggaRoomView({
                             key={hero.uid}
                             className={`rounded-xl px-3 py-2 border flex items-center justify-between gap-2 ${
                               idx === 0
-                                ? 'bg-[#6E514A]/14 border-[#6E514A]'
-                                : 'bg-[#F5EDF0] border-[#886F68]/40'
+                                ? 'bg-ym-accent/15 border-ym-accent'
+                                : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/40'
                             }`}
                           >
                             <div className="min-w-0">
-                              <p className="text-xs sm:text-sm font-bold text-[#3D2C2E] truncate">
+                              <p className="text-xs sm:text-sm font-bold text-ym-ink truncate">
                                 #{idx + 1} {hero.displayName}
                               </p>
-                              <p className="text-[11px] text-[#564B4D] font-mono-tabular">
+                              <p className="text-[11px] text-ym-dim font-mono-tabular">
                                 Petak {hero.tile} · {hero.gold}G · {hero.monstersDefeated} Monster
                               </p>
                             </div>
-                            <span className="font-mono-tabular text-xs sm:text-sm font-black text-[#166534] shrink-0">
+                            <span className="font-mono-tabular text-xs sm:text-sm font-black text-ym-emerald shrink-0">
                               +{pts} poin
                             </span>
                           </div>
@@ -689,29 +689,29 @@ export function UlarTanggaRoomView({
                 {room.status === 'playing' &&
                   uts.phase === 'encounter' &&
                   uts.activeEncounter && (
-                    <section className="rounded-2xl bg-[#D1CCDC] border border-[#6E514A] p-4 space-y-3 shadow-lg">
+                    <section className="rounded-2xl bg-ym-surface border border-ym-accent p-4 space-y-3 shadow-lg">
                       {uts.activeEncounter.type === 'monster' ? (
                         <>
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <p className="text-[11px] font-bold text-[#9F1239]">
+                              <p className="text-[11px] font-bold text-ym-rose">
                                 Duel Monster · Petak {uts.activeEncounter.tile}
                               </p>
-                              <h3 className="text-lg font-black text-[#3D2C2E] mt-0.5">
+                              <h3 className="text-lg font-black text-ym-ink mt-0.5">
                                 {uts.activeEncounter.monsterName}
                               </h3>
-                              <p className="text-xs text-[#424C55] mt-1">
+                              <p className="text-xs text-ym-secondary mt-1">
                                 {uts.activeEncounter.monsterFlavor}
                               </p>
                             </div>
                             <div className="text-right font-mono-tabular text-xs shrink-0 space-y-0.5">
-                              <p className="text-[#9F1239] font-bold">
+                              <p className="text-ym-rose font-bold">
                                 Power {uts.activeEncounter.monsterPower}
                               </p>
-                              <p className="text-[#9F1239]">
+                              <p className="text-ym-rose">
                                 -{uts.activeEncounter.monsterDamage} HP
                               </p>
-                              <p className="text-[#6E514A] font-semibold">
+                              <p className="text-ym-accent font-semibold">
                                 +{uts.activeEncounter.monsterRewardGold}G
                               </p>
                             </div>
@@ -730,7 +730,7 @@ export function UlarTanggaRoomView({
                                   }),
                                 )
                               }
-                              className="w-full min-h-[48px] rounded-xl bg-[#9F1239] hover:bg-[#881337] disabled:opacity-50 text-[#F5EDF0] font-black text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                              className="w-full min-h-[48px] rounded-xl bg-ym-rose-solid hover:opacity-90 disabled:opacity-50 text-ym-on-rose font-black text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
                             >
                               <Swords className="w-4 h-4" />
                               <span>
@@ -738,7 +738,7 @@ export function UlarTanggaRoomView({
                               </span>
                             </button>
                           ) : (
-                            <p className="text-xs font-semibold text-[#6E514A] bg-[#F5EDF0] border border-[#886F68]/40 rounded-xl px-3 py-2.5 text-center">
+                            <p className="text-xs font-semibold text-ym-accent bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 rounded-xl px-3 py-2.5 text-center">
                               {uts.currentTurnName} bersiap melawan {uts.activeEncounter.monsterName}...
                             </p>
                           )}
@@ -747,18 +747,18 @@ export function UlarTanggaRoomView({
                         <>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <p className="text-[11px] font-bold text-[#2C5968] flex items-center gap-1.5">
+                              <p className="text-[11px] font-bold text-ym-cyan flex items-center gap-1.5">
                                 <Store className="w-3.5 h-3.5" />
                                 <span>{scenarioPack.merchantLabel} · Petak {uts.activeEncounter.tile}</span>
                               </p>
-                              <p className="text-xs text-[#424C55] mt-0.5">
+                              <p className="text-xs text-ym-secondary mt-0.5">
                                 {isMyTurn
                                   ? `Pilih maks. 1 item ke Tas Rahasia (${myBag.length}/3 slot) atau lewati.`
                                   : `${uts.currentTurnName} sedang berbelanja item rahasia...`}
                               </p>
                             </div>
                             {isMyTurn && myHero && (
-                              <span className="font-mono-tabular text-xs font-bold text-[#6E514A]">
+                              <span className="font-mono-tabular text-xs font-bold text-ym-accent">
                                 {myHero.gold}G
                               </span>
                             )}
@@ -785,15 +785,15 @@ export function UlarTanggaRoomView({
                                           }),
                                         )
                                       }
-                                      className="text-left rounded-xl p-2.5 border border-[#886F68]/45 bg-[#F5EDF0] hover:border-[#2C5968] disabled:opacity-40 transition-colors space-y-0.5 cursor-pointer disabled:cursor-not-allowed"
+                                      className="text-left rounded-xl p-2.5 border border-ym-border/45 bg-ym-bg dark:bg-ym-elevated hover:border-ym-cyan disabled:opacity-40 transition-colors space-y-0.5 cursor-pointer disabled:cursor-not-allowed"
                                     >
                                       <div className="flex items-center justify-between gap-2">
-                                        <span className="text-xs font-bold text-[#3D2C2E]">{item.name}</span>
-                                        <span className="font-mono-tabular text-xs font-bold text-[#6E514A]">
+                                        <span className="text-xs font-bold text-ym-ink">{item.name}</span>
+                                        <span className="font-mono-tabular text-xs font-bold text-ym-accent">
                                           {item.price}G
                                         </span>
                                       </div>
-                                      <p className="text-[11px] text-[#564B4D] leading-snug">
+                                      <p className="text-[11px] text-ym-dim leading-snug">
                                         {item.description}
                                       </p>
                                     </button>
@@ -813,7 +813,7 @@ export function UlarTanggaRoomView({
                                     }),
                                   )
                                 }
-                                className="w-full min-h-[42px] rounded-xl bg-[#F5EDF0] hover:bg-white border border-[#886F68]/50 text-[#3D2C2E] font-bold text-xs sm:text-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
+                                className="w-full min-h-[42px] rounded-xl bg-ym-bg dark:bg-ym-elevated hover:bg-ym-surface border border-ym-border/50 text-ym-ink font-bold text-xs sm:text-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
                               >
                                 Lewati &amp; Akhiri Giliran
                               </button>
@@ -826,7 +826,7 @@ export function UlarTanggaRoomView({
 
                 {/* Thumb-Reach Hero Command Dock (Sticky on Mobile, Top Rail on Desktop) */}
                 {myHero && room.status === 'playing' && (
-                  <section className="sticky bottom-2 z-20 lg:static rounded-2xl bg-[#D1CCDC] border border-[#886F68]/55 p-3 sm:p-4 space-y-3 shadow-xl lg:shadow-none">
+                  <section className="sticky bottom-2 z-20 lg:static rounded-2xl bg-ym-surface border border-ym-border/55 p-3 sm:p-4 space-y-3 shadow-xl lg:shadow-none">
                     {/* Compact Hero Stats Header */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -842,31 +842,31 @@ export function UlarTanggaRoomView({
                           showInitialBadge={false}
                         />
                         <div className="min-w-0">
-                          <p className="text-[11px] text-[#564B4D] truncate">
+                          <p className="text-[11px] text-ym-dim truncate">
                             {myHero.displayName}
                           </p>
-                          <p className="text-sm font-black truncate text-[#3D2C2E]">
+                          <p className="text-sm font-black truncate text-ym-ink">
                             {myClassMeta?.name} · Petak {myHero.tile}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-end gap-2.5 text-xs font-mono-tabular shrink-0">
-                        <span className="inline-flex items-center gap-1 text-[#9F1239] font-bold">
+                        <span className="inline-flex items-center gap-1 text-ym-rose font-bold">
                           <Heart className="w-3.5 h-3.5" />
                           {myHero.hp}/{myHero.maxHp}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[#6E514A] font-bold">
+                        <span className="inline-flex items-center gap-1 text-ym-accent font-bold">
                           <Coins className="w-3.5 h-3.5" />
                           {myHero.gold}G
                         </span>
                         {myHero.shielded && (
-                          <span className="inline-flex items-center gap-0.5 text-[#2C5968] font-bold" title="Perisai Aktif">
+                          <span className="inline-flex items-center gap-0.5 text-ym-cyan font-bold" title="Perisai Aktif">
                             <Shield className="w-3.5 h-3.5" />
                           </span>
                         )}
                         {myHero.bonusSteps > 0 && (
-                          <span className="inline-flex items-center gap-0.5 text-[#166534] font-bold">
+                          <span className="inline-flex items-center gap-0.5 text-ym-emerald font-bold">
                             <Zap className="w-3.5 h-3.5" />+{myHero.bonusSteps}
                           </span>
                         )}
@@ -900,7 +900,7 @@ export function UlarTanggaRoomView({
                                   }),
                                 )
                               }
-                              className="w-full min-h-[50px] px-3 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] disabled:opacity-50 text-[#F5EDF0] font-black text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer disabled:cursor-not-allowed"
+                              className="w-full min-h-[50px] px-3 rounded-xl bg-ym-cta hover:bg-ym-cta-hover disabled:opacity-50 text-ym-cta-ink font-black text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer disabled:cursor-not-allowed"
                             >
                               <Dices className="w-5 h-5 shrink-0" />
                               <span className="truncate">
@@ -909,8 +909,8 @@ export function UlarTanggaRoomView({
                               </span>
                             </button>
                           ) : (
-                            <div className="min-h-[50px] rounded-xl bg-[#F5EDF0] border border-[#886F68]/40 px-3 py-2 flex items-center justify-center text-center">
-                              <p className="text-xs font-semibold text-[#424C55]">
+                            <div className="min-h-[50px] rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/40 px-3 py-2 flex items-center justify-center text-center">
+                              <p className="text-xs font-semibold text-ym-secondary">
                                 {ownedTurnCoSeat
                                   ? `Pilih kursi ${ownedTurnCoSeat.displayName} di strip atas`
                                   : `Menunggu ${uts.currentTurnName}...`}
@@ -929,12 +929,12 @@ export function UlarTanggaRoomView({
                               }
                               className={`min-h-[38px] px-2.5 rounded-lg border text-xs font-bold inline-flex items-center justify-between gap-1 transition-colors cursor-pointer ${
                                 mobileDockDrawer === 'skill'
-                                  ? 'bg-[#166534] border-[#166534] text-[#F5EDF0]'
-                                  : 'bg-[#F5EDF0] border-[#886F68]/45 text-[#3D2C2E]'
+                                  ? 'bg-ym-emerald-solid border-ym-emerald-solid text-ym-on-emerald'
+                                  : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/45 text-ym-ink'
                               }`}
                             >
                               <span className="truncate">Skill</span>
-                              <span className={`text-[10px] font-mono-tabular ${mobileDockDrawer === 'skill' ? 'text-[#F5EDF0]/85' : 'text-[#564B4D]'}`}>
+                              <span className={`text-[10px] font-mono-tabular ${mobileDockDrawer === 'skill' ? 'opacity-85' : 'text-ym-dim'}`}>
                                 {myHero.skillCooldown > 0 ? `CD ${myHero.skillCooldown}` : 'Siap'}
                               </span>
                             </button>
@@ -948,15 +948,15 @@ export function UlarTanggaRoomView({
                               }
                               className={`min-h-[38px] px-2.5 rounded-lg border text-xs font-bold inline-flex items-center justify-between gap-1 transition-colors cursor-pointer ${
                                 mobileDockDrawer === 'bag'
-                                  ? 'bg-[#6E514A] border-[#6E514A] text-[#F5EDF0]'
-                                  : 'bg-[#F5EDF0] border-[#886F68]/45 text-[#3D2C2E]'
+                                  ? 'bg-ym-accent-solid border-ym-accent-solid text-ym-on-accent'
+                                  : 'bg-ym-bg dark:bg-ym-elevated border-ym-border/45 text-ym-ink'
                               }`}
                             >
                               <span className="inline-flex items-center gap-1 truncate">
                                 <Backpack className="w-3.5 h-3.5 shrink-0" />
                                 <span>Tas</span>
                               </span>
-                              <span className={`text-[10px] font-mono-tabular ${mobileDockDrawer === 'bag' ? 'text-[#F5EDF0]/85' : 'text-[#564B4D]'}`}>
+                              <span className={`text-[10px] font-mono-tabular ${mobileDockDrawer === 'bag' ? 'opacity-85' : 'text-ym-dim'}`}>
                                 {myBag.length}/3
                               </span>
                             </button>
@@ -976,7 +976,7 @@ export function UlarTanggaRoomView({
 
               {/* Desktop Tabbed Social / Party / Adventure Log Rail */}
               <div className="hidden lg:block space-y-3">
-                <div className="grid grid-cols-3 gap-1.5 bg-[#D1CCDC] border border-[#886F68]/45 rounded-xl p-1">
+                <div className="grid grid-cols-3 gap-1.5 bg-ym-surface border border-ym-border/45 rounded-xl p-1">
                   {(
                     [
                       { id: 'pemain', label: `Petualang (${players.length})`, icon: Users },
@@ -993,8 +993,8 @@ export function UlarTanggaRoomView({
                         onClick={() => setDesktopRailTab(tab.id)}
                         className={`min-h-[36px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#3D2C2E] text-[#F5EDF0]'
-                            : 'text-[#424C55] hover:text-[#3D2C2E]'
+                            ? 'bg-ym-cta text-ym-cta-ink'
+                            : 'text-ym-secondary hover:text-ym-ink'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -1014,15 +1014,15 @@ export function UlarTanggaRoomView({
                 )}
 
                 {desktopRailTab === 'catatan' && (
-                  <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-4 space-y-3 max-h-[420px] overflow-y-auto overscroll-contain">
-                    <h3 className="text-xs font-bold text-[#564B4D]">
+                  <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-4 space-y-3 max-h-[420px] overflow-y-auto overscroll-contain">
+                    <h3 className="text-xs font-bold text-ym-dim">
                       Catatan Petualangan
                     </h3>
-                    <ul className="space-y-2 text-xs text-[#424C55]">
+                    <ul className="space-y-2 text-xs text-ym-secondary">
                       {uts.eventLog.map((line, i) => (
                         <li
                           key={i}
-                          className={i === 0 ? 'text-[#3D2C2E] font-semibold' : 'text-[#564B4D]'}
+                          className={i === 0 ? 'text-ym-ink font-semibold' : 'text-ym-dim'}
                         >
                           {line}
                         </li>
@@ -1042,15 +1042,15 @@ export function UlarTanggaRoomView({
                     myUid={myUid}
                   />
 
-                  <section className="bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-4 space-y-3">
-                    <h3 className="text-xs font-bold text-[#564B4D]">
+                  <section className="bg-ym-surface border border-ym-border/45 rounded-2xl p-4 space-y-3">
+                    <h3 className="text-xs font-bold text-ym-dim">
                       Catatan Petualangan
                     </h3>
-                    <ul className="space-y-1.5 text-xs text-[#424C55] max-h-60 overflow-y-auto overscroll-contain">
+                    <ul className="space-y-1.5 text-xs text-ym-secondary max-h-60 overflow-y-auto overscroll-contain">
                       {uts.eventLog.map((line, i) => (
                         <li
                           key={i}
-                          className={i === 0 ? 'text-[#3D2C2E] font-semibold' : 'text-[#564B4D]'}
+                          className={i === 0 ? 'text-ym-ink font-semibold' : 'text-ym-dim'}
                         >
                           {line}
                         </li>

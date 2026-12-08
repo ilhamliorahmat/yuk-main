@@ -37,21 +37,21 @@ export class ErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="min-h-screen bg-[#F5EDF0] text-[#3D2C2E] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#D1CCDC] border border-[#886F68]/45 rounded-2xl p-6 space-y-4">
-            <div className="flex items-center gap-3 text-[#9F1239]">
+        <div className="min-h-screen ym-kawung-bg bg-ym-bg text-ym-ink flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-ym-surface border border-ym-border/45 rounded-2xl p-6 space-y-4">
+            <div className="flex items-center gap-3 text-ym-rose">
               <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h2 className="font-display text-lg font-bold text-[#3D2C2E]">
+              <h2 className="font-display text-lg font-bold text-ym-ink">
                 Koneksi atau Izin Bermasalah
               </h2>
             </div>
-            <p className="text-sm text-[#424C55] leading-relaxed break-words">
+            <p className="text-sm text-ym-secondary leading-relaxed break-words">
               {readableMessage}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#3D2C2E] hover:bg-[#424C55] text-[#F5EDF0] text-sm font-semibold transition-colors cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-ym-cta hover:bg-ym-cta-hover text-ym-cta-ink text-sm font-semibold transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Muat Ulang Halaman</span>

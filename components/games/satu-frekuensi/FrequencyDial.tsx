@@ -2,6 +2,7 @@
 
 import React, { useCallback, useRef } from 'react';
 import { motion } from 'motion/react';
+import { useTheme } from '@/hooks/use-theme';
 import type { FrequencyGuessReveal } from '@/lib/games/types';
 
 interface FrequencyDialProps {
@@ -38,7 +39,7 @@ function valueToRotateDeg(val: number): number {
  * Builds an exact CSS conic-gradient for the top semicircle (from -90deg at bottom center,
  * spanning 0deg..180deg clockwise from left pole to right pole).
  */
-function buildTargetZoneGradient(target: number): string {
+function buildTargetZoneGradient(target: number, isDark: boolean): string {
   const deg = (v: number) => Math.min(180, Math.max(0, (v / 100) * 180));
 
   const nearStart = deg(target - 16);
@@ -48,10 +49,10 @@ function buildTargetZoneGradient(target: number): string {
   const closeEnd = deg(target + 10);
   const nearEnd = deg(target + 16);
 
-  const base = '#F5EDF0';
-  const nearCol = '#B4CDD4';
-  const closeCol = '#5E93A3';
-  const bullCol = '#2C5968';
+  const base = isDark ? '#0F1322' : '#F5EDF0';
+  const nearCol = isDark ? '#164E63' : '#B4CDD4';
+  const closeCol = isDark ? '#0284C7' : '#5E93A3';
+  const bullCol = isDark ? '#38BDF8' : '#2C5968';
 
   return `conic-gradient(from -90deg at 50% 100%,
     ${base} 0deg ${nearStart}deg,
@@ -76,6 +77,7 @@ export function FrequencyDial({
   revealedGuesses = [],
   centerCaption,
 }: FrequencyDialProps) {
+  const { isDark } = useTheme();
   const dialRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
 
@@ -125,7 +127,7 @@ export function FrequencyDial({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className={`relative w-full aspect-[2/1] overflow-hidden rounded-t-full border-t-2 border-x-2 border-[#886F68] bg-[#F5EDF0] ${
+          className={`relative w-full aspect-[2/1] overflow-hidden rounded-t-full border-t-2 border-x-2 border-ym-border bg-ym-bg ${
             interactive ? 'cursor-pointer touch-none' : ''
           }`}
         >
@@ -138,13 +140,13 @@ export function FrequencyDial({
             style={{
               background:
                 targetReady && typeof targetValue === 'number'
-                  ? buildTargetZoneGradient(targetValue)
+                  ? buildTargetZoneGradient(targetValue, isDark)
                   : undefined,
             }}
           />
 
           {/* Inner Cutout Ring for Analog Instrument Depth */}
-          <div className="absolute inset-x-[16%] bottom-0 h-[68%] rounded-t-full bg-[#D1CCDC] border-t border-x border-[#886F68]/70 pointer-events-none" />
+          <div className="absolute inset-x-[16%] bottom-0 h-[68%] rounded-t-full bg-ym-surface border-t border-x border-ym-border/70 pointer-events-none" />
 
           {/* Perimeter Tick Marks */}
           {tickValues.map((t) => {
@@ -157,7 +159,7 @@ export function FrequencyDial({
               >
                 <div
                   className={`mx-auto ${
-                    isMajor ? 'w-[2px] h-3.5 bg-[#3D2C2E]' : 'w-px h-2 bg-[#886F68]'
+                    isMajor ? 'w-[2px] h-3.5 bg-ym-ink' : 'w-px h-2 bg-ym-border'
                   }`}
                 />
               </div>
@@ -179,7 +181,7 @@ export function FrequencyDial({
                 style={{ backgroundColor: entry.avatarColor }}
               />
               <div
-                className="w-3.5 h-3.5 rounded-full border-2 border-[#F5EDF0] -ml-[5px] -mt-[100%] shadow"
+                className="w-3.5 h-3.5 rounded-full border-2 border-ym-bg -ml-[5px] -mt-[100%] shadow"
                 style={{ backgroundColor: entry.avatarColor }}
                 title={`${entry.displayName}: ${entry.value}`}
               />
@@ -195,7 +197,7 @@ export function FrequencyDial({
                 transform: `rotate(${valueToRotateDeg(targetValue)}deg)`,
               }}
             >
-              <div className="w-full h-full bg-[#3D2C2E]" />
+              <div className="w-full h-full bg-ym-ink" />
             </div>
           )}
 
@@ -207,14 +209,14 @@ export function FrequencyDial({
               className="absolute left-1/2 bottom-0 h-[90%] w-1 origin-bottom pointer-events-none"
               style={{ marginLeft: '-2px' }}
             >
-              <div className="w-1 h-full rounded-t-full bg-[#9F1239]" />
-              <div className="w-3 h-3 rounded-full bg-[#F5EDF0] border-2 border-[#9F1239] -ml-1 absolute top-0" />
+              <div className="w-1 h-full rounded-t-full bg-ym-rose-solid" />
+              <div className="w-3 h-3 rounded-full bg-ym-bg border-2 border-ym-rose-solid -ml-1 absolute top-0" />
             </motion.div>
           )}
 
           {/* Center Pivot Hub */}
-          <div className="absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 w-12 h-12 rounded-full bg-[#3D2C2E] border-2 border-[#886F68] flex items-start justify-center pt-1.5 pointer-events-none">
-            <span className="font-mono-tabular text-xs font-bold text-[#F5EDF0]">
+          <div className="absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 w-12 h-12 rounded-full bg-ym-cta border-2 border-ym-border flex items-start justify-center pt-1.5 pointer-events-none">
+            <span className="font-mono-tabular text-xs font-bold text-ym-cta-ink">
               {interactive
                 ? safeNeedle
                 : targetReady && typeof targetValue === 'number'
@@ -225,24 +227,24 @@ export function FrequencyDial({
         </div>
 
         {/* Baseline Track */}
-        <div className="h-1.5 w-full bg-[#886F68] rounded-full" />
+        <div className="h-1.5 w-full bg-ym-border rounded-full" />
       </div>
 
       {/* Spectrum Poles */}
       <div className="grid grid-cols-2 gap-3 items-stretch">
-        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 px-3.5 py-2.5 text-left">
-          <span className="text-[11px] font-mono-tabular text-[#564B4D] font-semibold block">
+        <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 px-3.5 py-2.5 text-left">
+          <span className="text-[11px] font-mono-tabular text-ym-dim font-semibold block">
             0 · Kutub Kiri
           </span>
-          <span className="text-sm font-bold text-[#3D2C2E] leading-snug block mt-0.5">
+          <span className="text-sm font-bold text-ym-ink leading-snug block mt-0.5">
             {leftLabel}
           </span>
         </div>
-        <div className="rounded-xl bg-[#F5EDF0] border border-[#886F68]/50 px-3.5 py-2.5 text-right">
-          <span className="text-[11px] font-mono-tabular text-[#564B4D] font-semibold block">
+        <div className="rounded-xl bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 px-3.5 py-2.5 text-right">
+          <span className="text-[11px] font-mono-tabular text-ym-dim font-semibold block">
             100 · Kutub Kanan
           </span>
-          <span className="text-sm font-bold text-[#3D2C2E] leading-snug block mt-0.5">
+          <span className="text-sm font-bold text-ym-ink leading-snug block mt-0.5">
             {rightLabel}
           </span>
         </div>
@@ -259,27 +261,27 @@ export function FrequencyDial({
             value={safeNeedle}
             aria-label="Geser posisi jarum frekuensi"
             onChange={(e) => onChangeValue(clampVal(Number(e.target.value)))}
-            className="w-full h-2.5 rounded-lg appearance-none bg-[#F5EDF0] border border-[#886F68]/50 accent-[#2C5968] cursor-pointer"
+            className="w-full h-2.5 rounded-lg appearance-none bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 accent-ym-cyan cursor-pointer"
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onChangeValue(clampVal(safeNeedle - 5))}
-                className="min-h-[40px] px-3 rounded-lg bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-mono-tabular font-bold text-[#3D2C2E] transition-colors cursor-pointer"
+                className="min-h-[40px] px-3 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-mono-tabular font-bold text-ym-ink transition-colors cursor-pointer"
               >
                 -5
               </button>
               <button
                 type="button"
                 onClick={() => onChangeValue(clampVal(safeNeedle - 1))}
-                className="min-h-[40px] px-3 rounded-lg bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-mono-tabular font-bold text-[#3D2C2E] transition-colors cursor-pointer"
+                className="min-h-[40px] px-3 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-mono-tabular font-bold text-ym-ink transition-colors cursor-pointer"
               >
                 -1
               </button>
             </div>
 
-            <span className="text-xs font-mono-tabular text-[#2C5968] font-bold">
+            <span className="text-xs font-mono-tabular text-ym-cyan font-bold">
               Posisi: {safeNeedle}
             </span>
 
@@ -287,14 +289,14 @@ export function FrequencyDial({
               <button
                 type="button"
                 onClick={() => onChangeValue(clampVal(safeNeedle + 1))}
-                className="min-h-[40px] px-3 rounded-lg bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-mono-tabular font-bold text-[#3D2C2E] transition-colors cursor-pointer"
+                className="min-h-[40px] px-3 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-mono-tabular font-bold text-ym-ink transition-colors cursor-pointer"
               >
                 +1
               </button>
               <button
                 type="button"
                 onClick={() => onChangeValue(clampVal(safeNeedle + 5))}
-                className="min-h-[40px] px-3 rounded-lg bg-[#F5EDF0] border border-[#886F68]/50 hover:border-[#3D2C2E] text-xs font-mono-tabular font-bold text-[#3D2C2E] transition-colors cursor-pointer"
+                className="min-h-[40px] px-3 rounded-lg bg-ym-bg dark:bg-ym-elevated border border-ym-border/50 hover:border-ym-ink text-xs font-mono-tabular font-bold text-ym-ink transition-colors cursor-pointer"
               >
                 +5
               </button>
@@ -305,22 +307,22 @@ export function FrequencyDial({
 
       {/* Legend / Caption */}
       {showTargetZone ? (
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium text-[#424C55]">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium text-ym-secondary">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#2C5968] inline-block border border-[#3D2C2E]/20" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#2C5968] dark:bg-[#38BDF8] inline-block border border-ym-border/40" />
             <span>Tepat Sasaran (+4)</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#5E93A3] inline-block border border-[#3D2C2E]/20" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#5E93A3] dark:bg-[#0284C7] inline-block border border-ym-border/40" />
             <span>Hampir Tepat (+3)</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#B4CDD4] inline-block border border-[#3D2C2E]/20" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#B4CDD4] dark:bg-[#164E63] inline-block border border-ym-border/40" />
             <span>Cukup Dekat (+2)</span>
           </span>
         </div>
       ) : centerCaption ? (
-        <p className="text-xs text-center text-[#424C55]">{centerCaption}</p>
+        <p className="text-xs text-center text-ym-secondary">{centerCaption}</p>
       ) : null}
     </div>
   );
