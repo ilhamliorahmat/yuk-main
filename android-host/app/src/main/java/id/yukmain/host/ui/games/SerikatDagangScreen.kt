@@ -297,6 +297,8 @@ fun SerikatDagangRoomScreen(
     if (room.status == "lobby" || room.serikatDagangState == null) {
         SerikatDagangLobbyView(
             snapshot = snapshot,
+            myUid = myUid,
+            activeSeatUid = activeSeatUid,
             isHost = isHost,
             uiState = uiState,
             controller = controller,
@@ -934,6 +936,8 @@ fun SerikatDagangRoomScreen(
 @Composable
 private fun SerikatDagangLobbyView(
     snapshot: RoomSnapshot,
+    myUid: String,
+    activeSeatUid: String,
     isHost: Boolean,
     uiState: NativeSessionUiState,
     controller: NativeSessionController,
@@ -1065,7 +1069,12 @@ private fun SerikatDagangLobbyView(
             }
         }
 
-        LobbyPlayersSection(players = snapshot.players, hostUid = room.hostUid)
+        LobbyPlayersSection(
+            snapshot = snapshot,
+            myUid = myUid,
+            activeSeatUid = activeSeatUid,
+            controller = controller,
+        )
 
         if (isHost) {
             Button(
