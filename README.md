@@ -1,6 +1,6 @@
 # Yuk Main: Indonesian Multiplayer Party Game Hub
 
-> **Current Release:** `4.4.0.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.3.4`  
+> **Current Release:** `4.5.0.0` (`Version.Iteration.Build.Patch`) · **Android APK:** `1.3.4`  
 > **License:** PolyForm Noncommercial License 1.0.0 · Copyright © 2026 **Ilham Liorahmat**
 
 [Read in English](#english) · [Baca dalam Bahasa Indonesia](#bahasa-indonesia)
@@ -13,10 +13,10 @@
 
 **Yuk Main** is an Indonesian-localized, mobile-first multiplayer party game hub built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, and **PHP 8 + PDO MySQL** (optimized for InfinityFree / shared LAMP hosting), paired with a 100% native **Android Offline Wi-Fi Host & Client** app (`yuk-main.apk`) for zero-internet local gatherings.
 
-It unites **10 Indonesian party games** in one cohesive platform (**Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, **Game #9: Meja Pembohong**, and **Game #10: Bos Kaki Lima**) wrapped in a unified **Editorial Tabletop** light aesthetic (`#F5EDF0`, `#D1CCDC`, `#3D2C2E`, `#424C55`, `#886F68`) with strict server-side secret isolation.
+It unites **11 Indonesian party games** in one cohesive platform (**Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, **Game #9: Meja Pembohong**, **Game #10: Bos Kaki Lima**, and **Game #11: Serikat Dagang**) wrapped in a unified **Editorial Tabletop** & **Nocturne** dual-theme aesthetic (`#F5EDF0`, `#D1CCDC`, `#3D2C2E`, `#424C55`, `#886F68`) with strict server-side secret isolation.
 
 ### Key Features
-- **Modular 10-Game Party Registry:** Extensible game catalog (`lib/games/registry.ts`), responsive 2-column hub showcase (`YukMainHub.tsx`), and single-subscription `ActiveRoomContainer` routing rooms by `gameType`.
+- **Modular 11-Game Party Registry:** Extensible game catalog (`lib/games/registry.ts`), responsive 2-column hub showcase (`YukMainHub.tsx`), and single-subscription `ActiveRoomContainer` routing rooms by `gameType`.
 - **Game #1: Yang Bener Yang Mana** (`spyfall` · 3 to 12 players): 26 curated Indonesian locations across 3 packs plus Host custom location & role builder, privacy shield role cards, and interactive deduction checklists.
 - **Game #2: Kata-Kata Hari Ini** (`kata_kata` · 3 to 12 players): True blind-spy secrecy (secret words on identical cards, zero `isSpy` leakage in `/secrets/{playerId}`), multi-spy support, elimination voting, and Last-Chance Guess.
 - **Game #3: Satu Frekuensi** (`satu_frekuensi` · 2 to 12 players): Telepathy spectrum dial (`0 to 100`), Penerawang-paced endless turns (with Host fallback only if the Penerawang leaves), interactive 180-degree frequency dial, proximity scoring (`±4` / `±10` / `±16`), and custom spectrum builder.
@@ -27,13 +27,14 @@ It unites **10 Indonesian party games** in one cohesive platform (**Game #1: Yan
 - **Game #8: Cuma Bercanda** (`cuma_bercanda` · 2 to 12 players): Fill-in-the-blank sentence party game (`_____`) synchronized across all screens, 3 playmodes, 1x mulligan, anonymous upvote voting, and 2-player system ghost entry.
 - **Game #9: Meja Pembohong** (`meja_pembohong` · 2 to 12 players): 5 illustrated custom card decks, double-filigree card art, free-for-all accusations, and Cylinder 1/6 or Quick Score modes.
 - **Game #10: Bos Kaki Lima** (`bos_kaki_lima` · 2 to 8 players): 40-tile Indonesian street-trading board game (`#1 CFD`, `22` upgradeable stalls, `#21 Monas Dana Patungan`, `#31 Satpol-PP`, `#11 Lapas`), stick & special dice, Kartu Sakti, consensual trades, and Bid War auctions.
-- **Unified Session Platform (Across All 10 Games):**
-  - **In-Room Game Switcher & QR Invite:** Switch seamlessly between all 10 games without changing the 6-letter room code, complete with scannable QR codes for player join and *Layar Panggung*.
+- **Game #11: Serikat Dagang** (`serikat_dagang` · 2 to 6 players): Modular hexagonal Indonesian archipelago board (`Standar` 19 hexes for 2 to 4 players, `Nusantara Raya` 29 hexes for 5 to 6 players), simultaneous 2-dice resource harvest (`Kayu`, `Batu`, `Rempah`, `Padi`, `Emas`), Bajak Laut robber on roll 7, Pelabuhan/Bank & P2P barter trades, secret *Kartu Niaga* deck (with server-isolated *Piagam Kejayaan* +1 VP), and *Raja Jalur* / *Armada Terbesar* milestones.
+- **Unified Session Platform (Across All 11 Games):**
+  - **In-Room Game Switcher & QR Invite:** Switch seamlessly between all 11 games without changing the 6-letter room code, complete with scannable QR codes for player join and *Layar Panggung*.
   - **Layar Panggung:** Read-only public TV/laptop stage view with zero secret leakage.
   - **Selective Numpang:** Pass-the-phone co-seat protocol with privacy curtains.
   - **BRB & Rekap Permainan:** Pause players via BRB and close sessions with XP scorecards, exportable PNG posters, and Best-of-3 Suit (Rock-Paper-Scissors) tiebreaker duels.
 - **Installable PWA & Static PHP/MySQL Backend:** PWA Service Worker, Web App Manifest, offline notice banner, and PHP 8 + PDO MySQL authoritative state management.
-- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.3.4):** 100% native Kotlin + Jetpack Compose UI (`android-host/`, zero `WebView`) designed for local Wi-Fi / Hotspot gatherings over HTTP + Ktor Client WebSockets. Ships as a **slim barebone APK (`< 10 MB`, hostable directly on InfinityFree)** with **zero pre-packed game assets**: on first launch it automatically bootstraps `core.zip` (`engines.js` ~73 KB), allows per-game on-demand downloads (`33-680 KB` each, plus *Unduh Semua*, cache cleanup, and optional `web-host.zip` for browser guests), and serves downloaded packs directly to LAN Client phones over `/packs/*` with dual InfinityFree + GitHub Release fallback origins. All **10 games (#1 through #10)** run natively with dual-mode Light & Dark themes, first-launch defaults onboarding, working **Pengaturan** & **Tentang Kreator**, Compose Canvas 3D dice arenas with zero-scroll in-board command cockpits in *Ular Tangga RP* and *Bos Kaki Lima*, optional Host-managed **Bot AI** opponents, QR scanner & invite sheets, Oper HP privacy curtains, Layar Panggung, Chat, and Rekap + Suit Duel. Downloadable from `/download`.
+- **Native Android App & Offline Wi-Fi Host (`yuk-main.apk` v1.3.4):** 100% native Kotlin + Jetpack Compose UI (`android-host/`, zero `WebView`) designed for local Wi-Fi / Hotspot gatherings over HTTP + Ktor Client WebSockets. Ships as a **slim barebone APK (`< 10 MB`, hostable directly on InfinityFree)** with **zero pre-packed game assets**: on first launch it automatically bootstraps `core.zip` (`engines.js`), allows per-game on-demand downloads (plus *Unduh Semua*, cache cleanup, and optional `web-host.zip` for browser guests), and serves downloaded packs directly to LAN Client phones over `/packs/*` with dual InfinityFree + GitHub Release fallback origins. All **11 games (#1 through #11)** run natively with dual-mode Light & Dark themes, first-launch defaults onboarding, working **Pengaturan** & **Tentang Kreator**, Compose Canvas 3D dice arenas with zero-scroll in-board command cockpits in *Ular Tangga RP* and *Bos Kaki Lima*, interactive hexagonal canvas in *Serikat Dagang*, optional Host-managed **Bot AI** opponents (for *Ular Tangga RP*, *Bos Kaki Lima*, and *Serikat Dagang*), QR scanner & invite sheets, Oper HP privacy curtains, Layar Panggung, Chat, and Rekap + Suit Duel. Downloadable from `/download`.
 
 ---
 
@@ -44,7 +45,7 @@ yuk-main/
 ├── .github/workflows/deploy-infinityfree.yml # Single-job APK-first CI/CD & FTPS deploy workflow
 ├── android-host/                              # Native Android Host & Client app (Kotlin, Compose, Ktor, QuickJS)
 ├── app/                                       # Next.js App Router (layout, page, about, download, 404)
-├── components/                                # Web UI components, Editorial Tabletop theme & 10 game views
+├── components/                                # Web UI components, Editorial Tabletop theme & 11 game views
 ├── database/mysql_schema.sql                  # MySQL 8+ / MariaDB schema
 ├── hooks/                                     # React hooks & room session sync
 ├── lib/                                       # Game engines, types, registry & platform services
@@ -62,11 +63,15 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 | Segment | Meaning | When to Increment |
 | :--- | :--- | :--- |
 | **`Version`** | Major platform milestone | Fundamental system-wide architectural rewrites (e.g., Static Export + PHP/MySQL migration). |
-| **`Iteration`** | Major feature milestone | Adding new party games or major cross-platform milestones (e.g., full 10-game native Android parity). |
+| **`Iteration`** | Major feature milestone | Adding new party games or major cross-platform milestones (e.g., launching Game #11 *Serikat Dagang* with full native Android parity). |
 | **`Build`** | Revamp milestone | Major visual, UX, or gameplay revamps (e.g., Editorial Tabletop redesign, 3D board overhaul). |
 | **`Patch`** | Maintenance patch | Minor updates, functions, bug fixes, and documentation refinements. |
 
 #### Changelog
+- **`4.5.0.0` (Android APK `v1.3.4`)**:
+  - Launched **Game #11: Serikat Dagang** (`serikat_dagang`, 2 to 6 players): modular hexagonal archipelago board game (`Standar` 19 hexes / `Nusantara Raya` 29 hexes) across Next.js web (Light & Dark mode, *Layar Panggung*, *Oper HP/Numpang*), PHP 8 + PDO MySQL authoritative backend, shared QuickJS Android bridge (`engines.js`), and native Jetpack Compose UI (`SerikatDagangScreen.kt`).
+  - Added simultaneous 2-dice resource production (`Kayu`, `Batu`, `Rempah`, `Padi`, `Emas`), Bajak Laut roll-7 discard & coastal theft, *Pelabuhan* (`2:1` / `3:1`) & P2P table barter proposals, secret *Kartu Niaga* cards (*Kawal Armada*, *Monopoli Rempah*, *Ekspedisi Phinisi*, *Panen Melimpah*, and server-isolated *Piagam Kejayaan* +1 VP), plus *Raja Jalur* and *Armada Terbesar* awards.
+  - Extended **Tactical Bot AI (`NativeBotDirector`)** on the Android Host to support **Serikat Dagang**, updated `scripts/build-android-packs.mjs` to bundle **11 individual `<gameId>.zip` packs** (including `serikat_dagang.zip` and cover art), and added *Serikat Dagang* across the Hub, *Game Switcher*, *Tentang Kreator*, and *Rekap Permainan*.
 - **`4.4.0.0` (Android APK `v1.3.4`)**:
   - Re-architected the Android build into a **Slim Barebone Installer (`< 10 MB`)** (`yuk-main.apk` v1.3.4) with **zero pre-packed game or web assets** inside `assets/`, allowing `yuk-main.apk` to be hosted directly on InfinityFree within the 10 MB per-file cap with automatic GitHub Release mirror fallback.
   - Added deterministic ZIP pack splitting (`scripts/build-android-packs.mjs`, `scripts/lib/zip-writer.mjs`) emitting SHA-256 verified `core.zip` (~73 KB), 10 individual `<gameId>.zip` packs (`33-678 KB`), optional `web-host.zip` for browser-only LAN guests, and `manifest.json` hosted across InfinityFree (`/downloads/packs/`) and GitHub Release (`yuk-main-packs`).
@@ -124,10 +129,10 @@ Yuk Main uses a 4-segment versioning format: **`Version.Iteration.Build.Patch`**
 
 **Yuk Main** adalah platform hub permainan pesta multipemain berbahasa Indonesia (*mobile-first*) yang dibangun dengan **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, serta **PHP 8 + PDO MySQL** (dioptimalkan untuk InfinityFree / shared hosting), dilengkapi aplikasi native **Android Offline Wi-Fi Host & Client** (`yuk-main.apk`) untuk bermain lokal tanpa internet.
 
-Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu pengalaman terpadu (**Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, **Game #9: Meja Pembohong**, dan **Game #10: Bos Kaki Lima**) dengan desain **Editorial Tabletop** bertema terang 5 warna (`#F5EDF0`, `#D1CCDC`, `#3D2C2E`, `#424C55`, `#886F68`) serta isolasi rahasia ketat di sisi server.
+Platform ini menyatukan **11 permainan pesta Indonesia** dalam satu pengalaman terpadu (**Game #1: Yang Bener Yang Mana**, **Game #2: Kata-Kata Hari Ini**, **Game #3: Satu Frekuensi**, **Game #4: Fakta Hari Ini**, **Game #5: Pelukis Gadungan**, **Game #6: Malam Siluman**, **Game #7: Ular Tangga RP**, **Game #8: Cuma Bercanda**, **Game #9: Meja Pembohong**, **Game #10: Bos Kaki Lima**, dan **Game #11: Serikat Dagang**) dengan desain **Editorial Tabletop** & mode gelap **Nocturne** (`#F5EDF0`, `#D1CCDC`, `#3D2C2E`, `#424C55`, `#886F68`) serta isolasi rahasia ketat di sisi server.
 
 ### Fitur Utama
-- **Registri Modular 10 Game:** Katalog game (`lib/games/registry.ts`), etalase grid 2 kolom (`YukMainHub.tsx`), dan `ActiveRoomContainer` yang merutekan ruang permainan berdasarkan `gameType`.
+- **Registri Modular 11 Game:** Katalog game (`lib/games/registry.ts`), etalase grid 2 kolom (`YukMainHub.tsx`), dan `ActiveRoomContainer` yang merutekan ruang permainan berdasarkan `gameType`.
 - **Game #1: Yang Bener Yang Mana** (`spyfall` · 3 sampai 12 pemain): 26 lokasi Indonesia pilihan dalam 3 paket, pembuat lokasi & peran kustom Host, kartu identitas privasi, dan centang deduksi.
 - **Game #2: Kata-Kata Hari Ini** (`kata_kata` · 3 sampai 12 pemain): Penyusup buta sejati (tanpa kebocoran `isSpy` di `/secrets/{playerId}`), multi-spy, voting eliminasi, dan tebakan Kesempatan Terakhir.
 - **Game #3: Satu Frekuensi** (`satu_frekuensi` · 2 sampai 12 pemain): Dial spektrum telepati (`0 sampai 100`), putaran tanpa timer kendali Penerawang (dengan cadangan Host hanya bila Penerawang keluar), dial frekuensi 180 derajat interaktif, skor proksimitas (`±4` / `±10` / `±16`), dan pembuat spektrum kustom.
@@ -138,13 +143,14 @@ Platform ini menyatukan **10 permainan pesta Indonesia** dalam satu pengalaman t
 - **Game #8: Cuma Bercanda** (`cuma_bercanda` · 2 sampai 12 pemain): Kalimat rumpang (`_____`) serempak di semua layar, 3 mode main, 1x mulligan, voting upvote anonim, dan hantu sistem 2 pemain.
 - **Game #9: Meja Pembohong** (`meja_pembohong` · 2 sampai 12 pemain): 5 dek berilustrasi, desain kartu double-filigree, tuduhan bebas, serta mode Silinder 1/6 dan Skor Cepat.
 - **Game #10: Bos Kaki Lima** (`bos_kaki_lima` · 2 sampai 8 pemain): Papan monopoli kuliner Nusantara 40 petak (`#1 CFD`, `22` lapak, `#21 Monas Dana Patungan`, `#31 Satpol-PP`, `#11 Lapas`), dadu batang, dadu spesial, Kartu Sakti, dagang konsensual, dan lelang Bid War.
-- **Platform Sesi (Berlaku di Seluruh 10 Game):**
-  - **Ganti Game & QR Undangan:** Pindah antar 10 game tanpa ganti kode ruang. Dilengkapi QR Code untuk gabung pemain dan *Layar Panggung*.
+- **Game #11: Serikat Dagang** (`serikat_dagang` · 2 sampai 6 pemain): Papan kepulauan heksagonal modular Nusantara (*Standar* 19 heks untuk 2 sampai 4 pemain, *Nusantara Raya* 29 heks untuk 5 sampai 6 pemain), panen serentak 2 dadu (*Kayu*, *Batu*, *Rempah*, *Padi*, *Emas*), perompak Bajak Laut saat angka 7, barter P2P & Pelabuhan (`2:1` / `3:1` / `4:1`), dek rahasia *Kartu Niaga* (termasuk *Piagam Kejayaan* +1 VP terisolasi di server), serta gelar *Raja Jalur* & *Armada Terbesar*.
+- **Platform Sesi (Berlaku di Seluruh 11 Game):**
+  - **Ganti Game & QR Undangan:** Pindah antar 11 game tanpa ganti kode ruang. Dilengkapi QR Code untuk gabung pemain dan *Layar Panggung*.
   - **Layar Panggung:** Tampilan panggung publik khusus TV/laptop bebas rahasia.
   - **Numpang Selektif:** Berbagi HP dengan tirai privasi penuh.
   - **BRB & Rekap Permainan:** Istirahat via BRB dan penutupan sesi dengan rekap XP, poster PNG, serta duel Suit (Batu-Gunting-Kertas) Best-of-3.
 - **PWA Siap Pasang & Arsitektur PHP/MySQL:** Service Worker PWA, Web App Manifest, offline banner, dan backend otoritatif PHP 8 + PDO MySQL.
-- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.3.4):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) yang terhubung lewat HTTP + WebSocket Ktor Client. Hadir sebagai **APK kerangka ringan (`< 10 MB`, muat di hosting InfinityFree)** tanpa aset game bawaan: otomatis mengunduh `core.zip` (`engines.js` ~73 KB) saat pertama dibuka, mendukung unduhan satuan per game (`33-680 KB`, plus *Unduh Semua*, pembersih cache, dan *Paket Browser Tamu* `web-host.zip` opsional), serta mendistribusikan paket antar HP via mirror LAN Host (`/packs/*`) maupun fallback GitHub Release. Seluruh **10 permainan (#1 sampai #10)** berjalan 100% native dengan pilihan tema Terang & Gelap, alur pengaturan awal, **Pengaturan** aktif, halaman **Tentang Kreator**, animasi dadu 3D & kokpit kontrol dalam papan pada *Ular Tangga RP* dan *Bos Kaki Lima*, lawan **Bot AI** taktis opsional buatan Host, pemindai QR, tirai privasi Oper HP, Layar Panggung, Obrolan, serta Rekap + Suit Duel. Unduh APK tersedia di halaman `/download`.
+- **Aplikasi Android Native & Wi-Fi Host Offline (`yuk-main.apk` v1.3.4):** Antarmuka Kotlin + Jetpack Compose 100% native (`android-host/`, tanpa `WebView`) yang terhubung lewat HTTP + WebSocket Ktor Client. Hadir sebagai **APK kerangka ringan (`< 10 MB`, muat di hosting InfinityFree)** tanpa aset game bawaan: otomatis mengunduh `core.zip` (`engines.js`) saat pertama dibuka, mendukung unduhan satuan per game (plus *Unduh Semua*, pembersih cache, dan *Paket Browser Tamu* `web-host.zip` opsional), serta mendistribusikan paket antar HP via mirror LAN Host (`/packs/*`) maupun fallback GitHub Release. Seluruh **11 permainan (#1 sampai #11)** berjalan 100% native dengan pilihan tema Terang & Gelap, alur pengaturan awal, **Pengaturan** aktif, halaman **Tentang Kreator**, animasi dadu 3D & kokpit kontrol dalam papan pada *Ular Tangga RP* dan *Bos Kaki Lima*, kanvas kepulauan interaktif di *Serikat Dagang*, lawan **Bot AI** taktis opsional buatan Host (untuk *Ular Tangga RP*, *Bos Kaki Lima*, dan *Serikat Dagang*), pemindai QR, tirai privasi Oper HP, Layar Panggung, Obrolan, serta Rekap + Suit Duel. Unduh APK tersedia di halaman `/download`.
 
 ---
 
@@ -155,7 +161,7 @@ yuk-main/
 ├── .github/workflows/deploy-infinityfree.yml # Alur CI/CD 1-job tunggal (build APK dulu lalu deploy FTPS)
 ├── android-host/                              # Aplikasi Android Host & Client native (Kotlin, Compose, Ktor, QuickJS)
 ├── app/                                       # Routing Next.js App Router (layout, page, about, download, 404)
-├── components/                                # Komponen UI Web, tema Editorial Tabletop & 10 tampilan game
+├── components/                                # Komponen UI Web, tema Editorial Tabletop & 11 tampilan game
 ├── database/mysql_schema.sql                  # Skema database MySQL 8+ / MariaDB
 ├── hooks/                                     # Hook React & sinkronisasi ruang
 ├── lib/                                       # Mesin game, tipe, registri & layanan platform
@@ -173,11 +179,15 @@ Yuk Main menggunakan format 4 bagian: **`Version.Iteration.Build.Patch`**
 | Bagian | Arti | Kapan Dinaikkan |
 | :--- | :--- | :--- |
 | **`Version`** | Tonggak besar platform | Perubahan arsitektur sistem secara mendasar (mis. migrasi Static Export + PHP/MySQL). |
-| **`Iteration`** | Tonggak fitur besar | Penambahan game baru atau pencapaian besar lintas platform (mis. dukungan penuh 10 game native Android). |
+| **`Iteration`** | Tonggak fitur besar | Penambahan game baru atau pencapaian besar lintas platform (mis. peluncuran Game #11 *Serikat Dagang* dengan dukungan native Android penuh). |
 | **`Build`** | Tonggak perombakan | Perombakan visual, UX, atau gameplay besar (mis. desain ulang Editorial Tabletop, perombakan papan 3D). |
 | **`Patch`** | Perbaikan pemeliharaan | Pembaruan kecil, fungsi, perbaikan bug, dan penyempurnaan dokumentasi. |
 
 #### Riwayat Pembaruan (Changelog)
+- **`4.5.0.0` (Android APK `v1.3.4`)**:
+  - Meluncurkan **Game #11: Serikat Dagang** (`serikat_dagang`, 2 sampai 6 pemain): permainan papan kepulauan heksagonal modular (*Standar* 19 heks / *Nusantara Raya* 29 heks) di Web Next.js (mode Terang & Gelap, *Layar Panggung*, *Oper HP/Numpang*), backend otoritatif PHP 8 + PDO MySQL, bundel QuickJS Android bersama (`engines.js`), dan antarmuka native Jetpack Compose (`SerikatDagangScreen.kt`).
+  - Menghadirkan panen komoditas serentak dari 2 dadu (*Kayu*, *Batu*, *Rempah*, *Padi*, *Emas*), mekanik angka 7 & perompak Bajak Laut, perdagangan *Pelabuhan* (`2:1` / `3:1`) serta barter P2P antar pemain, dek rahasia *Kartu Niaga* (*Kawal Armada*, *Monopoli Rempah*, *Ekspedisi Phinisi*, *Panen Melimpah*, dan *Piagam Kejayaan* +1 VP terisolasi di server), plus gelar *Raja Jalur* dan *Armada Terbesar*.
+  - Memperluas **Bot AI Taktis (`NativeBotDirector`)** di Host Android untuk **Serikat Dagang**, memperbarui `scripts/build-android-packs.mjs` agar mengemas **11 paket `<gameId>.zip`** (termasuk `serikat_dagang.zip` dan gambar sampul), serta menampilkan *Serikat Dagang* di Hub, *Ganti Game*, *Tentang Kreator*, dan *Rekap Permainan*.
 - **`4.4.0.0` (Android APK `v1.3.4`)**:
   - Merombak APK Android menjadi **Kerangka Ringkas (`< 10 MB`)** (`yuk-main.apk` v1.3.4) dengan **nol aset game atau web tertanam** di `assets/`, sehingga berkas APK muat langsung di batas 10 MB per berkas InfinityFree dengan tautan cadangan GitHub Release otomatis.
   - Menambahkan skrip pemecah paket ZIP deterministik (`scripts/build-android-packs.mjs`, `scripts/lib/zip-writer.mjs`) yang menghasilkan `core.zip` (~73 KB), 10 paket `<gameId>.zip` (`33-678 KB`), `web-host.zip` opsional untuk tamu browser, dan `manifest.json` berchecksum SHA-256 pada host InfinityFree (`/downloads/packs/`) dan GitHub Release (`yuk-main-packs`).

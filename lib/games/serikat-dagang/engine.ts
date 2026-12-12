@@ -64,6 +64,10 @@ function appendLog(log: string[], line: string): string[] {
   return [line, ...log].slice(0, 14);
 }
 
+function cloneJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 function diceWeight(token: number | null): number {
   if (!token) return 0;
   return Math.max(0, 6 - Math.abs(7 - token));
@@ -371,7 +375,7 @@ export function placeSerikatInitial(params: {
 }): { state: SerikatDagangState } {
   const { state, actorUid, targetId } = params;
   const topo = getSerikatTopology(state.activeBoardSize);
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const player = next.playersByUid[actorUid];
   if (!player) {
     throw new Error('Pemain tidak ditemukan di papan Serikat Dagang.');
@@ -469,7 +473,7 @@ export function rollSerikatDice(params: {
     throw new Error('Hanya pemain aktif yang boleh melempar dadu.');
   }
 
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const d1 = Math.min(6, Math.max(1, Math.floor(dicePair[0])));
   const d2 = Math.min(6, Math.max(1, Math.floor(dicePair[1])));
   const sum = d1 + d2;
@@ -556,7 +560,7 @@ export function discardSerikatResources(params: {
     throw new Error('Kamu tidak wajib membuang kartu saat ini.');
   }
 
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const player = next.playersByUid[actorUid];
   if (!player) {
     throw new Error('Pemain tidak ditemukan.');
@@ -615,7 +619,7 @@ export function moveSerikatPirate(params: {
     throw new Error('Bajak Laut harus dipindah ke pulau yang berbeda.');
   }
 
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const targetHex = next.hexes[hexIndex];
   const actor = next.playersByUid[actorUid];
   next.pirateHexIndex = hexIndex;
@@ -684,7 +688,7 @@ export function buildSerikatStructure(params: {
   }
 
   const topo = getSerikatTopology(state.activeBoardSize);
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const player = next.playersByUid[actorUid];
   if (!player) {
     throw new Error('Pemain tidak ditemukan.');
@@ -786,7 +790,7 @@ export function tradeSerikatBank(params: {
   }
 
   const topo = getSerikatTopology(state.activeBoardSize);
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const player = next.playersByUid[actorUid];
   if (!player) {
     throw new Error('Pemain tidak ditemukan.');
@@ -825,7 +829,7 @@ export function proposeSerikatTrade(params: {
     throw new Error('Hanya pemain aktif yang dapat mengajukan tawaran barter.');
   }
 
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const proposer = next.playersByUid[actorUid];
   if (!proposer) {
     throw new Error('Pemain tidak ditemukan.');
@@ -881,7 +885,7 @@ export function respondSerikatTrade(params: {
     throw new Error('Tidak ada tawaran barter yang aktif.');
   }
 
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const trade = next.pendingTrade!;
 
   if (decision === 'cancel') {
@@ -967,9 +971,9 @@ export function buySerikatCard(params: {
     throw new Error('Tumpukan Kartu Niaga di Bank sudah habis.');
   }
 
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const nextDeck = [...params.devDeck];
-  const nextHands = structuredClone(params.handsByUid);
+  const nextHands = cloneJson(params.handsByUid);
   const player = next.playersByUid[actorUid];
   if (!player) {
     throw new Error('Pemain tidak ditemukan.');
@@ -1027,8 +1031,8 @@ export function playSerikatCard(params: {
     throw new Error('Maksimal 1 Kartu Niaga per giliran.');
   }
 
-  const next: SerikatDagangState = structuredClone(state);
-  const nextHands = structuredClone(params.handsByUid);
+  const next: SerikatDagangState = cloneJson(state);
+  const nextHands = cloneJson(params.handsByUid);
   const player = next.playersByUid[actorUid];
   const hand = nextHands[actorUid] ?? [];
   const cardIndex = hand.findIndex((c) => c.id === cardId);
@@ -1131,7 +1135,7 @@ export function endSerikatTurn(params: {
     throw new Error('Bukan giliranmu saat ini.');
   }
 
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   next.pendingTrade = null;
   next.freeRoadsRemaining = 0;
   next.devCardPlayedThisTurn = false;
@@ -1157,7 +1161,7 @@ export function reconcileSerikatDeparture(params: {
     return { state, finished: false };
   }
 
-  const next: SerikatDagangState = structuredClone(state);
+  const next: SerikatDagangState = cloneJson(state);
   const departedName =
     next.playersByUid[departedUid]?.displayName ?? 'Pemain';
   next.turnOrder = next.turnOrder.filter((u) => u !== departedUid);
