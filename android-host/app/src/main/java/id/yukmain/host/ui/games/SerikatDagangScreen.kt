@@ -39,7 +39,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.SkipForward
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Warning
@@ -433,8 +433,8 @@ fun SerikatDagangRoomScreen(
                 }
                 YukPillTag(
                     text = "Target ${state.settings.targetVp} VP",
-                    bg = YukColors.Amber.copy(alpha = 0.16f),
-                    fg = YukColors.AmberSoft,
+                    bgColor = YukColors.Amber.copy(alpha = 0.16f),
+                    textColor = YukColors.AmberSoft,
                 )
             }
 
@@ -450,8 +450,8 @@ fun SerikatDagangRoomScreen(
                 ) {
                     YukPillTag(
                         text = "${roll.d1} + ${roll.d2} = ${roll.sum}",
-                        bg = if (roll.sum == 7) YukColors.Rose.copy(alpha = 0.2f) else YukColors.Cyan.copy(alpha = 0.2f),
-                        fg = if (roll.sum == 7) YukColors.Rose else YukColors.Cyan,
+                        bgColor = if (roll.sum == 7) YukColors.Rose.copy(alpha = 0.2f) else YukColors.Cyan.copy(alpha = 0.2f),
+                        textColor = if (roll.sum == 7) YukColors.Rose else YukColors.Cyan,
                     )
                     Text(
                         text = roll.summary,
@@ -736,7 +736,7 @@ fun SerikatDagangRoomScreen(
                             modifier = Modifier.weight(1f).height(46.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = YukColors.Amber, contentColor = YukColors.OnAmber),
                         ) {
-                            Icon(Icons.Rounded.SkipForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.SkipNext, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.size(4.dp))
                             Text("Akhiri Giliran", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -816,10 +816,10 @@ fun SerikatDagangRoomScreen(
                         )
                     }
                     if (p.hasLongestRoute) {
-                        YukPillTag(text = "Raja Jalur", bg = YukColors.Cyan.copy(alpha = 0.18f), fg = YukColors.Cyan)
+                        YukPillTag(text = "Raja Jalur", bgColor = YukColors.Cyan.copy(alpha = 0.18f), textColor = YukColors.Cyan)
                     }
                     if (p.hasLargestFleet) {
-                        YukPillTag(text = "Armada", bg = YukColors.Rose.copy(alpha = 0.18f), fg = YukColors.Rose)
+                        YukPillTag(text = "Armada", bgColor = YukColors.Rose.copy(alpha = 0.18f), textColor = YukColors.Rose)
                     }
                     Text(
                         text = "$displayVp VP",
@@ -1886,7 +1886,7 @@ private fun SerikatNiagaCardsSheet(
                                 Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         } else {
-                            YukPillTag(text = "Otomatis +1 VP Rahasia", bg = YukColors.Amber.copy(alpha = 0.16f), fg = YukColors.AmberSoft)
+                            YukPillTag(text = "Otomatis +1 VP Rahasia", bgColor = YukColors.Amber.copy(alpha = 0.16f), textColor = YukColors.AmberSoft)
                         }
                     }
                 }
